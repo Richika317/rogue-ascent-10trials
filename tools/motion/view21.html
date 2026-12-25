@@ -1,0 +1,11 @@
+<!DOCTYPE html><meta charset=utf-8><style>body{margin:0;background:#dde4ee}</style><script type="importmap">{"imports":{"three":"./lib/three.js"}}</script><script type=module>
+import * as THREE from 'three';import {Rig} from './js/rig.js';import {SETS} from './js/motion.js';import {makeGirl} from './js/girl.js';const rows0=1;
+const Q=new URLSearchParams(location.search),id=Q.get('c'),R=new THREE.WebGLRenderer({antialias:true,preserveDrawingBuffer:true});const cw=340,ch=340,cols=6;
+const k=await makeGirl(id),S=new THREE.Scene(),g=new THREE.Group();g.add(k.root);S.add(g);S.background=new THREE.Color('#dde4ee');S.add(new THREE.HemisphereLight('#fff','#99a',2));const d=new THREE.DirectionalLight('#fff',2);d.position.set(3,6,5);S.add(d);const gr=new THREE.GridHelper(12,24,'#99a','#bbc');S.add(gr);
+const cam=new THREE.PerspectiveCamera(26,cw/ch,.1,50);
+const rows=JSON.parse(Q.get('r'));R.setSize(cw*cols,ch*rows.length);document.body.append(R.domElement);R.setScissorTest(true);
+rows.forEach((r,ri)=>{if(r.o)Object.assign(SETS[id].run,r.o);const rig=new Rig(k,SETS[id]);const o={ground:!r.air,speed:r.v||0,free:!!r.v,look:0,vel:{f:r.v||0,s:0,u:r.u||0},turn:0};if(r.v)rig.pose('run',99);for(let i=0;i<60;i++)rig.update(1/60,o);let t=0;const ev=[...(r.p||[])];
+ for(let c=0;c<cols;c++){while(t<c*(r.dt||.05)+1e-6){while(ev.length&&ev[0][0]<=t+1e-6){const e=ev.shift();rig.pose(e[1],e[2]);if(e[3]!==undefined)rig.turnT=e[3]}rig.update(1/60,o);t+=1/60}
+  const a=((r.a??50)+(r.sp||0)*c)/57.3;cam.position.set(Math.sin(a)*1.9,.6,Math.cos(a)*1.9);cam.lookAt(0,.42,0);R.setViewport(c*cw,(rows.length-1-ri)*ch,cw,ch);R.setScissor(c*cw,(rows.length-1-ri)*ch,cw,ch);R.render(S,cam)}});
+document.title='ready'
+</script>

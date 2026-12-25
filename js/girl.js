@@ -1,0 +1,37 @@
+// 三面図から作ったキャラ・武器の読み込み(骨つき, 絵を貼ったトゥーン素材)
+import * as THREE from 'three';
+import {celSkin,celDress,light} from './cel.js';
+import {GLTFLoader} from '../lib/GLTFLoader.js';
+import {weave,Cape} from './cape.js';
+import {clone} from '../lib/SkeletonUtils.js';
+const L=new GLTFLoader();L.register(p=>{p.textureLoader=new THREE.TextureLoader(p.options.manager);return{name:'plain_tex'}});
+const ramp=new THREE.DataTexture(new Uint8Array([176,176,205,238,255,255,255,255]),8,1,THREE.RedFormat);ramp.minFilter=ramp.magFilter=THREE.NearestFilter;ramp.needsUpdate=true;
+const cache={};
+// 背骨を足す: 胸のまん中に骨 up を入れ、胸の重みを高さでなめらかに分ける(初期姿勢では形は変わらない)
+function spine(sc){let ch=null,hd=null;sc.traverse(o=>{if(o.isBone){if(o.name==='chest')ch=o;if(o.name==='head')hd=o}});if(!ch||!hd||sc.userData.up)return;sc.userData.up=1;sc.updateMatrixWorld(true);
+  const a=ch.getWorldPosition(new THREE.Vector3()),b=hd.getWorldPosition(new THREE.Vector3()),H=b.y-a.y,up=new THREE.Bone();up.name='up';const kids=ch.children.filter(o=>o.isBone);up.position.copy(ch.worldToLocal(new THREE.Vector3(a.x,a.y+H*.42,a.z-.01)));ch.add(up);up.updateMatrixWorld(true);for(const o of kids)up.attach(o);up.updateMatrix();
+  const y0=a.y+H*.14,y1=a.y+H*.74,done=new Set(),sk=new Map();sc.traverse(m=>{if(!m.isSkinnedMesh)return;const S=m.skeleton,ci=S.bones.indexOf(ch);if(ci<0)return;const ui=S.bones.length;
+    if(!sk.has(S)){sk.set(S,new THREE.Skeleton([...S.bones,up],[...S.boneInverses,up.matrix.clone().invert().multiply(S.boneInverses[ci])]))}
+    const g=m.geometry;if(!done.has(g)){done.add(g);const P=g.attributes.position,J=g.attributes.skinIndex,W=g.attributes.skinWeight;for(let i=0;i<P.count;i++){const j=[0,1,2,3].map(e=>J.getComponent(i,e)),w=[0,1,2,3].map(e=>W.getComponent(i,e));let c=-1;for(let e=0;e<4;e++)if(j[e]===ci&&w[e]>0)c=e;if(c<0)continue;const t=Math.min(1,Math.max(0,(P.getY(i)-y0)/(y1-y0))),q=t*t*(3-2*t);if(q<=.004)continue;if(q>=.996){J.setComponent(i,c,ui);continue}
+        let f=-1,mn=9;for(let e=0;e<4;e++)if(e!==c&&w[e]<mn){mn=w[e];f=e}const all=w[c]+w[f];J.setComponent(i,f,ui);W.setComponent(i,f,all*q);W.setComponent(i,c,all*(1-q))}J.needsUpdate=W.needsUpdate=true}
+    m.bind(sk.get(S),m.bindMatrix)})}
+export async function loadGirl(url){return cache[url]||(cache[url]=await L.loadAsync(url).then(g=>(spine(g.scene),!/sword|staff/.test(url)&&weave(g.scene,url.match(/astral|elfin/)?.[0]),g)))}
+export function paint(root,shared,{line=.0032,skin=false}={}){
+  root.traverse(o=>{if(!o.isMesh||o.userData.done)return;const map=o.material.map;map.anisotropy=4;map.colorSpace=THREE.SRGBColorSpace;
+    const m=new THREE.MeshToonMaterial({map,vertexColors:!!o.geometry.attributes.color,gradientMap:ramp,alphaTest:.5});
+    m.onBeforeCompile=s=>{s.uniforms.uFlash=shared.flash;s.uniforms.uFlashC=shared.flashC;s.uniforms.uRim=shared.rim;
+      s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nuniform float uFlash;uniform vec3 uFlashC,uRim;').replace('#include <opaque_fragment>','float fr=1.-max(dot(normal,normalize(vViewPosition)),0.);outgoingLight+=uRim*smoothstep(.7,.95,fr)*.16;outgoingLight=mix(outgoingLight,uFlashC,uFlash);\n#include <opaque_fragment>')};
+    m.customProgramCacheKey=()=>'girl';o.material=m;o.castShadow=true;o.frustumCulled=false;o.userData.done=1})}
+
+// ゲーム用: 骨を名前で引けるようにし、武器を手に持たせる
+export const GIRLS={astral:{n:'アストラル',model:'astral',cel:1,weapon:'astral_sword',grip:.385,h:1.0},elfin:{n:'エルフィン',model:'elfin',cel:1,hy:1.329,weapon:'elfin_staff',wcel:1,flip:1,grip:.2,ws:1.14,h:1.0},iya:{n:'イーヤ',model:'iya',cel:1,hy:1.45,weapon:'iya_staff',wcel:1,flip:1,grip:.2,h:1.0}};
+// lite: 仲間用。軽い体を複製して使う
+export async function makeGirl(id,lite=false){light.amb.value.setRGB(.76,.725,.70);const d=GIRLS[id];let [a,w]=await Promise.all([loadGirl('models/'+d.model+(lite?'_lite':'')+'.glb'),loadGirl('models/'+d.weapon+'.glb')]);if(lite){a={scene:clone(a.scene)};w={scene:w.scene.clone(true)}}
+  const shared={flash:{value:0},flashC:{value:new THREE.Color('#fff')},glow:{value:1.7},rim:{value:new THREE.Color('#ffe9d8')}},root=new THREE.Group();root.add(a.scene);d.cel?celSkin(a.scene,shared,.0016,d.hy):paint(a.scene,shared);const wp=d.wcel?celDress(w.scene,.0013).root:(paint(w.scene,shared),w.scene);root.updateMatrixWorld(true);
+  const nodes={},wq={},q={};a.scene.traverse(o=>{if(o.isBone&&!/^cp\d_/.test(o.name)){nodes[o.name]=o;wq[o.name]=o.getWorldQuaternion(new THREE.Quaternion())}});
+  for(const n in nodes)q[n]={p:(wq[nodes[n].parent.name]||new THREE.Quaternion()).clone().invert(),q:wq[n]};
+  const h=new THREE.Group();h.quaternion.copy(wq.weaponR).invert();nodes.weaponR.add(h);const s=new THREE.Group();s.rotation.set(-Math.PI/2,0,Math.PI/2,'ZYX');s.position.z=d.grip;if(d.flip)wp.rotation.z=Math.PI;if(d.ws)wp.scale.multiplyScalar(d.ws);nodes.slide=s;s.add(wp);const rl=new THREE.Group();rl.add(s);h.add(rl);nodes.roll=rl;nodes.weaponR=h;
+  // 戦闘中だけ, きりっとした顔に切り替える
+  let fm=null;a.scene.traverse(o=>{if(o.isMesh&&o.material.userData.kind==='face')fm=o.material});
+  let mood=()=>{};if(fm&&!lite){const F={calm:fm.map};let on='calm';await Promise.all(['battle','blink','shout','hurt'].map(async k=>{try{const t=await new THREE.TextureLoader().loadAsync('models/'+d.model+'_'+k+'.png');t.flipY=false;t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=8;F[k]=t}catch(e){}}));mood=k=>{if(!F[k])k='calm';if(k!==on){on=k;fm.map=F[k]}}}
+  const slide=nodes.slide,roll=nodes.roll;delete nodes.slide;delete nodes.roll;const out={slide,roll,g0:d.grip,root,nodes,q,shared,mood,grip:d.flip?'staff':'sword'};if(a.scene.userData.cape)out.cape=new Cape(out,a.scene);return out}

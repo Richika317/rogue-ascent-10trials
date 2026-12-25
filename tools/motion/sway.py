@@ -1,0 +1,6 @@
+from playwright.sync_api import sync_playwright as P
+with P() as p:
+    b=p.chromium.launch(executable_path='/usr/bin/google-chrome',args=['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist']); Z=[[5,6,8],[5,10,14],[5,14,20],[5,18,26],[5,24,32],[5,14,30]]
+    for z in Z:
+      g=b.new_page(); g.add_init_script('globalThis.DZ='+str(z)); g.goto('http://localhost:8123/ik.html'); g.wait_for_function('window.rdy',timeout=60000)
+      print(z,g.evaluate('''async()=>{const THREE=await import('three');const {makeGirl}=await import('./js/girl.js');const {Rig}=await import('./js/rig.js');const {SETS}=await import('./js/motion.js');const k=await makeGirl('astral');const r=new Rig(k,SETS.astral);r.pose('run',99);const o={ground:true,free:true,speed:10.2,look:0,vel:{f:10,s:0,u:0},turn:0};for(let i=0;i<90;i++)r.update(1/60,o);const m={};for(let i=0;i<60;i++){r.update(1/60,o);k.root.updateMatrixWorld(true);for(const n of ['hips','chest','up','head']){const v=k.nodes[n].getWorldPosition(new THREE.Vector3());const q=m[n]||(m[n]=[9,-9]);q[0]=Math.min(q[0],v.x);q[1]=Math.max(q[1],v.x)}}return Object.entries(m).map(([n,q])=>n+' 左右の幅cm '+((q[1]-q[0])*100).toFixed(1)+' 中心 '+((q[1]+q[0])*50).toFixed(1)).join(' / ')}'''))
