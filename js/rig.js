@@ -121,9 +121,9 @@ const cl=(v,a,b)=>v<a?a:v>b?b:v;
 export const SPRINT=[[0,44,32.3],[1,34,55.9],[2,22,53.5],[3,7,41.9],[4,-14,25],[5,-28,3],[6.3,-60,14],[7.6,-68,44],[9,-56,88],[10.5,-28,122],[12,14,126],[14,72,104],[15.6,72,58],[16.8,60,28]],DAR=[[25.7,33.9,-26.5,-0.0,-60.1,-39.4,80,21.8,59.9],[15.2,40.7,-37.9,0.2,-38.3,-27.5,85.3,7.2,59.1],[5.7,55,-43.7,0.2,-30.6,-14.1,85.7,-7.3,50.3]];   // 参考動画(1歩9コマ): 0着地 1沈む 3すれ違い 5蹴る 7空中 9かかとが高く上がる 14ひざを突き出す
 const dash=(u,DASH=SPRINT,DP=18)=>{const n=DASH.length,t=((u%1)+1)%1*DP;let i=n-1;while(i>0&&DASH[i][0]>t)i--;const g=q=>{const m=((q%n)+n)%n,w=Math.floor(q/n);return[DASH[m][0]+w*DP,DASH[m][1],DASH[m][2]]},a=g(i-1),b=g(i),c=g(i+1),d=g(i+2),h=c[0]-b[0],x=(t-b[0])/h,x2=x*x,x3=x2*x;return[1,2].map(e=>{const m0=(c[e]-a[e])/(c[0]-a[0]),m1=(d[e]-b[e])/(d[0]-b[0]);return(2*x3-3*x2+1)*b[e]+(x3-2*x2+x)*h*m0+(3*x2-2*x3)*c[e]+(x3-x2)*h*m1})};
 // 軽い走り(エルフィン): 参考動画から測った [コマ, もも(前+), ひざの曲げ]。上体は立て, 足を後ろへ軽く跳ね上げる
-const JOG=[[0,30,14],[2,25,28],[4,12,46],[6,-8,36],[8,-24,26],[9.5,-29,40],[11,-17,74],[12.5,10,98],[14.5,38,100],[16.2,48,54]];
+const JOG=[[0,36,20],[2,28,36],[4,14,48],[6,-10,34],[8,-32,20],[9.5,-39,40],[11,-24,80],[12.5,12,106],[14.5,48,104],[16.2,56,56]];
 // 両手で持った杖ごと左右へ振る腕の角度: 右寄り / 中央 / 左寄り (ikstaff.py)
-const SR={"a":[-5.3,0.3,-25.4,-99.3,39.2,21.1,24.8,9.1,26.9,-31.7,35.2,-34.3,-88.5,39.6,-10.7,42.8,54.5,2],"b":[-10.3,4.5,-19.8,-95.4,44.3,25.6,16.6,7.2,15.2,-30.6,44.2,-35.7,-93.6,34.5,-11.7,57.3,52,-13.5],"c":[-14.6,21.3,-27.2,-80,9.8,28.8,25.7,23.3,3.8,-30,35.7,-16.4,-98.6,41.7,-15.1,40.7,60,-14.5]};
+const SR={"a":[-29.9,21.7,-25.4,-85,33.6,-11.9,28.9,19.8,39.3,-72.6,26.9,-33.5,-93.9,31,4.1,40.1,56.5,7.4],"b":[-34.4,25.1,-21,-69.7,45.1,-11.6,14.3,5.8,25.7,-76.5,30.1,-39.3,-106.6,14.1,8.7,44.5,52.3,16.1],"c":[-41.1,33.4,-33.5,-75.6,8.1,16.4,23.1,18.8,13.3,-72.1,32.7,-26.9,-104.3,19.6,0.7,49.8,59.6,-8]};
 // ダッシュの足首 [コマ, 床に合わせる割合, つま先を伸ばす角度]
 // 走りの腰の高さ [真ん中, ゆれ幅]: すれ違いで一番低く, 空中で一番高い なめらかな波
 export const RUNH=[.768,.032];
@@ -201,7 +201,7 @@ export class Rig{
       if(n.startsWith('petal')){const i=+n[5];x+=Math.sin(T*1.6+i)*3;z+=Math.cos(T*1.4+i*2)*3}
       if(n==='gear')z=T*60;else if(n==='gear2')z=-T*98;else if(n==='halo')z=T*14;else if(n==='halo2')z=-T*9;
       if(G){const Q=this.k.q[n];if(n==='hips'&&this.spin)y+=(this.spinA||0)/D;j.f=[x,y,z];o.quaternion.copy(Q.p).multiply(this.tq.setFromEuler(this.te.set(x*D,y*D,z*D))).multiply(Q.q)}else o.rotation.set(x*D,y*D,z*D)}
-    if(G&&this.j.head){const run=free&&speed>.5&&this.name==='run'&&this.set.run.spr===1,cut=run||look!==null&&/^k\d/.test(this.name)&&cp;this.hw=(this.hw||0)+((cut?1:0)-(this.hw||0))*Math.min(1,dt*(cut?34:9));   // 斬っている間は, 体がどれだけ回っても顔は敵へ
+    if(G&&this.j.head){const run=free&&speed>.5&&this.name==='run'&&this.set.run.spr>0,cut=run||look!==null&&/^k\d/.test(this.name)&&cp;this.hw=(this.hw||0)+((cut?1:0)-(this.hw||0))*Math.min(1,dt*(cut?34:9));   // 斬っている間は, 体がどれだけ回っても顔は敵へ
       if(this.hw>.01){const H=this._hq||(this._hq=[0,1,2,3].map(()=>new THREE.Quaternion())),e=this.te,q=n=>{const v=this.j[n]&&this.j[n].f||[0,0,0];return H[3].setFromEuler(e.set(v[0]*D,v[1]*D,v[2]*D))};
         H[0].copy(q('hips')).multiply(q('chest')).multiply(q('up')).invert();const zt=(this.j.chest.f[2]+(this.j.up?this.j.up.f[2]:0))*.35;H[1].setFromEuler(e.set(5*D,cl(look||0,-1.1,1.1),run?0:zt*D,'YXZ'));e.order='XYZ';H[0].multiply(H[1]);
         const an=2*Math.acos(Math.min(1,Math.abs(H[0].w))),mx=80*D;if(an>mx)H[0].copy(H[2].identity().slerp(H[0],mx/an));
