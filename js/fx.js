@@ -1,6 +1,8 @@
 // エフェクト: 粒子・斬撃・衝撃波・予兆表示など
 import * as THREE from 'three';
 const V=THREE.Vector3,rnd=(a=1,b)=>b===undefined?Math.random()*a:a+Math.random()*(b-a);
+const FN=`float hh(vec3 p){return fract(sin(dot(p,vec3(127.1,311.7,74.7)))*43758.5);}float ns(vec3 p){vec3 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(mix(hh(i),hh(i+vec3(1,0,0)),f.x),mix(hh(i+vec3(0,1,0)),hh(i+vec3(1,1,0)),f.x),f.y),mix(mix(hh(i+vec3(0,0,1)),hh(i+vec3(1,0,1)),f.x),mix(hh(i+vec3(0,1,1)),hh(i+vec3(1,1,1)),f.x),f.y),f.z);}float fb(vec3 p){return ns(p)*.55+ns(p*2.1+3.)*.3+ns(p*4.3+7.)*.15;}
+`;
 export class FX{
   constructor(scene){this.s=scene;this.items=[];this.N=1400;this.i=0;
     const g=new THREE.BufferGeometry(),N=this.N;this.pp=new Float32Array(N*3);this.pc=new Float32Array(N*3);this.pz=new Float32Array(N*2);
@@ -51,6 +53,17 @@ export class FX{
     this.add(m,life,k=>{m.material.opacity=(1-k)*(Math.random()<.25?.3:1)})}
   flash(p,{r=2,c='#fff',life=.18}={}){const m=new THREE.Mesh(this.gS,new THREE.MeshBasicMaterial({color:c,transparent:true,blending:THREE.AdditiveBlending,depthWrite:false}));m.position.copy(p);this.add(m,life,k=>{m.scale.setScalar(r*(.4+k*.6));m.material.opacity=(1-k)*.55})}
   line(a,b,{c='#fff',w=.2,life=.35}={}){const m=new THREE.Mesh(this.gB,new THREE.MeshBasicMaterial({color:new THREE.Color(c).multiplyScalar(1.6),transparent:true,blending:THREE.AdditiveBlending,depthWrite:false}));m.position.copy(a);m.lookAt(b);const L=a.distanceTo(b);this.add(m,life,k=>{const q=w*(1-k);m.scale.set(q,q,L);m.material.opacity=1-k})}
+  // 炎の玉: ゆらぐ炎の面と, 白く熱い芯
+  fireball(c='#ff7a2a'){const n=FN,m=new THREE.Mesh(this.gF||(this.gF=new THREE.IcosahedronGeometry(1,5)),new THREE.ShaderMaterial({transparent:true,depthWrite:false,uniforms:{t:{value:0},c:{value:new THREE.Color(c)}},
+    vertexShader:n+`uniform float t;varying float f,h;varying vec3 o;void main(){vec3 p=position;o=p;float k=fb(p*1.7+vec3(0.,-t*2.4,0.));h=k;p*=.82+k*.42;p.y+=max(p.y,0.)*k*.35;vec4 v=modelViewMatrix*vec4(p,1.);f=abs(dot(normalize(normalMatrix*position),normalize(-v.xyz)));gl_Position=projectionMatrix*v;}`,
+    fragmentShader:n+`uniform vec3 c;uniform float t;varying float f,h;varying vec3 o;void main(){float s=fb(o*2.6+vec3(0.,-t*3.2,t)),k=f*.55+s*.75;vec3 q=mix(c*vec3(.55,.18,.12),c*vec3(1.,.8,.7),smoothstep(.30,.50,k));vec3 w1=c.b>.6?mix(c,vec3(1.),.35)*1.1:vec3(1.1,.62,.16),w2=c.b>.6?mix(c,vec3(1.),.75)*1.2:vec3(1.25,1.08,.62);q=mix(q,w1,smoothstep(.55,.74,k));q=mix(q,w2,smoothstep(.80,.98,k));gl_FragColor=vec4(q,smoothstep(.06,.30,f+h*.2));}`}));return m}
+  // 炎の息: 口から広がってうねる炎の帯。at()=[口の場所, 向き先の場所]
+  flame(at,{r=2.6,life=1.6}={}){const G=new THREE.Group(),n=FN;this.gN=this.gN||new THREE.CylinderGeometry(1,.07,1,40,40,true).rotateX(Math.PI/2).translate(0,0,.5);
+    for(let i=0;i<3;i++){const m=new THREE.Mesh(this.gN,new THREE.ShaderMaterial({transparent:true,depthWrite:false,side:2,uniforms:{t:{value:0},a:{value:0},l:{value:0},i:{value:i}},
+      vertexShader:n+`uniform float t,l,i;varying vec3 q;varying float z,f;void main(){vec3 p=position;z=p.z;q=vec3(p.xy*(1.6+i*.5),p.z*4.2-t*5.5+i*7.);float k=fb(q);p.xy*=(1.-i*.26)*(.55+.9*k)*(.45+.55*sqrt(z));p.x+=sin(z*5.-t*9.)*.10*z;p.y+=sin(z*4.-t*7.+2.)*.08*z+z*z*.10;p.z*=l;vec4 v=modelViewMatrix*vec4(p,1.);gl_Position=projectionMatrix*v;f=abs(dot(normalize(normalMatrix*vec3(position.xy,.0001)),normalize(-v.xyz)));}`,
+      fragmentShader:n+`uniform float a,i;varying vec3 q;varying float z,f;void main(){float k=fb(q*1.5),e=k+(1.-z)*.42+i*.10-.30;vec3 c=mix(vec3(.72,.10,.05),vec3(1.05,.36,.08),smoothstep(.22,.42,e));c=mix(c,vec3(1.35,.86,.28),smoothstep(.42,.62,e));c=mix(c,vec3(1.5,1.38,1.0),smoothstep(.64,.86,e));float o=smoothstep(.12,.36,e+f*.12)*smoothstep(0.,.45,f)*(1.-smoothstep(.72,1.,z+.25*(.5-k)));gl_FragColor=vec4(c,o*a*.92);}`}));m.renderOrder=3+i;m.frustumCulled=false;G.add(m)}
+    this.add(G,life,(k,dt)=>{const[A,B]=at(),L=A.distanceTo(B),T=k*life,on=Math.min(1,T/.16),off=Math.min(1,(1-k)*life/.3);G.position.copy(A);G.lookAt(B);G.scale.set(r,r,L);for(const m of G.children){const u=m.material.uniforms;u.t.value=T;u.a.value=off;u.l.value=on}
+      if(dt){const d=B.clone().sub(A).normalize();for(let i=0;i<2;i++){const q=rnd(.15,.95),p=A.clone().lerp(B,q);this.burst(1,p,{c:q<.5?'#ffd070':'#ff7a30',v:1.5+q*3,up:1.5,g:1.5,life:.55,size:.5,spread:.2+q*r*.5,dir:d.clone().multiplyScalar(6)})}}})}
   // 地面の予兆
   tele(){const m=new THREE.Mesh(this.gR,this.mat(`uniform float S,k,r0,A,L,W,H,r1;
     void main(){vec2 p=P.xz;float a=0.,e=0.,f=0.;float d=length(p);
