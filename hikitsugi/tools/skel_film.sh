@@ -1,0 +1,5 @@
+cd /home/claude
+python3 bossfilm.py 3 1 34 17 '[[0,0,"第1形態　立ち（息をする）"],[1.8,2.6,"歩き"],[3.6,0,""],[3.8,"w1","骨の爪"],[4.5,"s1"],[5.3,"w1m"],[5.9,"s1m"],[6.9,"both","魂の火"],[7.6,"cross"],[7.66,"@for(let i=0;i<6;i++)A.orb({a:(i%2?1:-1)*(.35+.22*Math.floor(i/2)),spd:7.5,dmg:0,size:.55,fire:1,y:A.h*.55})"],[8.6,"raiseW","骨の槍"],[9.3,"raise"],[9.4,"@for(let i=0;i<4;i++){const x=(i-1.5)*2.4,z=4+i%2*2;A.burst(x,z,1.6)}"],[10.7,"w3","墓場の波"],[11.5,"s3"],[11.6,"@for(let i=0;i<4;i++)A.burst(0,1+i*2.4,1.4)"]]' 12.8
+python3 bossfilm.py 3 2 34 18 '[[0,"@__t.form(1)"],[0.1,0,"第2形態　立ち"],[1.6,2.8,"歩き"],[3.4,0,""],[3.6,"w1","大剣の連撃"],[4.4,"s1"],[5.2,"w1m"],[5.8,"s1m"],[6.8,"w3","王剣の衝撃波"],[7.6,"s3"],[7.7,"@for(let i=1;i<6;i++){A.fx.pillar({x:0,z:-3+i*2.7},{r:1.1,h:6-i*.5,c:A.c,life:.5})}"],[8.9,"spinW","回転斬り"],[9.5,"spin"],[10.4,"idle"],[10.8,"jump","飛びかかり"],[11.7,"s3"],[12.8,"dash","突進"],[13.6,"roarW","咆哮"],[14.1,"roar"],[15.6,"hurt","ひるむ"],[16.2,"broken","くずれる"]]' 17.4
+python3 fightm.py astral 3 1 26 .535
+python3 cutv.py boss3 marquis film/skel_new.mp4 && python3 cutv.py fight_astral_3 marquis film/skel_fight.mp4
