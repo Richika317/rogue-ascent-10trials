@@ -1,0 +1,4 @@
+<!DOCTYPE html><meta charset=utf-8><script type="importmap">{"imports":{"three":"./lib/three.js"}}</script><script type="module">
+import * as THREE from 'three';import {GLTFLoader} from './lib/GLTFLoader.js';import {dressB} from './js/cel.js';import * as B from './js/brig.js';
+const q=new URLSearchParams(location.search),g=await new GLTFLoader().loadAsync('out/'+q.get('m')+'.glb'),k=dressB(g.scene,{line:.013}),r=new B.BossRig(k,B[q.get('s')]);
+for(let i=0;i<3;i++)r.update(1/60,{});const bad=r.J.filter(n=>{const o=k.nodes[n];return [...o.quaternion.toArray(),...o.position.toArray(),...o.scale.toArray()].some(v=>!(Math.abs(v)<1e4))});console.log(JSON.stringify(['hips','chest','neck1','legFR'].map(n=>[n,k.nodes[n].quaternion.toArray(),k.nodes[n].position.toArray(),k.nodes[n].scale.toArray(),r.rest[n].toArray()]))+' t '+r.t+' wk '+r.wk+' ph '+r.ph);console.log('BAD '+bad.join(',')+' LL '+r.LL+' H '+r.hc+' fc '+JSON.stringify(r.fc));document.title='ready'</script>

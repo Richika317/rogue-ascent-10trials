@@ -92,20 +92,29 @@ function* axeWave(A){for(let k=0;k<(A.ph>1?2:1);k++){A.track(true);A.pose('w3',9
 function* ranbu(A){const S=[['w1','s1'],['w1m','s1m'],['w1','s1'],['w3','s3']];for(let i=0;i<4;i++){const [w,s]=S[i],T=(i===3?.95:i?.52:.8)*A.sp,last=i===3;A.track(true);A.pose(w,i?22:10);
   A.tele({shape:last?'circle':'cone',r:last?6:6.4,ang:170,T,dmg:last?15:10,follow:'boss',f:last?2.4:0,lock:.16,fire:q=>{if(last){A.burst(q.x,q.z,5);A.shake(.8);A.sfx('quake')}else{A.fx.slash(A.at(0,A.h*.42),A.b.yaw,{r:6.4,c:A.c,ang:3,w:.6,life:.3,tilt:i%2?.3:-.3,flip:!(i%2)});A.shake(.3)}}});
   yield Math.max(.05,T-.12);A.track(false);A.pose(s,40);A.sfx('bswing');A.step(3.2,.14);yield .22}A.ring({x:A.b.pos.x,z:A.b.pos.z,spd:14,dmg:8});yield .6*A.sp}
+// 炎竜: 火球 / 炎の息 / 竜牙の捕食 / 紅蓮の翼 / 炎の再生
+const maw=(A,f=3.4,h=.74)=>A.at(f,A.h*h);
+function* fireBall(A){const n=1+A.ph;A.track(true);for(let i=0;i<n;i++){A.pose('fireW',i?16:8);A.sfx('charge',{v:.4,rate:1.1+i*.15});for(let k=0;k<4;k++){A.fx.burst(4,maw(A,2.6,.86),{c:'#ffb050',v:2,up:1,g:0,life:.35});yield (i?.10:.17)*A.sp}A.pose('spit',44);A.sfx('fire');const y=A.dir();for(const o of A.ph>2?[-.24,0,.24]:[0])A.orb({a:y+o,spd:13,dmg:11,size:1.0,homing:.6});A.fx.flash(maw(A),{r:2.4,c:'#ffd080'});A.fx.burst(20,maw(A),{c:'#ff8a3a',v:7,up:1,g:0,life:.5});yield .34*A.sp}A.pose('idle',6);yield .3*A.sp}
+function* fireBreath(A,{n=5}={}){A.track(true);A.pose('fireW',8);A.sfx('charge',{v:.7,rate:.8});const t=1.05*A.sp;A.tele({shape:'cone',r:10,ang:64,T:t,dmg:9,follow:'boss',lock:.25});for(let k=0;k<6;k++){A.fx.burst(5,maw(A,2.4,.9),{c:'#ffb050',v:2.4,up:1,g:0,life:.4});yield (t-.14)/6}A.track(false);A.pose('fire',30);yield .14;A.sfx('fire',{v:1});A.shake(.3);
+  for(let i=0;i<n;i++){if(i)A.tele({shape:'cone',r:10,ang:64,T:.26,dmg:5,follow:'boss',quiet:1});for(let k=0;k<6;k++){const y=A.b.yaw+Math.sin(i*1.4+k*.23)*.42,p=maw(A,3.4,.62);for(let j=0;j<3;j++){const d=1.5+j*3+k*.4;A.fx.burst(3,A.v(p.x+sin(y)*d,Math.max(.4,p.y-d*.34),p.z+cos(y)*d),{c:['#fff0b0','#ffb040','#ff5a2a'][j],v:4,up:2,g:0,life:.4})}yield .045}}
+  A.pose('idle',6);yield .55*A.sp}
+function* fangBite(A){const n=A.ph>1?2:1;for(let i=0;i<n;i++){const t=(i?.75:1.1)*A.sp;A.track(true);A.pose('knuW',i?14:7);A.sfx('charge',{v:.5,rate:.8});A.tele({shape:'line',len:10,w:4,T:t,dmg:15,red:i===1,follow:'boss',f:0,lock:.22,fire:q=>{A.fx.flash(A.at(4.4,1.2),{r:2.6,c:'#ffd0a0'});A.fx.burst(26,A.at(4.4,1),{c:'#ff6a3a',v:8,up:2,life:.5});A.sfx('slam');A.shake(.5)}});yield t-.13;A.track(false);A.pose('knuS',42);A.step(3.4,.13);A.sfx('bswing',{rate:.8});yield .3}yield .5*A.sp;A.pose('idle',6);yield .2*A.sp}
+function* crimsonWing(A,{big=0}={}){const n=(big?3:1)+(A.ph>1?1:0);for(let i=0;i<n;i++){A.track(true);A.pose('judge',i?14:7);A.sfx('charge',{v:.6});const t=(i?.8:1.15)*A.sp;A.tele({shape:'cone',r:11,ang:130,T:t,dmg:12,follow:'boss',lock:.2,fire:()=>{for(let k=0;k<3;k++)A.fx.slash(A.at(0,1+k*.9),A.b.yaw,{r:7+k*2,c:k?'#ff9a4a':'#ffd890',ang:2.3,w:.8,life:.4,flip:k%2});A.shake(.45)}});yield t-.12;A.track(false);A.pose('cross',36);A.sfx('fire');yield .12;const y=A.b.yaw,k=5+A.ph*2;for(let j=0;j<k;j++)A.orb({a:y+(j-(k-1)/2)*.22,spd:9+(j%2)*2,dmg:7,size:.5});for(let j=0;j<8;j++){const a=y+(j-3.5)*.28;A.fx.burst(6,A.v(A.b.pos.x+sin(a)*5,.8,A.b.pos.z+cos(a)*5),{c:'#ff7a3a',v:5,up:4,g:2,life:.6})}yield .3*A.sp}A.pose('idle',6);yield .5*A.sp}
+function* rekindle(A){A.b.healN=(A.b.healN||0)+1;A.track(false);A.say('炎の再生');A.pose('roarW',7);A.sfx('charge',{v:.7,rate:.7});yield .7;A.pose('roar',18);A.sfx('roar',{v:.9});for(let i=0;i<8;i++){A.b.hp=Math.min(A.b.max*.62,A.b.hp+A.b.max*.008);A.fx.pillar(A.b.pos,{r:2.6,h:9,c:'#ff9a4a',life:.4});A.fx.burst(10,A.at(0,A.h*.4),{c:'#ffb060',v:5,up:5,g:0,life:.6});yield .16}A.pose('idle',6);yield .5}
 // ---- ボス定義 ----
 export const BOSSES=[
 {id:'golem',bk:'borg',name:'ゴーレム',title:'目ざめた岩山',line:'――岩山が、目を開ける。',fateName:'腕を駆け上がる',skin:1,set:'golem',scale:1,radius:2.0,h:4.4,speed:2.2,es:'slam',color:'#ffd9a0',el:'stone',bgm:'battle1',
  theme:{top:'#070b18',mid:'#243052',bot:'#7d90c8',fog:'#2b3654',floor:'#aab6dc',accent:'#9db8ff',sun:'#d6deff',hemi:'#a3b0dc',props:['rock','crystal','rock','broken'],mote:'#9fe08a'},
  moves:A=>[m(()=>combo(A,[['w1','s1',1.0],['w1m','s1m',.8]]),'near',2),m(()=>overKnuckle(A),'any',1.5),m(()=>slam(A,{rings:A.ph}),'near',1.5),m(()=>charge(A,{fate:1,T:1.15,w:4}),'far',1.3),m(()=>rockThrow(A),'far',1.3),m(()=>leap(A,{rings:A.ph-1,fate:1}),'any',.8),A.ph>1&&m(()=>combo(A,[['w3','s3',.95,{shape:'circle',r:4.5}],['spinW','spin',.85,{ang:360,r:5.5,red:1}]]),'near')],
  ult:A=>ult(A,'オーバーナックル',seq(overKnuckle(A,{big:1}),slam(A,{rings:3,T:1.1}),overKnuckle(A,{big:1})))},
-{id:'orc',bk:'carmina',name:'オークキング',title:'荒くれの王',line:'「グオオオオォォッ！」',fateName:'大斧の柄を駆け上がる',skin:1,set:'orc',scale:1,radius:1.7,h:4.2,speed:3.4,es:'slam',color:'#ff8a5a',el:'stone',bgm:'battle2',
+{id:'orc',bk:'carmina',name:'オークキング',title:'荒くれの王',line:'「グオオオオォォッ！」',fateName:'大斧の柄を駆け上がる',skin:1,set:'orc',scale:.86,radius:1.7,h:5.0,speed:3.4,es:'slam',color:'#ff8a5a',el:'stone',bgm:'battle2',
  theme:{top:'#070d26',mid:'#22315e',bot:'#7a6a72',fog:'#26334a',floor:'#7f9a68',accent:'#ffb04a',sun:'#ffe2b8',hemi:'#9fb0d8',props:['lantern','rock','lantern','broken'],mote:'#ffb347'},
  moves:A=>[m(()=>combo(A,[['w1','s1',.9],['w1m','s1m',.62],['w3','s3',.85,{shape:'line',len:9,w:3.4,dmg:12}]]),'near',2),m(()=>warCry(A),'near',1.3),m(()=>axeWave(A),'far',1.5),m(()=>charge(A,{n:A.ph>1?2:1,T:.95,fate:1,w:3.4}),'far',1.4),m(()=>leap(A,{rings:1,fate:1}),'any',1),A.ph>1&&m(()=>combo(A,[['spinW','spin',.8,{ang:360,r:6}],['spinW','spin',.55,{ang:360,r:6.5}],['w3','s3',.9,{shape:'circle',r:5,red:1,dmg:13}]]),'near',1.2)],
  ult:A=>ult(A,'王の怒号乱舞',seq(warCry(A),ranbu(A),axeWave(A)))},
-{id:'varg',name:'ヴァルグ',title:'氷角の狼王',line:'――雪原が、息をひそめる。',fateName:'氷角を掴んで投げる',set:'beast',scale:2.7,radius:1.5,h:2.9,speed:5,es:'ice',color:'#8fe3ff',el:'ice',bgm:'battle1',
- theme:{top:'#0c1b3d',mid:'#3f6d9a',bot:'#cfeaf6',fog:'#6f93b3',floor:'#c4d8ea',accent:'#8fe3ff',sun:'#e2f3ff',hemi:'#bcd9f5',props:['crystal','crystal','broken','rock'],mote:'#ffffff'},
- moves:A=>[m(()=>combo(A,[['w1','s1',.75],['w1m','s1m',.55]],{r:5.2}),'near',2),m(()=>charge(A,{n:1+A.ph,T:.75,fate:1}),'far',2),m(()=>leap(A,{n:A.ph,T:1,fate:1}),'any',1.3),m(()=>wave(A,{lanes:1+A.ph,n:7,gap:.1}),'far',1.2),m(()=>combo(A,[['spinW','spin',.8,{ang:360,r:5.5,red:1}]]),'near'),A.ph>1&&m(()=>rain(A,{n:8,gap:.24}),'any')],
- ult:A=>ult(A,'極夜疾走',seq(charge(A,{n:5,T:.7}),rain(A,{n:10,mode:'spiral',gap:.12}),leap(A,{r:7,rings:2,fate:1})))},
+{id:'firedragon',bk:'dragon',name:'炎竜',title:'紅蓮の翼',line:'――空気が、焼ける匂いがした。',fateName:'角を駆け上がる',skin:1,beast:1,set:'firedragon',scale:1,radius:2.3,h:4.6,speed:3.8,es:'fire',color:'#ff7a3a',el:'fire',bgm:'battle1',
+ theme:{top:'#12051a',mid:'#6b1836',bot:'#ff6a3d',fog:'#4a1630',floor:'#c49a98',accent:'#ff8a4a',sun:'#ffb58a',hemi:'#c48aa4',props:['rock','broken','rock','pillar'],mote:'#ff9a4a'},
+ moves:A=>[m(()=>combo(A,[['w1','s1',.85,{r:7}],['w1m','s1m',.6,{r:7}],A.ph>1&&['w3','s3',.9,{shape:'circle',r:6.5,dmg:13}]].filter(Boolean)),'near',2),m(()=>fireBall(A),'far',2),m(()=>fireBreath(A),'any',1.6),m(()=>fangBite(A),'any',1.6),m(()=>crimsonWing(A),'any',1.3),m(()=>combo(A,[['lowW','lowS',.85,{ang:360,r:7,red:1}]]),'near',1.2),m(()=>leap(A,{n:A.ph>1?2:1,r:6.5,rings:1,fate:1}),'any',1),A.b.hp<A.b.max*.5&&(A.b.healN||0)<2&&m(()=>rekindle(A),'any',3)],
+ ult:A=>ult(A,'紅蓮の翼',seq(crimsonWing(A,{big:1}),fireBreath(A,{n:8}),leap(A,{n:2,r:7,rings:2,fate:1})))},
 {id:'marquis',name:'ゼンマイ',title:'絡繰侯爵',line:'「十二秒だけ差し上げましょう。あなたの一生に」',fateName:'背中のゼンマイを逆に巻く',scale:1.95,radius:.85,h:3.9,speed:3.6,es:'hit',color:'#7df0d8',el:'gear',bgm:'battle2',
  theme:{top:'#191034',mid:'#5a3a6e',bot:'#d89a52',fog:'#4b355a',floor:'#d9c09a',accent:'#7df0d8',sun:'#ffdca0',hemi:'#c8b5e0',props:['gearp','pillar','gearp','lantern'],mote:'#ffd27a'},
  moves:A=>[m(()=>combo(A,[['wT','sT',.7,{shape:'line',len:9,w:1.8}],['wT','sT',.4,{shape:'line',len:9,w:1.8}],['wT','sT',1.05,{shape:'line',len:12,w:2.4,dmg:13}]],{step:4}),'any',2),m(()=>combo(A,[['w1','s1',.6],['s1','s2',.95],['w3','s3',.5,{shape:'circle',r:4.6}]]),'near',1.6),m(()=>hazards(A,{n:2+A.ph,kind:'gear',spd:7}),'far',1),m(()=>sweep(A,{n:2,spd:.9,dur:3}),'any'),m(()=>charge(A,{n:A.ph,T:.7,w:2,fate:1}),'far',1.2),A.ph>1&&m(()=>donut(A,{seq:'ioi',T:.85}),'any'),A.ph>1&&m(()=>blinks(A,{n:3}),'any')],
@@ -136,12 +145,12 @@ export const BOSSES=[
  ult:A=>ult(A,A.ph>2?'終幕・十界断糸':'糸車の檻',seq(rays(A,{n:18,gap:.09,T:.85}),cross(A,{n:8,rep:4,T:.75,twist:.2}),nova(A,{n:28,waves:4,gap:.35}),blinks(A,{n:5,T:.46,r:7}),donut(A,{seq:'oioi',T:.72}),A.ph>2?rain(A,{n:24,gap:.09,mode:'any'}):seq(),leap(A,{r:8,T:1,rings:3,fate:1})))},
 ];
 // ---- 跳ぶ技・ジャストで受ける広範囲技の割り当て ----
-const FIN={golem:'jj',orc:'gg',varg:'jjj',marquis:'jgj',rosalia:'gjg',tempesta:'jjg',ordo:'ggj',nox:'gjgg',dragon:'jjgj',morta:'gjgjjg'};
+const FIN={golem:'jj',orc:'gg',firedragon:'gjj',marquis:'jgj',rosalia:'gjg',tempesta:'jjg',ordo:'ggj',nox:'gjgg',dragon:'jjgj',morta:'gjgjjg'};
 const pick=(A,a,b,c)=>[a,b,c][A.ph-1];
 const MORE={
  golem:A=>[m(()=>beats(A,pick(A,'j','jj','jjj')),'any',1.6),m(()=>beats(A,pick(A,'g','g','gg'),{T:1.6}),'any',1.1)],
  orc:A=>[m(()=>reap(A,{n:A.ph}),'near',1.6),m(()=>beats(A,pick(A,'g','gg','ggg')),'any',1.4)],
- varg:A=>[m(()=>beats(A,pick(A,'j','jj','jjj'),{T:1.15}),'any',1.5),m(()=>beats(A,pick(A,'g','g','gj')),'any',1.1)],
+ firedragon:A=>[m(()=>beats(A,pick(A,'j','jj','jjj'),{T:1.15}),'any',1.5),m(()=>beats(A,pick(A,'g','g','gj')),'any',1.1)],
  marquis:A=>[m(()=>scythe(A,{n:A.ph>1?2:1}),'any',1.5),m(()=>beats(A,pick(A,'g','gg','gjg'),{T:1.2}),'any',1.4)],
  rosalia:A=>[m(()=>reap(A,{r:12,n:A.ph}),'any',1.4),m(()=>beats(A,pick(A,'g','gj','gjg')),'any',1.4)],
  tempesta:A=>[m(()=>beats(A,pick(A,'jj','jjj','jjjj'),{T:1.1}),'any',1.5),m(()=>beats(A,pick(A,'g','gg','jgg')),'any',1.3)],
