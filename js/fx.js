@@ -65,14 +65,14 @@ export class FX{
     this.add(G,life,(k,dt)=>{const[A,B]=at(),L=A.distanceTo(B),T=k*life,on=Math.min(1,T/.16),off=Math.min(1,(1-k)*life/.3);G.position.copy(A);G.lookAt(B);G.scale.set(r,r,L);for(const m of G.children){const u=m.material.uniforms;u.t.value=T;u.a.value=off;u.l.value=on}
       if(dt){const d=B.clone().sub(A).normalize();for(let i=0;i<2;i++){const q=rnd(.15,.95),p=A.clone().lerp(B,q);this.burst(1,p,{c:q<.5?'#ffd070':'#ff7a30',v:1.5+q*3,up:1.5,g:1.5,life:.55,size:.5,spread:.2+q*r*.5,dir:d.clone().multiplyScalar(6)})}}})}
   // 地面の予兆
-  tele(){const m=new THREE.Mesh(this.gR,this.mat(`uniform float S,k,r0,A,L,W,H;
+  tele(){const m=new THREE.Mesh(this.gR,this.mat(`uniform float S,k,r0,A,L,W,H,r1;
     void main(){vec2 p=P.xz;float a=0.,e=0.,f=0.;float d=length(p);
      if(S<.5){a=step(d,1.);e=smoothstep(.93,.985,d)*a;f=step(d,k)*a;}
-     else if(S<1.5){float g=abs(atan(p.x,p.y));a=step(d,1.)*step(g,A);e=a*max(smoothstep(.95,.985,d),smoothstep(A-.045/max(d,.1),A,g));f=a*step(d,k);}
+     else if(S<1.5){float g=abs(atan(p.x,p.y));float A1=max(A,1.55),c0=step(d,1.)*step(g,A),c1=step(d,r1)*step(g,A1);a=max(c0,c1);float e0=max(smoothstep(.95,.985,d),smoothstep(A-.045/max(d,.1),A,g)*step(r1,d)),e1=max(smoothstep(r1-.05,r1-.015,d)*step(A,g),smoothstep(A1-.045/max(d,.05),A1,g));e=max(c0*e0,c1*e1);f=a*step(d,max(k,r1*min(1.,k*1.6)));}
      else if(S<2.5){float z=p.y*.5+.5;float x=abs(p.x);a=1.;e=max(smoothstep(1.-.12/W,1.,x),max(smoothstep(1.-.12/L,1.,z),1.-smoothstep(0.,.12/L,z)));f=step(z,k);float ch=fract(z*L*.5-k*3.);f+=step(ch,.25)*.35;}
      else{a=step(d,1.)*step(r0,d);e=a*max(smoothstep(.95,.985,d),1.-smoothstep(r0,r0+.03,d));f=a*step(d,r0+(1.-r0)*k);}
      float o=a*(.13+f*.26)+e*.9;o*=.75+.25*H;vec3 q=mix(c,vec3(1.),H*.75);gl_FragColor=vec4(q*(1.+H),o);}`,
-     {S:{value:0},k:{value:0},r0:{value:0},A:{value:1},L:{value:1},W:{value:1},H:{value:0}},{blend:THREE.NormalBlending}));m.renderOrder=2;m.position.y=.05;return m}
+     {S:{value:0},k:{value:0},r0:{value:0},A:{value:1},L:{value:1},W:{value:1},H:{value:0},r1:{value:0}},{blend:THREE.NormalBlending}));m.renderOrder=2;m.position.y=.05;return m}
   update(dt){
     for(let i=0;i<this.N;i++){const L=this.pl[i*4];if(L<=0){this.pz[i*2]=0;continue}
       const n=L-dt;this.pl[i*4]=n;const d=1-1.6*dt;this.pv[i*3]*=d;this.pv[i*3+2]*=d;this.pv[i*3+1]=this.pv[i*3+1]*d+this.pl[i*4+3]*dt;
