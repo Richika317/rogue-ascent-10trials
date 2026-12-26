@@ -1,7 +1,7 @@
 # アストラルの剣の振り(/tmp/ast.json) を ボスの骨に写す → game/js/bsword.js
 import json,struct,numpy as np
 from scipy.spatial.transform import Rotation as R
-A=json.load(open('/tmp/ast.json')); LA=.665; n=lambda v:np.asarray(v)/np.linalg.norm(v); eu=lambda e:R.from_euler('XYZ',e,degrees=True)
+A=json.load(open('/tmp/ast.json')); A.update({k:v for k,v in json.load(open('/tmp/elf.json')).items() if k!='rest'}); REST=json.load(open('/tmp/elf.json'))['rest']; LA=.665; n=lambda v:np.asarray(v)/np.linalg.norm(v); eu=lambda e:R.from_euler('XYZ',e,degrees=True)
 def rest(m):
     b=open(f'game/out/{m}.glb','rb').read(); L=struct.unpack('<I',b[12:16])[0]; N=json.loads(b[20:20+L])['nodes']; par={c:i for i,x in enumerate(N) for c in x.get('children',[])}
     def w(i): return np.array(N[i].get('translation',[0,0,0]))+(w(par[i]) if i in par else 0)
@@ -41,7 +41,7 @@ def conv(s,B,o):
                     if best is None or u<best[0]: best=(u,qh,w,fl)
             r['handR']=best[1].as_euler('XYZ',degrees=True); r['weapon']=best[2].as_euler('XYZ',degrees=True); r['_']=best[0]
         else: r['handL']=[x*.6 for x in E['handL']]
-    H=(P['hips']-[0,.846,0])/LA; r['H']=[H[0]*.8,max(-.34,H[1]*.8),H[2]*o['z']]
+    H=(P['hips']-[0,o.get('hy',.846),0])/LA; r['H']=[H[0]*.8,max(-.34,H[1]*.8),H[2]*o['z']]
     for S,sx in (('R',-.125),('L',.125)):
         f=(P['foot'+S]-[sx,.115,0])/LA; q=eu(E['hips'])*eu(E['leg'+S])*eu(E['shin'+S])*eu(E['foot'+S]); d=q.apply([0,0,1]); yw=np.degrees(np.arctan2(d[0],d[2])); pt=np.degrees(np.arcsin(np.clip(-d[1],-1,1)))
         r['F'+S]=[f[0]*.8+(-.05 if S=='R' else .05),max(0,f[1])*o['lift'],f[2]*o['z'],np.clip(pt,0,32) if f[1]>.03 else 0,np.clip(yw*.6,-34,34)]
@@ -59,10 +59,10 @@ SW={ # 構え[(時刻,元の時刻)], 振り 元の始まり, 当たり, 伸ば�
  'w1m s1m':('k2',[(.26,.036),(.55,.055),(1.3,.075)],.078,.130,.31),
  'spinW spin':('k3',[(.30,.036),(.60,.055),(1.4,.08)],.088,.158,.38),
  'w3 s3':('k4',[(.34,.05),(.72,.11),(1.6,.19)],.21,.302,.47)}
-def make(m,o):
+def make(m,o,SW=SW):
     B=rest(m); out={}; wr=0
     for nm,(k,W,t0,tc,t1) in SW.items():
-        w,s=nm.split(); two=k=='k4'; L=[]
+        w,s=nm.split(); two=k in('k4','e4'); L=[]
         for t,q in W:
             r=conv(at(k,q),B,{**o,'lift':.35}); r['fistL']=.5
             if two: r['two']=1
@@ -76,5 +76,19 @@ def make(m,o):
         e=dict(L[-1][1]); L.append((L[-1][0]+.28,{**e})); out[s]=L
     print(m,'手首のむり',round(wr),{k:(len(v),v[-1][0]) for k,v in out.items()}); return '{'+',\n '.join(f'{k}:['+','.join(f'[{t},{fmt(r)}]' for t,r in v)+']' for k,v in out.items())+'}'
 O=dict(pit=.68,yaw=.86,fol=.6,z=.62)
-js='// 自動で作ったファイル: アストラルの剣の振り(k1〜k4) を ボスの骨に写したもの (hakaru.py → utsusu.py)\n'+'\n'.join(f'export const {v}={make(m,{**O,**x})};' for v,m,x in (('SW_SKEL','b_skel2',{}),('SW_DK1','b_dknight',{}),('SW_DK2','b_dknight2',{'yaw':.82})))
+# 杖の女王: エルフィンの杖の振り(e1〜e4) + 横なぎはアストラルの k3
+SWQ={'w1 s1':('e1',[(.32,.05),(.66,.075),(1.5,.10)],.112,.176,.40),'w1m s1m':('e2',[(.28,.05),(.58,.08),(1.4,.12)],.13,.236,.42),
+ 'wT sT':('e3',[(.32,.05),(.66,.075),(1.5,.105)],.112,.168,.38),'spinW spin':('k3',[(.30,.036),(.60,.055),(1.4,.08)],.088,.158,.38),'w3 s3':('e4',[(.34,.10),(.72,.20),(1.6,.245)],.25,.345,.60)}
+def aim(rd,rn,d,nn):
+    f=lambda a,b:np.stack([n(a),n(np.array(b)-n(a)*(np.array(b)@n(a))),np.cross(n(a),n(np.array(b)-n(a)*(np.array(b)@n(a))))],1); return R.from_matrix(f(d,nn)@f(rd,rn).T)
+def arms(m,up,fo,hd,pn,cl=0):
+    """腕の向き(右)を決めて, 左右対称の姿勢にする。up 上腕, fo 前腕, hd 指の向き, pn 手のひらの向き(y が上)"""
+    B=rest(m); q1=swing(B['foreR']-B['armR'],up); q2=swing(q1.apply(B['handR']-B['foreR']),fo)*q1; rf=n(B['f2bR']-B['handR']); q3=aim(rf,np.cross(rf,[0,0,1]) if np.cross(rf,[0,0,1])[0]>0 else -np.cross(rf,[0,0,1]),hd,pn); e=lambda q:[round(float(x),1) for x in q.as_euler('XYZ',degrees=True)]; o={}
+    for k,q in (('arm',q1),('fore',q1.inv()*q2),('hand',lim(q2.inv()*q3,95))): a=e(q); o[k+'R']=a; o[k+'L']=[a[0],-a[1],-a[2]]
+    return '{'+','.join(f'{k}:{v}' for k,v in o.items())+'}'
+Q1='b_icequeen1'; Q2='b_icequeen2'
+idle2=conv(REST,rest(Q2),{**O,'lift':1,'hy':.825,'yaw':.6}); idle2={k:v for k,v in idle2.items() if k[:3] in('arm','for','han','wea')}
+js='// 自動で作ったファイル: アストラルの剣の振り(k1〜k4) と エルフィンの杖の振り(e1〜e4) を ボスの骨に写したもの (hakaru.py, hakaru_elf.py → utsusu.py)\n'+'\n'.join(f'export const {v}={make(m,{**O,**x},w)};' for v,m,x,w in (('SW_SKEL','b_skel2',{},SW),('SW_DK1','b_dknight',{},SW),('SW_DK2','b_dknight2',{'yaw':.82},SW),('SW_IQ2',Q2,{'pit':.55,'yaw':.7,'z':.5,'hy':.825},SWQ)))
+js+='\nexport const IQI2='+fmt(idle2)+';'
+js+='\nexport const IQA={open:'+arms(Q1,(-.66,-.74,.10),(-.86,-.18,.46),(-.80,.02,.60),(.1,1,.1))+',rest:'+arms(Q1,(-.40,-.90,.04),(-.30,-.90,.32),(-.12,-.94,.30),(.9,-.2,.1))+',up:'+arms(Q1,(-.62,.66,.30),(-.30,.90,.32),(-.2,.95,.2),(.3,.2,.9))+',fwd:'+arms(Q1,(-.34,-.40,.84),(-.10,.14,.98),(0,.35,.94),(.0,-.94,.35))+',wide:'+arms(Q1,(-.94,-.18,.24),(-.90,.22,.36),(-.86,.34,.36),(.2,.5,.8))+',low:'+arms(Q1,(-.52,-.82,.24),(-.42,-.70,.58),(-.36,-.62,.70),(.2,-.7,-.6))+',back:'+arms(Q1,(-.60,-.62,-.50),(-.76,-.40,-.50),(-.80,-.30,-.52),(.2,-.3,.9))+'};'
 open('game/js/bsword.js','w').write(js); print(len(js)//1024,'KB')

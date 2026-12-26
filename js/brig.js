@@ -4,7 +4,7 @@ const D=Math.PI/180,{sin,cos,min,max,PI,abs}=Math,cl=(v,a,b)=>min(b,max(a,v)),ss
 const Q=()=>new THREE.Quaternion(),V=(x=0,y=0,z=0)=>new THREE.Vector3(x,y,z),E=new THREE.Euler();
 const qe=v=>Q().setFromEuler(E.set((v[0]||0)*D,(v[1]||0)*D,(v[2]||0)*D,'XYZ'));
 // 体の芯から先へ行くほど遅れて動く(秒)
-import {SW_SKEL,SW_DK1,SW_DK2} from './bsword.js';
+import {SW_SKEL,SW_DK1,SW_DK2,SW_IQ2,IQI2,IQA} from './bsword.js';
 const LAG=n=>/^hips/.test(n)?0:/^belly/.test(n)?.012:/^chest/.test(n)?.026:/^neck1/.test(n)?.03:/^neck2/.test(n)?.045:/^neck3/.test(n)?.06:/^neck/.test(n)?.03:/^(head|jaw)/.test(n)?(n==='jaw'?.03:.06):/^clav/.test(n)?.034:/^arm/.test(n)?.044:/^fore/.test(n)?.062:/^hand/.test(n)?.082:/^f\d/.test(n)?.10:/^weapon/.test(n)?.09:/^neck/.test(n)?.03:/^wA/.test(n)?.02:/^wB/.test(n)?.05:/^w\da/.test(n)?.08:/^w\db/.test(n)?.115:/^w\dc/.test(n)?.15:/^tail/.test(n)?.02+.028*+n[4]:.05;
 const flipN=n=>n==='FR'?'FL':n==='FL'?'FR':n.endsWith('R')?n.slice(0,-1)+'L':n.endsWith('L')?n.slice(0,-1)+'R':n;
 export const mirK=K=>K.map(([t,o])=>{const r={};for(const n in o){const v=o[n],m=flipN(n);r[m]=/^(H|FR|FL|BR|BL)$/.test(n)?[-(v[0]||0),v[1]||0,v[2]||0,v[3]||0,-(v[4]||0)]:Array.isArray(v)?[v[0],-(v[1]||0),-(v[2]||0)]:v}return[t,r]});
@@ -163,6 +163,44 @@ export const DK1={...SKEL2,...SW_DK1,wtip:[[0,-.72,.63],[0,.72,.63],[0,-.26,2.6]
 const DK2S=[.45,{H:[0,-.07,0],hips:[4,-12,0],belly:[2,-4,0],chest:[2,-7,0],head:[-5,22,0],...DKI,armR:[-4,0,-18],foreR:[-32,0,0],weapon:[66,0,0],armL:[8,0,18],foreL:[-34,0,0],fistL:.7,FR:[-.04,0,-.10,0,-14],FL:[.05,0,.12,0,10]}];
 export const DK2={...SKEL2,...SW_DK2,wtip:[[0,-1.07,.69],[0,1.07,.69],[0,-.55,2.7],[0,0,4.15],[0,.55,2.7],[0,0,-.86]],br:1.35,step:.60,dsp:10,walk:{arm:14,lean:6,yaw:.65,k:.9},idle:[DK2S,[.9,DK2S[1]]],
  chains:[...CLK,CH4(['lcF',''],{k:50,g:5,d:5,w:.5,max:50,leg:1,end:[0,-.6,0]}),CH4(['lcB',''],{k:34,g:3.4,d:4.6,w:.8,max:42,leg:-1,ph:2,end:[0,-.9,-.1]}),...['R','L'].map((s,i)=>({b:['chA'+s,'chB'+s],k:60,g:5,d:4,ph:i,max:40,end:[0,-.3,0]}))]};
+
+// ---- 氷の女王: 第1形態は素手の氷の魔法, 第2形態は氷のつばさと杖(振りはエルフィンから) ----
+const mulZ=(v,d)=>{const e=new THREE.Euler().setFromQuaternion(qe(v).multiply(qe([0,0,d])),'XYZ');return[e.x/D,e.y/D,e.z/D]},SPL=19;   // 休みの腕が 19度 開いている分をもどす
+const grace=S=>{const R={};for(const n in S){const K=S[n];if(!Array.isArray(K)||typeof K[0]?.[0]!=='number'){R[n]=K;continue}R[n]=K.map(([t,o])=>{const q={...o};if(o.H)q.H=[o.H[0]*.7,o.H[1]*(n==='broken'?.62:.42),o.H[2]*.7];if(o.armR)q.armR=mulZ(o.armR,SPL);if(o.armL)q.armL=mulZ(o.armL,-SPL);for(const f of ['FR','FL'])if(o[f])q[f]=o[f].map((v,i)=>i<3?v*.62:v*.6);return[t,q]})}return R};
+const IQB=grace(tune(HUM,{hips:[.8,.75,1],belly:[.8,.75,1],chest:[.8,.75,1],head:[.7,.8,1],up:-150})),IA=IQA;
+const iqP=(H,b,a,x={})=>({H:[0,H,0],hips:[b*.3,0,0],belly:[b*.5,0,0],chest:[b,0,0],head:[-b*1.1,0,0],...a,...x});
+const mixA=(a,b,s)=>{const r={};for(const n in a)r[n]=n.endsWith(s)?a[n]:b[n];return r};
+const LGQ=(m)=>[...['R','L'].flatMap((s,i)=>[CH4(['dF',s],{k:46,g:5,d:5,w:.6,ph:i*2,max:46,leg:.75,end:[0,-.7,.05]}),CH4(['dS',s],{k:42,g:5,d:5,w:.7,ph:1+i*2,max:40,leg:.3,end:[0,-.7,-.1]}),CH4(['skC',s],{k:34,g:4,d:4.6,w:.9,ph:i*2,max:36,end:[0,-.8,.04]}),CH4(['skB',s],{k:28,g:4,d:4.2,w:1,ph:1+i*2,max:38,end:[0,-.75,-.3]}),
+ {b:['hs1'+s,'hs2'+s,'hs3'+s,'hs4'+s],k:52,g:5,d:5,w:.7,ph:i,max:40,end:[0,-.4,0]},{b:['hr1'+s,'hr2'+s,'hr3'+s,'hr4'+s,'hr5'+s],k:36,g:3.4,d:4.4,w:1.1,ph:i*1.7,max:44,end:[0,-.5,-.1]},{b:['cu1'+s,'cu2'+s,'cu3'+s,'cu4'+s],k:26,g:.6,d:3.6,w:2.2,ph:i*2.3,max:34,end:[.3,-.3,0]},{b:['sl1'+s,'sl2'+s,'sl3'+s,'sl4'+s],k:9,g:30,d:4.2,w:.6,ph:i,max:125,end:[0,-.5,0]}]),
+ CH4(['lcF',''],{k:50,g:5,d:5,w:.5,max:55,leg:.9,end:[0,-.6,0]}),{b:['hb1','hb2','hb3','hb4','hb5'],k:34,g:3.2,d:4.4,w:1,max:44,end:[0,-.5,-.15]}];
+const IQC={hug:1,curlZ:1,curl:[30,52],hr:.32,hf:.03,deep:.22,step:.40,lift:.08,duty:.66,br:1.15,bs:.8,dsp:9,walk:{arm:6,lean:2,yaw:.5,k:.7,sway:.6},chains:LGQ()};
+const Qi=[.6,{H:[0,-.01,0],hips:[0,-2,0],belly:[-1,0,0],chest:[-3,-1,0],head:[2,3,0],...IA.open,fist:.14,FR:[-.02,0,.05,0,-4],FL:[.02,0,-.05,0,6]}];
+export const IQ1={...IQB,...IQC,runs:['dash'],
+ extra(rg,ad,{T,ca}){ad('halo',sin(T*.9)*2,0,sin(T*.6)*2.5);ad('chest',0,sin(T*.45)*2*ca,0)},
+ idle:[Qi,[1.2,Qi[1]]],
+ cast:[[.4,iqP(-.03,-4,mixA(IA.fwd,IA.open,'R'),{hips:[0,-10,0],chest:[-4,-12,0],head:[3,20,0],fist:.05,FR:[0,0,-.1],FL:[0,0,.1]})],[1.6,iqP(-.04,-6,mixA(IA.fwd,IA.open,'R'),{hips:[0,-13,0],chest:[-6,-15,0],head:[4,26,0],fist:.02,FR:[0,0,-.1],FL:[0,0,.1]})]],
+ both:[[.38,iqP(-.02,-8,IA.open,{fist:.1})],[.9,iqP(0,-12,IA.wide,{fist:.03})],[1.8,iqP(0,-14,IA.wide,{fist:.0})]],
+ cross:[[.14,iqP(-.05,9,IA.fwd,{H:[0,-.05,.08],fist:.02,FR:[0,0,.18],FL:[0,0,-.1,10]})],[.5,iqP(-.05,8,IA.fwd,{H:[0,-.05,.08],fist:.04,FR:[0,0,.18],FL:[0,0,-.1,10]})],[1.2,Qi[1]]],
+ raiseW:[[.4,iqP(-.09,10,IA.low,{fist:.3})],[1.4,iqP(-.11,12,IA.low,{fist:.45})]],
+ raise:[[.18,iqP(.02,-12,IA.up,{fist:.04})],[.8,iqP(.02,-14,IA.up,{fist:.02})],[1.5,Qi[1]]],
+ w1:[[.34,{H:[0,-.05,-.08],hips:[2,-24,0],belly:[0,-12,0],chest:[-4,-18,0],head:[4,44,0],...IA.fwd,armR:IA.wide.armR,foreR:IA.wide.foreR,handR:IA.wide.handR,fist:.1,FR:[0,0,-.14],FL:[0,0,.12]}],[1.5,{H:[0,-.07,-.10],hips:[2,-28,0],belly:[0,-14,0],chest:[-5,-22,0],head:[4,52,0],...IA.fwd,armR:IA.back.armR,foreR:IA.wide.foreR,handR:IA.wide.handR,fist:.15,FR:[0,0,-.14],FL:[0,0,.12]}]],
+ s1:[[.12,{H:[0,-.08,.12],hips:[5,16,0],belly:[4,10,0],chest:[7,16,0],head:[-8,-34,0],...IA.fwd,armL:IA.back.armL,foreL:IA.wide.foreL,handL:IA.wide.handL,fist:.05,FR:[0,0,.22],FL:[0,0,-.1,10]}],[.26,{H:[0,-.08,.13],hips:[5,30,0],belly:[4,16,0],chest:[7,26,0],head:[-8,-62,0],...IA.fwd,armR:[-52,58,14],armL:IA.back.armL,foreL:IA.wide.foreL,handL:IA.wide.handL,fist:.05,FR:[0,0,.22],FL:[0,0,-.1,10]}],[.55,{H:[0,-.06,.10],hips:[4,24,0],belly:[3,12,0],chest:[5,20,0],head:[-6,-48,0],...IA.fwd,armR:[-44,50,10],armL:IA.wide.armL,foreL:IA.wide.foreL,handL:IA.wide.handL,fist:.08,FR:[0,0,.18],FL:[0,0,-.08,6]}],[1.1,Qi[1]]]};
+// つばさ: 息に合わせてゆれ, 技の時は大きく広がる
+const WX=(rg,ad,{T})=>{const n=rg.name,o=/raise$|both|cross|roar|jump|s3|judge/.test(n)?1:/raiseW|w3|dash|broken|hurt/.test(n)?-1:0,sp=rg.wsp=(rg.wsp||0)+(o-(rg.wsp||0))*.09,f=/jump/.test(n)?7:1.5;rg.wfp=(rg.wfp||0)+f/60;for(const[s,g]of[['R',-1],['L',1]])for(const[b,k,q]of[['wA',1,0],['wB',.8,.5],['wC',.7,1]]){const w=sin(rg.wfp-q)*(f>3?14:2.6);ad(b+s,-sp*3*k,g*sp*-8*k,g*(-sp*13-w)*k)}};
+const Q2A={...IQI2,fistL:.15},Q2i=[.6,{H:[0,-.01,0],hips:[0,-6,0],belly:[-1,-1,0],chest:[-3,-2,0],head:[2,9,0],...Q2A,FR:[-.02,0,-.05,0,-6],FL:[.02,0,.07,0,6]}];
+const hold=(K,w)=>K.map(([t,o],i)=>[t,{...o,...Q2A,...(w&&w[i])}]),stf=(a,i)=>({...a,armR:IQI2.armR,foreR:IQI2.foreR,handR:IQI2.handR,weapon:IQI2.weapon});
+const Lof=a=>({armL:a.armL,foreL:a.foreL,handL:a.handL});
+export const IQ2={...IQB,...IQC,hold:'R',exact:{...EXA,wT:1,sT:1},spinV:820,grip2:[-.01,-.10,.02,-.75],wtip:[[0,0,2.5],[0,.75,1.8],[0,-.75,1.8],[0,0,-1.62]],dig:.10,
+ ...['hurt','roarW','roar','jump','crouch','dash','judge','judgeS','lowW','lowS'].reduce((r,n)=>(IQB[n]&&(r[n]=IQB[n].map(([t,o])=>[t,{...o,weapon:/dash|low/.test(n)?[62,0,0]:[30,0,0],fistL:.2}])),r),{}),
+ ...SW_IQ2,extra(rg,ad,q){const{T}=q;ad('halo',sin(T*.9)*2,0,sin(T*.6)*2.5);WX(rg,ad,q)},
+ idle:[Q2i,[1.2,Q2i[1]]],
+ cast:[[.4,iqP(-.03,-4,{...Q2A,...Lof(IA.fwd)},{hips:[0,8,0],chest:[-4,10,0],head:[3,-16,0],fistL:.03})],[1.6,iqP(-.04,-6,{...Q2A,...Lof(IA.fwd)},{hips:[0,10,0],chest:[-6,13,0],head:[4,-20,0],fistL:.0})]],
+ both:[[.38,iqP(-.02,-8,{...Q2A,...Lof(IA.open)},{fistL:.1})],[1.0,iqP(0,-13,{...Q2A,...Lof(IA.wide)},{fistL:.02})],[1.8,iqP(0,-15,{...Q2A,...Lof(IA.wide)},{fistL:.0})]],
+ cross:[[.14,iqP(-.05,9,{...Q2A,...Lof(IA.fwd)},{H:[0,-.05,.08],fistL:.02,FR:[0,0,.18],FL:[0,0,-.1,10]})],[.5,iqP(-.05,8,{...Q2A,...Lof(IA.fwd)},{H:[0,-.05,.08],fistL:.04,FR:[0,0,.18],FL:[0,0,-.1,10]})],[1.2,Q2i[1]]],
+ raiseW:[[.4,iqP(-.09,10,{...Q2A,...Lof(IA.low)},{fistL:.3})],[1.4,iqP(-.11,12,{...Q2A,...Lof(IA.low)},{fistL:.45})]],
+ raise:[[.18,iqP(.02,-12,{...Q2A,...Lof(IA.up)},{armR:IA.up.armR,foreR:IA.up.foreR,handR:[0,0,0],weapon:[-88,0,0],fistL:.04})],[.8,iqP(.02,-14,{...Q2A,...Lof(IA.up)},{armR:IA.up.armR,foreR:IA.up.foreR,handR:[0,0,0],weapon:[-88,0,0],fistL:.02})],[1.5,Q2i[1]]],
+ broken:IQB.broken.map(([t,o])=>[t,{...o,armR:IQI2.armR,foreR:[-60,0,0],handR:IQI2.handR,weapon:[46,0,0],fistL:.2}]),
+ alias:{...HUM.alias,s2:'s1m',sT:'sT',knuW:'wT',knuS:'sT',wTm:'wT',sTm:'sT'}};
 
 // ---- 炎竜: 4本足・3つの首の骨・7つのしっぽの骨・翼は指ごとに3つずつ ----
 const NK=(a,b,c,h=0,y=0)=>({neck1:[a,y*.3,0],neck2:[b,y*.35,0],neck3:[c,y*.35,0],head:[h,y*.3,0]});

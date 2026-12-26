@@ -7,7 +7,7 @@ import {OutputPass} from '../lib/pp/OutputPass.js';
 import {loadGLB,dropGLB,dress} from './look.js';
 import {free} from './karui.js';
 import {Rig,BIPED,BEAST,BIRD,GOLEM,ORC} from './rig.js';
-import {dressB} from './cel.js';import {BossRig,GOLEM2,ORC2,DRAGON2,SKEL1,SKEL2,DK1,DK2} from './brig.js';const BRIG={golem:GOLEM2,orc:ORC2,firedragon:DRAGON2,skelking:SKEL1,skelking2:SKEL2,dknight:DK1,dknight2:DK2};
+import {dressB} from './cel.js';import {BossRig,GOLEM2,ORC2,DRAGON2,SKEL1,SKEL2,DK1,DK2,IQ1,IQ2} from './brig.js';const BRIG={golem:GOLEM2,orc:ORC2,firedragon:DRAGON2,skelking:SKEL1,skelking2:SKEL2,dknight:DK1,dknight2:DK2,icequeen1:IQ1,icequeen2:IQ2};
 import {FX,Trail,rnd} from './fx.js';
 import {Net,connect,lobby,code,find,MAX} from './net.js';
 import {makeGirl,GIRLS,loadGirl} from './girl.js';
@@ -376,7 +376,7 @@ for(const e of document.querySelectorAll('.v_q')){e.value=save.q||0;e.onchange=(
 for(const [c,k] of [['v_s','sfx'],['v_b','bgm']]){const L=[...document.querySelectorAll('.'+c)];for(const e of L){e.value=au.vol[k]*100;e.oninput=()=>{au.vol[k]=e.value/100;for(const o of L)if(o!==e)o.value=e.value;save.vs=au.vol.sfx;save.vb=au.vol.bgm;au.setVol();store()}}}
 $('tipx').onclick=()=>$('tips').hidden=true;$('pb').onclick=()=>pause();
 // ---- マルチ: 部屋主がボスを動かし、当たり判定は各自の画面で行う ----
-const FXN={fallsword:1,crescent:1,spell:1,mcircle:1,flame:1,slash:1,ring:1,pillar:1,spikes:1,bolt:1,flash:1,line:1,burst:1},vec=v=>v&&typeof v==='object'&&typeof v.x==='number'&&Object.keys(v).length<4?V(v.x,v.y||0,v.z||0):v,fin=(v,a,c,d=0)=>typeof v==='number'&&isFinite(v)?clamp(v,a,c):d;
+const FXN={icicle:1,snow:1,fallsword:1,crescent:1,spell:1,mcircle:1,flame:1,slash:1,ring:1,pillar:1,spikes:1,bolt:1,flash:1,line:1,burst:1},vec=v=>v&&typeof v==='object'&&typeof v.x==='number'&&Object.keys(v).length<4?V(v.x,v.y||0,v.z||0):v,fin=(v,a,c,d=0)=>typeof v==='number'&&isFinite(v)?clamp(v,a,c):d;
 SETS.astral.tend={hips:[20,0,0],chest:[24,0,0],head:[14,0,0],legR:[-84,0,-4],shinR:[92,0,0],legL:[4,0,5],shinL:[88,0,0],armR:[-22,0,-14],foreR:[-34,0,0],handR:[30,0,0],armL:[-52,0,-6],foreL:[-34,0,0]};
 SETS.elfin.tend={...SETS.elfin.idle,hips:[18,0,0],chest:[20,0,0],head:[14,0,0],legR:[-84,0,-4],shinR:[92,0,0],legL:[4,0,5],shinL:[88,0,0],armL:[-52,0,-6],foreL:[-34,0,0]};
 // 仲間の必殺技を、こちらの画面でも同じ手順で見せる(ダメージや効き目は出さない)

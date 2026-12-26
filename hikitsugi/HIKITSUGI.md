@@ -129,3 +129,11 @@
 ## 12/26 19:50 — 闇の騎士・アストラルの剣の振り・必殺カメラを main に公開した (ユーザー「はい」)
 - 全ボスの技と画面25項目を 8130 で確認ずみ。上の「OK 待ち」は 2つとも済み
 - 次: 氷の女王 (icequeen1/2, iq2wing, iq2staff) → 雷獣 → 堕天使長 → 魔王の影 → 迷宮の主
+
+## 氷の女王 (12/26) — 60層, テンペスタと入れかえ。見せて OK 待ち, main には未公開
+- モデル: `boss/iqc.py`(道具) + `boss/iq1.py`(両方, `IQ=2` で第2形態) + `boss/iq2/*.py`(第2形態の冠・光輪・そで・足・つばさ・杖)。`bash iqbuild.sh` で両方作って軽くする。`IQ=2 NOSW=1` はつばさと杖なし(くらべる用 b_iqns)
+- くらべ: `iqcheck.py`(白い服用の重なりと色)。拡大: `ookiku.py`。姿勢: `shisei.py`。動画: `iq_film.sh`
+- 動き: 第1 IQ1(魔法), 第2 IQ2(杖の振りは**エルフィン** e1〜e4 を `hakaru_elf.py`→`utsusu.py` で写した。横なぎは k3)
+- 技: icicles / iceRoad / blizzard / snowOrbs / icePrison / wingStorm (bosses.js), fx: icicle, snow
+- OK 後: kokai.sh に `icequeen1.glb icequeen2.glb` を足す
+- 次: 雷獣 (raiju1/2) → 堕天使長 → 魔王の影 → 迷宮の主
