@@ -12,6 +12,7 @@ with P() as p:
         while i<len(ev) and ev[i][0]<=f/30+1e-6:
             e=ev[i]; i+=1
             if isinstance(e[1],(int,float)): g.evaluate('v=>{window.SP=v}',e[1])
+            elif e[1][0]=='@': g.evaluate('()=>{const b=__t.b,A=b.A;'+e[1][1:]+'}')   # 光や玉を出す命令
             else: g.evaluate("n=>{n==='spin'?(__t.b.rig.spin=-820,__t.b.rig.pose('spin',30)):(__t.b.rig.spin=0,__t.b.rig.pose(n,20))}",e[1])
             if len(e)>2: g.evaluate("t=>{document.getElementById('cap').textContent=t}",e[2])
         g.evaluate('''()=>{const t=__t;for(let k=0;k<2;k++){F0();t.b.pos.z=-3;t.step(1/60,0);F0();t.b.pos.z=-3;t.b.g.position.copy(t.b.pos);}t.cam(1);FT+=1/30;t.draw()}'''); g.screenshot(path=f'{out}/{f:04d}.jpg',type='jpeg',quality=90)

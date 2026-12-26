@@ -1,0 +1,4 @@
+# 作業中の物を hikitsugi の枝へ保存する(main には入れない): bash hozon.sh "説明"
+set -e; R=/home/claude/rogue-ascent-10trials; cd /home/claude
+cp game/js/*.js $R/js/; cp game/models/*.glb $R/models/; cp game/view*.html $R/hikitsugi/view/; cp boss/*.py $R/hikitsugi/boss/; cp *.py *.sh *.json $R/hikitsugi/tools/
+cd $R; [ "$(git branch --show-current)" = hikitsugi ]; git add -A; git commit -qm "$1"; git push -q origin hikitsugi; git log --oneline -1
