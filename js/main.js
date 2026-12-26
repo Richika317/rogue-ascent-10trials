@@ -6,7 +6,7 @@ import {UnrealBloomPass} from '../lib/pp/UnrealBloomPass.js';
 import {OutputPass} from '../lib/pp/OutputPass.js';
 import {loadGLB,dress} from './look.js';
 import {Rig,BIPED,BEAST,BIRD,GOLEM,ORC} from './rig.js';
-import {dressB} from './cel.js';
+import {dressB} from './cel.js';import {BossRig,GOLEM2,ORC2,DRAGON2} from './brig.js';const BRIG={golem:GOLEM2,orc:ORC2,firedragon:DRAGON2};
 import {FX,Trail,rnd} from './fx.js';
 import {Net,connect,lobby,code,find,MAX} from './net.js';
 import {makeGirl,GIRLS} from './girl.js';
@@ -92,7 +92,7 @@ const tg=()=>net?net.G.target():p;   // ボスがねらっている相手
 const setSt=(s,pose,k=14)=>{p.st=s;p.t=0;p.rig.spin=0;if(pose)p.rig.pose(pose,k)};
 // ---- ボス ----
 async function mkBoss(i){const d=BOSSES[i];if(b)S.remove(b.g);const src=await loadGLB(d.id),k=d.skin?dressB(src,{line:.013}):dress(src,{outline:.014,rim:d.color});const set=d.set==='golem'?GOLEM:d.set==='orc'?ORC:d.set==='beast'?BEAST:d.set==='bird'?BIRD:BIPED;
-  const g=new THREE.Group();g.add(k.root);k.root.scale.setScalar(d.scale);S.add(g);const rig=new Rig(k,set);rig.float=!!d.float;
+  const g=new THREE.Group();g.add(k.root);k.root.scale.setScalar(d.scale);S.add(g);const rig=BRIG[d.set]?new BossRig(k,BRIG[d.set]):new Rig(k,set);rig.float=!!d.float;
   const L=i/9,hpm=HP[i];b={def:d,L,k,g,rig,pos:V(0,0,-6),yaw:0,hp:hpm,max:hpm,bars:Math.ceil(hpm/10000),post:100,pmax:125+i*18,ph:1,gen:null,wait:1.4,rest:0,radius:d.radius,h:d.h,track:true,broken:0,stun:0,fateT:0,mv:null,lastM:null,moves:null,ult:0,hitT:9,fl:0,vx:0,speed:0};if(net){const n=net.lb.w.length;b.max=b.hp=hpm*n;b.bars=Math.ceil(b.max/10000);b.pmax*=1+.4*(n-1)}b.post=b.pmax;b.A=api(b);if(net)net.G.wrap(b);trail.m.material.uniforms.c.value.set('#ffd98a')}
 export const HP=[60000,68000,77500,89000,102000,116000,131000,148000,167000,190000];
 const EL={stone:(x,z,r)=>{fx.spikes({x,z},{r,n:9,h:1.5,c:'#b39a86'});fx.burst(20,V(x,.3,z),{c:'#ffc98a',v:8,up:4})},fire:(x,z,r)=>{fx.pillar({x,z},{r:r*.75,h:7,c:'#ff6a2a'});fx.burst(26,V(x,.4,z),{c:'#ff8a3a',v:6,up:6,g:3,life:.8})},
@@ -101,7 +101,7 @@ const EL={stone:(x,z,r)=>{fx.spikes({x,z},{r,n:9,h:1.5,c:'#b39a86'});fx.burst(20
  rune:(x,z,r)=>{fx.pillar({x,z},{r:r*.7,h:11,c:'#4fe8b8'});fx.burst(16,V(x,.4,z),{c:'#9affdc',v:4,up:6,g:2})},shade:(x,z,r)=>{fx.pillar({x,z},{r:r*.6,h:8,c:'#6a60ff'});fx.burst(20,V(x,.4,z),{c:'#a9a4ff',v:8,up:3})},
  thread:(x,z,r)=>{fx.pillar({x,z},{r:r*.6,h:14,c:'#ff3d5a'});fx.pillar({x,z},{r:r*.25,h:16,c:'#ffe0a0'});fx.burst(18,V(x,.4,z),{c:'#ffd88a',v:8,up:4})}};
 const RG=1.35,bfx=Object.create(fx);bfx.slash=(p,y,o={})=>fx.slash(p,y,{...o,r:(o.r||3)*RG,ang:o.ang?min(2*PI,o.ang*1.18):o.ang});bfx.line=(a,c,o={})=>fx.line(a,c,{...o,w:(o.w||.3)*RG});   // ボスの攻撃範囲の倍率
-function api(b){const d=b.def,A={b,L:b.L,h:d.h,c:d.color,es:d.es,fx:bfx,R:ARENA+.6,hint:k=>{b.hn=b.hn||{};if((b.hn[k]=(b.hn[k]||0)+1)<3)pop(k==='j'?'青い技はジャンプ！':'紫の技はジャスト！',k==='j'?'d':'s')},beast:d.set==='beast',rnd,get p(){return tg()},get ph(){return b.ph},get sp(){return lerp(1.12,.86,b.L)*(b.ph>2?.92:1)*DIFF[df()].w},
+function api(b){const d=b.def,A={b,L:b.L,h:d.h,c:d.color,es:d.es,fx:bfx,R:ARENA+.6,hint:k=>{b.hn=b.hn||{};if((b.hn[k]=(b.hn[k]||0)+1)<3)pop(k==='j'?'青い技はジャンプ！':'紫の技はジャスト！',k==='j'?'d':'s')},beast:d.set==='beast'||!!d.beast,rnd,get p(){return tg()},get ph(){return b.ph},get sp(){return lerp(1.12,.86,b.L)*(b.ph>2?.92:1)*DIFF[df()].w},
   v:V,dir:()=>{const q=tg();return Math.atan2(q.pos.x-b.pos.x,q.pos.z-b.pos.z)},at:(f,y)=>V(b.pos.x+sin(b.yaw)*f,b.pos.y+y,b.pos.z+cos(b.yaw)*f),track:v=>b.track=v,pose:(n,k)=>{if(n==='spin'){b.rig.pose('spin',30);b.rig.spin=-820;setTimeout(()=>0)}else{b.rig.spin=0;b.rig.pose(n,k)}},
   sfx:(n,o)=>au.sfx(n==='hit'?'crit':n,o),shake:v=>shk=max(shk,v),say:n=>banner(n,'ult'),fate:t=>{b.fateT=t+.15},burst:(x,z,r)=>{r*=RG;EL[d.el](x,z,r);fx.ring({x,y:0,z},{r:r*1.5,c:d.color})},
   tele(o){o={...o};if(!o.wide&&!(o.r>=ARENA-2&&o.shape!=='donut')){if(o.shape==='donut')o.r0*=.82;else o.r=(o.r||5)*RG;if(o.w)o.w*=RG;if(o.len)o.len*=1.2;if(o.ang)o.ang=min(360,o.ang*1.18)}const q={t:0,yaw:b.yaw,r:5,lock:.2,x:b.pos.x,z:b.pos.z,...o,T:max(.3,o.T),dmg:o.dmg*lerp(1.8,3.7,b.L)*DIFF[df()].d,m:fx.tele()};const u=q.m.material.uniforms;u.S.value={circle:0,cone:1,line:2,donut:3}[q.shape];u.c.value.set(q.red?'#ff1f3a':q.low?'#22b8ff':q.wide?'#c050ff':'#ffc23a');u.A.value=(q.ang||90)/360*PI;u.r0.value=(q.r0||0)/q.r;u.L.value=q.len||1;u.W.value=(q.w||1)/2;S.add(q.m);teles.push(q);place(q);return q},
@@ -244,7 +244,7 @@ function updBoss(dt){const d=b.def;b.k.shared.flash.value*=exp(-14*dt);b.fateT=m
   if(b.mv){const q=b.mv,k0=min(1,q.t/q.T);q.t+=dt;const k=min(1,q.t/q.T),D=q.d*(k-k0);if(q.thru||flat(tg().pos,b.pos)>b.radius+1.2){b.pos.x+=sin(q.yaw)*D;b.pos.z+=cos(q.yaw)*D}if(k>=1)b.mv=null}
   if(b.lp){const q=b.lp;q.t+=dt;const k=min(1,q.t/q.T);b.pos.x=lerp(q.x,q.q.x,k);b.pos.z=lerp(q.z,q.q.z,k);b.pos.y=sin(k*PI)*q.h;if(k>=1){b.lp=null;b.pos.y=0}}
   if(b.gen){b.wait-=dt;let g=0;while(b.wait<=0&&b.gen&&g++<20){const r=b.gen.next();if(r.done){b.gen=null;b.mv=null;b.track=true;b.rig.spin=0;b.rig.pose('idle',7);if(net)net.G.retarget();const pf=[1,.8,.66][b.ph-1];b.wait=lerp(1.75,.55,b.L)*pf*rnd(.8,1.2)*(df()===0?1.35:1)}else b.wait+=max(.001,r.value||0)}}
-  else{b.wait-=dt;const D=flat(tg().pos,b.pos),want=b.radius+3.4;if(D>want){const v=d.speed*(D>10?1.5:1);b.pos.x+=sin(b.yaw)*v*dt;b.pos.z+=cos(b.yaw)*v*dt;b.speed=v}else if(D<b.radius+2){b.pos.x-=sin(b.yaw)*1.2*dt;b.pos.z-=cos(b.yaw)*1.2*dt}
+  else{b.wait-=dt;const D=flat(tg().pos,b.pos),want=b.radius+3.4;b.go=D>want+(b.go?0:1.1);if(b.go){const v=d.speed*(D>10?1.5:1);b.pos.x+=sin(b.yaw)*v*dt;b.pos.z+=cos(b.yaw)*v*dt;b.speed=v}else if(D<b.radius+2){b.pos.x-=sin(b.yaw)*1.2*dt;b.pos.z-=cos(b.yaw)*1.2*dt}
     if(b.wait<=0){if(b.nextUlt){b.nextUlt=false;b.gen=d.ult(b.A)}else{const ms=d.moves(b.A).filter(Boolean),far=D>b.radius+6.5;let W=ms.map((m,i)=>i===b.lastM?0:m.w*(m.range==='any'?1:(m.range==='far')===far?1.5:.12)),s=W.reduce((a,c)=>a+c,0)*Math.random(),i=0;while((s-=W[i])>0&&i<W.length-1)i++;b.lastM=i;b.gen=ms[i].f()}b.wait=0}}
   const e=hypot(b.pos.x,b.pos.z),mx=ARENA-b.radius*.6;if(e>mx){b.pos.x*=mx/e;b.pos.z*=mx/e}}
 let threat=null;
@@ -284,7 +284,7 @@ function step(dt){T+=dt;for(const k in I.buf)I.buf[k]=max(0,I.buf[k]-dt);
   {const o={speed:p.sp,air:p.air?p.v.y*-1:0,free:p.st==='move'||p.st==='rim'};if(hero.girl){const q=hero.lp||(hero.lp=p.pos.clone()),r=hero.k.root,i=1/max(dt,.001),vx=(p.pos.x-q.x)*i,vz=(p.pos.z-q.z)*i,s=sin(p.yaw),c=cos(p.yaw);o.vel={f:clamp(vx*s+vz*c,-12,15),s:clamp(vx*c-vz*s,-12,12),u:clamp((p.pos.y-q.y)*i,-14,12)};q.copy(p.pos);if(p.st==='dodge'){o.vel.f=min(2.5,abs(o.vel.f)*.15);o.vel.s=0;o.vel.u=0}o.turn=p.st==='dodge'?0:clamp(wrap(p.yaw+r.rotation.y-(hero.ly??p.yaw))*i,-9,9);hero.ly=p.yaw+r.rotation.y;const a=wrap(toB()-p.yaw);o.look=mode==='fight'&&abs(r.rotation.y)<.01&&abs(a)<2?a:0;o.ground=!p.air&&p.pos.y<.05&&r.position.y<.01&&!['skA','skB','rim','dive','fate'].includes(p.st)&&!(p.st==='dodge'&&p.t<.35)}if(hero.girl&&p.sw&&p.rig.clip&&dt>0){ // 速い斬り: 1フレームを刻んで刃の跡をなめらかに
       const n=8,w=hero.k.nodes.weaponR;hero.g.position.copy(p.pos);hero.g.rotation.y=p.yaw;for(let i=1;i<=n;i++){p.rig.update(dt/n,o);if(i<n){hero.g.updateMatrixWorld(true);trail.push(1,w.localToWorld(V(0,0,.25)),w.localToWorld(V(0,-.03,1.12)),dt/n)}}hero.tk=dt/n}else{p.rig.update(dt,o);hero.tk=dt}if(hero.girl){if(p.rig.step){p.rig.step=0;if(!p.air&&p.st==='move'&&p.sp>2)au.sfx('step',{v:min(1,p.sp/8)})}faceUpd(dt)}}hero.k.shared.flash.value*=exp(-9*dt);hero.k.shared.glow.value=p.formT>0?3.2:1.7;
   hero.g.position.copy(p.pos);hero.g.rotation.y=p.yaw;hero.g.updateMatrixWorld(true);const w=hero.k.nodes.weaponR;trail.update(p.sw,w.localToWorld(V(0,0,.25)),w.localToWorld(V(0,-.03,1.12)),hero.tk??dt);trail.m.material.uniforms.c.value.set(p.formT>0?'#ff9a4a':'#ffd98a');
-  if(!(b.frz>0))b.rig.update(bd,{speed:b.speed});if(mode!=='win')b.g.position.copy(b.pos);b.g.rotation.y=b.yaw;fx.update(dt);
+  if(!(b.frz>0)){b.rig.update(bd,{speed:b.speed});if(!b.rig.breath){const o=b.k.nodes.chest||b.k.nodes.body;if(o){const q=sin((b.brT=(b.brT||0)+bd)*1.6);o.scale.set(1+.016*q,1+.008*q,1+.034*q)}}}if(mode!=='win')b.g.position.copy(b.pos);b.g.rotation.y=b.yaw;fx.update(dt);
   const th=b.def.theme;if(Math.random()<.35){const a=rnd(6.28),d=rnd(24);fx.burst(1,V(sin(a)*d,rnd(6),cos(a)*d),{c:th.mote,v:.5,up:.3,g:.1,life:3,size:.22})}}
 // ---- カメラ ----
 const cF=V(0,1,0),cP=V(0,4,18);
