@@ -4,7 +4,7 @@ import iqc
 import os; F2=os.environ.get('IQ')=='2'; EX=lambda f:exec(compile(open('/home/claude/boss/iq2/'+f+'.py').read(),f,'exec'),globals()); n_='icequeen1'; CXq=511; dkc_CX=CXq
 import dkc,plate; dkc.CX=CXq; iqc.CX=CXq; CX=CXq; X=CXq
 B=Boss3(217,CX,1405); GM=GO if F2 else SV; _put=B.put
-def put_(bone,mat,vs,fs,cs,smooth=True,w=None): return _put(bone,mat,vs,fs,[(c[0],c[1]+.17,c[2]) for c in cs] if mat==SV else cs,smooth,w)
+def put_(bone,mat,vs,fs,cs,smooth=True,w=None): return _put(bone,mat,vs,fs,[(c[0],c[1]+.17,c[2]) for c in cs] if mat in (SV,GO) else cs,smooth,w)
 B.put=put_; tb,Xb,Yb=back(1.12,22,512,103)
 Zs=lambda xs:(440-xs)/1.13; Ys=lambda ys:(ys-20)/1.13+103
 c0,c2=cl(n_,0),cl(n_,2); S0,S2=solid(n_,0),solid(n_,2); L0,L2=cloI(n_,0),cloI(n_,2); sh=L0.shape; yy,xx=np.mgrid[0:sh[0],0:sh[1]]
@@ -33,7 +33,7 @@ for b,p,c in BN: B.bone(b,p,c)
 R1=lambda b:(lambda P:rigid(B,b,len(P)))
 # ==== はだの体 ====
 C=Clay(CX)
-C.cap('neck',(0,415,-16),(0,452,-12),15,18,k=10,m=0); C.cap('chest',(0,470,-8),(0,520,2),44,46,k=20,m=0); C.cap('chest',(18,462,-8),(72,468,-14),15,17,k=16); C.ell('chest',(34,507,48) if F2 else (33,506,46),(36,35,32) if F2 else (31,31,27),k=11); C.ell('chest',(0,488,14),(62,34,34),m=0,k=18)
+C.cap('neck',(0,396,-22),(0,452,-12),14.5,17.5,k=10,m=0); C.cap('chest',(0,470,-8),(0,520,2),44,46,k=20,m=0); C.cap('chest',(18,462,-8),(72,468,-14),15,17,k=16); C.ell('chest',(34,507,48) if F2 else (33,506,46),(36,35,32) if F2 else (31,31,27),k=11); C.ell('chest',(0,488,14),(62,34,34),m=0,k=18)
 C.cap('belly',(0,540,8),(0,610,20),44,41,k=20,m=0); C.ell('hips',(0,694,8),(72,52,54),m=0,k=24); C.ell('hips',(36,712,-22),(36,40,38),k=18)
 C.cap('arm*',(80,470,-14),(118,540,-18),20,17,k=14); C.cap('arm*',(118,540,-18),ELB,17,13.5,k=12); C.cap('fore*',ELB,(186,674,-17),14,14,k=10); C.cap('fore*',(186,674,-17),WRI,13.5,8.6,k=10)
 C.cap('hand*',WRI,(244,780,-2),9,12.5,k=8); C.ell('hand*',(240,772,-2),(8.5,18,15),(0,0,-28),k=6)
@@ -45,10 +45,7 @@ for sd,s in ((-1,'R'),(1,'L')):     # 指
         B.rod(f'f{i}a{s}',SK,[tuple(a.lerp(b,t)-(b-a)*.25*(t==0)) for t in (0,.3,.8,1)],[(4.6,4.6),(4.7,4.6),(4.1,4.1),(4.1,4.0)],.02,8,2); B.rod(f'f{i}b{s}',SK,[tuple(b),tuple(m),tuple(e),tuple(e+(e-b)*.16)],[(4.1,4.),(3.7,3.6),(2.9,2.8),(.6,.6)],.02,8,2)
     a,b=V(B.N['tha'+s][1]),V(B.N['thb'+s][1]); B.rod('tha'+s,SK,[tuple(a-(b-a)*.2),tuple(a.lerp(b,.5)),tuple(b)],[(5.6,5.6),(5.2,5.2),(4.6,4.6)],.02,8,2); B.rod('thb'+s,SK,[tuple(b),tuple(b+(b-a)*.6),tuple(b+(b-a)*1.05)],[(4.6,4.6),(4.,4.),(.8,.8)],.02,8,2)
 # ==== 顔 ====
-C=Clay(CX); C.ell('head',(0,352,-30),(58,60,64),m=0,k=12); C.ell('head',(0,374,8),(41,32,28),m=0,k=16); C.cap('head',(0,390,15),(0,413,24),16,4,k=16,m=0); C.cap('head',(29,389,-14),(4,411,21),11,4.5,k=14); C.ell('head',(0,383,35.5),(2.2,3.6,5),m=0,k=8); C.ell('head',(22,372,42),(11,7,8),k=10,op='-')
-v,f,c=C.mesh(1.5,24000); B.put('head',SK,v,f,[(1.,.565,.5) for _ in v],True,rigid(B,'head',len(v))); HD=BVHTree.FromPolygons([V(p) for p in v],f)
-face(B,HD,X-1,1.08,373,22,*((('#3a3f9e','#6f86e2','#c0d2fb'),'#2a1c40') if F2 else ())); mouth(B,HD,X-1,403,4.4)
-for sd in (-1,1): B.blob('head',SK,(X+sd*55,378,-22),(6,13,9),.0,None,10,8)
+EX('kao')
 # ==== 髪 ====
 hw=lambda s:chw(B,[f'hs{i}{s}' for i in (1,2,3,4)],[400,470,560,640,730],'head'); hr=lambda s:chw(B,[f'hr{i}{s}' for i in (1,2,3,4,5)],[405,470,600,760,900,1040],'head'); hb=chw(B,[f'hb{i}' for i in (1,2,3,4,5)],[405,480,610,760,910,1050],'head'); cu=lambda s:chw(B,[f'cu{i}{s}' for i in (1,2,3,4)],[540,600,700,830,960],'chest')
 hc=V((X,352,-30)); hout=lambda p:p-V((X,min(p.y,372),-30)); rg=random.Random(7)
@@ -58,24 +55,27 @@ B.sheet('head',HA,cap,40,14,3,0,0,lambda u,v:.05*sin(u*90)-.02,True,cu=True,wt=l
 def onhead(x,y,k=5):
     """正面から見た点 → 髪の面(頭の少し外)"""
     r=1-((x-X)/(63+k))**2-((y-352)/(68+k))**2; z=-30+(72+k)*sqrt(max(0,r)); return V((x,y,max(z,I(y,[352,400],[ -8,16]) if abs(x-X)<52 else -30)))
-BG=[([(-8,300),(-14,325),(-12,350),(3,377)],13,.04),([(4,300),(6,325),(8,350),(17,379)],12,.0),([(-14,302),(-28,326),(-32,350),(-31,366)],11,-.02),([(12,302),(24,322),(28,345),(32,372)],11,.05),([(-20,304),(-42,326),(-54,348),(-72,366)],14,.08),([(20,304),(42,324),(56,346),(76,364)],14,.08),([(-24,312),(-44,340),(-49,368),(-32,396)],10,-.02),([(24,312),(44,338),(50,366),(34,395)],10,-.02),([(-34,318),(-54,352),(-58,384),(-36,408)],9,-.06),([(34,318),(54,350),(60,382),(38,408)],9,-.06),([(-2,300),(-3,322),(-4,342),(-7,360)],10,.09),([(-10,300),(-22,322),(-23,345),(-18,358)],9,.06),([(10,300),(16,322),(18,342),(12,362)],9,.02)]
+BG=[([(0, 298), (-2, 322), (0, 350), (3, 379)], 10, 0.09), ([(-4, 299), (-9, 322), (-13, 346), (-10, 369)], 9, 0.0), ([(5, 299), (11, 322), (15, 348), (13, 373)], 9, 0.03), ([(-9, 299), (-19, 320), (-27, 342), (-25, 363)], 10, 0.06), ([(10, 299), (21, 320), (29, 342), (27, 361)], 10, 0.06), ([(-15, 300), (-35, 320), (-50, 344), (-60, 366)], 13, 0.08), ([(15, 300), (35, 320), (50, 344), (60, 366)], 13, 0.08), ([(-26, 308), (-45, 332), (-51, 360), (-46, 382), (-34, 399)], 8, -0.04), ([(26, 308), (45, 332), (51, 360), (46, 382), (34, 399)], 8, -0.04), ([(-34, 314), (-53, 344), (-59, 376), (-50, 404)], 9, -0.07), ([(34, 314), (53, 344), (59, 376), (50, 404)], 9, -0.07)]
 for P,w,tn in BG: lock(B,[tuple(onhead(X+x,y,6+i*1.0)) for i,(x,y) in enumerate(P)],w,R1('head'),lambda t,tn=tn:tn+.06*sst(.1,.3,t)*(1-sst(.3,.5,t)),.30,hout)
 for sd,s in ((-1,'R'),(1,'L')):
     o=lambda a,y,z:(X+sd*a,y,z)
     for P,w,tn in (([(40,330,20),(60,372,14),(56,430,28),(68,510,82),(84,585,70),(74,625,60),(48,612,70)],12,.06),([(48,330,8),(66,380,2),(64,440,14),(84,520,40),(112,600,44),(104,660,46),(70,650,52)],13,.0),([(52,335,-8),(70,390,-12),(74,460,-4),(66,530,28),(58,590,54),(70,640,58)],11,-.05),([(44,345,20),(56,385,16),(48,430,30),(44,474,70),(56,512,96),(50,566,88),(38,600,84)],8,.10)): lock(B,[o(*p) for p in P],w,hw(s),tn,.32,lambda p:V((p.x-CX,0,p.z+20)),seg=18)
-    # 横と後ろの長い髪
-    for i in range(19):
-        a=radians(72+i*5.8); w=rg.choice([10,13,17,21]); r0=V((X+sd*sin(a)*64,348-18*sin((a-1.3)*.9),-30+cos(a)*68)); L=rg.uniform(780,1010); k=(i%5)/4; y2=L; spr=I(degrees(a),[74,120,175],[1.,.8,.25]); wv=rg.uniform(-1,1)
-        P=[tuple(hc+V((sd*sin(a)*20,-64,cos(a)*22))),tuple(hc+V((sd*sin(a)*54,-46,cos(a)*56))),tuple(r0)]
-        for t in (.12,.28,.46,.64,.82,1.): y=348+(y2-348)*t; P.append((X+sd*(sin(a)*66+spr*(26*t+92*t*t)+15*sin(t*7+wv*3+i)*t),y,-30+cos(a)*70-I(t,[0,.2,.5,1],[0,30,110,215])*(.72+.28*k)*(.55+.45*abs(cos(a)))-6*(i%3)))
-        lock(B,P,w,hr(s) if a<radians(150) else hb,rg.uniform(-.09,.11),.42,lambda p:V((p.x-CX,-.2*(p.y<360)*60,p.z+30)),seg=22,prof=((0,.5),(.12,.9),(.4,1.),(.75,.8),(.9,.45),(1,.02)))
-    CU=[([(100,520,-96),(190,545,-112),(262,590,-124),(300,650,-130),(286,706,-128),(236,722,-120)],15),([(120,560,-104),(240,612,-128),(362,676,-140),(424,742,-142),(404,800,-136),(318,812,-126)],20),([(130,600,-112),(280,690,-140),(420,756,-152),(500,822,-156),(498,884,-148),(436,902,-138)],22),([(140,640,-118),(300,770,-150),(442,838,-160),(506,944,-160),(502,1030,-154),(452,1062,-144)],24),([(140,680,-124),(280,812,-154),(396,884,-160),(446,960,-158),(424,1016,-148),(372,1020,-138)],18),([(130,640,-122),(256,742,-146),(350,830,-154),(380,912,-152),(350,974,-146),(296,980,-138)],16),([(120,540,-100),(220,580,-120),(330,650,-134),(392,700,-138),(446,712,-136)],9),([(130,620,-116),(300,730,-146),(440,790,-156),(520,850,-156),(540,920,-150)],8),([(140,700,-126),(260,850,-156),(350,960,-160),(400,1060,-156),(392,1120,-150)],13)]
-    for j_,(P,w) in enumerate(CU): lock(B,[o(*p) for p in P],w,cu(s),(.10,.02,.12,.05,-.05,-.10,.12,.10,.0)[j_],.20,lambda p:V((0,-.25,1)),seg=26,prof=((0,.3),(.2,.62),(.5,1.),(.72,.95),(.88,.55),(1,.02)))
+    # 横と後ろの長い髪: 束ごとに波うち, 先は巻く
+    for i in range(27):
+        a=radians(70+i*4.15); cl_=i//3; w=(35,22,28)[i%3]*rg.uniform(.85,1.12); r0=V((X+sd*sin(a)*64,348-18*sin((a-1.3)*.9),-30+cos(a)*68)); y2=rg.uniform(900,1130)*(1 if degrees(a)>95 else .84); k=(i%3)/2; spr=I(degrees(a),[70,120,178],[1.25,1.05,.35]); ph=cl_*1.7+sd*.6; A=I(degrees(a),[70,120,178],[46,56,44])*rg.uniform(.8,1.15); cz=I(degrees(a),[70,110,178],[.55,.8,1.])
+        r0=V((X+sd*sin(a)*61,352-16*sin((a-1.3)*.9),-30+cos(a)*64)); r0=V((X+sd*sin(a)*68,356-10*sin((a-1.3)*.9),-30+cos(a)*74)); P=[tuple(hc+V((sd*sin(a)*12,-68.5,cos(a)*13))),tuple(hc+V((sd*sin(a)*46,-52,cos(a)*50))),tuple(hc+V((sd*sin(a)*63,-26,cos(a)*69))),tuple(r0)]
+        for t in (.10,.22,.36,.50,.64,.77,.89,1.): y=348+(y2-348)*t; wv=sin(t*6.6+ph)*A*sst(.12,.7,t); P.append((X+sd*(sin(a)*68+spr*(30*t+86*t*t))+wv,y,-30+cos(a)*74-cz*I(t,[0,.2,.5,1,1.1],[0,34,112,200,206])*(.80+.2*k)+cos(t*6.6+ph)*14*t-6*(i%3)))
+        lock(B,P,w,hr(s) if a<radians(150) else hb,(.10,-.05,.03)[i%3]+rg.uniform(-.04,.04),.22,lambda p:V((p.x-CX,-.2*(p.y<360)*60,p.z+30)),seg=26,prof=((0,.12),(.05,.4),(.14,.72),(.3,1.),(.66,.94),(.84,.60),(.93,.30),(1,.02)))
+    # 肩の後ろから横へ流れて, 先で大きく巻く髪
+    for i in range(15):
+        u=i/14; ex=I(u,[0,.5,1],[270,400,420])+rg.uniform(-26,26); ey=I(u,[0,.5,1],[800,930,1040])+rg.uniform(-26,26); cu_=1; w=(20,11,15)[i%3]*rg.uniform(.85,1.2); z=-112-10*(i%3); hook=rg.uniform(44,86)
+        P=[(58,404,-86),(92+u*10,500,-104),(132+(ex-130)*.18,584+u*30,z),(132+(ex-130)*.52,I(.40,[0,1],[600,ey]),z-26),(132+(ex-130)*.86,I(.72,[0,1],[600,ey]),z-36),(ex+8,ey-10,z-34),(ex-hook*.55*cu_,ey+hook*.52,z-28),(ex-hook*1.25*cu_,ey+hook*.30,z-20)]
+        lock(B,[o(*p) for p in P],w,cu(s),(.12,-.04,.05)[i%3]+rg.uniform(-.04,.04),.18,lambda p:V((0,-.25,1)),seg=30,prof=((0,.3),(.2,.6),(.5,1.),(.72,.92),(.88,.52),(1,.02)))
 print('髪まで',len(B.P))
 # ==== 冠(銀の帯・とげ・宝石) ====
 def rp(d,y,k=0): a=radians(d); return V((X+sin(a)*(66+k),y,-28+cos(a)*(74+k)))
 yb=lambda d:297+58*(abs(d)/100)**1.7
-def band(u,v): d=-104+208*u; j=5*abs(sin(radians(d*4.5))); return rp(d,yb(d)-9-j*(1-v)+18*v,1.5),rp(d,0)-V((X,0,-28))
+def band(u,v): d=-104+208*u; e_=max(.12,1-sst(78,104,abs(d))); j=5*abs(sin(radians(d*4.5)))*e_; return rp(d,yb(d)+(-9-j*(1-v)+18*v)*e_,1.5),rp(d,0)-V((X,0,-28))
 if not F2:
     B.sheet('head',SV,band,60,5,5,.2,3,0,True,wt=lambda T:rigid(B,'head',len(T)))
     def prongs(d,h,lean,w,tw=0):
@@ -89,7 +89,7 @@ if not F2:
     for sd in (-1,1):
         for d,h,l,w in ((24,72,16,7),(42,50,28,7.5),(60,34,48,7.5),(78,20,44,7),(33,24,8,5),(51,20,14,5),(69,16,22,5),(92,30,30,6)): prongs(sd*d,h,l,w)
         for d in (16,28,38,48,57,66,75,84): p=rp(sd*d,yb(d)-3,7); a=radians(sd*d); dia(B,'head',*p,4.6,7,4.5,n=(sin(a),-.1,cos(a)))
-        for d in (22,46,70): a=radians(sd*d); p=rp(sd*d,yb(d)+8,4); B.cone('head',SV,[tuple(p),tuple(p+V((0,14,0))),tuple(p+V((-sin(a)*4,24,-cos(a)*4)))],5,.0,5,.6)
+        for d in (22,46,70): a=radians(sd*d); p=rp(sd*d,yb(d)+8,4); B.cone('head',SV,[tuple(p),tuple(p+V((0,9,0))),tuple(p+V((-sin(a)*3,18,-cos(a)*3)))],3.2,.10,4,.3)
         for k_,(a_,b_) in enumerate(((0,1.),(70,.62),(140,.62),(215,.6),(290,.66))): p=V((X+sd*74,372,-30)); q=radians(a_); B.spike('head',SV,tuple(p),tuple(p+V((sd*cos(q)*34*b_,-sin(q)*30*b_,-5))),6,4,.02*(k_%2))
         dia(B,'head',X+sd*76,372,-23,9,13,8,fr=.4,n=(sd*.6,0,.8))
     CR=[(0,205),(7,238),(12,262),(18,280),(31,279),(18,300),(8,316),(0,339),(-8,316),(-18,300),(-31,279),(-18,280),(-12,262),(-7,238)]
@@ -118,7 +118,7 @@ print('輪まで',len(B.P))
 # ==== 首かざり・胸の服 ====
 C=Clay(CX); C.ell('chest',(35,513,52) if F2 else (34,511,50),(38,34,34) if F2 else (33,29,29),k=8); C.cap('chest',(0,532,6),(0,545,10),52,50,k=14,m=0); C.cap('belly',(0,545,10),(0,612,21),50,46,k=18,m=0); C.ell('hips',(0,694,9),(77,56,58),m=0,k=26); C.ell('hips',(37,712,-22),(39,42,41),k=18)
 C.ell('chest',(0,452,30),(150,40,120),m=0,k=3,op='-'); C.ell('chest',(0,488,82),(16,24,30),m=0,k=8,op='-'); C.ell('hips',(0,800,0),(200,58,200),m=0,k=3,op='-')
-C.L=[q for q in C.L]; body(B,C,WH,2.4,26000,9,lambda x,y,z:.04+.05*sin((x-X)*.12+z*.05)*sst(540,570,y),.10); DR=len(B.P)-1; DT=BVHTree.FromPolygons([V(p) for p in B.P[DR][2]],B.P[DR][3])
+C.L=[q for q in C.L]; body(B,C,WH,2.4,26000,9,lambda x,y,z:.15+.05*sin((x-X)*.12+z*.05)*sst(540,570,y),.08); DR=len(B.P)-1; DT=BVHTree.FromPolygons([V(p) for p in B.P[DR][2]],B.P[DR][3])
 def ond(x,y,k=2,T=DT):
     r=T.ray_cast(V((x,y,300)),V((0,0,-1))); return (r[0] if r[0] is not None else V((x,y,20)))+V((0,0,k))
 BT=BVHTree.FromPolygons([V(p) for p in B.P[BD][2]],B.P[BD][3]); onb=lambda x,y,k=2:ond(x,y,k,BT)
@@ -139,7 +139,8 @@ HP=[(505,617),(493,592),(476,578),(462,582),(455,604),(438,612),(420,606),(406,6
 k0=len(B.P)
 for sd in (-1,1):
     fh=lambda x,y:V((x,y,10+70*sqrt(max(0,1-min(1,((x-X)/112)**2)))+I(y,[600,690],[-6,6])))
-    for P,h in (([(12,632),(24,604),(44,592),(66,594),(84,604),(100,598),(94,616),(80,622),(62,612),(46,612),(32,622),(22,642)],8),([(60,606),(74,612),(80,636),(96,652),(76,648),(66,668),(62,642),(48,630)],9),([(30,612),(40,618),(38,640),(28,660),(26,636)],7),([(84,600),(104,612),(112,640),(98,632)],7)): P=[(X+sd*x,y) for x,y in P][::sd]; chisel(B,'hips',GM,[(P,[])],fh,h,6,3,6,0,8,wt=cwt)
+    for P,Rr in (([(6,656),(17,620),(44,602),(74,607),(95,594),(106,568)],[.8,6.4,8,7.4,4.6,.5]),([(26,616),(38,644),(35,692)],[6,5,.5]),([(58,606),(78,640),(84,706)],[6.4,5.4,.5]),([(76,608),(84,582),(80,548)],[5.4,3.8,.5]),([(92,598),(108,628),(114,678)],[5,4,.5]),([(46,604),(52,586),(47,566)],[4.6,3,.5])):
+        n0=len(P); Q_=cat([tuple(V((X+sd*x,y,fh(X+sd*x,y).z+7))) for x,y in P],5*(n0-1)); B.rod('hips',GM,[tuple(q) for q in Q_],[(I(k/5,range(n0),Rr),I(k/5,range(n0),Rr)*.8) for k in range(len(Q_))],lambda t:.06-.08*t,6,1); B.WT[len(B.P)-1]=cwt(B.P[-1][2])
     P=[(X+sd*56,652),(X+sd*88,680),(X+sd*80,734),(X+sd*62,758),(X+sd*44,700)]; crystal(B,'hips',P[::sd],lambda x,y:fh(x,y).z+26,11,ap=(X+sd*68,692)); P=[(X+sd*98,686),(X+sd*112,716),(X+sd*100,770),(X+sd*88,724)]; crystal(B,'hips',P[::sd],lambda x,y:52-(abs(x-X)-80)*.9,9)
 dia(B,'hips',X+13,676,92,17,30,13,fr=.95,frm=GM,low=1.3); 
 for i in range(3): dia(B,'lcF1',X+15,738+i*18,95+i*2,5-i,11,4,wt=None)
@@ -153,10 +154,10 @@ def fw(P):
 def fb_(u,v): d=44+272*u; p=fp(d,v); a=radians(d); return p,V((sin(a),-.6,cos(a)))
 B.sheet('chest',FU,fb_,50,10,4,0,0,-.14); B.WT[len(B.P)-1]=fw(B.P[-1][2])
 rg=random.Random(4)
-for k in range(8):
-    s0=.02+k*.125; N=int(22+k*3)
+for k in range(12):
+    s0=.01+k*.084; N=int(34+k*4)
     for i in range(N):
-        d=42+276*(i+rg.random()*.9)/N; s=min(1,max(0,s0+rg.uniform(-.05,.05))); p=fp(d,s); a=radians(d); q=(fp(d,min(1,s+.06))-fp(d,max(0,s-.06))).normalized(); n=V((sin(a),-.75,cos(a))).normalized(); t=V((cos(a),0,-sin(a))); dr=q*.9+n*rg.uniform(.05,.24)+t*rg.uniform(-.4,.4)+V((0,.25,0)); l=rg.uniform(46,76)*(1.1 if k>5 else 1); tuft(B,'chest',FU,tuple(p),tuple(dr),tuple(n),l,rg.uniform(13,21),(.20-.034*k)+rg.uniform(-.06,.08),fw([p])[0],rg.uniform(-.22,.22),.22)
+        d=42+276*(i+rg.random()*.9)/N; s=min(1,max(0,s0+rg.uniform(-.05,.05))); p=fp(d,s); a=radians(d); q=(fp(d,min(1,s+.06))-fp(d,max(0,s-.06))).normalized(); n=V((sin(a),-.75,cos(a))).normalized(); t=V((cos(a),0,-sin(a))); dr=q*.9+n*(rg.uniform(.02,.10) if 1<k<9 else rg.uniform(.10,.34))+t*rg.uniform(-.5,.5)+V((0,.18,0)); l=rg.uniform(26,40) if 1<k<9 else rg.uniform(46,68); tuft(B,'chest',FU,tuple(p),tuple(dr),tuple(n),l,rg.uniform(9,13),(.26-.012*k)+rg.uniform(-.02,.02),fw([p])[0],rg.uniform(-.22,.22),.22)
 print('毛皮まで',len(B.P))
 # ==== そで ====
 for sd,s in ((-1,'R'),(1,'L')):
@@ -178,28 +179,50 @@ fx=flex(B,[(a,[f'{n}{i}{s}' for i in (1,2,3,4)]) for n,s,a in SF],0,(680,760,'hi
 fxL=lambda P:(lambda W:np.stack([w*(1-.30*k)+.30*k*np.eye(len(B.order))[B.order.index(('leg' if p.y<960 else 'shin')+('R' if p.x<X else 'L'))] for w,p,k in ((w,p,sst(740,900,p.y)*(1-sst(60,190,abs(p.x-X)))) for w,p in zip(W,P))]))(fx(P))
 RX=lambda y:I(y,[640,700,760,860,960,1080,1200,1300,1405],[62,86,112,150,200,262,336,408,470]); RZ=lambda y:I(y,[640,700,760,960,1180,1405],[56,64,70,96,132,172]); RZK=lambda y:I(y,[640,700,760,960,1180,1405],[56,66,80,150,230,330])
 def SS(a,y,k=0,sd=0): q=radians(a); k=k*sst(634,730,y); f,b=max(0,cos(q)),max(0,-cos(q)); z=RZ(y)*f-RZK(y)*b; x=sin(q)*(RX(y)+k); g=I(y,[712,760,900,1100,1405],[0,24,42,46,56])*max(0,min(1,cos(q)*2)); x=sd*max(sd*x,g) if sd else x; return V((X+x,y,8+z+cos(q)*k))
-def und(u,v): a=68+224*u; y=650+(1392-650)*v; return SS(a,y,-14+9*v*sin(u*70))
+BO_=(500 if F2 else 268); hem=lambda a:1392-BO_*2.718**(-((a-180)/(19 if F2 else 17))**4)
+fc_=flex(B,[(80,[f'skC{i}L' for i in (1,2,3,4)]),(-80,[f'skC{i}R' for i in (1,2,3,4)]),(145,[f'skB{i}L' for i in (1,2,3,4)]),(-145,[f'skB{i}R' for i in (1,2,3,4)])],-40,(540,640,'chest'))
+CZb_=lambda y:I(y,[540,640,800,1000,1200,1405],[70,96,160,240,336,448])
+def und(u,v): a=68+224*u; y=650+(hem(a)-650)*v; return SS(a,y,-14+9*v*sin(u*70))
 ruffle(B,BL if F2 else WH,und,90,14,fx,lambda u,v:-.12+.10*sin(u*70+1)*v,BL,-.02)
 for sd in (-1,1):
     P=lambda a0,a1,y0,y1,w0,w1,**k:panel(B,lambda a,y,k,sd=sd:SS(a,y,k,sd),sd*a0,sd*a1,y0,y1,w0,w1,fxL,**k)
     # 下の長い布 (足もとまで)
-    for q,(a0,a1,y1,w1,tn) in enumerate(((22,21,1398,62,.03),(38,36,1412,84,.10),(58,56,1406,96,.01),(82,82,1398,112,.09),(108,108,1402,120,.02),(142,144,1400,130,.08))): P(a0,a1,648,y1,26,w1,mat=(LB_ if q%2 else BL) if F2 and q<4 else WH,k=-4+4*(q%2),nf=1.9,amp=13,drop=.17,edge=16,ek=3.2,tone=tn,ph=q*1.7,wm=w1*.92,nu=30,nv=28)
+    for q,(a0,a1,y1,w1,tn) in enumerate(((22,21,1398,62,.03),(38,36,1412,84,.10),(58,56,1406,96,.01),(82,82,1398,112,.09),(108,108,1402,120,.02),(140,130,1400,104,.08))): P(a0,a1,648,y1,26,w1,mat=(LB_ if q%2 else BL) if F2 and q<4 else WH,k=-4+4*(q%2),nf=1.7,amp=13,drop=.22,edge=8,ek=2.2,tone=tn,ph=q*1.7,wm=w1*.92,nu=30,nv=28)
     # 中の段
-    for q,(a0,a1,y1,w1,tn) in enumerate(((27,26,1226,66,.13),(56,52,1262,88,.05),(90,88,1210,96,.13),(134,130,1236,120,.06))): P(a0,a1,642,y1,26,w1,k=12+3*(q%2),nf=1.7,amp=12,drop=.24,edge=16,ek=2.7,tone=tn,ph=q*2.1+.6,wm=w1,nu=28,nv=24)
+    for q,(a0,a1,y1,w1,tn) in enumerate(((27,26,1226,66,.13),(56,52,1262,88,.05),(90,88,1210,96,.13),(134,124,1236,96,.06))): P(a0,a1,642,y1,26,w1,k=12+3*(q%2),nf=1.5,amp=11,drop=.34,edge=7,ek=1.8,tone=tn,ph=q*2.1+.6,wm=w1,nu=28,nv=24)
     # 上の段
-    for q,(a0,a1,y1,w1,tn) in enumerate(((25,25,1000,52,.05),(52,54,1046,74,.15),(92,94,1000,80,.05),(140,140,1030,100,.13))): P(a0,a1,636,y1,24,w1,k=25+3*(q%2),nf=1.5,amp=10,drop=.32,edge=14,ek=2.3,tone=tn,ph=q*1.3+2,wm=w1,nu=26,nv=20)
+    for q,(a0,a1,y1,w1,tn) in enumerate(((25,25,1000,52,.05),(52,54,1046,74,.15),(92,94,1000,80,.05),(146,150,960,92,.13))): P(a0,a1,636,y1,24,w1,k=25+3*(q%2),nf=1.3,amp=9,drop=.42,edge=6,ek=1.5,tone=tn,ph=q*1.3+2,wm=w1,nu=26,nv=20)
     P(46,40,630,824,30,56,k=36,nf=1.3,amp=7,drop=.42,edge=8,ek=1.6,tone=.16,ph=.8,wm=56)
+    # 切れこみのふち: 行ったり来たりしながら落ちるひだ
+    def fall_(edge,att,n,A0,A1,wt,W,mat=WH,ph=0,nu=96,sd=sd):
+        def fn(u,v):
+            t=u; q=2*pi*n*t+ph; A=A0+(A1-A0)*t; e=V(edge(t)); a=V(att(t)); saw=sin(q)+.28*sin(2*q); h=e+V((sd*A*saw,-A*.35*cos(q),W*(cos(q)*.55+.6)*(.45+.55*t))); w=v**.85; p=a.lerp(h,w); return p
+        ruffle(B,mat,fn,nu,5,wt,lambda u,v:.06+.15*cos(2*pi*n*u+ph+.9)*v+(.08 if v>.95 else 0),BL,-.02,2.4)
+    gx=lambda y:I(y,[712,760,900,1100,1405],[14,28,46,50,60])
+    for n_f,(ya,yb_,A0,A1,W_,k_) in enumerate(((726,1392,8,30,30,12),(700,1150,7,24,24,30))):
+        ed=lambda t,ya=ya,yb_=yb_,A0=A0,A1=A1,k_=k_: (lambda y:(X+sd*(gx(y)+(A0+(A1-A0)*t)*1.25+n_f*(10+26*t)),y,8+RZ(y)*.965+k_))(ya+(yb_-ya)*t)
+        at=lambda t,ya=ya,yb_=yb_,k_=k_: (lambda y:tuple(SS(I(y,[700,900,1400],[34,30,26])+n_f*9,y,k_-6,sd)))(ya-26+(yb_-ya-20)*t)
+        fall_(ed,at,(6.5,4.5)[n_f],A0,A1,fxL,W_,ph=(0,1.6)[n_f])
+    yt=1392-BO_; bx=lambda t:I(t,[0,.12,.4,1],[8,40,84 if not F2 else 96,150 if not F2 else 170])
+    ed=lambda t:(lambda y:(X+sd*bx(t),y,-34-CZb_(y)*.985-10))(yt+(1386-yt)*t); at=lambda t:(lambda y:(X+sd*(bx(t)+34+40*t),y,-34-CZb_(y)*.975-2))(yt-46+(1360-yt+20)*t)
+    def fb__(u,v): t=u; q=2*pi*(3.5 if not F2 else 5.5)*t; A=8+22*t; e=V(ed(t)); a=V(at(t)); h=e+V((sd*A*(sin(q)+.28*sin(2*q)),-A*.3*cos(q),-26*(cos(q)*.55+.6)*(.45+.55*t))); return a.lerp(h,v**.85)
+    ruffle(B,WH,fb__,72,5,fc_,lambda u,v:.05+.15*cos(2*pi*(3.5 if not F2 else 5.5)*u+.9)*v+(.08 if v>.95 else 0),BL,-.02,2.4)
+# 腰の前の布
+for P_,w_,tn in (([(X-8,640,70),(X-12,720,92),(X-24,800,106),(X-10,892,112)],46,.02),([(X+30,640,68),(X+34,720,90),(X+40,800,102),(X+30,868,108)],40,.10),([(X+8,640,76),(X+12,710,98),(X+14,770,110),(X+10,836,116)],34,.16)): lock(B,P_,w_,lambda P:np.stack([B.cw(['hips','lcF1','lcF2'],[float(np.interp(p.y,[690,760,880],[0,1,2]))])[0] for p in P]),tn,.10,lambda p:V((0,-.05,1)),seg=14,mat=WH,prof=((0,.9),(.3,1.),(.6,.86),(.85,.44),(1,.02)),bone='hips')
+if F2:   # 雪の模様
+    for sd in (-1,1):
+        for a,y,r in ((24,1290,30),(40,1200,22),(52,1310,34),(70,1230,24),(98,1290,28)): p=SS(sd*a,y,40,sd); k1=len(B.P); flake(B,'dF3'+('R' if sd<0 else 'L'),p.x,p.y,p.z,r,(sin(radians(sd*a)),-.15,cos(radians(sd*a))),LB_,0); [B.WT.__setitem__(q,fx(B.P[q][2])) for q in range(k1,len(B.P))]
 print('スカートまで',len(B.P))
 # ==== マント(内は青, 外は白と青) ====
 fc=flex(B,[(80,[f'skC{i}L' for i in (1,2,3,4)]),(-80,[f'skC{i}R' for i in (1,2,3,4)]),(145,[f'skB{i}L' for i in (1,2,3,4)]),(-145,[f'skB{i}R' for i in (1,2,3,4)])],-40,(540,640,'chest'))
 CXm=lambda y:I(y,[540,600,700,850,1000,1150,1300,1405],[150,170,214,280,356,420,462,500]); CZb=lambda y:I(y,[540,640,800,1000,1200,1405],[70,96,160,240,336,448])
 def SC(a,y,k=0): q=radians(a); b=-cos(q); z=-34-(CZb(y)*max(0,b)**.8 if b>0 else -30*(-b)); return V((X+sin(q)*(CXm(y)+k),y,z+cos(q)*k*.9))
-def cap_(u,v): a=76+208*u; y=548+(1398-548)*v*(1-.05*abs(sin(u*38))); return SC(a,y,-10+14*v*sin(u*62))
+def cap_(u,v): a=76+208*u; y=548+(hem(a)+6-548)*v*(1-.05*abs(sin(u*38))); return SC(a,y,-10+14*v*sin(u*62))
 ruffle(B,BL,cap_,110,22,fc,lambda u,v:.05+.16*sin(u*62+.8)*sst(0,.4,v),BL,.0,bone='chest')
 for sd in (-1,1):
     P=lambda a0,a1,y0,y1,w0,w1,**k:panel(B,SC,sd*a0,sd*a1,y0,y1,w0,w1,fc,bone='chest',**k)
-    for q,(a0,a1,y1,w1,tn) in enumerate(((96,92,1330,44,.03),(108,108,1402,62,.10),(126,126,1410,70,.03),(146,146,1406,78,.10),(168,164,1400,74,.04))): P(a0,a1,556,y1,34,w1,mat=LB_ if F2 and q in (0,3) else WH,k=4+3*(q%2),nf=2.1,amp=11,drop=.18,edge=12,ek=3.4,tone=tn,ph=q*1.9,inner=BL,ti=.05,wm=w1*1.02)
-    for q,(a0,a1,y1,w1,tn) in enumerate(((102,100,1170,40,.13),(120,118,1236,52,.06),(140,136,1196,58,.14),(166,160,1240,62,.07))): P(a0,a1,552,y1,34,w1,k=16+3*(q%2),nf=2,amp=10,drop=.22,edge=11,ek=3,tone=tn,ph=q*1.4+1,inner=BL,ti=.05,wm=w1*1.02)
+    for q,(a0,a1,y1,w1,tn) in enumerate(((96,92,1330,44,.03),(108,108,1402,62,.10),(126,126,1410,70,.03),(146,136,1406,66,.10),(166,147,1400,58,.04))): P(a0,a1,556,y1,34,w1,mat=LB_ if F2 and q in (0,3) else WH,k=4+3*(q%2),nf=2.1,amp=11,drop=.18,edge=12,ek=3.4,tone=tn,ph=q*1.9,inner=BL,ti=.05,wm=w1*1.02)
+    for q,(a0,a1,y1,w1,tn) in enumerate(((102,100,1170,40,.13),(120,118,1236,52,.06),(140,132,1196,54,.14),(166,154,1130,56,.07))): P(a0,a1,552,y1,34,w1,k=16+3*(q%2),nf=2,amp=10,drop=.22,edge=11,ek=3,tone=tn,ph=q*1.4+1,inner=BL,ti=.05,wm=w1*1.02)
 print('マントまで',len(B.P))
 # ==== ブーツと足かざり ====
 if not F2:

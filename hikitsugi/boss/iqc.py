@@ -23,18 +23,19 @@ def line_(P,w,n=14):
     for i,p in enumerate(Q):
         t=(Q[min(n,i+1)]-Q[max(0,i-1)]).normalized(); m=V((-t.y,t.x,0)); k=I(i/n,[j/(len(w)-1) for j in range(len(w))],w)/2+.06; a.append((p.x+m.x*k,p.y+m.y*k)); b.append((p.x-m.x*k,p.y-m.y*k))
     return a+b[::-1]
+EH=1.
 def face(B,T,cx,sc=1.,ey=373,ex=22,iris=('#1f4fae','#3f9fe6','#a6e6fb'),lash='#2a1c34',lid=0):
     """目・まゆ・口。cx 顔の中心, ey 目の高さ, ex 中心から目まで"""
     for sd in (-1,1):
-        m=lambda P,sd=sd:[(cx+sd*(ex+x*sc),ey+y*sc) for x,y in P][::1 if sd>0 else -1]
+        m=lambda P,sd=sd:[(cx+sd*(ex+x*sc),ey+y*sc*EH) for x,y in P][::1 if sd>0 else -1]
         W=[(-11,3.2),(-9,-.2),(-5,-3.4),(1,-5),(7,-4.2),(13,-1),(10.5,3),(6,5.8),(0,6.6),(-6,5.8)]
         eye3(B,'head',T,m(W),lambda x,y:mix('#cfd6ee','#ffffff',(y-ey+5)/6),.5)
         I_=[(max(-7.2,min(7.2,7.4*cos(t))),max(-4.7,7.2*sin(t)+.2)) for t in [2*pi*i/22 for i in range(22)]]; P=m(I_)
         eye3(B,'head',T,P,lambda x,y:mix(iris[0],iris[1],(y-ey+6*sc)/(6*sc)) if y<ey else mix(iris[1],iris[2],(y-ey)/(7*sc)),.9,2)
         eye3(B,'head',T,m(oval(0,-.2,2.9,3.9,12)),'#16306e',1.25,2); eye3(B,'head',T,m(oval(-2.6*sd,-3.0,2.3,2.1,10)),'#ffffff',1.6,2); eye3(B,'head',T,m(oval(2.8*sd,3.6,1.3,1.2,8)),'#e8fbff',1.6,2)
-        eye3(B,'head',T,m(line_([(-12,3.0),(-8.5,-1.8),(-1,-5.5),(7,-4.8),(13,-1.2),(18.5,-3.8)],[1.0,2.6,3.6,4.2,3.8,.3])),lash,1.9,2); eye3(B,'head',T,m(line_([(12.6,-1),(11.2,3),(7.5,6.2)],[1.6,1.3,.3],8)),lash,1.7,2)
+        eye3(B,'head',T,m(line_([(-12,3.0),(-8.5,-1.8),(-1,-5.5),(7,-4.8),(13,-1.2),(18.5,-3.8)],[.8,2.2,3.0,3.6,3.2,.3])),lash,1.9,2); eye3(B,'head',T,m(line_([(12.6,-1),(11.2,3),(7.5,6.2)],[1.6,1.3,.3],8)),lash,1.7,2)
         eye3(B,'head',T,m(line_([(-8,-6.8),(0,-9.6),(9,-7.8),(14,-5.4)],[.4,.9,.9,.2],10)),'#a8707e',.7,2); eye3(B,'head',T,m(line_([(-11,-14.5),(-2,-18.5),(8,-18),(16,-14)],[1.4,1.9,1.5,.3],10)),'#a9a6d2',.8,2)
-        eye3(B,'head',T,m(oval(4,13.5,7.5,2.6,14)),'#f8cfc8',.35,3)
+        if EH==1.: eye3(B,'head',T,m(oval(4,13.5,7.5,2.6,14)),'#f7dcd6',.35,3)
 def mouth(B,T,cx,y,w=6): eye3(B,'head',T,line_([(cx-w,y-.5),(cx-w*.3,y+.3),(cx+w*.3,y+.3),(cx+w,y-.5)],[.2,.75,.75,.2],10),'#b06a74',.7,2); eye3(B,'head',T,oval(cx,y+3.4,2.4,.7,10),'#f0c4bc',.4,2)
 def crystal(B,b,P,z,h,mat=IC,ap=None,tone=0,back=None,ins=.46,n=(0,0,1)):
     """氷の結晶: 外の輪郭 → 内がわの面 → 平らな頂き。前後とも"""

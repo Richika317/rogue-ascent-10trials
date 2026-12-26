@@ -1,0 +1,1 @@
+cd /home/claude/boss; IQ=${1:-1} timeout 280 python3 iq1.py > /tmp/iqb$1.log 2>&1; grep -i error /tmp/iqb$1.log; cd ..; python3 shot.py "http://localhost:8123/viewg.html?m=b_icequeen${1:-1}&a=0,35,90&d=2.2&h=4.75&y=4.72&f=24" /tmp/kao$1.png 1800 700 >/dev/null 2>&1
