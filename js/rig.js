@@ -92,7 +92,7 @@ Object.assign(BEAST,{w1:BEAST.clawW,s1:BEAST.clawS,w1m:BEAST.clawWm,s1m:BEAST.cl
 // 指: [曲げ 0=伸ばす 1=にぎる, 開き(度), 親指の曲げ, 人さし指だけの曲げ(省くと曲げと同じ)]
 export const GRIP={relax:[.34,2,.25],soft:[.5,1,.4],open:[.03,9,-.25],claw:[.42,13,.1],fist:[1.12,0,1],hold:[1,0,1],loose:[.6,3,.3],point:[1.05,1,.9,.04],push:[-.06,5,-.1],pray:[.12,0,.1]};
 const LEFT=[[/^(guard|shield|bash|raiseS|rush0?|run)/,'fist'],[/^(w3|s3)/,'fist'],[/^(hurt|down)/,'claw'],[/^(cast|raise2?|throwd|circ|parry)/,'open'],[/^(jump|fall|dodge|land|stop)/,'loose'],[/^heal/,'pray'],[/^win/,'relax'],[/^a\d/,'soft']];
-const LEFTE=[[/^(e\d|raise2?$|throwd)/,'hold'],[/^(guard|shield)/,'push'],[/^(a\ds|cast|raise2?|throwd|circ|parry|s3|w3)/,'open'],[/^a\df/,'loose'],[/^a\dw/,'soft'],[/^(hurt|down)/,'claw'],[/^run/,'hold'],[/^(jump|fall|dodge|land|stop|twirl)/,'loose'],[/^heal/,'pray'],[/^win/,'hold']];
+const LEFTE=[[/^(e\d|raise2?$|throwd)/,'hold'],[/^(guard|shield)/,'push'],[/^(a\ds|cast|raise2?|throwd|circ|parry|s3|w3)/,'open'],[/^a\df/,'loose'],[/^a\dw/,'soft'],[/^(hurt|down)/,'claw'],[/^run/,'loose'],[/^(jump|fall|dodge|land|stop|twirl)/,'loose'],[/^heal/,'pray'],[/^win/,'hold']];
 const X=(a,b)=>new THREE.Vector3().crossVectors(a,b).normalize();
 function hands(r,k){if(!k.nodes.fgR11)return null;const H={},P=n=>k.nodes[n].getWorldPosition(new THREE.Vector3());
   for(const S of 'RL'){const w=P('palm'+S),b=[1,2,3,4].map(i=>P('fg'+S+i+1)),m=b[1].clone().add(b[2]).multiplyScalar(.5),d=m.clone().sub(w).normalize(),ts=b[0].clone().sub(b[3]);ts.addScaledVector(d,-ts.dot(d)).normalize();
