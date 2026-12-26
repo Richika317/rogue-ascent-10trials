@@ -40,7 +40,7 @@ def relief(B,bone,mat,PL,fn,h=8,bev=6,off=0,back=4,tone=0,step=6,out=(0,0,1),wt=
         for (x,y),d in zip(v,D): p,n=nrm(fn,x,y,out); k=min(1,d/bev)**e; fr.append(p+n*(off+h*k)); bk.append(p+n*(off-back*(1 if d>0 else 0))); cs.append((1.,.5+T(x,y,d),nz(x,y,p.z,.05)))
         N=len(v); Fr=[];Bk=[]
         for t in F:
-            a,b,c=[fr[i] for i in t]; m=(b-a).cross(c-a); q=nrm(fn,*v[t[0]],out)[1]; t=t if m.dot(q)>=0 else t[::-1]; Fr.append(t); Bk.append(tuple(i if D[i]==0 else N+i for i in t[::-1]))
+            a,b,c=[fr[i] for i in t]; m=(b-a).cross(c-a); q=nrm(fn,*v[t[0]],out)[1]; t=t if m.dot(q)>=0 else t[::-1]; Fr.append(t); Bk.append(tuple(N+i for i in t[::-1]))
         w=None if wt is None else np.concatenate([wt(fr)]*2)
         B.put(bone,mat,fr+bk,Fr+Bk,cs+[(1.,.38,.5)]*N,True,w); B.keep.add(len(B.P)-1)
 def labels(n,i,pri,grow=2,med=9,line=3):
@@ -109,18 +109,18 @@ def skull(B,bone,jaw,M,o,mat='r_boneS',eye=(.62,.16,1.6),h=2.2,tris=26000,ec=((.
     """がいこつの頭。目の高さ=0, あごの先=66, 前が +z"""
     k0=len(B.P); K=Clay(0); hd='H'; e=lambda c,r,rot=(0,0,0),k=8,op='+',m=1,b=hd:K.ell(b,c,r,rot,k,op,m); c_=lambda a,b_,ra,rb,k=6,op='+',m=1,b=hd:K.cap(b,a,b_,ra,rb,k,op,m)
     e((0,-26,-12),(41,40,52),m=0,k=14); e((0,-16,18),(35,28,28),m=0,k=16)                       # 頭
-    c_((8,-13,42),(31,-17,30),7,6.5); c_((30,-15,30),(36,6,20),6,6); c_((36,8,18),(20,19,35),6.5,7); c_((37,7,16),(41,6,-14),5,4.5)      # まゆ・ほお骨
+    c_((4,-6,47),(20,-14,42),6.5,7); c_((20,-14,42),(34,-20,26),7,6); c_((32,-14,28),(36,6,20),5.5,5.5); c_((36,8,18),(20,19,35),6.5,7); c_((37,7,16),(41,6,-14),5,4.5)      # まゆ・ほお骨
     e((0,17,33),(17,18,15),m=0,k=12); e((0,28,33),(18,9,14),m=0,k=8); c_((0,-10,43),(0,3,46),5,4,m=0)
-    e((18,-1,40),(12.5,9.5,15),(0,14,-14),k=4,op='-'); e((4.5,14,48),(4.2,8.5,9),(0,0,16),k=2.5,op='-'); e((35,24,10),(9,15,20),k=6,op='-'); e((44,-14,2),(9,17,20),k=12,op='-')
+    e((18,0,40),(12.8,9.2,16),(0,14,-24),k=4,op='-'); e((40,30,14),(12,20,20),k=7,op='-'); e((4.5,14,48),(4.2,8.5,9),(0,0,16),k=2.5,op='-'); e((35,24,10),(9,15,20),k=6,op='-'); e((44,-14,2),(9,17,20),k=12,op='-')
     v,f,c=K.mesh(h,tris); B.put(bone,mat,v,f,[(1.,.56+.30*float(c[i]),nz(*v[i],.06)) for i in range(len(v))],True,rigid(B,bone,len(v)))
-    k1=len(B.P); K=Clay(0); K.ell(jaw,(0,56,32),(14,9,12),m=0,k=8); K.cap(jaw,(33,18,2),(31,42,6),5,6.5,k=8); K.cap(jaw,(31,42,6),(11,58,32),7,7.5,k=8); K.cap(jaw,(0,46,36),(15,45,28),7,6,k=6)
+    k1=len(B.P); K=Clay(0); K.ell(jaw,(0,56,32),(14,9,12),m=0,k=8); K.cap(jaw,(32,18,2),(27,42,7),4.5,5.5,k=8); K.cap(jaw,(27,42,7),(9,60,33),6,7,k=8); K.cap(jaw,(0,46,36),(15,45,28),7,6,k=6)
     v,f,c=K.mesh(h,tris//3); B.put(jaw,mat,v,f,[(1.,.55+.30*float(c[i]),nz(*v[i],.06)) for i in range(len(v))],True,rigid(B,jaw,len(v)))
     for sd in (-1,1):
         for i,(x,z) in enumerate(((3.2,46.5),(9.3,44.5),(14.6,40),(18.4,33.5))):
             q=fang if i==2 else 0; B.cone(bone,mat,[(x*sd,30,z),(x*sd,35,z+.6),(x*sd,39.5+q,z)],3.7,.12,6); B.cone(jaw,mat,[(x*sd,46,z-2),(x*sd,41,z-1.4),(x*sd,37.5-q*.6,z-2)],3.4,.05,6)
         B.blob(bone,'r_night',(18*sd,-1,29),(13,10,8),-.3); B.blob(bone,'r_night',(4.5*sd,14,38),(4.5,8,5),-.3)
         for r,cl,z in ((1,ec[0],36),(.55,ec[1],39.5)):
-            B.blob(bone,'glow',(17.5*sd,-1,z),(9.5*r,6.2*r,4.5),0); q=B.P[-1]; B.P[-1]=(q[0],q[1],q[2],q[3],[cl]*len(q[4]),q[5])
+            B.blob(bone,'glow',(17*sd,.5,z),(9.6*r,5.2*r,4.5),0,((cos(.42),-sd*sin(.42),0),(sd*sin(.42),cos(.42),0),(0,0,1))); q=B.P[-1]; B.P[-1]=(q[0],q[1],q[2],q[3],[cl]*len(q[4]),q[5])
     B.blob(bone,'r_night',(0,34,18),(24,14,20),-.3)
     for k in range(k0,len(B.P)): B.WT[k]=rigid(B,B.P[k][0],len(B.P[k][2]))
     xform(B,k0,M,o)
