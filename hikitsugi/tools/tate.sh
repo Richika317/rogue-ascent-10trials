@@ -1,0 +1,1 @@
+cd /home/claude; timeout 560 python3 fightm.py astral 5 1 13 .56 >/dev/null 2>&1; echo a > /tmp/t1; timeout 500 python3 fightm.py astral 1 1 7 .8 >/dev/null 2>&1; timeout 500 python3 fightm.py astral 9 1 7 .8 > /dev/null 2>&1; echo b > /tmp/t2
