@@ -133,6 +133,24 @@ export const ORC2={...OH,curlZ:1,curl:[30,62],hold:'R',hr:.62,hf:.04,hp:[[0,-.86
  broken:addW(OH.broken,(o,i)=>({armR:[[-20,-46,-44,-48][i],0,-14],foreR:[[-40,-24,-26,-22][i],0,0],weapon:[[20,-30,-34,-34][i],0,0],jaw:[6,0,0]})),alias:{...HUM.alias,s2:'s1m',sT:'knuS'},
  chains:[{b:['hair1','hair2','hair3','hair4'],k:70,g:2,d:6,max:34,end:[.2,-.9,-.1]},{b:['rib1','rib2','rib3'],k:26,g:1.4,d:3,w:2.2,max:60,end:[.4,-.4,-.1]},{b:['lcF1','lcF2','lcF3'],k:46,g:5,d:5,w:.5,max:55,leg:1,end:[0,-.55,0]},{b:['lcB1','lcB2','lcB3'],k:40,g:5,d:5,w:.6,max:55,leg:-1,ph:2,end:[0,-.6,0]},{b:['skR'],k:80,g:4,d:8,max:26,leg:1,end:[-.1,-1,0]},{b:['skL'],k:80,g:4,d:8,max:26,leg:1,ph:1,end:[.1,-1,0]},{b:['scR','sc2R'],k:50,g:4,d:5,max:45,end:[0,-.5,0]},{b:['scL','sc2L'],k:50,g:4,d:5,ph:1,max:45,end:[0,-.5,0]}]};
 
+// ---- 骸骨王: 第1形態は素手と魔法, 第2形態は大剣 ----
+const CH4=(n,o)=>({b:[1,2,3,4].map(i=>n[0]+i+n[1]),...o});
+const SKT=tune(HUM,{hips:[1,.8,1],belly:[1,.8,1],chest:[1,.8,1],head:[.8,.7,1],up:-150});
+const REG=m2({armR:[4,0,-13],foreR:[-24,0,0],handR:[-8,0,0]});
+const CLOAK=[...['R','L'].flatMap((s,i)=>[CH4(['skC',s],{k:34,g:3,d:4.6,w:1.1,ph:i*2,max:34,end:[0,-.95,.04]}),CH4(['skB',s],{k:26,g:3,d:4,w:1.5,ph:1+i*2,max:40,end:[0,-.9,-.25]})]),CH4(['lcF',''],{k:50,g:5,d:5,w:.5,max:50,leg:1,end:[0,-.7,0]}),CH4(['lcB',''],{k:36,g:4,d:4.6,w:.8,max:45,leg:-1,ph:2,end:[0,-.8,-.1]})];
+const SKI=[.5,{H:[0,-.02,0],hips:[1,0,0],belly:[-2,0,0],chest:[-3,0,0],head:[2,0,0],jaw:[2,0,0],...REG,fist:.12}];
+export const SKEL1={...SKT,hug:1,curlZ:1,curl:[26,48],hr:.5,hf:.03,hp:[[0,-.62,0],[0,-.55,.2]],deep:.34,step:.52,lift:.11,duty:.64,br:1.2,bs:1.1,dash:9,walk:{arm:9,lean:3,yaw:.5,k:.7},idle:[SKI,[1,SKI[1]]],
+ cast:[[.35,{H:[0,-.06,-.05],hips:[-2,-8,0],belly:[-3,-5,0],chest:[-7,-8,0],head:[4,18,0],jaw:[8,0,0],armR:[-96,0,-34],foreR:[-46,0,0],handR:[-34,0,0],armL:[-20,0,30],foreL:[-52,0,0],handL:[-20,0,0],fist:.2,FR:[-.05,0,-.1]}],[1.6,{H:[0,-.08,-.07],hips:[-2,-10,0],belly:[-4,-6,0],chest:[-9,-9,0],head:[5,21,0],jaw:[12,0,0],armR:[-108,0,-38],foreR:[-40,0,0],handR:[-40,0,0],armL:[-24,0,34],foreL:[-56,0,0],handL:[-24,0,0],fist:.1,FR:[-.05,0,-.1]}]],
+ both:[[.3,{H:[0,-.08,-.03],hips:[-3,0,0],belly:[-5,0,0],chest:[-9,0,0],head:[4,0,0],jaw:[8,0,0],...m2({armR:[-34,0,-70],foreR:[-40,0,0],handR:[-30,0,0]}),fist:.15}],[1.5,{H:[0,-.05,-.04],hips:[-4,0,0],belly:[-6,0,0],chest:[-12,0,0],head:[6,0,0],jaw:[14,0,0],...m2({armR:[-40,0,-84],foreR:[-34,0,0],handR:[-36,0,0]}),fist:.1}]],
+ raiseW:[[.4,{H:[0,-.24,-.02],hips:[10,0,0],belly:[8,0,0],chest:[12,0,0],head:[-8,0,0],...m2({armR:[-30,0,-18],foreR:[-30,0,0],handR:[-20,0,0]}),fist:.6}],[1.4,{H:[0,-.27,-.03],hips:[11,0,0],belly:[9,0,0],chest:[14,0,0],head:[-10,0,0],...m2({armR:[-32,0,-20],foreR:[-34,0,0],handR:[-24,0,0]}),fist:.7}]],
+ raise:[[.18,{H:[0,.02,0],hips:[-6,0,0],belly:[-7,0,0],chest:[-13,0,0],head:[-8,0,0],jaw:[22,0,0],...m2({armR:[-70,0,-96],foreR:[-44,0,0],handR:[-40,0,0]}),fist:.05}],[.8,{H:[0,.02,-.01],hips:[-6,0,0],belly:[-8,0,0],chest:[-14,0,0],head:[-10,0,0],jaw:[16,0,0],...m2({armR:[-74,0,-104],foreR:[-40,0,0],handR:[-44,0,0]}),fist:.05}],[1.5,SKI[1]]],
+ chains:[...CLOAK,...['R','L'].map((s,i)=>({b:['sc1'+s,'sc2'+s],k:50,g:4,d:5,ph:i,max:35,end:[0,-.4,0]}))]};
+const SWI={armR:[-6,0,-18],foreR:[-34,0,0],handR:[0,0,0],weapon:[60,0,0],armL:[4,0,14],foreL:[-26,0,0],fistL:.3};
+export const SKEL2={...ORC2,hug:1,curl:[34,60],hr:.5,hf:.03,hp:[[0,-.50,0],[0,-.45,.15]],grip2:[-.03,-.21,.05,-.40],wtip:[[0,-1.18,1.2],[0,1.18,1.2],[0,-.35,2.8],[0,0,3.92],[0,.35,2.8],[0,0,-.66]],deep:.36,step:.60,lift:.13,br:1.3,dash:10,walk:{arm:15,lean:5,yaw:.65,k:.85},
+ idle:[[.45,{H:[0,-.05,0],hips:[3,-8,0],belly:[1,-3,0],chest:[1,-5,0],head:[-3,15,0],jaw:[2,0,0],...SWI,FR:[-.03,0,-.08,0,-12],FL:[.04,0,.10,0,8]}],[.9,{H:[0,-.055,0],hips:[3,-8,0],belly:[1,-3,0],chest:[1,-5,0],head:[-3,15,0],jaw:[2,0,0],...SWI,FR:[-.03,0,-.08,0,-12],FL:[.04,0,.10,0,8]}]],
+ raiseW:SKEL1.raiseW.map(([t,o])=>[t,{...o,weapon:[24,0,0]}]),raise:SKEL1.raise.map(([t,o],i)=>[t,i<2?{...o,armR:[-150,0,-12],foreR:[-14,0,0],handR:[0,0,0],weapon:[-62,0,0]}:{...o,weapon:SWI.weapon}]),
+ chains:[...CLOAK,...['R','L'].map((s,i)=>CH4(['skD',s],{k:52,g:4,d:5.5,w:.5,ph:i*2,max:34,leg:.8,end:[0,-.7,0]})),...['R','L'].map((s,i)=>({b:['hairF1'+s,'hairF2'+s,'hairF3'+s],k:55,g:2,d:5,w:.8,ph:i,max:34,end:[0,-.4,0]})),CH4(['hairB',''],{k:44,g:2.4,d:4.6,w:.9,max:36,end:[0,-.45,-.2]})]};
+
 // ---- 炎竜: 4本足・3つの首の骨・7つのしっぽの骨・翼は指ごとに3つずつ ----
 const NK=(a,b,c,h=0,y=0)=>({neck1:[a,y*.3,0],neck2:[b,y*.35,0],neck3:[c,y*.35,0],head:[h,y*.3,0]});
 // 翼: up=持ち上げ, back=後ろへ引く, op=指の開き

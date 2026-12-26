@@ -2,7 +2,7 @@
 from plate import *
 _pl=polys
 def polys(m,box=None,eps=2.3,**k): return _pl(m,box,eps=eps,**k)
-CX=509; B=Boss3(250,CX,1452); X=CX; n_='skel1'; ZC=450
+CX=509; B=Boss3(250,CX,1459); X=CX; n_='skel1'; ZC=450
 q3=lambda o,y,z,g:(X+o*g,y,z)
 BN=[('hips',None,(X,700,0)),('belly','hips',(X,630,-20)),('chest','belly',(X,520,-20)),('neck','chest',(X,345,0)),('head','neck',(X,300,14)),('jaw','head',(X,290,40)),
  ('lcF1','hips',(X,640,135)),('lcF2','lcF1',(X,800,150)),('lcF3','lcF2',(X,960,155)),('lcF4','lcF3',(X,1120,155)),
