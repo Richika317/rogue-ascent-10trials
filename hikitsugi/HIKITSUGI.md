@@ -109,3 +109,5 @@
 - エルフィン通常攻撃: STAFF の el 0火球/1氷塊/2雷撃/3竜巻 → fx.spell。足は止まる。紫の魔方陣 fx.mcircle。ブレイブフレアは半径7。アストインパクトは lightSword。必殺の間はカメラを引く(czm)。
 - ボスの体力は全員 77500。強さは攻めの激しさ(sp, wait, 続けて攻める go)で。上の層はあとで作り直すので仮。
 - 試験: just.py / omosa.py / hayasa.py / matsu.py(mock.js) / hageshisa.py
+
+- 17時: 骸骨王も OK が出て公開ずみ（40層、ゼンマイ侯爵と入れかえ）。次は闇の騎士（dknight, dksword, dknight2, dk2sword）。
