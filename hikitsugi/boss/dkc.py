@@ -24,11 +24,13 @@ def fix(B,b,k0):
 from skimage.morphology import skeletonize
 def snap(B,k0,body,rad=34,sink=2.5,far=70):
     """体から浮いた飾りを, 体の面までよせる (k0 から後の部品)。まわりのいちばん低い所をそろえるので彫りの高さは残る"""
-    from scipy.spatial import cKDTree as T; P0=np.array([tuple(v) for v in B.P[body][2]]); t=T(P0); n=0
+    from scipy.spatial import cKDTree as T; P0=np.array([tuple(v) for v in B.P[body][2]]); W0=np.asarray(B.WT[body]); ok=W0[:,[i for i,x in enumerate(B.order) if x[:4] in ('armR','armL','fore','hand') or (x[0]=='f' and x[1].isdigit()) or x[:2]=='th']].sum(1)<.02; P0,W0=P0[ok],W0[ok]; t=T(P0); n=0   # 手と腕は相手にしない
+
     for k in range(k0,len(B.P)):
         q=B.P[k]
         if k in B.__dict__.get('nos',()) or q[1]=='glow' or len(q[2])<8: continue
         v=np.array([tuple(x) for x in q[2]]); d,i=t.query(v,k=6); c=P0[i].mean(1); D=c-v; g=np.linalg.norm(D,axis=1); nb=T(v).query_ball_point(v,rad); lo=np.array([g[j].min() for j in nb]); mv=np.clip(lo-sink-4,0,far)
+        if k in B.WT: B.WT[k]=W0[i].mean(1)      # 体と同じ動き方
         if mv.max()<1: continue
         u=D/np.maximum(g,1e-3)[:,None]*mv[:,None]; u=np.array([u[j].mean(0) for j in nb]); B.P[k]=(q[0],q[1],[V(tuple(x)) for x in v+u],*q[3:]); n+=1
     print('よせた部品',n,'/',len(B.P)-k0)
