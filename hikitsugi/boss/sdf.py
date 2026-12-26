@@ -14,6 +14,19 @@ class Clay:
     def cap(s,bone,a,b,ra,rb,k=16,op='+',m=1,fl=1):
         for sd in ((-1,1) if m else (0,)):
             f=lambda p:np.array([s.cx+(p[0]*sd if m else p[0]),p[1],p[2]],float); s.L.append(('c',s.nm(bone,sd),(f(a),f(b),ra,rb),k,op))
+    def tube(s,bone,S,k=12,m=1,op='+',A=None,B_=None,F=(0,0,1),n=2.,split=None):
+        """輪切りの表から作る筒。S=[(軸の位置, 横の中心, 前後の中心, 横の半径, 前の半径, 後ろの半径)…]。A,B_ がなければ軸は y, あれば A→B_ の線"""
+        from scipy.interpolate import PchipInterpolator as PC
+        S=np.array(S,float); t=np.linspace(S[0,0],S[-1,0],160); T=np.stack([t]+[PC(S[:,0],S[:,i])(t) for i in range(1,6)],1)
+        for sd in ((-1,1) if m else (0,)):
+            g=sd if m else 1
+            if A is None: O=np.array([s.cx,0,0],float); U=np.array([[g,0,0],[0,1,0],[0,0,1]],float)
+            else:
+                f=lambda p:np.array([s.cx+p[0]*g,p[1],p[2]],float); O=f(A); y=f(B_)-O; y/=np.linalg.norm(y); z=np.array(F,float); z-=y*(z@y); z/=np.linalg.norm(z); x=np.cross(y,z)*g; x=x if x[0]*g>0 else -x; U=np.stack([x,y,z])
+            if split is None: s.L.append(('t',s.nm(bone,sd),(O,U,T,n),k,op)); continue
+            s.L.append(('t','',(O,U,T,n),k,op)); C_=[-1e9]+[c for c in split[1]]+[1e9]      # 形はひとつながり, 骨だけ分ける
+            for b_,lo_,hi_ in zip(split[0],C_,C_[1:]):
+                T_=T[(T[:,0]>=lo_-1)&(T[:,0]<=hi_+1)]; s.L.append(('t',s.nm(b_,sd),(O,U,T_,n),k,'w'))
     def chain(s,bones,P,R,k=10,m=1,op='+'):
         for i in range(len(P)-1): s.cap(bones[min(i,len(bones)-1)],P[i],P[i+1],R[i],R[i+1],k,op,m)
     def nm(s,b,sd): return b.replace('*','R' if sd<0 else 'L') if sd else b
@@ -21,14 +34,19 @@ class Clay:
         kind,_,a,_,_=q
         if kind=='e':
             C,r,R=a; v=(X-C)@R; k0=np.sqrt(((v/r)**2).sum(-1)); k1=np.sqrt(((v/(r*r))**2).sum(-1)); return k0*(k0-1)/np.maximum(k1,1e-6)
+        if kind=='t':
+            O,U,T,n=a; p=(X-O)@U.T; y=p[...,1]; yc=np.clip(y,T[0,0],T[-1,0]); g=lambda i:np.interp(yc,T[:,0],T[:,i]); w,df,db=g(3),g(4),g(5); u=(p[...,0]-g(1))/w; z=p[...,2]-g(2); v=z/np.where(z>0,df,db); k0=(np.abs(u)**n+np.abs(v)**n)**(1/n); e=(k0-1)*np.minimum(w,np.where(z>0,df,db)); dy=np.abs(y-yc); return np.where(dy>0,np.sqrt(np.maximum(e,0)**2+dy**2),e)
         A,B,ra,rb=a; ba=B-A; t=np.clip(((X-A)@ba)/max(1e-6,ba@ba),0,1); return np.sqrt(((X-A-t[...,None]*ba)**2).sum(-1))-(ra+(rb-ra)*t)
     def box(s,q):
         kind,_,a,k,_=q; r=k+14
         if kind=='e': m=max(a[1]); e=np.abs(a[2])@a[1]; return a[0]-e-r,a[0]+e+r
+        if kind=='t':
+            O,U,T,n=a; q_=np.array([[c[1]+sx*c[3],c[0],c[2]+dz] for c in T[::8].tolist()+[T[-1].tolist()] for sx in (-1,1) for dz in (c[4],-c[5])])@U+O; return q_.min(0)-r,q_.max(0)+r
         A,B,ra,rb=a; m=max(ra,rb)+r; return np.minimum(A,B)-m,np.maximum(A,B)+m
     def mesh(s,h=4,tris=40000):
         bx=[s.box(q) for q in s.L if q[4]=='+']; lo=np.min([b[0] for b in bx],0); hi=np.max([b[1] for b in bx],0); n=((hi-lo)/h).astype(int)+2; F=np.full(n,60.,np.float32); ax=[lo[i]+np.arange(n[i])*h for i in range(3)]
         for q in s.L:
+            if q[4]=='w': continue
             a,b=s.box(q); i0=np.maximum(0,((a-lo)/h).astype(int)); i1=np.minimum(n,((b-lo)/h).astype(int)+2); sl=tuple(slice(i0[i],i1[i]) for i in range(3))
             if min(i1-i0)<=0: continue
             X=np.stack(np.meshgrid(*[ax[i][sl[i]] for i in range(3)],indexing='ij'),-1).astype(np.float32); d=s.d(q,X); f=F[sl]; k=q[3]
@@ -43,7 +61,7 @@ class Clay:
         """点ごとの骨の重み: いちばん近い盛りの骨と, その親子だけをなじませる"""
         ix={n:i for i,n in enumerate(order)}; D=np.full((len(V_),len(order)),1e4)
         for q in s.L:
-            if q[4]!='+': continue
+            if q[4] not in '+w' or not q[1]: continue
             i=ix[q[1]]; D[:,i]=np.minimum(D[:,i],s.d(q,V_))
         b=D.argmin(1); A=np.zeros((len(order),)*2,bool)
         for n in order:

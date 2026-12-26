@@ -4,7 +4,8 @@ for sd,s in ((-1,'R'),(1,'L')):
         a=radians(sd*d); p=rp(sd*d,yb(d)-10,3); n=V((sin(a),0,cos(a))); D=V((sin(a)*l+sd*l*.25,-h,cos(a)*l*.3)); shard(B,'head',p,D,n,D.length*1.25,w,.7,tn,root=.6)
         for q in (-1,1): t=V((cos(a),0,-sin(a)))*q; B.cone('head',GO,[tuple(p+t*w*1.5+V((0,14,0))),tuple(p+t*w*1.25+D*.18),tuple(p+t*w*.5+D*.44)],3.8,.10,4,.3)
     for d in (22,43,52,73,86): p=rp(sd*d,yb(d)-2,7); a=radians(sd*d); dia(B,'head',*p,6,9,5,n=(sin(a),-.1,cos(a)))
-    for d in (8,24,40,56,72): a=radians(sd*d); p=rp(sd*d,yb(d)+7,4); B.cone('head',GO,[tuple(p),tuple(p+V((0,8,0))),tuple(p+V((-sin(a)*3,17,-cos(a)*3)))],3.4,.10,4,.3)
+    for d,dy,l_,an in ((16,2,24,-14),(28,4,28,-30),(38,8,32,-46),(50,10,36,-60),(62,8,36,-74),(74,10,34,-86),(34,-12,24,22),(48,-12,26,38),(62,-8,28,54)):
+        a=radians(sd*d); p=rp(sd*d,yb(d)+dy,8); q=radians(an); shard(B,'head',p,(sd*abs(sin(q))*.9+sin(a)*.2,-cos(q),.05),(sin(a),0,cos(a)),l_,6.5,.7,(.06,-.10,.0)[int(d)%3],root=.5)
     flake(B,'head',X+sd*74,350,-10,24,(sd*.65,0,.75))
     for P,r in (([(66,342,-34),(96,334,-40),(122,344,-44)],8),([(70,356,-34),(104,352,-42),(132,366,-46),(146,362,-48)],8),([(66,366,-34),(92,372,-40),(108,386,-42)],6)): B.cone('head',GO,cat([(X+sd*a_,b_,c_) for a_,b_,c_ in P],6),r*.66,.08,4,.3)
     shard(B,'head',(X+sd*92,336,-40),(sd*1,-.22,-.1),(0,0,1),44,7); shard(B,'head',(X+sd*104,354,-42),(sd*1,.26,-.1),(0,0,1),52,7)
