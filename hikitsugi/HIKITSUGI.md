@@ -137,3 +137,7 @@
 - 技: icicles / iceRoad / blizzard / snowOrbs / icePrison / wingStorm (bosses.js), fx: icicle, snow
 - OK 後: kokai.sh に `icequeen1.glb icequeen2.glb` を足す
 - 次: 雷獣 (raiju1/2) → 堕天使長 → 魔王の影 → 迷宮の主
+
+## 12/26 20:50 — 氷の女王を main に公開した (ユーザー「OK」)
+- 全ボスの技と画面25項目を 8130 で確認ずみ。上の「OK 待ち」は済み
+- 次: 雷獣 (raiju1/2, 70層 = オルドと入れかえ) → 堕天使長 → 魔王の影 → 迷宮の主
