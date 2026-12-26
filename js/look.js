@@ -33,13 +33,12 @@ function smoothN(g){
   for(let i=0;i<p.count;i++){const v=map.get(key(i)),l=Math.hypot(...v)||1;a[i*3]=v[0]/l;a[i*3+1]=v[1]/l;a[i*3+2]=v[2]/l}
   g.setAttribute('sn',new THREE.BufferAttribute(a,3));
 }
+import {split} from './karui.js';
 const L=new GLTFLoader(),cache={};
-export async function loadGLB(name,onBytes){
-  if(cache[name])return cache[name];
-  const r=await fetch(`models/${name}.glb`);if(!r.ok)throw Error(name+' '+r.status);
-  const buf=await r.arrayBuffer();onBytes&&onBytes(buf.byteLength);
-  return cache[name]=(await L.parseAsync(buf,'')).scene;
-}
+export const dropGLB=keep=>{for(const k in cache)if(!keep.includes(k))delete cache[k]};
+// 読みこみ中のものは同じ約束を返す(2重に読まない)。失敗したら3回までやり直す
+const again=async(f,n=3)=>{for(let k=1;;k++)try{return await f()}catch(e){if(k>=n)throw e;await new Promise(r=>setTimeout(r,700*k))}};
+export function loadGLB(name){return cache[name]||(cache[name]=again(async()=>{const r=await fetch(`models/${name}.glb`);if(!r.ok)throw Error(name+' '+r.status);return split((await L.parseAsync(await r.arrayBuffer(),'')).scene)}).catch(e=>{delete cache[name];throw e}))}
 // キャラ1体ぶんを、素材を差し替えて複製する
 export function dress(src,{outline=.012,line='#14101f',rim='#9fb4ff'}={}){
   const shared={flash:{value:0},flashC:{value:new THREE.Color('#fff')},glow:{value:1.7},rim:{value:new THREE.Color(rim)}};

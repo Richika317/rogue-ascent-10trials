@@ -45,6 +45,7 @@ export class Net{
   idle(){this.room.presence({P:null,B:null,E:null,D:null,rd:null}).catch(()=>{})}
   ready(s){this.room.presence({rd:s}).catch(()=>{})}
   allReady(){return this.list().filter(m=>this.lb.w?.includes(m.id)).every(m=>m.me||num(m.p.rd)===this.lb.s)}
+  notReady(){return this.list().filter(m=>this.lb.w?.includes(m.id)&&num(m.p.rd)!==this.lb.s).map(m=>m.me?this.me.n:m.n)}
   end(msg){if(!this.alive)return;this.leave();this.G.ended(msg)}
   leave(){if(!this.alive)return;this.alive=false;clearTimeout(this.ct);try{this.off?.();this.offc?.()}catch{}if(this.host)ns.presence({rm:null}).catch(()=>{});this.room.leave().catch(()=>{})}}
 // 部屋番号は数字6けた
