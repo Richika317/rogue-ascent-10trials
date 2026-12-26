@@ -7,7 +7,7 @@ import {OutputPass} from '../lib/pp/OutputPass.js';
 import {loadGLB,dropGLB,dress} from './look.js';
 import {free} from './karui.js';
 import {Rig,BIPED,BEAST,BIRD,GOLEM,ORC} from './rig.js';
-import {dressB} from './cel.js';import {BossRig,GOLEM2,ORC2,DRAGON2,SKEL1,SKEL2,DK1,DK2,IQ1,IQ2} from './brig.js';const BRIG={golem:GOLEM2,orc:ORC2,firedragon:DRAGON2,skelking:SKEL1,skelking2:SKEL2,dknight:DK1,dknight2:DK2,icequeen1:IQ1,icequeen2:IQ2};
+import {dressB} from './cel.js';import {BossRig,GOLEM2,ORC2,DRAGON2,SKEL1,SKEL2,DK1,DK2,IQ1,IQ2,RJ1,RJ2} from './brig.js';const BRIG={golem:GOLEM2,orc:ORC2,firedragon:DRAGON2,skelking:SKEL1,skelking2:SKEL2,dknight:DK1,dknight2:DK2,icequeen1:IQ1,icequeen2:IQ2,raiju1:RJ1,raiju2:RJ2};
 import {FX,Trail,rnd} from './fx.js';
 import {Net,connect,lobby,code,find,MAX} from './net.js';
 import {makeGirl,GIRLS,loadGirl} from './girl.js';
@@ -106,7 +106,7 @@ async function mkBoss(i){const d=BOSSES[i];if(b){S.remove(b.g);free(b.g);dropGLB
 export const HP=Array(10).fill(77500);
 const EL={bone:(x,z,r)=>{fx.spikes({x,z},{r,n:9,h:2.6,c:'#d8d0dc'});fx.pillar({x,z},{r:r*.55,h:6,c:b.A.c});fx.burst(16,V(x,.4,z),{c:b.A.c,v:5,up:5,g:1,life:.8})},stone:(x,z,r)=>{fx.spikes({x,z},{r,n:9,h:1.5,c:'#b39a86'});fx.burst(20,V(x,.3,z),{c:'#ffc98a',v:8,up:4})},fire:(x,z,r)=>{fx.pillar({x,z},{r:r*.75,h:7,c:'#ff6a2a'});fx.burst(26,V(x,.4,z),{c:'#ff8a3a',v:6,up:6,g:3,life:.8})},
  ice:(x,z,r)=>{fx.spikes({x,z},{r,n:9,h:3,c:'#8fe3ff',ice:1});fx.burst(16,V(x,.5,z),{c:'#cdf3ff',v:6,up:4})},gear:(x,z,r)=>{fx.pillar({x,z},{r:r*.6,h:5,c:'#7df0d8'});fx.burst(20,V(x,.3,z),{c:'#ffd27a',v:9,up:5})},
- rose:(x,z,r)=>{fx.spikes({x,z},{r,n:11,h:3.2,c:'#8a2f63'});fx.burst(24,V(x,.6,z),{c:'#ff8fc0',v:6,up:3,g:-2,life:1.1})},storm:(x,z,r)=>{fx.bolt({x,z},{c:'#ffe96a'});fx.flash(V(x,.5,z),{r:r*.9,c:'#fff3a0'});fx.burst(16,V(x,.3,z),{c:'#fff2a0',v:10,up:4,life:.4})},
+ rose:(x,z,r)=>{fx.spikes({x,z},{r,n:11,h:3.2,c:'#8a2f63'});fx.burst(24,V(x,.6,z),{c:'#ff8fc0',v:6,up:3,g:-2,life:1.1})},storm:(x,z,r)=>{fx.bolt({x,z},{c:b.A.c});fx.flash(V(x,.5,z),{r:min(4,r*.7),c:b.A.c});fx.burst(16,V(x,.3,z),{c:b.A.c,v:10,up:4,life:.4})},
  rune:(x,z,r)=>{fx.pillar({x,z},{r:r*.7,h:11,c:'#4fe8b8'});fx.burst(16,V(x,.4,z),{c:'#9affdc',v:4,up:6,g:2})},shade:(x,z,r)=>{fx.pillar({x,z},{r:r*.6,h:8,c:'#6a60ff'});fx.burst(20,V(x,.4,z),{c:'#a9a4ff',v:8,up:3})},
  thread:(x,z,r)=>{fx.pillar({x,z},{r:r*.6,h:14,c:'#ff3d5a'});fx.pillar({x,z},{r:r*.25,h:16,c:'#ffe0a0'});fx.burst(18,V(x,.4,z),{c:'#ffd88a',v:8,up:4})}};
 const RG=1.35,bfx=Object.create(fx);bfx.slash=(p,y,o={})=>fx.slash(p,y,{...o,r:min(ARENA*.8,(o.r||3)*RG*(b?.def.rgx||1)),ang:o.ang?min(2*PI,o.ang*1.18):o.ang});bfx.line=(a,c,o={})=>fx.line(a,c,{...o,w:(o.w||.3)*RG});
