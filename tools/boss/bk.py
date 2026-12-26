@@ -33,10 +33,10 @@ class Boss:
             if i%2==0: pts.append((cx+(x-cx)*(sq+.12*r.random()),cy+(y-cy)*(sq+.12*r.random()),zc-db*(.55+.2*r.random())))
             else: pts.append((cx+(x-cx)*.40,cy+(y-cy)*.40,zc-db*(.92+.08*r.random())))
         s.hull(bone,pts,bev)
-    def hull(s,bone,pts,bev=1.7,mat='rock'):
+    def hull(s,bone,pts,bev=1.7,mat='rock',flat=11):
         bm=bmesh.new(); [bm.verts.new((p[0],p[2]*s.zk,-p[1])) for p in pts]; bm.verts.ensure_lookup_table()   # 右手系(x, z, -y)で作る
         g=bmesh.ops.convex_hull(bm,input=bm.verts); bmesh.ops.delete(bm,geom=[v for v in bm.verts if not v.link_faces],context='VERTS')
-        bmesh.ops.dissolve_limit(bm,angle_limit=radians(11),verts=bm.verts,edges=bm.edges)
+        bmesh.ops.dissolve_limit(bm,angle_limit=radians(flat),verts=bm.verts,edges=bm.edges)
         ori=[f.normal.copy() for f in bm.faces]
         if bev: bmesh.ops.bevel(bm,geom=bm.edges[:],offset=bev,offset_type='OFFSET',segments=1,profile=.5,affect='EDGES',clamp_overlap=True)
         bm.normal_update(); bmesh.ops.recalc_face_normals(bm,faces=bm.faces); bm.normal_update()
