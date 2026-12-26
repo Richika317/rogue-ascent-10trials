@@ -197,7 +197,7 @@ class Boss2(Boss):
             for g in f:
                 p0=a[g[0]]-o
                 for i in range(1,len(g)-1): vol+=p0.dot((a[g[i]]-o).cross(a[g[i+1]]-o))
-            if vol<0: f=[g[::-1] for g in f]; s.P[qi]=(bone,mat,a,f,c,sm)
+            if vol<0 and qi not in getattr(s,'keep',()): f=[g[::-1] for g in f]; s.P[qi]=(bone,mat,a,f,c,sm)
             if mat=='glow': continue
             k=len(vs); vs+=a; fs+=[tuple(k+i for i in g) for g in f]
         T=BVHTree.FromPolygons(vs,fs); D=[]
@@ -254,7 +254,7 @@ def save_skin(s,path,R={},Rd={},soft=(),rigid=()):
         v=np.array([tuple(p) for p in vs],float); g=W(v); c=np.array([lin(x)[:3] for x in cs],float); tri=np.array([(f[0],f[i],f[i+1]) for f in fs for i in range(1,len(f)-1)],int)
         if not len(tri): continue
         o=g.mean(0); A,B_,C=[g[tri[:,i]]-o for i in range(3)]
-        if (A*np.cross(B_,C)).sum()<0: tri=tri[:,::-1]
+        if (qi in s.keep) if getattr(s,'keep',None) and qi in s.keep else (A*np.cross(B_,C)).sum()<0: tri=tri[:,::-1]
         fn=np.cross(g[tri[:,1]]-g[tri[:,0]],g[tri[:,2]]-g[tri[:,0]]); w=s._wt[qi] if qi in getattr(s,'_wt',{}) else weights(b,mat,v)
         if sm:
             n=np.zeros_like(g); [np.add.at(n,tri[:,i],fn) for i in range(3)]

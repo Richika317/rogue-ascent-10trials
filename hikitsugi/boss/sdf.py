@@ -54,7 +54,7 @@ def body(B,clay,mat,h=4,tris=40000,tau=9,tone=None,k=.16):
     v,f,c=clay.mesh(h,tris); w=clay.bw(v,B.order,{n:B.N[n][0] for n in B.order},tau); cs=[(1.,.5+k*float(c[i])+(tone(*v[i]) if tone else 0),nz(*v[i],.03)) for i in range(len(v))]
     B.put(B.order[0],mat,v,f,cs,True,w)
 class Boss3(Boss2):
-    def __init__(s,*a): super().__init__(*a); s.WT={}; s.rimt=.24
+    def __init__(s,*a): super().__init__(*a); s.WT={}; s.keep=set(); s.rimt=.24
     def put(s,bone,mat,vs,fs,cs,smooth=True,w=None):
         s.add(bone,mat,vs,fs,cs,smooth)
         if w is not None: s.WT[len(s.P)-1]=w

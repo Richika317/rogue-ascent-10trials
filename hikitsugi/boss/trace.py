@@ -9,7 +9,7 @@ def view(n,i):
 def cls(a):
     """色分け: 金 赤 紫 骨 宝石 暗 地"""
     h=cv2.cvtColor(a,cv2.COLOR_RGB2HSV).astype(int); H,S,V=h[...,0]*2,h[...,1],h[...,2]; r,g,b=[a[...,i].astype(int) for i in range(3)]
-    return dict(gold=(H>=12)&(H<=58)&(S>42)&(V>70),red=((H>=325)|(H<=8))&(S>95)&(V>55),purple=(H>=240)&(H<=300)&(S>70)&(V>60),bone=(S<=50)&(V>120)&(V<243),dark=(V<=75),gemv=(H>=268)&(H<=300)&(S>90)&(V>200),gemr=((H>=335)|(H<=8))&(S>150)&(V>185),bg=(r>238)&(g>236)&(b>236))
+    return dict(gold=cv2.dilate(((H>=9)&(H<=58)&(S>44)&(V>58)).astype(np.uint8),np.ones((3,3),np.uint8))>0,red=((H>=325)|(H<=8))&(S>95)&(V>55),purple=(H>=240)&(H<=300)&(S>70)&(V>60),bone=(S<=50)&(V>120)&(V<243),dark=(V<=75),gemv=(H>=268)&(H<=300)&(S>90)&(V>200),gemr=((H>=335)|(H<=8))&(S>150)&(V>185),bg=(r>238)&(g>236)&(b>236))
 def polys(m,box=None,close=3,open_=0,amin=60,eps=1.1,hole=40):
     """マスク → [(外の輪郭, [穴...])]  px 座標"""
     m=m.astype(np.uint8); x0=y0=0
