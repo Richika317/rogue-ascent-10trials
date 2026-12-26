@@ -111,3 +111,11 @@
 - 試験: just.py / omosa.py / hayasa.py / matsu.py(mock.js) / hageshisa.py
 
 - 17時: 骸骨王も OK が出て公開ずみ（40層、ゼンマイ侯爵と入れかえ）。次は闇の騎士（dknight, dksword, dknight2, dk2sword）。
+
+## 闇の騎士 (12/26 18:55) — 見くらべと動画を見せて OK 待ち。まだ main に出していない
+- 作り方: `boss/dkc.py`(共通) `dk1.py` `dk2.py` → `game/out/b_dknight(2).glb` → `C8=1 C=.03 node lod/karuku.mjs game/out/b_X.glb game/models/X.glb .001 .005`
+- `snap()` 浮いた飾りを体によせる / `folds()` かくれた布をひだの色でうめる。`NOSW=1 python3 dk1.py` で剣なし(/tmp/ns.glb, 重なりを測る用)。`iro.py` 色の割合くらべ
+- 新技: shadowStep / bladeWave / swordRain / abyssCut / darkCyclone (bosses.js)。動画: `bash dk_film.sh`
+- ロゼリア(50層)を置きかえる。**OK 前に main へ出すなら kokai.sh で闇の騎士を外すこと**。OK 後は kokai.sh に `dknight.glb dknight2.glb` のコピーを足す
+- 必殺のカメラは場の外の岩にかくれない様に上から見る (main.js czm)
+- 次: 氷の女王 (icequeen1/2, iq2wing, iq2staff)
