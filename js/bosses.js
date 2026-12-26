@@ -123,10 +123,12 @@ export const BOSSES=[
  theme:{top:'#12051a',mid:'#6b1836',bot:'#ff6a3d',fog:'#4a1630',floor:'#c49a98',accent:'#ff8a4a',sun:'#ffb58a',hemi:'#c48aa4',props:['rock','broken','rock','pillar'],mote:'#ff9a4a'},
  moves:A=>[m(()=>combo(A,[['w1','s1',.85,{r:7}],['w1m','s1m',.6,{r:7}],A.ph>1&&['w3','s3',.9,{shape:'circle',r:6.5,dmg:13}]].filter(Boolean)),'near',2),m(()=>fireBall(A),'far',2),m(()=>fireBreath(A),'any',1.6),m(()=>fangBite(A),'any',1.6),m(()=>crimsonWing(A),'any',1.3),m(()=>tailSpin(A,{n:A.ph>2?2:1}),'near',1.5),m(()=>leap(A,{n:A.ph>1?2:1,r:6.5,rings:1,fate:1}),'any',1),A.b.hp<A.b.max*.5&&(A.b.healN||0)<2&&m(()=>rekindle(A),'any',3)],
  ult:A=>ult(A,'紅蓮の翼',seq(crimsonWing(A,{big:1}),fireBreath(A,{n:8}),leap(A,{n:2,r:7,rings:2,fate:1})))},
-{id:'marquis',name:'ゼンマイ',title:'絡繰侯爵',line:'「十二秒だけ差し上げましょう。あなたの一生に」',fateName:'背中のゼンマイを逆に巻く',scale:1.95,radius:.85,h:3.9,speed:3.6,es:'hit',color:'#7df0d8',el:'gear',bgm:'battle2',
- theme:{top:'#191034',mid:'#5a3a6e',bot:'#d89a52',fog:'#4b355a',floor:'#d9c09a',accent:'#7df0d8',sun:'#ffdca0',hemi:'#c8b5e0',props:['gearp','pillar','gearp','lantern'],mote:'#ffd27a'},
- moves:A=>[m(()=>combo(A,[['wT','sT',.7,{shape:'line',len:9,w:1.8}],['wT','sT',.4,{shape:'line',len:9,w:1.8}],['wT','sT',1.05,{shape:'line',len:12,w:2.4,dmg:13}]],{step:4}),'any',2),m(()=>combo(A,[['w1','s1',.6],['s1','s2',.95],['w3','s3',.5,{shape:'circle',r:4.6}]]),'near',1.6),m(()=>hazards(A,{n:2+A.ph,kind:'gear',spd:7}),'far',1),m(()=>sweep(A,{n:2,spd:.9,dur:3}),'any'),m(()=>charge(A,{n:A.ph,T:.7,w:2,fate:1}),'far',1.2),A.ph>1&&m(()=>donut(A,{seq:'ioi',T:.85}),'any'),A.ph>1&&m(()=>blinks(A,{n:3}),'any')],
- ult:A=>ult(A,'零時の鐘',seq(donut(A,{seq:'ioiiooi',T:.78}),sweep(A,{n:3,dur:2.6,spd:.95}),combo(A,[['wT','sT',1.2,{shape:'line',len:16,w:3,dmg:16}]])))},
+{id:'skelking',bk:'marquis',name:'骸骨王',title:'冥府の玉座',line:'「ひざまずけ。ここが、おまえの墓だ」',fateName:'マントを駆け上がる',skin:1,set:'skelking',scale:1,radius:1.7,h:5.4,speed:3.0,es:'warp',color:'#a050ff',el:'bone',bgm:'battle2',
+ forms:[{id:'skelking2',set:'skelking2',at:.5,scale:1,radius:1.8,h:5.6,color:'#ff3a55',title:'血塗れの大剣',say:'骸骨王　真の姿'}],
+ theme:{top:'#0a0618',mid:'#2e1a4e',bot:'#8a5a9a',fog:'#251a3e',floor:'#a8a0bc',accent:'#a050ff',sun:'#e4d4ff',hemi:'#a898cc',props:['sword','pillar','broken','sword'],mote:'#c08aff'},
+ moves:A=>A.form?[m(()=>combo(A,[['w1','s1',.85,{r:7}],['w1m','s1m',.58,{r:7}],['w3','s3',.85,{shape:'line',len:11,w:3.2,dmg:13}]]),'near',2.2),m(()=>kingWave(A),'far',1.7),m(()=>combo(A,[['spinW','spin',.8,{ang:360,r:7}],['w3','s3',.8,{shape:'circle',r:5.5,red:1,dmg:13}]]),'near',1.3),m(()=>charge(A,{n:A.ph>2?3:2,T:.8,fate:1,w:3.2}),'far',1.4),m(()=>leap(A,{rings:A.ph-1,fate:1,r:6}),'any',1.1),m(()=>soulFire(A,{n:4+A.ph}),'far',1.1),m(()=>swordDance(A),'any',1.1)]
+  :[m(()=>combo(A,[['w1','s1',.85,{r:6}],['w1m','s1m',.6,{r:6}]]),'near',1.8),m(()=>soulFire(A,{n:4+A.ph*2}),'any',2),m(()=>boneSpear(A,{n:5+A.ph}),'any',1.8),m(()=>graveWave(A),'far',1.6),m(()=>donut(A,{seq:A.ph>1?'oi':'o',T:1.1}),'any',1),m(()=>charge(A,{T:1.0,fate:1,w:3}),'far',1)],
+ ult:A=>A.form?ult(A,'終焉の王剣',seq(swordDance(A,{n:6}),kingWave(A,{n:3}),leap(A,{n:2,r:7,rings:1,fate:1}))):ult(A,'冥府の門',seq(boneSpear(A,{n:14,gap:.18}),soulFire(A,{n:12}),donut(A,{seq:'oio',T:.95})))},
 {id:'rosalia',name:'ロゼリア',title:'棘の女王',line:'「美しいまま、枯れさせてあげる」',fateName:'蔓を伝って駆ける',float:1,scale:2.2,radius:1.5,h:3.8,speed:2.8,es:'ice',color:'#ff7fb0',el:'rose',bgm:'battle1',
  theme:{top:'#1a1238',mid:'#7a2a63',bot:'#ffb3c0',fog:'#6b3560',floor:'#c9b8b4',accent:'#ff7fb0',sun:'#ffd8e4',hemi:'#d8b8dc',props:['thorn','broken','thorn','arch'],mote:'#ff9cc8'},
  moves:A=>[m(()=>combo(A,[['w1','s1',.7,{r:8,ang:110}],['w1m','s1m',.5,{r:8,ang:110}],['both','cross',.8,{r:8.5,ang:150,dmg:13}]],{step:1}),'any',2),m(()=>rays(A,{n:4+A.ph*2}),'any',1.4),m(()=>fan(A,{n:4+A.ph,homing:1.5,waves:A.ph,spread:120,spd:7}),'far',1.4),m(()=>donut(A,{seq:A.ph>1?'oio':'oi',T:.95}),'any'),m(()=>wave(A,{lanes:3,n:6}),'far'),m(()=>leap(A,{r:6,fate:1}),'far'),A.ph>1&&m(()=>nova(A,{n:20,waves:3}),'any')],
@@ -153,13 +155,13 @@ export const BOSSES=[
  ult:A=>ult(A,A.ph>2?'終幕・十界断糸':'糸車の檻',seq(rays(A,{n:18,gap:.09,T:.85}),cross(A,{n:8,rep:4,T:.75,twist:.2}),nova(A,{n:28,waves:4,gap:.35}),blinks(A,{n:5,T:.46,r:7}),donut(A,{seq:'oioi',T:.72}),A.ph>2?rain(A,{n:24,gap:.09,mode:'any'}):seq(),leap(A,{r:8,T:1,rings:3,fate:1})))},
 ];
 // ---- 跳ぶ技・ジャストで受ける広範囲技の割り当て ----
-const FIN={golem:'jj',orc:'gg',firedragon:'gjj',marquis:'jgj',rosalia:'gjg',tempesta:'jjg',ordo:'ggj',nox:'gjgg',dragon:'jjgj',morta:'gjgjjg'};
+const FIN={golem:'jj',orc:'gg',firedragon:'gjj',skelking:'jgj',rosalia:'gjg',tempesta:'jjg',ordo:'ggj',nox:'gjgg',dragon:'jjgj',morta:'gjgjjg'};
 const pick=(A,a,b,c)=>[a,b,c][A.ph-1];
 const MORE={
  golem:A=>[m(()=>beats(A,pick(A,'j','jj','jjj')),'any',1.6),m(()=>beats(A,pick(A,'g','g','gg'),{T:1.6}),'any',1.1)],
  orc:A=>[m(()=>reap(A,{n:A.ph}),'near',1.6),m(()=>beats(A,pick(A,'g','gg','ggg')),'any',1.4)],
  firedragon:A=>[m(()=>beats(A,pick(A,'j','jj','jjj'),{T:1.15}),'any',1.5),m(()=>beats(A,pick(A,'g','g','gj')),'any',1.1)],
- marquis:A=>[m(()=>scythe(A,{n:A.ph>1?2:1}),'any',1.5),m(()=>beats(A,pick(A,'g','gg','gjg'),{T:1.2}),'any',1.4)],
+ skelking:A=>[m(()=>scythe(A,{n:A.ph>1?2:1}),'any',1.5),m(()=>beats(A,pick(A,'g','gg','gjg'),{T:1.2}),'any',1.4)],
  rosalia:A=>[m(()=>reap(A,{r:12,n:A.ph}),'any',1.4),m(()=>beats(A,pick(A,'g','gj','gjg')),'any',1.4)],
  tempesta:A=>[m(()=>beats(A,pick(A,'jj','jjj','jjjj'),{T:1.1}),'any',1.5),m(()=>beats(A,pick(A,'g','gg','jgg')),'any',1.3)],
  ordo:A=>[m(()=>scythe(A,{n:1+A.ph,spd:1.6}),'any',1.5),m(()=>beats(A,pick(A,'gg','ggj','ggjg'),{T:1.2}),'any',1.5)],
