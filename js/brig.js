@@ -4,6 +4,7 @@ const D=Math.PI/180,{sin,cos,min,max,PI,abs}=Math,cl=(v,a,b)=>min(b,max(a,v)),ss
 const Q=()=>new THREE.Quaternion(),V=(x=0,y=0,z=0)=>new THREE.Vector3(x,y,z),E=new THREE.Euler();
 const qe=v=>Q().setFromEuler(E.set((v[0]||0)*D,(v[1]||0)*D,(v[2]||0)*D,'XYZ'));
 // 体の芯から先へ行くほど遅れて動く(秒)
+import {SW_SKEL,SW_DK1,SW_DK2} from './bsword.js';
 const LAG=n=>/^hips/.test(n)?0:/^belly/.test(n)?.012:/^chest/.test(n)?.026:/^neck1/.test(n)?.03:/^neck2/.test(n)?.045:/^neck3/.test(n)?.06:/^neck/.test(n)?.03:/^(head|jaw)/.test(n)?(n==='jaw'?.03:.06):/^clav/.test(n)?.034:/^arm/.test(n)?.044:/^fore/.test(n)?.062:/^hand/.test(n)?.082:/^f\d/.test(n)?.10:/^weapon/.test(n)?.09:/^neck/.test(n)?.03:/^wA/.test(n)?.02:/^wB/.test(n)?.05:/^w\da/.test(n)?.08:/^w\db/.test(n)?.115:/^w\dc/.test(n)?.15:/^tail/.test(n)?.02+.028*+n[4]:.05;
 const flipN=n=>n==='FR'?'FL':n==='FL'?'FR':n.endsWith('R')?n.slice(0,-1)+'L':n.endsWith('L')?n.slice(0,-1)+'R':n;
 export const mirK=K=>K.map(([t,o])=>{const r={};for(const n in o){const v=o[n],m=flipN(n);r[m]=/^(H|FR|FL|BR|BL)$/.test(n)?[-(v[0]||0),v[1]||0,v[2]||0,v[3]||0,-(v[4]||0)]:Array.isArray(v)?[v[0],-(v[1]||0),-(v[2]||0)]:v}return[t,r]});
@@ -36,7 +37,7 @@ export class BossRig{
   update(dt,{speed=0}={}){const S=this.set,c=this.clip,T=this.t+=dt,q=Q(),q2=Q(),e=Q();c.t+=dt;if(this.name==='idle'&&speed>.2);
     if(this.spin)this.spinA+=this.spin*(abs(this.spin)>99?D:1)*dt;else if(this.spinA){const g=Math.round(this.spinA/(2*PI))*2*PI;this.spinA+=(g-this.spinA)*min(1,dt*9);if(abs(g-this.spinA)<.01)this.spinA=0}this.k.root.rotation.y=this.spinA;
     // 1 技の曲線
-    for(const n in c.J){const v=this.at(c.T,c.J[n],c.t-LAG(n)*(c.end<1.2?.55:1));this.cur[n].set(v[0],v[1],v[2],v[3]).normalize()}const H=this.at(c.T,c.H,c.t);this.hc=[...H];this.two=this.at(c.T,c.W,c.t)[0];for(const f in c.F)this.fc[f]=[...this.at(c.T,c.F[f],c.t)];
+    for(const n in c.J){const v=this.at(c.T,c.J[n],c.t-(this.set.exact&&this.set.exact[this.name]&&!/^(f\d|th|neck|head)/.test(n)?0:LAG(n)*(c.end<1.2?.55:1)));this.cur[n].set(v[0],v[1],v[2],v[3]).normalize()}const H=this.at(c.T,c.H,c.t);this.hc=[...H];this.two=this.at(c.T,c.W,c.t)[0];for(const f in c.F)this.fc[f]=[...this.at(c.T,c.F[f],c.t)];
     // 2 歩き・走り
     const run=S.runs?.includes(this.name),sp=run?S.dsp??0:speed,want=sp>.2?1:0;this.wk+=(want-this.wk)*min(1,dt*(want?7:9));const LL=this.LL,st=(S.step||.62)*LL*(1+min(1,sp/12)*.5),w=this.wk;if(w>.01){const p0=this.ph;this.ph+=dt*max(sp,1.2)/(st*2*(S.duty?1/S.duty*.5:.8));if(Math.floor(p0*this.legs.length)!==Math.floor(this.ph*this.legs.length))this.step=1}
     const u=this.ph,wa=cos(u*2*PI),wb=cos(u*2*PI-.5),bob=-cos(u*4*PI+.5),br=sin(T*(S.br||1.5)),br2=sin(T*(S.br||1.5)-.7),A={};const ad=(n,x,y=0,z=0)=>{const a=A[n]||(A[n]=[0,0,0]);a[0]+=x;a[1]+=y;a[2]+=z},W=S.walk||{};
@@ -146,10 +147,22 @@ export const SKEL1={...SKT,hug:1,curlZ:1,curl:[26,48],hr:.5,hf:.03,hp:[[0,-.62,0
  raise:[[.18,{H:[0,.02,0],hips:[-6,0,0],belly:[-7,0,0],chest:[-13,0,0],head:[-8,0,0],jaw:[22,0,0],...m2({armR:[-70,0,-96],foreR:[-44,0,0],handR:[-40,0,0]}),fist:.05}],[.8,{H:[0,.02,-.01],hips:[-6,0,0],belly:[-8,0,0],chest:[-14,0,0],head:[-10,0,0],jaw:[16,0,0],...m2({armR:[-74,0,-104],foreR:[-40,0,0],handR:[-44,0,0]}),fist:.05}],[1.5,SKI[1]]],
  chains:[...CLOAK,...['R','L'].map((s,i)=>({b:['sc1'+s,'sc2'+s],k:50,g:4,d:5,ph:i,max:35,end:[0,-.4,0]}))]};
 const SWI={armR:[-6,0,-18],foreR:[-34,0,0],handR:[0,0,0],weapon:[60,0,0],armL:[4,0,14],foreL:[-26,0,0],fistL:.3};
-export const SKEL2={...ORC2,hug:1,curl:[34,60],hr:.5,hf:.03,hp:[[0,-.50,0],[0,-.45,.15]],grip2:[-.03,-.21,.05,-.40],wtip:[[0,-1.18,1.2],[0,1.18,1.2],[0,-.35,2.8],[0,0,3.92],[0,.35,2.8],[0,0,-.66]],deep:.36,step:.60,lift:.13,br:1.3,dsp:10,walk:{arm:15,lean:5,yaw:.65,k:.85},
+const EXA={w1:1,s1:1,w1m:1,s1m:1,w3:1,s3:1,spinW:1,spin:1};
+export const SKEL2={...ORC2,...SW_SKEL,exact:EXA,spinV:820,hug:1,curl:[34,60],hr:.5,hf:.03,hp:[[0,-.50,0],[0,-.45,.15]],grip2:[-.03,-.21,.05,-.40],wtip:[[0,-1.18,1.2],[0,1.18,1.2],[0,-.35,2.8],[0,0,3.92],[0,.35,2.8],[0,0,-.66]],deep:.36,step:.60,lift:.13,br:1.3,dsp:10,walk:{arm:15,lean:5,yaw:.65,k:.85},
  idle:[[.45,{H:[0,-.05,0],hips:[3,-8,0],belly:[1,-3,0],chest:[1,-5,0],head:[-3,15,0],jaw:[2,0,0],...SWI,FR:[-.03,0,-.08,0,-12],FL:[.04,0,.10,0,8]}],[.9,{H:[0,-.055,0],hips:[3,-8,0],belly:[1,-3,0],chest:[1,-5,0],head:[-3,15,0],jaw:[2,0,0],...SWI,FR:[-.03,0,-.08,0,-12],FL:[.04,0,.10,0,8]}]],
  raiseW:SKEL1.raiseW.map(([t,o])=>[t,{...o,weapon:[24,0,0]}]),raise:SKEL1.raise.map(([t,o],i)=>[t,i<2?{...o,armR:[-150,0,-12],foreR:[-14,0,0],handR:[0,0,0],weapon:[-62,0,0]}:{...o,weapon:SWI.weapon}]),
  chains:[...CLOAK,...['R','L'].map((s,i)=>CH4(['skD',s],{k:52,g:4,d:5.5,w:.5,ph:i*2,max:34,leg:.8,end:[0,-.7,0]})),...['R','L'].map((s,i)=>({b:['hairF1'+s,'hairF2'+s,'hairF3'+s],k:55,g:2,d:5,w:.8,ph:i,max:34,end:[0,-.4,0]})),CH4(['hairB',''],{k:44,g:2.4,d:4.6,w:.9,max:36,end:[0,-.45,-.2]})]};
+
+// ---- 闇の騎士: 第1形態は片手剣, 第2形態は大剣 ----
+const CLK=['R','L'].flatMap((s,i)=>[CH4(['skC',s],{k:36,g:3,d:4.8,w:1,ph:i*2,max:32,end:[0,-.95,.04]}),CH4(['skB',s],{k:28,g:3,d:4.2,w:1.3,ph:1+i*2,max:38,end:[0,-.9,-.25]})]);
+const DKI={armR:[2,0,-15],foreR:[-22,0,0],handR:[0,0,0],weapon:[62,0,0],armL:[6,0,15],foreL:[-20,0,0],fistL:.45};
+const DKS=[.45,{H:[0,-.03,0],hips:[1,-10,0],belly:[0,-3,0],chest:[-2,-5,0],head:[2,17,0],...DKI,FR:[-.02,0,-.07,0,-12],FL:[.03,0,.08,0,8]}];
+export const DK1={...SKEL2,...SW_DK1,wtip:[[0,-.72,.63],[0,.72,.63],[0,-.26,2.6],[0,0,3.43],[0,.26,2.6],[0,0,-.55]],br:1.25,step:.62,dsp:11,walk:{arm:13,lean:4,yaw:.6,k:.85},idle:[DKS,[.9,DKS[1]]],
+ cast:SKEL2.cast,both:SKEL2.both,
+ chains:[...CLK,CH4(['lcB',''],{k:34,g:3.4,d:4.6,w:.8,max:42,leg:-1,ph:2,end:[0,-.8,-.1]}),...['R','L'].flatMap((s,i)=>[{b:['chA'+s,'chB'+s],k:60,g:5,d:4,ph:i,max:40,end:[0,-.4,0]},{b:['chC'+s,'chD'+s],k:60,g:5,d:4,ph:i+1,max:40,end:[0,-.3,0]}])]};
+const DK2S=[.45,{H:[0,-.07,0],hips:[4,-12,0],belly:[2,-4,0],chest:[2,-7,0],head:[-5,22,0],...DKI,armR:[-4,0,-18],foreR:[-32,0,0],weapon:[66,0,0],armL:[8,0,18],foreL:[-34,0,0],fistL:.7,FR:[-.04,0,-.10,0,-14],FL:[.05,0,.12,0,10]}];
+export const DK2={...SKEL2,...SW_DK2,wtip:[[0,-1.07,.69],[0,1.07,.69],[0,-.55,2.7],[0,0,4.15],[0,.55,2.7],[0,0,-.86]],br:1.35,step:.60,dsp:10,walk:{arm:14,lean:6,yaw:.65,k:.9},idle:[DK2S,[.9,DK2S[1]]],
+ chains:[...CLK,CH4(['lcF',''],{k:50,g:5,d:5,w:.5,max:50,leg:1,end:[0,-.6,0]}),CH4(['lcB',''],{k:34,g:3.4,d:4.6,w:.8,max:42,leg:-1,ph:2,end:[0,-.9,-.1]}),...['R','L'].map((s,i)=>({b:['chA'+s,'chB'+s],k:60,g:5,d:4,ph:i,max:40,end:[0,-.3,0]}))]};
 
 // ---- 炎竜: 4本足・3つの首の骨・7つのしっぽの骨・翼は指ごとに3つずつ ----
 const NK=(a,b,c,h=0,y=0)=>({neck1:[a,y*.3,0],neck2:[b,y*.35,0],neck3:[c,y*.35,0],head:[h,y*.3,0]});
