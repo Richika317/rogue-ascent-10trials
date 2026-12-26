@@ -125,3 +125,7 @@
 - `hakaru.py` (アストラル k1〜k4 を測る) → `utsusu.py` (ボスの骨へ写す) → `game/js/bsword.js` (自動生成, 手で直さない) → `brig.js` の SKEL2/DK1/DK2 が `...SW_○○, exact:EXA, spinV:820` で使う。w1/s1=k1, w1m/s1m=k2(右手のまま返す), spinW/spin=k3, w3/s3=k4(両手)
 - 見る: `furi.py ボス 形態 角度 出力 [z]`, ならべる: `narabe.py`
 - 骸骨王は公開ずみなので, OK が出たら brig.js / bsword.js も一緒に公開する。第1形態(爪)はそのまま
+
+## 12/26 19:50 — 闇の騎士・アストラルの剣の振り・必殺カメラを main に公開した (ユーザー「はい」)
+- 全ボスの技と画面25項目を 8130 で確認ずみ。上の「OK 待ち」は 2つとも済み
+- 次: 氷の女王 (icequeen1/2, iq2wing, iq2staff) → 雷獣 → 堕天使長 → 魔王の影 → 迷宮の主
