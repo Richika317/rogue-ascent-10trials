@@ -12,7 +12,7 @@ def radius(P):
 def cast(i,xy,side=1,off=0.):
     """絵 i の画素 → 表面の点 (off だけ外へ)"""
     xy=np.atleast_2d(np.asarray(xy,float)); c=C[i]; rt,up,fw=rot(c[0],c[1]); T=np.array(c[3:6]); cam=T-fw*c[2]; ro=c[6]; rt,up=rt*np.cos(ro)+up*np.sin(ro),up*np.cos(ro)-rt*np.sin(ro)
-    d=fw+np.outer((xy[:,0]-PP[i][0])/f[i],rt)-np.outer((xy[:,1]-PP[i][1])/f[i],up); s=np.linspace(c[2]-75,c[2]+40,420)
+    d=fw+np.outer((xy[:,0]-PP[i][0])/f[i],rt)-np.outer((xy[:,1]-PP[i][1])/f[i],up); m0=(K.CEN-cam)@fw; s=np.linspace(m0-62,m0+45,420)
     O=np.zeros(len(xy)); hit=np.zeros(len(xy),bool); prev=None
     for a,b in zip(s[:-1],s[1:]):
         g0=radius(cam+d*a); g1=radius(cam+d*b); n=(~hit)&(g0>0)&(g1<=0); O[n]=(a+(b-a)*g0/(g0-g1+1e-9))[n]; hit|=n
@@ -30,7 +30,7 @@ def poly(pts,step=2.,off=.3,closed=True):
     P,h=cast(0,F2(Q),off=off); t=t[h[t].all(1)]; return P,t[:,::-1]
 def sp(p,n=6,closed=False):
     from scipy.interpolate import splprep,splev
-    p=np.asarray(p,float); t,_=splprep(p.T,s=0,per=closed,k=min(3,len(p)-1)); return np.array(splev(np.linspace(0,1,len(p)*n),t)).T
+    p=np.asarray(p,float); p=p[np.r_[True,np.linalg.norm(np.diff(p,axis=0),axis=1)>1e-6]]; t,_=splprep(p.T,s=0,per=closed,k=min(3,len(p)-1)); return np.array(splev(np.linspace(0,1,len(p)*n),t)).T
 # --- 目 (画面の左の目。正面の絵の画素)
 UP=[(284,868),(290,861),(300,854),(320,845),(345,840.5),(365,839.5),(400,842),(430,849),(460,858),(490,871),(510,883),(528,894)]     # 上まつげの下のふち
 LOW=[(528,898),(518,913),(500,921),(478,930),(455,935),(425,938),(385,938),(355,936),(336,931),(318,914),(300,895),(288,880)]
@@ -48,8 +48,8 @@ eye=np.r_[sp(UP),sp(LOW)]
 def ear():
     """耳: ふち(a..j) → 内がわの点 → 頭へのつけ根。うらは つけ根の輪へ"""
     # 頭がわのつけ根(横の絵で読んだ点)
-    fr,_=cast(1,[(510,880),(497,900),(492,922),(505,965),(525,1020),(531,1060),(541,1095),(560,1115),(588,1121)]); rim=np.array([T3[k] for k in 'abcdefghij'])
-    bk,_=cast(1,[(520,876),(552,866),(590,872),(622,905),(650,945),(664,1000),(660,1055),(640,1098),(612,1118),(585,1124)],off=-.3)
+    fr,_=cast(1,[(518,873),(505,884),(497,900),(492,922),(505,965),(525,1020),(531,1060),(541,1095),(560,1115),(590,1123)]); rim=np.array([T3[k] for k in 'abcdefghij'])
+    bk,_=cast(1,[(518,873),(552,866),(590,872),(622,905),(650,945),(664,1000),(660,1055),(640,1098),(612,1119),(590,1123)],off=-.3)
     n=44; R_=sp(rim,n//10+1)[:n]; u=np.linspace(0,1,n); cu=lambda q,m:sp(q,8)[np.linspace(0,len(q)*8-1,m).round().astype(int)]
     A=cu(fr,n); B=cu(bk,n)
     IN=np.array([T3[k] for k in ('p13','p12','p11','p21','p31','p41','p42','p43','p44')]); I=cu(IN,n); cen=R_.mean(0)
@@ -61,18 +61,26 @@ def ear():
     G=np.array(rows); m=len(G); V=G.reshape(-1,3); F=[(i*n+j,(i+1)*n+j,(i+1)*n+j+1,i*n+j+1) for i in range(m-1) for j in range(n-1)]; F=np.array(F)
     from scipy.ndimage import gaussian_filter1d as g1
     H_=G.copy(); H_[1:-1]=g1(G,.6,axis=0,mode='nearest')[1:-1]; H_=g1(H_,1.,axis=1,mode='nearest'); return H_.reshape(-1,3),F
+def kubi():
+    """首: 横の絵の前と後ろの線 → 輪"""
+    from scipy.optimize import least_squares
+    def onmid(p): s=least_squares(lambda q:proj(C[1],f[1],PP[1],np.array([[0,q[0],q[1]]]))[0]-np.array(p),[-30,-5]).x; return s
+    fr=sp([(655,1300),(690,1362),(735,1450),(768,1550),(790,1630),(808,1705)],4); bk=sp([(1095,1110),(1072,1165),(1082,1260),(1112,1355),(1150,1450),(1210,1578)],4); V=[];n=40
+    for i,(a,b) in enumerate(zip(fr,bk)):
+        a,b=onmid(a),onmid(b); m=(a+b)/2; h=(a-b)/2; hw=np.interp(i/(len(fr)-1),(0,.3,.75,1),(10.4,10.4,10.6,10.9)); t=np.linspace(0,np.pi,n); V+=[np.c_[hw*np.sin(t),m[0]+h[0]*np.cos(t),m[1]+h[1]*np.cos(t)]]
+    V=np.array(V); m=len(V); return V.reshape(-1,3),np.array([(i*n+j,(i+1)*n+j,(i+1)*n+j+1,i*n+j+1) for i in range(m-1) for j in range(n-1)])
 W=(.97,.97,.98); IR=(.62,.66,.78); BK=(.05,.05,.06); GR=(.55,.58,.68)
 def parts():
     o=[]; add=lambda n,p,c,off,step=2.:o.append((n,*poly(p,step,off),c))
     add('white',eye,W,.12); i=clip(circ(423,893,66,64),eye); add('iris',i,IR,.2); add('irisR',clip(circ(423,893,66,64),eye),(.45,.49,.62),.17); add('iris2',clip(circ(423,893,58,57),eye),IR,.24); add('pupil',circ(424,893,15,15,24),BK,.3); add('lash',np.r_[LT,sp(UP)[::-1]],BK,.55); add('lash2',LINE2,BK,.35); add('low',LOWL,BK,.35)
     for q in ([(279,884),(290,879),(293,891),(280,890)],[(291,900),(300,894),(304,905),(291,902)],[(312,926),(317,912),(320,926)],[(323,937),(335,928),(336,938)]): add('lowt',q,BK,.3,1.5)
-    add('brow',BROW,GR,.45); add('mouth',MOUTH,BK,.12,1.5); add('slit',SLIT,(.35,.33,.36),.12,1.5); return o
+    add('brow',BROW,GR,.45); add('mouth',MOUTH,BK,.35,1.5); add('slit',SLIT,(.35,.33,.36),.3,1.5); return o
 if __name__=='__main__':
     X,F=K.mesh(r); from egaku import *
     P=[]; add=lambda V,F_,c,*a:(P.append((V,F_,c,*a)),P.append((V*[-1,1,1],np.asarray(F_)[:,::-1],c,*a)))
-    G=(.88,.88,.90); add(X,F[:,::-1],G); E=ear(); add(E[0],E[1],G,False,True); [add(V,t,c,n in('lash','lash2','low','lowt','pupil','mouth')) for n,V,t,c in parts()]
+    G=(.88,.88,.90); add(X,F,G); add(*kubi(),G,False,True); E=ear(); add(E[0],E[1],G,False,True); [add(V,t,c,n in('lash','lash2','low','lowt','pupil','mouth')) for n,V,t,c in parts()]
     nb=json.load(open('kubi.json')) if 0 else None
     np.save('/tmp/none.npy',0); SZ={'S':(1,1404),'F':(0,1332),'Q':(2,1179)}; rows=[]
     for v in 'SFQ':
-        i,w=SZ[v]; rt,up,fw=rot(C[i][0],C[i][1]); T=np.array(C[i][3:6]); pf=lambda V:(proj(C[i],f[i],PP[i],V),(V-T)@fw); a=cv2.imread({'F':'atama1.png','S':'atama0.png','Q':'atama2.png'}[v]); im,ms=render(P,w,1725,pf,fw,up,ss=1); rows.append(cv2.vconcat([a,im,cv2.addWeighted(a,.5,im,.5,0)]))
-    o=cv2.hconcat(rows); cv2.imwrite('/tmp/k3.png',cv2.resize(o,None,fx=.48,fy=.48,interpolation=cv2.INTER_AREA))
+        i,w=SZ[v]; rt,up,fw=rot(C[i][0],C[i][1]); T=np.array(C[i][3:6]); pf=lambda V:(proj(C[i],f[i],PP[i],V),(V-T)@fw); a=cv2.imread({'F':'atama1.png','S':'atama0.png','Q':'atama2.png'}[v]); im,ms=render(P,w,1725,pf,fw,up,ss=2); rows.append(cv2.vconcat([a,im,cv2.addWeighted(a,.5,im,.5,0)]))
+    o=cv2.hconcat(rows); cv2.imwrite('/tmp/k3_full.png',o); cv2.imwrite('/tmp/k3.png',cv2.resize(o[1725:],None,fx=.48,fy=.48,interpolation=cv2.INTER_AREA))

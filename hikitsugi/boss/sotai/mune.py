@@ -12,6 +12,6 @@ def zfront(B):
     for j in range(len(Yk)):
         k=np.where(m[j]<0)[0]; i=k.max(); r.append(ZS[i]+(m[j,i]/(m[j,i]-m[j,min(i+1,len(ZS)-1)]))*1.)
     return np.array(r)
-B0=np.array([16.4,129.5,26,15.2,14.6,20.,4.,103,3,121,20,10.]); sc=np.array([.25,2,2,.3,2,2,1,3,3,3,3,2.])
+B0=np.array([16.4,129.5,26,15.2,14.6,20.,10.,103,3,121,20,10.]); sc=np.array([.25,2,2,.3,2,2,.3,3,3,3,3,2.])
 def res(v): return np.r_[zfront(B0+v*sc)-tg,v*.12]
 s=least_squares(res,np.zeros(12),diff_step=.05,max_nfev=25); B=B0+s.x*sc; print(B.round(1)); print([(int(a),round(b,1)) for a,b in zip(Yk,zfront(B)-tg)]); json.dump(B.tolist(),open('mune.json','w'))

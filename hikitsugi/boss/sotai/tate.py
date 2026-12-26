@@ -43,9 +43,9 @@ def field(B,arm=True):
     DF=e(zf_-zc)-cl(0,5,((62,0),(146,0),(158,.7),(200,.6),(216,0)),0)-cl(26,7,((62,0),(172,0),(188,1.6),(210,1.4),(226,0)),0)
     n=e(tab(((62,2),(84,2),(100,2.5),(130,2.35),(165,2.2),(200,2.25),(240,2.3)),3))
     Wt_=t.W*tab(((62,1),(188,1),(204,.86),(222,.5),(234,.14),(246,.06)),3)
-    f=sq(X,Z,e(Wt_),e(zc),np.maximum(DF,2),np.maximum(D,2),n); f=np.where(Yg>247,np.maximum(f,(Yg-233)*1.3),f)
+    f=sq(X,Z,e(Wt_),e(zc),np.maximum(DF,2),np.maximum(D,2),n); f=np.maximum(f,(Yg-234)*1.1)
     # 胸
-    br=ell(P,(B[0],B[1],B[2]),(B[3],B[4],B[5])); br2=ell(P,(-B[0],B[1],B[2]),(B[3],B[4],B[5])); br=smin(br,br2,9); f=smin(f,br,B[6]); f=smin(f,cap(P,(21,B[7],B[8]),(17.2,B[9],B[10]),5,B[11]),9)
+    br=ell(P,(B[0],B[1],B[2]),(B[3],B[4],B[5])); br2=ell(P,(-B[0],B[1],B[2]),(B[3],B[4],B[5])); br=smin(br,br2,13); f=smin(f,br,B[6]); f=smin(f,cap(P,(21,B[7],B[8]),(17.2,B[9],B[10]),5,B[11]),9)
     # 脚(おしりから下): 上は丸く消えて胴にとける
     li=np.where(YS<246,np.interp(YS,(176,200,215,226,233,237,241,246),(4,-3,-4.5,-4.,-1.6,.8,2.2,2.4)),t.li); lo=np.where(YS<249,np.interp(YS,Y,fill(np.where(Y<249,W,np.nan),9))+t.dl,t.lo)
     q=np.clip((YS-172)/42,0,1); q=np.sqrt(np.clip(1-(1-q)**2.2,0,1)); cx=(li+lo)/2; w=(lo-li)/2*q+.01; cx=lo-w-(1-q)*9
@@ -56,15 +56,15 @@ def field(B,arm=True):
     f=smin(f,g,6)
     if arm:
         a=np.interp(XS,A[:,0],(A[:,1]+A[:,2])/2); r=np.interp(XS,A[:,0],(A[:,2]-A[:,1])/2); sh_=np.clip((46-XS)/18,0,1)**2; a=a+sh_*3; r=r*(1-.45*sh_); zc_=np.interp(XS,(44,70,110,150,170),(-8,-7,-5.5,-4.5,-4)); r=G1(r,1.); a=G1(a,1.); rz=(1-.4*sh_)*G1(np.interp(XS,A[:,0],G1((A[:,2]-A[:,1])/2,3.,mode='nearest')),3)*np.interp(XS,(44,54,70,110,140,165),(1.28,1.22,1.05,.98,1.0,1.18)); ex=lambda q:q[:,None,None]
-        h=(np.sqrt(((Yg-ex(a))/ex(r))**2+((Z-ex(zc_))/ex(rz))**2)-1)*ex(np.minimum(r,rz)); h=np.maximum(h,(28-X)*.9); h=np.where(X>160,np.maximum(h,(X-160)*.9),h); f=smin(f,h,6); f=smin(f,ell(P,(41.5,105.4,-8),(15.5,12.6,14.8)),6)
+        h=(np.sqrt(((Yg-ex(a))/ex(r))**2+((Z-ex(zc_))/ex(rz))**2)-1)*ex(np.minimum(r,rz)); h=np.maximum(h,(28-X)*.9); h=np.where(X>160,np.maximum(h,(X-160)*.9),h); f=smin(f,h,10); f=smin(f,ell(P,(41,106.2,-8),(17,12.4,14.2)),9)
         hd_=np.minimum.reduce([cap(P,(156,103,-4),(180,102.,-4),5.6,4.0,(1,1.0,.52)),cap(P,(166,103,-4),(184,101.2,-4.5),5.6,4.2,(1,1.,.42))]); 
-        for z0,z1,xe,rr in ((8,10,204.5,2.25),(0,-.5,207.3,2.3),(-8,-10.5,205,2.2),(-15,-18.3,199.5,1.95)): hd_=smin(hd_,smin(cap(P,(180,101.4,z0),(191,100.4,(z0+z1)/2),3.4,3.0),cap(P,(191,100.4,(z0+z1)/2),(xe-1.2,100.1,z1),3.0,rr*.95),1.),1.4)
-        th=smin(cap(P,(163,104.8,2),(175.5,110,13),5.2,4.6),cap(P,(175.5,110,13),(184.8,116.2,20.3),4.6,3.1),2); f=smin(f,smin(hd_,th,4),5)
+        for z0,z1,xe,rr in ((8,10,204.5,2.25),(0,-.5,207.3,2.3),(-8,-10.5,205,2.2),(-15,-18.3,199.5,1.95)): hd_=smin(hd_,smin(cap(P,(180,101.4,z0),(191,100.4,(z0+z1)/2),3.4,3.0),cap(P,(191,100.4,(z0+z1)/2),(xe+1.6,100.2,z1),3.0,rr*1.12),1.),1.4)
+        th=smin(cap(P,(163,104.8,2),(175.5,110,13),5.2,4.6),cap(P,(175.5,110,13),(185.6,116.6,20.6),5.0,3.9),2); f=smin(f,smin(hd_,th,4),5)
     # 資料の影に見える形: さ骨・肩甲骨・おしりの下の線・腰骨・ひざ
     bump=lambda c,r,a:a*np.exp(-sum(((P[i]-c[i])/r[i])**2 for i in range(3)))
     f=f-bump((15,93.5,9),(14,2.6,6),1.0)+bump((0,95.5,12),(3.2,2.6,6),1.6)
-    f=f-bump((21,121,-20),(9,9,9),1.5)+bump((21,133,-18),(12,3,8),.9)+bump((0,120,-24),(4,26,8),.8)
-    f=f+bump((21,248,-28),(13,2.4,9),1.5)
+    f=f-bump((21,121,-20),(9,9,9),1.5)+bump((21,132,-18),(11,4,8),.9)+bump((0,120,-24),(4,26,8),.8)
+    f=f+bump((21,248,-28),(13,3.2,9),1.5)
     f=f-bump((23,190,24),(4,12,12),.8)+bump((19,214,28),(9,6,9),.6)
     f=f-bump((17.5,333,14),(6,6,7),1.0)+bump((17.5,343,14),(8,3,7),.6)
     return f
@@ -91,11 +91,11 @@ if __name__=='__main__':
             col=f[np.searchsorted(XS,x)].min(1); k=np.where(col<0)[0]
             if len(k): lo,hi=k.min(),k.max(); a_=YS[lo]-H*col[lo]/(col[lo]-col[lo-1]); b_=YS[hi]+H*col[hi]/(col[hi]-col[hi+1]); eA.append((A0[i,1]-a_,A0[i,2]-b_)); A[i,1:]+=.7*np.array([eA[-1][0]*(x<158),eA[-1][1]*(58<x<158)])
         A[:,1]=np.r_[A[:3,1],G1(A[:,1],.7)[3:]]; print('   腕 上下',np.abs(eA).mean(0).round(2)); n0=lambda q,m:G1(np.where(m,np.nan_to_num(q),0),3.)*G1(m.astype(float),2.)
-        t.cf+=.8*n0(d['zf'],~bz&(YS<232)); t.zf+=.8*n0(d['zf'],YS>=248); t.zb+=.8*n0(d['zb'],~sh); bb=np.exp(-((YS-117)/9)**4); t.zb=t.zb*(1-bb)+G1(t.zb,6.)*bb; t.W+=.8*n0(d['W'],tr&(YS<200)&~((YS>80)&(YS<125))); t.dl+=.8*n0(d['W'],(YS>200)&(YS<246)); t.lo+=.8*n0(d['lo'],lg); t.li+=.8*n0(d['li'],lg)
+        t.cf+=.8*n0(d['zf'],~bz&(YS<232)); t.zf+=.8*n0(d['zf'],YS>=248); t.zb+=.8*n0(d['zb'],~sh); bb=np.exp(-((YS-122)/18)**4); t.zb=t.zb*(1-bb)+G1(t.zb,6.)*bb; t.W+=.8*n0(d['W'],tr&(YS<200)&~((YS>80)&(YS<125))); t.dl+=.8*n0(d['W'],(YS>200)&(YS<246)); t.lo+=.8*n0(d['lo'],lg); t.li+=.8*n0(d['li'],lg)
     V,F,_,_=marching_cubes(np.concatenate([f],0),0,spacing=(H,H,H)); V=V+[XS[0],YS[0],ZS[0]]; V[:,0]=np.where(abs(V[:,0])<.0,0,V[:,0])
     # 細かいざらつきを取る(大きさは変えない)
     from scipy.sparse import csr_matrix,diags
     E=np.r_[F[:,[0,1]],F[:,[1,2]],F[:,[2,0]]]; E=np.r_[E,E[:,::-1]]; L=csr_matrix((np.ones(len(E)),(E[:,0],E[:,1])),(len(V),)*2); L.data[:]=1; L=diags(1/np.maximum(1,np.asarray(L.sum(1)).ravel()))@L; fx=(abs(V[:,0])<1.2)
-    for q in range(16):
+    for q in range(34):
         for lam in (.5,-.52): V=V+lam*(L@V-V)
     np.savez('karada.npz',V=V,F=F); print('胴の幅のずれ',[(int(a),round(float(b),1)) for a,b in zip(YS[tr][::5],d['W'][tr][::5])]); print(V.shape,F.shape)
