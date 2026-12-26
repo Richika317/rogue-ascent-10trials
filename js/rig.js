@@ -92,7 +92,7 @@ Object.assign(BEAST,{w1:BEAST.clawW,s1:BEAST.clawS,w1m:BEAST.clawWm,s1m:BEAST.cl
 // 指: [曲げ 0=伸ばす 1=にぎる, 開き(度), 親指の曲げ, 人さし指だけの曲げ(省くと曲げと同じ)]
 export const GRIP={relax:[.34,2,.25],soft:[.5,1,.4],open:[.03,9,-.25],claw:[.42,13,.1],fist:[1.12,0,1],hold:[1,0,1],loose:[.6,3,.3],point:[1.05,1,.9,.04],push:[-.06,5,-.1],pray:[.12,0,.1]};
 const LEFT=[[/^(guard|shield|bash|raiseS|rush0?|run)/,'fist'],[/^(w3|s3)/,'fist'],[/^(hurt|down)/,'claw'],[/^(cast|raise2?|throwd|circ|parry)/,'open'],[/^(jump|fall|dodge|land|stop)/,'loose'],[/^heal/,'pray'],[/^win/,'relax'],[/^a\d/,'soft']];
-const LEFTE=[[/^(guard|shield)/,'push'],[/^(a\ds|cast|raise2?|throwd|circ|parry|s3|w3)/,'open'],[/^a\df/,'loose'],[/^a\dw/,'soft'],[/^(hurt|down)/,'claw'],[/^run/,'hold'],[/^(jump|fall|dodge|land|stop|twirl)/,'loose'],[/^heal/,'pray'],[/^win/,'hold']];
+const LEFTE=[[/^(e\d|raise2?$|throwd)/,'hold'],[/^(guard|shield)/,'push'],[/^(a\ds|cast|raise2?|throwd|circ|parry|s3|w3)/,'open'],[/^a\df/,'loose'],[/^a\dw/,'soft'],[/^(hurt|down)/,'claw'],[/^run/,'hold'],[/^(jump|fall|dodge|land|stop|twirl)/,'loose'],[/^heal/,'pray'],[/^win/,'hold']];
 const X=(a,b)=>new THREE.Vector3().crossVectors(a,b).normalize();
 function hands(r,k){if(!k.nodes.fgR11)return null;const H={},P=n=>k.nodes[n].getWorldPosition(new THREE.Vector3());
   for(const S of 'RL'){const w=P('palm'+S),b=[1,2,3,4].map(i=>P('fg'+S+i+1)),m=b[1].clone().add(b[2]).multiplyScalar(.5),d=m.clone().sub(w).normalize(),ts=b[0].clone().sub(b[3]);ts.addScaledVector(d,-ts.dot(d)).normalize();
@@ -201,7 +201,7 @@ export class Rig{
       if(n.startsWith('petal')){const i=+n[5];x+=Math.sin(T*1.6+i)*3;z+=Math.cos(T*1.4+i*2)*3}
       if(n==='gear')z=T*60;else if(n==='gear2')z=-T*98;else if(n==='halo')z=T*14;else if(n==='halo2')z=-T*9;
       if(G){const Q=this.k.q[n];if(n==='hips'&&this.spin)y+=(this.spinA||0)/D;j.f=[x,y,z];o.quaternion.copy(Q.p).multiply(this.tq.setFromEuler(this.te.set(x*D,y*D,z*D))).multiply(Q.q)}else o.rotation.set(x*D,y*D,z*D)}
-    if(G&&this.j.head){const run=free&&speed>.5&&this.name==='run'&&this.set.run.spr>0,cut=run||look!==null&&/^k\d/.test(this.name)&&cp;this.hw=(this.hw||0)+((cut?1:0)-(this.hw||0))*Math.min(1,dt*(cut?34:9));   // 斬っている間は, 体がどれだけ回っても顔は敵へ
+    if(G&&this.j.head){const run=free&&speed>.5&&this.name==='run'&&this.set.run.spr>0,cut=run||look!==null&&/^(k\d|e\d|throwd|raise)/.test(this.name)&&cp;this.hw=(this.hw||0)+((cut?1:0)-(this.hw||0))*Math.min(1,dt*(cut?34:9));   // 斬っている間は, 体がどれだけ回っても顔は敵へ
       if(this.hw>.01){const H=this._hq||(this._hq=[0,1,2,3].map(()=>new THREE.Quaternion())),e=this.te,q=n=>{const v=this.j[n]&&this.j[n].f||[0,0,0];return H[3].setFromEuler(e.set(v[0]*D,v[1]*D,v[2]*D))};
         H[0].copy(q('hips')).multiply(q('chest')).multiply(q('up')).invert();const zt=(this.j.chest.f[2]+(this.j.up?this.j.up.f[2]:0))*.35;H[1].setFromEuler(e.set(5*D,cl(look||0,-1.1,1.1),run?0:zt*D,'YXZ'));e.order='XYZ';H[0].multiply(H[1]);
         const an=2*Math.acos(Math.min(1,Math.abs(H[0].w))),mx=80*D;if(an>mx)H[0].copy(H[2].identity().slerp(H[0],mx/an));
@@ -211,7 +211,8 @@ export class Rig{
     this.y+=(this.yt-this.y)*a;const hp=this.n.hips;
     if(hp&&G){this.tv.set(this.mo[0],(ground?0:this.y)+(add.Y||0)+this.gy,this.mo[1]).applyQuaternion(this.k.q.hips.p);hp.position.copy(this.rest.hips).add(this.tv);
       // 足の裏を床にそろえる(膝を曲げたら腰が下がる)
-      if(ground&&add.hip){const k=Math.min(1,speed/6);this.gy+=(add.hip-.854-.0*k-this.gy)*Math.min(1,dt*26)}else if(ground&&this.ft.length){const r=this.k.root;r.updateMatrixWorld(true);let mn=9;for(const [o,p,d] of this.ft){if(p){this.tv.copy(p);o.localToWorld(this.tv)}else{o.getWorldPosition(this.tv);this.tv.y-=d}r.parent&&(this.tv.y-=r.parent.position.y);mn=Math.min(mn,this.tv.y)}this.gy=cl(this.gy-(mn-(add.Y||0))*Math.min(1,dt*(add.sp?60:32)),-.75,.25)}else this.gy*=Math.exp(-9*dt)}
+      if(ground&&add.hip){const k=Math.min(1,speed/6);this.gy+=(add.hip-.854-.0*k-this.gy)*Math.min(1,dt*26)}else if(ground&&this.ft.length){const r=this.k.root;r.updateMatrixWorld(true);let mn=9;for(const [o,p,d] of this.ft){if(p){this.tv.copy(p);o.localToWorld(this.tv)}else{o.getWorldPosition(this.tv);this.tv.y-=d}r.parent&&(this.tv.y-=r.parent.position.y);mn=Math.min(mn,this.tv.y)}this.gy=cl(this.gy-(mn-(add.Y||0))*Math.min(1,dt*(add.sp||this.clip&&this.clip.t<this.clip.end?60:32)),-.75,.25)}else this.gy*=Math.exp(-9*dt);
+      if(ground&&this.clip&&!add.hip){this.tv.set(this.mo[0],(add.Y||0)+this.gy,this.mo[1]).applyQuaternion(this.k.q.hips.p);hp.position.copy(this.rest.hips).add(this.tv)}}   // 振りの間は, 同じコマのうちに足を床へ着ける
     else if(hp)hp.position.y=this.rest.hips.y+this.y+(add.Y||0)+(this.float?Math.sin(T*1.7)*.06:0);
     if(G&&this.wb){if(this.twt)this.tw+=this.twt*dt;else{const q=Math.round(this.tw/(2*Math.PI))*2*Math.PI;this.tw+=(q-this.tw)*Math.min(1,dt*16)}this.n.weaponR.quaternion.copy(this.wb).multiply(this.tq.setFromEuler(this.te.set(this.tw,0,0)))}
     for(let i=0;i<6;i++){const o=this.n['book'+i];if(!o)break;const q=T*.6+i*Math.PI/3,r=this.bookR||.8;o.position.set(Math.cos(q)*r,1.05+Math.sin(T*1.5+i*1.7)*.2,Math.sin(q)*r);o.rotation.set(.3,-q+1.57,0)}
