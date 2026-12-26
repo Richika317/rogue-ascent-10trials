@@ -105,7 +105,7 @@ function hands(r,k){if(!k.nodes.fgR11)return null;const H={},P=n=>k.nodes[n].get
 const _a=new THREE.Quaternion(),_b=new THREE.Quaternion();
 const CURL=[0,72,92,52],HOLD=[0,43,71,58];   // 柄の太さに合わせた握り
 function fingers(r,dt){const T=r.t,staff=r.k.grip==='staff',n=r.name;
-  for(const S of 'RL'){const h=r.hand[S];let g;if(S==='R')g=r.twt||Math.abs((r.gt||0)-(r.gs||0))>.08?GRIP.loose:GRIP.hold;else{g=GRIP.relax;for(const [re,v] of (staff?LEFTE:LEFT))if(re.test(n)){g=GRIP[v];break}}
+  for(const S of 'RL'){const h=r.hand[S];let g;if(S==='R')g=r.twt||Math.sin(r.fl||0)**2>.06||Math.abs((r.gt||0)-(r.gs||0))>.08?GRIP.loose:GRIP.hold;else{g=GRIP.relax;for(const [re,v] of (staff?LEFTE:LEFT))if(re.test(n)){g=GRIP[v];break}}
     const Q=r.k.q['palm'+S];r.n['palm'+S].quaternion.copy(Q.p).multiply(_a.setFromAxisAngle(h.d,h.tw)).multiply(Q.q);
     for(let i=0;i<5;i++){const c=h.c[i],still=g===GRIP.hold?.018:.055;
       let t=i===0?g[2]:i===1&&g[3]!==undefined?g[3]:g[0]*(g[0]>.9?1:[0,.72,.92,1.06,1.2][i]);t+=Math.sin(T*1.25-i*.75+(S==='R'?0:2))*still+Math.max(0,Math.sin(T*.43-i*.22+(S==='R'?1:0))-.86)*(g===GRIP.hold?-.5:1.2);
@@ -138,7 +138,7 @@ export class Rig{
   pose(name,rate=10){this.name=name;this.sq=(this.sq||0)+1;const p=this.set[name]||this.set.idle,q=this.set.idle;this.rate=rate;this.clip=null;
     if(p.K&&this.girl){const K=p.K,jn=new Set();for(const [,o] of K)for(const n in o)if(this.j[n])jn.add(n);const q4=v=>new THREE.Quaternion().setFromEuler(new THREE.Euler((v[0]||0)*D,(v[1]||0)*D,(v[2]||0)*D)),T=[0,...K.map(k=>k[0])],J={};
       for(const n of jn){const L=[q4(this.j[n].c)];for(const [,o] of K){const e=q4(o[n]||q[n]||[0,0,0]);if(o.B)e.slerp(q4(q[n]||[0,0,0]),o.B);L.push(e)}for(let i=1;i<L.length;i++)if(L[i].dot(L[i-1])<0)L[i].set(-L[i].x,-L[i].y,-L[i].z,-L[i].w);J[n]=L.map(e=>e.toArray())}
-      const S={mx:[this.mo?.[0]||0],mz:[this.mo?.[1]||0],G:[this.gs||0],R:[this.rs||0]};for(const [,o] of K){const B1=1-(o.B||0);S.mx.push((o.M?.[0]||0)*B1);S.mz.push((o.M?.[1]||0)*B1);S.G.push((o.G||0)*B1+(q.G||0)*(1-B1));let r=(o.R||0)*D;const l=S.R[S.R.length-1];while(r-l>Math.PI/2)r-=Math.PI;while(r-l<-Math.PI/2)r+=Math.PI;S.R.push(r)}
+      const S={mx:[this.mo?.[0]||0],mz:[this.mo?.[1]||0],G:[this.gs||0],R:[this.rs||0],F:[this.fl||0]};for(const [,o] of K){const B1=1-(o.B||0);S.mx.push((o.M?.[0]||0)*B1);S.mz.push((o.M?.[1]||0)*B1);S.G.push((o.G||0)*B1+(q.G||0)*(1-B1));let r=(o.R||0)*D;const l=S.R[S.R.length-1];while(r-l>Math.PI/2)r-=Math.PI;while(r-l<-Math.PI/2)r+=Math.PI;S.R.push(r);S.F.push((o.F||0)*D)}
       this.clip={T,J,S,t:0,end:T[T.length-1]}}
     for(const n in this.j){const v=p[n]||(name!=='idle'&&q[n])||0;const t=this.j[n].t;t[0]=v?v[0]:0;t[1]=v?v[1]||0:0;t[2]=v?v[2]||0:0;if(rate>=99){const j=this.j[n];for(let i=0;i<3;i++){j.c[i]=t[i];j.v[i]=0}}}
     this.yt=p.Y||0;this.twt=p.T||0;this.gt=p.G||0;this.rt=(p.R||0)*D;this.mt=p.M||[0,0];this.cl=p.C?p.C.slice():null;this.ct=0;this.nx=p.N?{...p.N}:null}
@@ -179,7 +179,7 @@ export class Rig{
     const cp=this.clip;if(cp){cp.t=Math.min(cp.end,cp.t+dt*(this.cs||1));const T=cp.T;let i=0;while(i<T.length-2&&cp.t>T[i+1])i++;const h=T[i+1]-T[i],u=h>0?(cp.t-T[i])/h:1,u2=u*u,u3=u2*u,a=2*u3-3*u2+1,b=u3-2*u2+u,c=-2*u3+3*u2,d=u3-u2;
       const at=L=>{const f=k=>{if(k<=0||k>=T.length-1)return L[0].length?L[0].map(()=>0):0;const w=T[k+1]-T[k-1];return L[0].length?L[k].map((_,e)=>(L[k+1][e]-L[k-1][e])/w):(L[k+1]-L[k-1])/w},m0=f(i),m1=f(i+1);return L[0].length?L[i].map((v,e)=>a*v+b*h*m0[e]+c*L[i+1][e]+d*h*m1[e]):a*L[i]+b*h*m0+c*L[i+1]+d*h*m1};
       for(const n in cp.J){const q=at(cp.J[n]);this.tq.set(...q).normalize();this.te.setFromQuaternion(this.tq);const j=this.j[n];j.c[0]=this.te.x/D;j.c[1]=this.te.y/D;j.c[2]=this.te.z/D;j.v[0]=j.v[1]=j.v[2]=0}
-      this.mo[0]=at(cp.S.mx);this.mo[1]=at(cp.S.mz);this.gs=this.gt=at(cp.S.G);this.rs=this.rt=at(cp.S.R);this.mt=[...this.mo]}
+      this.mo[0]=at(cp.S.mx);this.mo[1]=at(cp.S.mz);this.gs=this.gt=at(cp.S.G);this.rs=this.rt=at(cp.S.R);this.fl=at(cp.S.F);this.mt=[...this.mo]}
     const N=3,h=dt/N,spr=Math.min(72,this.rate*1.45);
     for(const n in this.j){const o=this.n[n],j=this.j[n],c=j.c,t=j.t,v=j.v;
       if(this.rate<99&&!(cp&&cp.J[n])){const w=spr*j.w,z=this.rate>30?1.5:1.62;for(let i=0;i<3;i++)for(let q=0;q<N;q++){v[i]+=(w*w*(t[i]-c[i])-z*w*v[i])*h;c[i]+=v[i]*h}}
@@ -214,7 +214,7 @@ export class Rig{
       if(ground&&add.hip){const k=Math.min(1,speed/6);this.gy+=(add.hip-.854-.0*k-this.gy)*Math.min(1,dt*26)}else if(ground&&this.ft.length){const r=this.k.root;r.updateMatrixWorld(true);let mn=9;for(const [o,p,d] of this.ft){if(p){this.tv.copy(p);o.localToWorld(this.tv)}else{o.getWorldPosition(this.tv);this.tv.y-=d}r.parent&&(this.tv.y-=r.parent.position.y);mn=Math.min(mn,this.tv.y)}this.gy=cl(this.gy-(mn-(add.Y||0))*Math.min(1,dt*(add.sp||this.clip&&this.clip.t<this.clip.end?60:32)),-.75,.25)}else this.gy*=Math.exp(-9*dt);
       if(ground&&this.clip&&!add.hip){this.tv.set(this.mo[0],(add.Y||0)+this.gy,this.mo[1]).applyQuaternion(this.k.q.hips.p);hp.position.copy(this.rest.hips).add(this.tv)}}   // 振りの間は, 同じコマのうちに足を床へ着ける
     else if(hp)hp.position.y=this.rest.hips.y+this.y+(add.Y||0)+(this.float?Math.sin(T*1.7)*.06:0);
-    if(G&&this.wb){if(this.twt)this.tw+=this.twt*dt;else{const q=Math.round(this.tw/(2*Math.PI))*2*Math.PI;this.tw+=(q-this.tw)*Math.min(1,dt*16)}this.n.weaponR.quaternion.copy(this.wb).multiply(this.tq.setFromEuler(this.te.set(this.tw,0,0)))}
+    if(G&&this.wb){if(this.twt)this.tw+=this.twt*dt;else{const q=Math.round(this.tw/(2*Math.PI))*2*Math.PI;this.tw+=(q-this.tw)*Math.min(1,dt*16)}this.n.weaponR.quaternion.copy(this.wb).multiply(this.tq.setFromEuler(this.te.set(this.tw+(this.fl=cp?this.fl||0:(this.fl||0)+((this.set[this.name]?.F||0)*D-(this.fl||0))*(this.rate>=99?1:Math.min(1,dt*14))),0,0)))}
     for(let i=0;i<6;i++){const o=this.n['book'+i];if(!o)break;const q=T*.6+i*Math.PI/3,r=this.bookR||.8;o.position.set(Math.cos(q)*r,1.05+Math.sin(T*1.5+i*1.7)*.2,Math.sin(q)*r);o.rotation.set(.3,-q+1.57,0)}
     if(this.spin){this.spinA=(this.spinA||0)+this.spin*(Math.abs(this.spin)>99?D:1)*dt;if(hp&&!G)hp.rotation.y+=this.spinA}else this.spinA=0;
     if(this.k.cape)this.k.cape.step(dt,vel,turn);
