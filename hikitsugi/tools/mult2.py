@@ -6,7 +6,7 @@ N=int(sys.argv[1]) if len(sys.argv)>1 else 3
 with P() as p:
     b=p.chromium.launch(executable_path='/usr/bin/google-chrome',args=A); c=b.new_context(viewport=dict(width=1280,height=720)); c.add_init_script(path='mock.js'); G=[]
     for i in range(N):
-        g=c.new_page(); g.on('pageerror',lambda e,i=i:print('ERR',i,str(e)[:300])); g.on('console',lambda m,i=i:m.type in('error','warning') and 'GL Driver' not in m.text and '404' not in m.text and print('CON',i,m.text[:200])); g.goto('http://localhost:8123/'); g.wait_for_function('window.__ready',timeout=120000); G.append(g)
+        g=c.new_page(); g.on('pageerror',lambda e,i=i:print('ERR',i,str(e)[:300])); g.on('console',lambda m,i=i:m.type in('error','warning') and 'GL Driver' not in m.text and '404' not in m.text and print('CON',i,m.text[:200])); g.goto('http://localhost:'+(sys.argv[2] if len(sys.argv)>2 else '8123')+'/'); g.wait_for_function('window.__ready',timeout=120000); G.append(g)
     H=G[0]
     for i,g in enumerate(G):
         if i%2: g.evaluate("document.querySelector('#chars [data-c=elfin]').click()")
