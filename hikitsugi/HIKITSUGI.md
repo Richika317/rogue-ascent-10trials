@@ -176,8 +176,8 @@
 - 未確認: オンラインでの新しい大技・ダウン・F技, 実物のGPUでの重さ, スマホ実機。
 - 次: 雷獣を見せて OK → 堕天使長 → 魔王の影 → 迷宮の主。ゼヴはまだ作らない。
 
-## 12/27 15時 雷獣の作り直し・雷 (未公開, OK待ち)
+## 12/27 15時 雷獣の作り直し・雷 (15:10 OK, main に公開ずみ)
 - 雷獣 v2: boss/rj2.py + rj/head2, fur2, kin2(kin1b/kin2b)。STEP=1 体と顔だけ / 2 毛まで / 9 全部。絵の横2枚は真横でなく約62度。前の作りは boss/rj_old。
 - 組み立て: RJ=1|2 python3 rj2.py → lod/karuku.mjs (C8=1 C=.03 .001 .005)。確認: rjc.py(重なり) rjz.py(大写し) rjv.py(回転動画) rjn.py(動きの数字) rjg.py(ゲーム内のポーズ)
 - 雷: game/js/thunder.js (bolt/zap/crawl/volt)。FXN に zap を追加ずみ。
-- OKが出たら kokai.sh から sotosu.py を外し raiju1/2.glb を足して公開。
+- kokai.sh は雷獣入りになった(sotosu.py はもう使わない)。次は堕天使長。
