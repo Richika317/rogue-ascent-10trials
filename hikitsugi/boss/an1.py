@@ -85,7 +85,7 @@ for sd,s in ((-1,'R'),(1,'L')):
         a,b=V(B.N[f'f{i}a{s}'][1]),V(B.N[f'f{i}b{s}'][1]); e=b+(b-a)*(.95 if i in (2,3) else .82); r=hk
         B.rod(f'f{i}a{s}',SK_,[tuple(a-(b-a)*.3),tuple(a.lerp(b,.4)),tuple(b)],[(4.6*r,)*2,(4.6*r,)*2,(4.1*r,)*2],.02,8,2); B.rod(f'f{i}b{s}',SK_,[tuple(b),tuple(b.lerp(e,.55)),tuple(e),tuple(e+(e-b)*.16)],[(4.1*r,)*2,(3.6*r,)*2,(2.8*r,)*2,(.6,.6)],.02,8,2)
     a,b=V(B.N['tha'+s][1]),V(B.N['thb'+s][1]); B.rod('tha'+s,SK_,[tuple(a-(b-a)*.2),tuple(b)],[(5.6*hk,)*2,(4.6*hk,)*2],.02,8,2); B.rod('thb'+s,SK_,[tuple(b),tuple(b+(b-a)*.7),tuple(b+(b-a)*1.1)],[(4.6*hk,)*2,(3.8*hk,)*2,(.8,.8)],.02,8,2)
-GD,KU,SI,AK,HA_,GR,VI={1:'r_anG',2:'r_anS',3:'r_anG'}[AN],'r_anK','r_anW' if AN<3 else 'r_anWg',{1:'r_anR',2:'r_anV',3:'r_anD'}[AN],{1:'r_anH',2:'r_anHv',3:'r_anHd'}[AN],{1:'r_gemR',2:'r_gemV',3:'r_gemR'}[AN],'r_gemV'; IC=GR; HN_={1:'r_anN',2:'r_anNv',3:'r_anNd'}[AN]
+GD,KU,SI,AK,HA_,GR,VI={1:'r_anG',2:'r_anS',3:'r_anGd'}[AN],'r_anK','r_anW' if AN<3 else 'r_anWg',{1:'r_anR',2:'r_anV',3:'r_anD'}[AN],{1:'r_anH',2:'r_anHv',3:'r_anHd'}[AN],{1:'r_gemR',2:'r_gemV',3:'r_gemR'}[AN],'r_gemV'; IC=GR; HN_={1:'r_anN',2:'r_anNv',3:'r_anNd'}[AN]
 if STEP>1: EX('kin'); EX('dogu'); EX('me'); EX('kami'); EX(f'f{AN}')
 # 動画の真横に合わせて 頭と首を前へ(首から なめらかに)
 HF={1:25,2:24,3:23}[AN]; hs=lambda y:1-sst(G['ch']-6,G['ch']+104,y)

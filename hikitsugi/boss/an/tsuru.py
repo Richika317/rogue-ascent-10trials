@@ -1,0 +1,35 @@
+# 体と服の表面に そう 細いつる(金)。絵から読んだ (まん中からのよこ, 高さ)
+_v=[];_f=[]
+for q in B.P:
+    if q[1] in (HA_,HN_,GD,GR) or 'gem' in q[1] or q[1]=='glow' or q[0][:3] in ('arm','for','han','hal'): continue
+    k_0=len(_v); _v+=q[2]; _f+=[tuple(k_0+i for i in g) for g in q[3]]
+_TT=BVHTree.FromPolygons(_v,_f)
+def _sf(x,y,sg,k,T=None):
+    z=[]
+    for dx,dy in ((0,0),(2.5,0),(-2.5,0),(0,2.5),(0,-2.5)):
+        r=(T or _TT).ray_cast(V((X+x+dx,y+dy,600*sg)),V((0,0,-sg)))
+        if r[0] is not None: z.append(r[0].z*sg)
+    z.sort(); return V((X+x,y,((z[len(z)//2] if z else 40)+k)*sg))
+def tsuru(LS,sg=1,k=.9,tone=.0,lim=None,wm=1.,T=None):
+    lim=lim or cr-78
+    for P,w in LS:
+        w*=wm; mid=sum(p[1] for p in P)/len(P); wt=bw if mid<lim else sx_
+        for sd in ((1,-1) if max(abs(x) for x,_ in P)>1 else (1,)):
+            n=max(5,int(sum(hypot(P[i+1][0]-P[i][0],P[i+1][1]-P[i][1]) for i in range(len(P)-1))/3.2)); a=cat2(P,n); Q=[_sf(sd*x,y,sg,k,T) for x,y in a]; m=len(Q)
+            for _ in range(2): Q=[Q[0]]+[V((Q[i].x,Q[i].y,(Q[i-1].z+Q[i].z*2+Q[i+1].z)/4)) for i in range(1,m-1)]+[Q[-1]]
+            parts=[([tuple(q) for q in Q],[(max(.25,w*I(i/(m-1),[0,.16,.6,1],[.4,1.,.9,.12])),)*2 for i in range(m)],tone)]
+            if m>8:
+                for j,g in ((int(m*.32),1),(int(m*.55),-1),(int(m*.78),1)):      # 小さなとげ
+                    (x0,y0),(x1,y1)=a[j-1],a[j+1]; l=max(.01,hypot(x1-x0,y1-y0)); tx,ty=(x1-x0)/l,(y1-y0)/l; x,y=a[j]; e=w*2.7; z=Q[j].z
+                    parts.append(([(X+sd*(x+p),y+q,z) for p,q in ((0,0),(tx*e*.5-ty*g*e*.55,ty*e*.5+tx*g*e*.55),(tx*e*1.2-ty*g*e,ty*e*1.2+tx*g*e))],[(w*.66,)*2,(w*.42,)*2,(.12,.12)],tone+.04))
+            for T,W,tn in parts: B.rod('belly',GD,T,W,tn,5,1); k_=len(B.P)-1; B.WT[k_]=wt(B.P[k_][2]); B.keep.add(k_)
+
+_v=[];_f=[]      # 足だけの面(スカートに かからない)
+for q in B.P:
+    if q[0][:3] in ('leg','shi','foo','toe') or (q[0]==B.P[BD][0] and q[1] in (KU,SI,SK_)):
+        if q[1] in (GD,GR): continue
+        if not all(abs(p.x-X)<75 for p in q[2] if p.y>kn) : continue
+        k_0=len(_v); _v+=q[2]; _f+=[tuple(k_0+i for i in g) for g in q[3]]
+_TL=BVHTree.FromPolygons([V(p) for p in B.P[BD][2]]+_v,list(B.P[BD][3])+[tuple(len(B.P[BD][2])+i for i in g) for g in _f])
+def ashi(LS,k=2.4,wm=1.,both=True):
+    for sg in ((1,-1) if both else (1,)): tsuru(LS,sg,k,lim=9999,wm=wm,T=_TL)

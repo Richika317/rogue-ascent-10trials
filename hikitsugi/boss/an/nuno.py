@@ -49,4 +49,4 @@ def chain_(b,P,r=1.7,wt=None):
 def sleeve_cape(PW,PI,s,sd,zf):
     """腕から垂れる布: 白い表と こい色の内がわ"""
     wt=lambda P:B.cw(['arm'+s,'fore'+s],[.75*sst(G['sho'][1]+60,G['wri'][1],p.y) for p in P])
-    for P,mt,k in ((PI,AK,-7),(PW,SI,0)): cloth_([([(X+sd*(x-512),y) for x,y in P],[])],lambda x,y,k=k:V((x,y,zf(abs(x-X),y)+k+6*sin(x/13+y/90))),mt,mt,wt=wt,step=15,fold=lambda x,y:.12*sin(x/12+y/80))
+    for P,mt,k in ((PI,AK,-7 if AN!=2 else -16),(PW,SI,0)): cloth_([([(X+sd*(x-512),y) for x,y in P],[])],lambda x,y,k=k:V((x,y,zf(abs(x-X),y)+k+6*sin(x/13+y/90))),mt,mt,wt=wt,step=15,fold=lambda x,y:.12*sin(x/12+y/80))
