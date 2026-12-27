@@ -20,16 +20,23 @@ for s,g in (('R',-1),('L',1)):
     BN+=[('clav'+s,'chest',Q((26,sh-6,-6),g)),('arm'+s,'clav'+s,Q(G['sho'],g)),('fore'+s,'arm'+s,Q(G['elb'],g)),('hand'+s,'fore'+s,Q(G['wri'],g)),
       *[(f'f{i}a{s}','hand'+s,Q(hp((1.5-abs(i-2.4))*0,38+(1.5-abs(i-2.4))*3,z),g)) for i,z in ((1,11),(2,3.5),(3,-4),(4,-11.5))],*[(f'f{i}b{s}',f'f{i}a{s}',Q(hp(0,59+(1.5-abs(i-2.4))*6,z),g)) for i,z in ((1,13),(2,4),(3,-5),(4,-14))],('tha'+s,'hand'+s,Q(hp(-3,14,9),g)),('thb'+s,'tha'+s,Q(hp(-4,33,20),g)),
       ('leg'+s,'hips',Q((44,cr-6,8),g)),('shin'+s,'leg'+s,Q((40,kn,-4),g)),('foot'+s,'shin'+s,Q((36,an_,-10),g)),('toe'+s,'foot'+s,Q((36,ax(an_,to,.86),46),g))]
+kk=k/3.109; CY=G['ch']; HY=lambda y:CY+(y-256)*kk      # 骨2: 髪とスカート(第1形態の画素で書き, 頭の大きさに合わせる)
+BN+=[(f'hb{i}','head' if i==1 else f'hb{i-1}',(X,HY(y),z*kk)) for i,y,z in ((1,240,-110),(2,390,-190),(3,540,-250),(4,690,-280))]
+for s,g in (('R',-1),('L',1)):
+    BN+=[(f'hs{i}{s}','head' if i==1 else f'hs{i-1}{s}',(X+g*o*kk,HY(y),z*kk)) for i,o,y,z in ((1,56,196,20),(2,44,246,40),(3,34,292,60))]
+    BN+=[(f'hr{i}{s}','head' if i==1 else f'hr{i-1}{s}',(X+g*o*kk,HY(y),z*kk)) for i,o,y,z in ((1,78,230,-90),(2,160,360,-130),(3,235,480,-160),(4,290,600,-175))]
+    for c,o0,o1,z0,z1 in (('sF',62,210,46,-20),('sS',84,430,-10,-110),('sB',46,210,-70,-400)): BN+=[(f'{c}{i}{s}','hips' if i==1 else f'{c}{i-1}{s}',(X+g*ax(o0,o1,t),ax(cr-90,to-110,t),ax(z0,z1,t))) for i,t in ((1,0.),(2,.27),(3,.54),(4,.8))]
+for c,z0,z1 in (('tF',62,34),('tB',-66,-330)): BN+=[(f'{c}{i}','hips' if i==1 else f'{c}{i-1}',(X,ax(cr-110,cr+480,t),ax(z0,z1,t))) for i,t in ((1,0.),(2,.33),(3,.7))]
 for b,p,c in BN: B.bone(b,p,c)
 SK_=iqc.SK='r_iqSk'
 SO=So(X,k,YM,[(G['ch']-60,-31),(G['ch']+8,-31),(sh+30,-14),(wa,-8),(1500,-8)],G['sho'],G['elb'],G['wri'],G['bw'])
 # 絵に合わせた体つき: 頭のてっぺんを低く / 胸と腰の前後を薄く / 足をそろえ, かかとを上げる
 _hd=SO.head; ey_=float(_hd(np.array([[0,ev,0.]]))[0][1])
 def head_(P):
-    q=_hd(P); y=q[:,1]; up=np.clip(ey_-10-y,0,None); q[:,1]=y+up*.115; w=np.clip(up/60,0,1); q[:,0]=X+(q[:,0]-X)*(1-.03*w); bz=np.clip(-31-q[:,2],0,None); q[:,2]+=bz*.10; return q
+    q=_hd(P); y=q[:,1]; up=np.clip(ey_-10-y,0,None); q[:,1]=y+up*.28; jw=np.exp(-((y-(G['ch']-22*k/3.1))/(17*k/3.1))**2); q[:,0]=X+(q[:,0]-X)*(1+.055*jw); w=np.clip(up/60,0,1); q[:,0]=X+(q[:,0]-X)*(1-.03*w); bz=np.clip(-31-q[:,2],0,None); q[:,2]+=bz*.10; return q
 SO.head=head_; _to=SO.torso
 def torso_(P):
-    q=_to(P); y=q[:,1]; z0=SO.z0(y); f=np.interp(y,[sh+20,sh+70,wa,cr-40,cr+60,kn],[1,.80 if AN==1 else .88,.90,.84,.90,.97]); q[:,2]=z0+(q[:,2]-z0)*f; hx=np.interp(y,[wa,cr-60,cr+60,kn,an_],[1,.93,.91,.90,.92]); q[:,0]*=hx; return q
+    q=_to(P); y=q[:,1]; z0=SO.z0(y); f=np.interp(y,[sh+20,sh+70,wa,cr-40,cr+60,kn],[1,.80 if AN==1 else .88,.90,.84,.90,.97]); q[:,2]=z0+(q[:,2]-z0)*f; hx=np.interp(y,[sh+55,wa-55,wa,wa+50,cr-50,cr+60,kn,an_],[1,.87,.82,.86,.93,.91,.90,.92]); q[:,0]*=hx; return q
 SO.torso=torso_
 BD=SO.put(B,SK_,[(G['ch']-16,'neck'),(sh-16,'neck'),(ax(sh,wa,.5),'chest'),(ax(wa,cr,.1),'belly'),(cr-50,'hips')],kn,an_,12000,lambda p:.03)
 def foot_(vs):
@@ -45,18 +52,21 @@ def foot_(vs):
     return out
 q_=B.P[BD]; nv_=foot_(q_[2]); lo_=max(p.y for p in nv_); nv_=[V((p.x,p.y+(to-lo_)*sst(an_-140,an_+20,p.y),p.z)) for p in nv_]; B.P[BD]=(q_[0],q_[1],nv_,q_[3],q_[4],q_[5]); SO.vs=nv_; SO.T=BVHTree.FromPolygons(nv_,q_[3]); print('足先',round(lo_),to)
 # 目を絵の大きさに(目のまん中を動かさず 広げる)
-EC=(X+G['eyx'],float(SO.head(np.array([[0,ev,0.]]))[0][1])); ES=(1.10,1.24)
+EC=(X+G['eyx'],float(SO.head(np.array([[0,ev,0.]]))[0][1])); ES=(1.08,1.04)
 def eyes_(k1):
     for i in range(k1,len(B.P)):
         q=B.P[i]; c=sum((p.y for p in q[2]),0)/len(q[2])
         if abs(c-EC[1])>26: continue
         out=[]
-        for p in q[2]: g=1 if p.x>=X else -1; o=abs(p.x-X)-G['eyx']; nx,ny=X+g*(G['eyx']+o*ES[0]),EC[1]+(p.y-EC[1])*ES[1]; h=SO.HT.ray_cast(V((nx,ny,400)),V((0,0,-1))); h0=SO.HT.ray_cast(V((p.x,p.y,400)),V((0,0,-1))); out.append(V((nx,ny,p.z+((h[0].z-h0[0].z) if h[0] is not None and h0[0] is not None else 0))))
+        xs_=[abs(p.x-X) for p in q[2]]; ir=max(xs_)-min(xs_)<9.*k and max(p.y for p in q[2])-min(p.y for p in q[2])>2.2*k and max(xs_)-min(xs_)<1.45*(max(p.y for p in q[2])-min(p.y for p in q[2])); e_=(1.16,1.18) if ir else ES
+        for p in q[2]: g=1 if p.x>=X else -1; o=abs(p.x-X)-G['eyx']; nx,ny=X+g*(G['eyx']+o*e_[0]),EC[1]+(p.y-EC[1])*e_[1]-(0 if ir else o*.11); h=SO.HT.ray_cast(V((nx,ny,400)),V((0,0,-1))); h0=SO.HT.ray_cast(V((p.x,p.y,400)),V((0,0,-1))); out.append(V((nx,ny,p.z+((h[0].z-h0[0].z) if h[0] is not None and h0[0] is not None else 0))))
         B.P[i]=(q[0],q[1],out,q[3],q[4],q[5])
 SO.putHead(B,'r_iqSf',rigid,lambda p:.02)
 EY=[('#8a0c22','#e0304a','#ffb4b4'),('#5a1a9a','#9a4ae0','#ecccff'),('#7a1a26','#c44450','#f4c0b8')][AN-1]; iris=lambda u,v:mix(EY[0],EY[1],v/.5) if v<.5 else mix(EY[1],EY[2],(v-.5)/.5)
 kf_=len(B.P); SO.putFace(B,rigid,lin,dict(white=lambda u,v:mix('#c3c0d4','#fbfbff',v/.42),irisR=EY[0],iris2=iris,pupil='#2a0612' if AN!=2 else '#260a44',lash='#1c1220',lash2='#8c6c80',low='#7a5a6a',brow='#a49cb4',mouth='#a8626e',slit='#e3cccd'),mw=.25)
 eyes_(kf_)
+for sd in (-1,1):
+    eye3(B,'head',SO.HT,oval(X+sd*G['eyx']-3.2*kk,EC[1]-3.6*kk,2.6*kk,2.8*kk,12),'#ffffff',2.4,2); eye3(B,'head',SO.HT,oval(X+sd*G['eyx']+3.4*kk,EC[1]+4.2*kk,1.5*kk,1.4*kk,10),mix_(EY[2]) if 0 else EY[2],2.4,2)
 # 手
 for sd,s in ((-1,'R'),(1,'L')):
     P=lambda o,u,z:Q(hp(o,u,z),sd); L=G['wri']; A=V(P(0,-6,0)); M=V(P(0,38,0))
@@ -69,5 +79,8 @@ for sd,s in ((-1,'R'),(1,'L')):
         a,b=V(B.N[f'f{i}a{s}'][1]),V(B.N[f'f{i}b{s}'][1]); e=b+(b-a)*(.95 if i in (2,3) else .82); r=hk
         B.rod(f'f{i}a{s}',SK_,[tuple(a-(b-a)*.3),tuple(a.lerp(b,.4)),tuple(b)],[(4.6*r,)*2,(4.6*r,)*2,(4.1*r,)*2],.02,8,2); B.rod(f'f{i}b{s}',SK_,[tuple(b),tuple(b.lerp(e,.55)),tuple(e),tuple(e+(e-b)*.16)],[(4.1*r,)*2,(3.6*r,)*2,(2.8*r,)*2,(.6,.6)],.02,8,2)
     a,b=V(B.N['tha'+s][1]),V(B.N['thb'+s][1]); B.rod('tha'+s,SK_,[tuple(a-(b-a)*.2),tuple(b)],[(5.6*hk,)*2,(4.6*hk,)*2],.02,8,2); B.rod('thb'+s,SK_,[tuple(b),tuple(b+(b-a)*.7),tuple(b+(b-a)*1.1)],[(4.6*hk,)*2,(3.8*hk,)*2,(.8,.8)],.02,8,2)
-if STEP>1: exec(compile(open('/home/claude/boss/an/fuku.py').read(),'fuku','exec'))
+EX=lambda f:exec(compile(open('/home/claude/boss/an/'+f+'.py').read(),f,'exec'),globals())
+GD,KU,SI,AK,HA_,GR,VI='r_anG','r_anK','r_anW','r_anR','r_anH','r_gemR','r_gemV'; IC=GR
+if STEP>1: EX('kin'); EX('dogu'); EX('kami'); EX(f'f{AN}')
+if 0: exec(compile(open('/home/claude/boss/an/fuku.py').read(),'fuku','exec'))
 B.finish_ao(44); B.save3(f'/home/claude/game/out/b_{n_}.glb')
