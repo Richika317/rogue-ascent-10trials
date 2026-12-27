@@ -6,18 +6,18 @@ const wait=(A,t,lo=.7)=>max(lo,t*(1.12-.27*A.L));   // 上の層ほど少し速�
 const sun=(n,r,a0=0)=>Array.from({length:n},(_,i)=>{const q=Math.sqrt((i+.5)/n)*r,a=i*2.4+a0;return[sin(a)*q,cos(a)*q]});
 const clampR=(x,z,m)=>{const l=hypot(x,z);return l>m?[x*m/l,z*m/l]:[x,z]};
 // 場の真ん中へ跳んで力をためる
-function* open(A,name,{dark='#05030c',t=1.9,move=true,pose=['judge','judgeS']}={}){A.say('奥義　'+name);A.track(false);A.fx.dome({c:dark,life:30});A.sfx('charge',{v:.9,rate:.55});A.sfx('roar',{v:.6,rate:.7});A.shake(.6);
+function* open(A,name,{dark='#05030c',t=1.9,move=true,pose=['judge','judgeS']}={}){A.track(false);A.fx.dome({c:dark,life:30});A.cut(name);A.fx.seal({x:0,z:0},{r:20,c:A.c,life:t+1.6});A.sfx('charge',{v:.9,rate:.55});A.sfx('roar',{v:.6,rate:.7});A.shake(.6);
   if(move&&hypot(A.b.pos.x,A.b.pos.z)>2){A.pose('jump',12);A.leap({x:0,z:0},.8,5);yield .82;A.sfx('slam');A.shake(.5)}
   A.pose(pose[0],7);for(let i=0;i<4;i++){A.fx.ring(A.b.pos,{r:14-i*2.5,c:A.c,life:.5,w:.2});A.fx.pillar(A.b.pos,{r:2.4,h:16,c:A.c,life:.5});A.fx.burst(14,A.at(0,A.h*.8),{c:A.c,v:7,up:4,g:0,life:.8,spread:1.5});yield t/4}}
 function* close(A,t=1.5){A.pose('idle',5);A.fx.dome({off:1});yield t}
 // 最後の一発: 場ぜんぶ。ジャストガードかジャスト回避。ふつうのガードでも半分以下
-function* finale(A,{dmg=88,T=2.3,kind,r=6,c,n=14,pose=['judge','judgeS'],from=20}={}){const t=wait(A,T,1.9);A.hint('g');A.track(true);A.pose(pose[0],6);A.sfx('charge',{v:1,rate:.6});if(kind)A.fx.giant(kind,{x:0,z:0},{r,c:c||A.c,T:t-.42,D:.42,h0:from});
-  A.tele({shape:'circle',x:0,z:0,r:R+.6,T:t,dmg:dm(A,dmg),wide:1,fire:()=>{for(const [x,z] of sun(n,R-2))A.burst(x,z,2.4,1);for(let i=0;i<3;i++)A.fx.ring({x:0,y:0,z:0},{r:18+i*8,c:i?A.c:'#ffffff',life:.6+i*.15,w:.4});A.fx.flash(A.v(0,3,0),{r:16,c:'#ffffff',life:.35});A.sfx('quake',{v:1});A.sfx('judge');A.shake(1.35)}});
+function* finale(A,{dmg=88,T=2.3,kind,r=6,c,n=14,pose=['judge','judgeS'],from=20}={}){const t=wait(A,T,1.9);A.hint('g');A.track(true);A.pose(pose[0],6);A.sfx('charge',{v:1,rate:.6});A.fx.seal({x:0,z:0},{r:21,c:c||A.c,life:t+.3});if(kind)A.fx.giant(kind,{x:0,z:0},{r,c:c||A.c,T:t-.42,D:.42,h0:from});
+  A.tele({shape:'circle',x:0,z:0,r:R+.6,T:t,dmg:dm(A,dmg),wide:1,fire:()=>{for(const [x,z] of sun(n,R-2))A.burst(x,z,2.4,1);A.fx.nova({x:0,z:0},{r:25,c:c||A.c});A.flash(c||A.c);A.fx.flash(A.v(0,3,0),{r:16,c:'#ffffff',life:.35});A.sfx('quake',{v:1});A.sfx('judge');A.shake(1.35)}});
   yield t-.14;A.track(false);A.pose(pose[1],38);yield .5}
 // 安全な丸の中だけ助かる。spots: 丸の数
 function* refuge(A,{n=3,spots=1,r=3.4,T=1.7,dmg=62,far=7,boom=10,on}={}){let px=A.p.pos.x,pz=A.p.pos.z;for(let i=0;i<n;i++){const t=wait(A,T*(i?.9:1.1),1.25),S=[];for(let k=0;k<spots;k++){const a=A.rnd(TAU),d=A.rnd(far*.55,far);const [x,z]=clampR(px+sin(a)*d,pz+cos(a)*d,R-r-1);S.push([x,z,r])}
     A.pose(i%2?'both':'judge',12);A.sfx('charge',{v:.6,rate:.8+i*.12});for(const [x,z] of S)A.fx.pillar({x,z},{r:r*.9,h:5,c:'#bfffe0',life:t});on&&on(S,t);
-    A.tele({shape:'circle',x:0,z:0,r:R+.6,T:t,dmg:dm(A,dmg),red:1,raw:1,safe:S,fire:()=>{for(const [x,z] of sun(boom,R-2,i))if(S.every(s=>hypot(x-s[0],z-s[1])>s[2]+2.4))A.burst(x,z,2.3,1);A.sfx(A.es);A.sfx('quake',{v:.6});A.shake(.8)}});
+    A.tele({shape:'circle',x:0,z:0,r:R+.6,T:t,dmg:dm(A,dmg),red:1,raw:1,safe:S,fire:()=>{for(const [x,z] of sun(boom,R-2,i))if(S.every(s=>hypot(x-s[0],z-s[1])>s[2]+2.4))A.burst(x,z,2.3,1);A.fx.nova({x:0,z:0},{r:23,c:A.c,life:.8});A.sfx(A.es);A.sfx('quake',{v:.6});A.shake(.8)}});
     yield t-.12;A.pose(i%2?'cross':'judgeS',34);yield .3;[px,pz]=S[0]}}
 // 線が先に全部見えて, いっせいに斬れる
 function* cuts(A,{n=8,rep=1,w=2,gap=.09,T=1.25,dmg=42,red,aim=.6}={}){for(let k=0;k<rep;k++){const t=wait(A,T,1);A.pose(k%2?'w1m':'w1',11);A.sfx('charge',{v:.5,rate:1.5});for(let i=0;i<n;i++){const a=A.rnd(TAU),q=i<n*aim?A.rnd(4):A.rnd(5,14),b=A.rnd(TAU),cx=A.p.pos.x+sin(b)*q,cz=A.p.pos.z+cos(b)*q,x=cx-sin(a)*30,z=cz-cos(a)*30,L=60;
@@ -64,7 +64,7 @@ function* o_dk(A){const col=A.c;yield* open(A,'奈落の巨影',{dark:'#0c0010',
   const hiku=function*(T){const t=wait(A,T,1.05),[x,z]=BX();A.hint('j');A.b.yaw=a+PI;A.pose('w1',9);A.sfx('charge',{v:.7,rate:.7});A.tele({shape:'circle',x:0,z:0,r:R+.6,T:t,dmg:dm(A,46),low:1,raw:1,fire:()=>{A.fx.slash(A.v(x,.5,z),a+PI,{r:50,c:'#6fd0ff',ang:2.0,w:.6,life:.5,tilt:0});A.fx.ring({x:0,y:0,z:0},{r:26,c:'#8fdcff',life:.45});A.sfx('quake',{v:.8});A.shake(.9)}});yield t-.17;A.pose('s1',30);A.sfx('bswing',{v:1,rate:.45});yield .45};
   yield* stand(a,1);yield* tate(1.8);yield* yoko(1.7,1);yield* yoko(1.35,-1);yield* hiku(1.45);
   A.out({x:sin(a)*31,z:cos(a)*31,y:-34,t:.45,big:6});yield .5;yield* stand(a+PI*.6+A.rnd(.8));yield* tate(1.45);yield* tate(1.1,1);yield* tate(1.1,1);yield* hiku(1.3);yield* yoko(1.35,A.rnd()<.5?1:-1);
-  {const t=wait(A,2.6,2.2),[x,z]=BX();A.hint('g');A.b.yaw=a+PI;A.pose('w3',5);A.sfx('charge',{v:1,rate:.45});for(let i=0;i<3;i++)A.fx.pillar({x,z},{r:7,h:46,c:col,life:t});A.tele({shape:'circle',x:0,z:0,r:R+.6,T:t,dmg:dm(A,90),wide:1,fire:()=>{for(const [i,k] of sun(16,R-2))A.burst(i,k,2.5,1);A.fx.flash(A.v(0,3,0),{r:18,c:'#ffffff',life:.4});A.fx.line(A.v(x,3,z),A.v(-x*.8,.8,-z*.8),{c:'#ffffff',w:2.4,life:.6});for(let i=0;i<3;i++)A.fx.ring({x:0,y:0,z:0},{r:18+i*8,c:col,life:.7,w:.4});A.sfx('quake',{v:1});A.sfx('judge');A.shake(1.5)}});yield t-.18;A.pose('s3',28);A.sfx('bswing',{v:1,rate:.35});yield .9}
+  {const t=wait(A,2.6,2.2),[x,z]=BX();A.hint('g');A.b.yaw=a+PI;A.pose('w3',5);A.sfx('charge',{v:1,rate:.45});A.fx.seal({x:0,z:0},{r:21,c:col,life:t+.3});for(let i=0;i<3;i++)A.fx.pillar({x,z},{r:7,h:46,c:col,life:t});A.tele({shape:'circle',x:0,z:0,r:R+.6,T:t,dmg:dm(A,90),wide:1,fire:()=>{for(const [i,k] of sun(16,R-2))A.burst(i,k,2.5,1);A.fx.flash(A.v(0,3,0),{r:18,c:'#ffffff',life:.4});A.fx.line(A.v(x,3,z),A.v(-x*.8,.8,-z*.8),{c:'#ffffff',w:2.4,life:.6});A.fx.nova({x:0,z:0},{r:26,c:col});A.flash(col);A.sfx('quake',{v:1});A.sfx('judge');A.shake(1.5)}});yield t-.18;A.pose('s3',28);A.sfx('bswing',{v:1,rate:.35});yield .9}
   A.out({x:sin(a)*31,z:cos(a)*31,y:-34,t:.5,big:6});yield .55;A.out({x:0,z:0,y:-7,t:.01,big:1});yield .05;A.fx.pillar({x:0,z:0},{r:3,h:14,c:col,life:.6});A.out({x:0,z:0,y:0,t:.35,big:1,end:1});yield .4;yield* close(A,2.4)}
 // 氷の女王: 場ぜんぶの吹雪。氷の柱のかげだけが助かる
 function* o_ice(A){yield* open(A,'氷河時代',{dark:'#061430'});let pz=0;for(let i=0;i<3;i++){const t=wait(A,i?2.1:2.6,1.8),n=3-(i>1?1:0),S=[],a0=Math.atan2(A.p.pos.x,A.p.pos.z)+A.rnd(-.5,.5);A.pose('raiseW',9);A.sfx('ice',{v:.9,rate:.7});for(let k=0;k<n;k++){const a=a0+k*TAU/n+A.rnd(-.25,.25),d=A.rnd(7.5,11.5);A.fx.spikes({x:sin(a)*d,z:cos(a)*d},{n:8,r:1.7,h:5.4,ice:1,life:t+.7});S.push([sin(a)*(d+3.5),cos(a)*(d+3.5),2.7])}
@@ -82,8 +82,8 @@ function* o_nox(A){yield* open(A,'千鏡・無明斬',{dark:'#03020c'});for(let 
 // ラグナード: 空の星をかみくだいて落とす
 function* o_rag(A){yield* open(A,'天喰い・滅びの星',{dark:'#0e0208'});for(let i=0;i<9;i++){const t=wait(A,1.5,1.2),o=i%2?A.rnd(4,9):0,q=A.rnd(TAU),[x,z]=clampR(A.p.pos.x+sin(q)*o,A.p.pos.z+cos(q)*o,18);A.pose(i%2?'both':'judge',12);A.fx.giant('fire',{x,z},{r:2.4,T:t-.4,D:.4,h0:20,c:A.c});A.tele({shape:'circle',x,z,r:5.6,T:t,dmg:dm(A,46),raw:1,red:i%3===2,quiet:i%2>0,fire:()=>{for(const [a,c] of sun(4,4))A.burst(x+a,z+c,2,1);A.sfx('quake',{v:.6});A.shake(.6)}});yield t*.42}yield 1;
   yield* refuge(A,{n:4,T:1.6,dmg:60,r:3.2});yield* finale(A,{kind:'fire',r:10,dmg:92,T:2.8,c:'#ff4030'});yield* rings(A,{n:4,gap:.6});yield* finale(A,{dmg:60,T:1.9,n:10});yield* close(A,1.8)}
-// モルタ: 運命の時計。針の順に場が切りとられ, 最後に糸を断つ
-function* o_morta(A){yield* open(A,'運命の時計・終断',{dark:'#0a0208'});yield* clock(A,{n:12,hands:2,gap:.15,dmg:50});yield* clock(A,{n:12,hands:3,gap:.2,dmg:50,dir:-1});yield* cuts(A,{n:12,rep:2,dmg:46});yield* refuge(A,{n:3,T:1.45,dmg:62,r:3});yield* closing(A,{rows:4,gap:.36});yield* finale(A,{kind:'orb',r:8,dmg:92,T:2.4});yield* finale(A,{dmg:62,T:1.8,n:10});yield* finale(A,{dmg:62,T:1.8,n:10});yield* close(A,1.6)}
+// 最後のボス: ワールドエンド。暗転 → カメラが引く → ありえない大きさのメテオ → 全員のHPが必ず1になる
+function* o_last(A){yield* open(A,'ワールドエンド',{dark:'#02000a',t:1.5});A.world();yield 9.4;A.track(true);A.pose('broken',6);yield 5.5;yield* close(A,.4)}
 // ---- 追加の大技 ----
 export const SECOND={
  golem:['岩なだれ',function*(A){yield* spiral(A,{arms:3,steps:9,dmg:32});yield .5;yield* spiral(A,{arms:3,steps:9,dmg:32,dir:-1});yield .6;yield* rings(A,{n:2,gap:.8,dmg:24})}],
@@ -95,5 +95,5 @@ export const SECOND={
  raiju1:['雷檻・百雷',function*(A){yield* closing(A,{rows:4,dmg:36,gap:.36});yield* stripes(A,{rep:4,T:1.2,dmg:40,w:4})}],
  nox:['鏡花・八面斬',function*(A){yield* cuts(A,{n:8,rep:4,T:1.05,dmg:40})}],
  dragon:['火の海',function*(A){yield* stripes(A,{rep:4,T:1.2,dmg:44});yield* spiral(A,{arms:5,steps:9,dmg:36,gap:.1})}],
- morta:['糸の檻',function*(A){yield* closing(A,{rows:5,gap:.32,dmg:40,r:2.1});yield* cuts(A,{n:9,rep:2,dmg:42});yield* clock(A,{n:10,hands:2,gap:.15,dmg:42})}]};
-export const OUGI={golem:o_golem,orc:o_orc,firedragon:o_fire,skelking:o_skel,dknight:o_dk,icequeen1:o_ice,raiju1:o_rai,nox:o_nox,dragon:o_rag,morta:o_morta};
+ morta:['糸の檻',function*(A){yield* closing(A,{rows:5,gap:.32,dmg:40,r:2.1});yield* cuts(A,{n:9,rep:2,dmg:42});yield* clock(A,{n:12,hands:2,gap:.15,dmg:42});yield* clock(A,{n:12,hands:3,gap:.2,dmg:42,dir:-1});yield* finale(A,{kind:'orb',r:7,dmg:80,T:2.4});yield* close(A,1.2)}]};
+export const OUGI={golem:o_golem,orc:o_orc,firedragon:o_fire,skelking:o_skel,dknight:o_dk,icequeen1:o_ice,raiju1:o_rai,nox:o_nox,dragon:o_rag,morta:o_last};
