@@ -48,11 +48,16 @@ class So:
         E,F=D['ear']; P=s.head(E); c=P.mean(0)
         for sd in (1,-1):
             w=[V((s.cx+sd*(p[0]-s.cx),p[1],p[2])) for p in P]; g=[tuple(int(i) for i in (t if sd>0 else t[::-1])) for t in F]; B.put('head',mat,w,g,[(1.,.5,.5)]*len(w),True,rigid(B,'head',len(w))); B.keep.add(len(B.P)-1); B.put('head',mat,w,[t[::-1] for t in g],[(1.,.42,.5)]*len(w),True,rigid(B,'head',len(w))); B.keep.add(len(B.P)-1)
-    def putFace(s,B,rigid,lin,cols,out=(0,0,0)):
+    def putFace(s,B,rigid,lin,cols,out=(0,0,0),mw=1):
         """目・まつげ・まゆ・口。cols[名前]=(色 または f(u,v)→色)。u,v は その部品の中の位置 0..1"""
         for n,v,t,_ in D['parts']:
             if cols.get(n) is None: continue
             P=s.head(v); P[:,2]+=1.1 if n in('mouth','slit') else .35; P[:,1]+=np.where(P[:,1]>P[:,1].mean(),.45,-.2) if n=='mouth' else 0; lo,hi=P.min(0),P.max(0); c=cols[n]
+            if n=='mouth' and mw!=1:      # 口の幅だけ変えて, 顔の面にのせ直す
+                P[:,0]=s.cx+(P[:,0]-s.cx)*mw
+                for p in P:
+                    h=s.HT.ray_cast(V((p[0],p[1],400)),V((0,0,-1)))
+                    if h[0] is not None: p[2]=h[0].z+1.3
             for sd in (1,-1):
                 w=[V((s.cx+sd*(p[0]-s.cx),p[1],p[2])) for p in P]; g=[tuple(int(i) for i in (q if sd>0 else q[::-1])) for q in t]; k=sum(((w[q[1]]-w[q[0]]).cross(w[q[2]]-w[q[0]])).z for q in g[:60]); g=g if k>0 else [q[::-1] for q in g]
                 B.put('head','glow',w,g,[lin(c((p[0]-lo[0])/(hi[0]-lo[0]),(p[1]-lo[1])/(hi[1]-lo[1])) if callable(c) else c) for p in P],False,rigid(B,'head',len(w))); B.keep.add(len(B.P)-1)

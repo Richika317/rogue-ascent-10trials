@@ -27,7 +27,7 @@ for s,g in (('R',-1),('L',1)):
      *[(f'dS{i}{s}','hips' if i==1 else f'dS{i-1}{s}',q(o,y,z)) for i,o,y,z in ((1,84,700,-4),(2,170,880,-24),(3,260,1060,-46),(4,350,1240,-70))],
      *[(f'sl{i}{s}','fore'+s if i==1 else f'sl{i-1}{s}',q(o,y,z)) for i,o,y,z in ((1,196,700,-40),(2,226,800,-66),(3,250,920,-92),(4,270,1040,-112))]]
 if F2:
-    BN.append(('weapon','handR',(X-250,792,-2)))
+    BN.append(('weapon','handR',(X-234,788.7,-1.5)))
     for s,g in (('R',-1),('L',1)): BN+=[('wA'+s,'chest',(X+g*34,600,-96)),('wB'+s,'wA'+s,(X+g*76,500,-150)),('wC'+s,'wB'+s,(X+g*112,390,-190))]
 for b,p,c in BN: B.bone(b,p,c)
 R1=lambda b:(lambda P:rigid(B,b,len(P)))
@@ -35,6 +35,8 @@ if os.environ.get('KARA'): SK=iqc.SK='r_iqS'
 # ==== はだの体 ====
 EX('sotai')
 legdz=lambda *a:None
+# 手のひら: 手首から指の付け根まで(指の向きに平たい)
+C=Clay(CX); C.cap('hand*',(226,746,-6),(233,763,-4),8.4,7.4,k=6); C.ell('hand*',(238.5,771,-2),(7,20,14.5),(0,0,-26),k=9); C.ell('hand*',(232,765,5),(6.5,11,8),(0,0,-15),k=7); body(B,C,SK,1.8,5000,6,lambda x,y,z:.03,.05)
 for sd,s in ((-1,'R'),(1,'L')):     # 指
     for i in (1,2,3,4):
         a,b=V(B.N[f'f{i}a{s}'][1]),V(B.N[f'f{i}b{s}'][1]); e=b+(b-a)*(.95 if i in (2,3) else .82)+V((-sd*3,0,1)); m=b.lerp(e,.55)
@@ -133,7 +135,7 @@ print('毛皮まで',len(B.P))
 # ==== そで ====
 for sd,s in ((-1,'R'),(1,'L')):
     A0,E0,W0=[V((X+sd*p[0],p[1],p[2])) for p in ((106,540,-18),ELB,WRI)]; ax=(W0-E0).normalized(); f=V((0,0,1)); f=(f-ax*f.z).normalized(); lat=ax.cross(f)*sd; lat=lat if lat.x*sd>0 else -lat
-    slw=lambda P,s=s:np.stack([ (lambda t:np.eye(len(B.order))[B.order.index('arm'+s)]*(1-sst(585,650,p.y))+np.eye(len(B.order))[B.order.index('fore'+s)]*sst(585,650,p.y) if p.y<690 else B.cw(['fore'+s]+[f'sl{i}{s}' for i in (1,2,3,4)],[float(np.interp(p.y,[690,760,860,980,1090],[0,1,2,3,4]))])[0]*(1-t)+np.eye(len(B.order))[B.order.index('fore'+s)]*t)(sst(-20,34,p.z)*.75*(1-sst(790,850,p.y))) for p in P])
+    slw=lambda P,s=s:np.stack([ (lambda t:np.eye(len(B.order))[B.order.index('arm'+s)]*(1-sst(585,650,p.y))+np.eye(len(B.order))[B.order.index('fore'+s)]*sst(585,650,p.y) if p.y<690 else B.cw(['fore'+s]+[f'sl{i}{s}' for i in (1,2,3,4)],[float(np.interp(p.y,[690,760,860,980,1090],[0,1,2,3,4]))])[0]*(1-t)+np.eye(len(B.order))[B.order.index('fore'+s)]*t)(max(sst(-20,34,p.z)*.75*(1-sst(790,850,p.y)),.92*(1-sst(740,830,p.y)))) for p in P])
     slw_=globals().setdefault('slw_',{}); slw_[s]=slw
     def sf(u,v,k=0,sd=sd,A0=A0,E0=E0,W0=W0,f=f,lat=lat):
         a=2*pi*u; c=A0.lerp(E0,v/.4) if v<.4 else E0.lerp(W0,(v-.4)/.42) if v<.82 else W0+(W0-E0)*(v-.82)*.6; r=I(v,[0,.2,.4,.7,1],[30,34,36,48,66])+k; bk=.5-.5*cos(a); fo=I(v,[.3,1],[.4,5.5])*sin(a*7+v*2)+I(v,[.3,1],[0,4])*sin(a*4+1); p=c+f*cos(a)*(r+fo)*1.0+lat*sin(a)*(r+fo)*.95

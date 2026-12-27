@@ -18,7 +18,7 @@ export class BossRig{
   keys(name){let s=this.set[name];if(!s)s=this.set[(this.set.alias||{})[name]]||(name.endsWith('m')&&this.set[name.slice(0,-1)]?mirK(this.set[name.slice(0,-1)]):0)||this.set.idle;return s}
   pose(name,rate=10){this.name=name;this.rate=rate;this.sq++;const K=this.keys(name),id=this.set.idle[this.set.idle.length-1][1],jn=new Set(this.J.filter(n=>id[n]));for(const [,o] of K)for(const n in o)if(this.n[n])jn.add(n);for(const n in this.clip?.J||{})jn.add(n);
     // 指は fist(0〜1) でまとめて曲げる
-    const get=(o,n)=>{if(o[n])return o[n];const m=n.match(/^(?:f(\d)|th)([ab])([RL])$/);if(m){const S=this.set,g=(S.hold===m[3]?1:null)??o['fist'+m[3]]??o.fist??id.fist??0,c=S.curl||[34,58];if(S.curlZ){const w=(m[2]==='a'?c[0]:c[1])*g*(m[3]==='R'?1:-1);return m[1]?[0,0,w]:[18*g,0,-w*.12]}return[-(m[2]==='a'?c[0]:c[1])*g,0,0]}return id[n]||[0,0,0]};for(const n of this.J)if(/^(f\d|th)[ab]/.test(n))jn.add(n);
+    const get=(o,n)=>{if(o[n])return o[n];const m=n.match(/^(?:f(\d)|th)([ab])([RL])$/);if(m){const S=this.set,g=(S.hold===m[3]?1:null)??o['fist'+m[3]]??o.fist??id.fist??0,c=S.curl||[34,58];if(S.curlZ){const w=(m[2]==='a'?c[0]:c[1])*g*(m[3]==='R'?1:-1);return m[1]?[0,0,w]:S.thumb&&g>.9?[0,0,(m[2]==='a'?S.thumb[0]:S.thumb[1])*g*(m[3]==='R'?1:-1)]:[18*g,0,-w*.12]}return[-(m[2]==='a'?c[0]:c[1])*g,0,0]}return id[n]||[0,0,0]};for(const n of this.J)if(/^(f\d|th)[ab]/.test(n))jn.add(n);
     const T=[0,...K.map(k=>k[0])],J={},snap=rate>=99;for(const n of jn){const L=[this.cur[n].clone()];for(const [,o] of K)L.push(qe(get(o,n)));for(let i=1;i<L.length;i++)if(L[i].dot(L[i-1])<0)L[i].set(-L[i].x,-L[i].y,-L[i].z,-L[i].w);J[n]=L.map(q=>q.toArray())}
     const arr=(k,c,m)=>[c.slice(),...K.map(([,o])=>{const v=o[k]||id[k]||[];return Array.from({length:m},(_,i)=>v[i]||0)})];
     const F={};for(const l of this.legs)F[l.f]=arr(l.f,this.fc[l.f],5);this.clip={T,J,H:arr('H',this.hc,3),W:[[this.two||0],...K.map(([,o])=>[o.two??id.two??0])],F,t:snap?T[T.length-1]+9:0,end:T[T.length-1]}}
@@ -192,7 +192,7 @@ const WX=(rg,ad,{T})=>{const n=rg.name,o=/raise$|both|cross|roar|jump|s3|judge/.
 const Q2A={...IQI2,fistL:.15},Q2i=[.6,{H:[0,-.01,0],hips:[0,-6,0],belly:[-1,-1,0],chest:[-3,-2,0],head:[2,9,0],...Q2A,FR:[-.02,0,-.05,0,-6],FL:[.02,0,.07,0,6]}];
 const hold=(K,w)=>K.map(([t,o],i)=>[t,{...o,...Q2A,...(w&&w[i])}]),stf=(a,i)=>({...a,armR:IQI2.armR,foreR:IQI2.foreR,handR:IQI2.handR,weapon:IQI2.weapon});
 const Lof=a=>({armL:a.armL,foreL:a.foreL,handL:a.handL});
-export const IQ2={...IQB,...IQC,hold:'R',exact:{...EXA,wT:1,sT:1},spinV:820,grip2:[-.01,-.10,.02,-.75],wtip:[[0,0,2.5],[0,.75,1.8],[0,-.75,1.8],[0,0,-1.62]],dig:.10,
+export const IQ2={...IQB,...IQC,hold:'R',curl:[50,108],thumb:[24,-34],exact:{...EXA,wT:1,sT:1},spinV:820,grip2:[.027,-.169,.02,-.75],wtip:[[0,0,2.5],[0,.75,1.8],[0,-.75,1.8],[0,0,-1.62]],dig:.10,
  ...['hurt','roarW','roar','jump','crouch','dash','judge','judgeS','lowW','lowS'].reduce((r,n)=>(IQB[n]&&(r[n]=IQB[n].map(([t,o])=>[t,{...o,weapon:/dash|low/.test(n)?[62,0,0]:[30,0,0],fistL:.2}])),r),{}),
  ...SW_IQ2,extra(rg,ad,q){const{T}=q;ad('halo',sin(T*.9)*2,0,sin(T*.6)*2.5);WX(rg,ad,q)},
  idle:[Q2i,[1.2,Q2i[1]]],
