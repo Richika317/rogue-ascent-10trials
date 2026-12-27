@@ -130,5 +130,5 @@ for(const s of [A,S])for(const n in s){const q=s[n];if(!/^(dash|jump|fall|land|s
 export const SL={"k1":[0.705,0.702,0.1],"k2":[-0.552,-0.834,-0.006],"k3":[-0.028,1,-0.009],"k4":[0.895,0.431,0.114],"e1":[-0.662,0.734,-0.15],"e2":[-0.072,-0.996,0.043]};   // 斬撃の光の面
 export const SWORD={g:[{w:'k1',clip:1,a:.184,T:.42,m:1.15,po:1,tilt:-.72,flip:true},{w:'k2',clip:1,a:.130,T:.40,m:1.15,po:1,f:1,tilt:.62,flip:false},{w:'k3',clip:1,a:.162,T:.45,m:1.5,po:1.5,tilt:.03,flip:true,r:2.8},{w:'k4',clip:1,a:.312,T:.80,m:3,po:3.8,big:1,hop:1}],
  air:[{w:'k1',clip:1,a:.184,T:.40,m:1.05,po:.9,tilt:-.72,flip:true},{w:'k2',clip:1,a:.130,T:.37,m:1.05,po:.9,f:1,tilt:.62,flip:false},{w:'k4h',clip:1,a:.115,T:.5,m:2.4,po:3,big:1,slam:1}]};
-export const STAFF={ranged:1,g:[{w:'e1',clip:1,a:.172,T:.40,m:.65,po:.6,el:0},{w:'e2',clip:1,a:.24,T:.46,m:.75,po:.7,f:1,turn:1,el:1},{w:'e3',clip:1,a:.165,T:.42,m:.85,po:.8,thrust:1,el:2},{w:'e4',clip:1,a:.325,T:.78,m:1.7,po:2.2,big:1,hop:1,el:3}],
- air:[{w:'e1h',clip:1,a:.09,T:.31,m:.6,po:.55,el:0},{w:'e2h',clip:1,a:.14,T:.35,m:.65,po:.55,f:1,el:1},{w:'e4h',clip:1,a:.155,T:.56,m:1.25,po:1.7,big:1,slam:1,el:2}]};
+export const STAFF={ranged:1,g:[{w:'e1',clip:1,a:.172,T:.40,m:.95,po:.6,el:0},{w:'e2',clip:1,a:.24,T:.46,m:1.1,po:.7,f:1,turn:1,el:1},{w:'e3',clip:1,a:.165,T:.42,m:1.25,po:.8,thrust:1,el:2},{w:'e4',clip:1,a:.325,T:.78,m:2.45,po:2.2,big:1,hop:1,el:3}],
+ air:[{w:'e1h',clip:1,a:.09,T:.31,m:.88,po:.55,el:0},{w:'e2h',clip:1,a:.14,T:.35,m:.95,po:.55,f:1,el:1},{w:'e4h',clip:1,a:.155,T:.56,m:1.85,po:1.7,big:1,slam:1,el:2}]};

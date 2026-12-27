@@ -201,3 +201,6 @@
 - 回避: 連打できる。無敵は 1回目.17秒 / 続けて出すと.10秒。
 - 堕天使長: `boss/an/mune_kaz.py` (hisi_=ひし形の宝石, hak_=葉の彫金, yabu_=破れたふち)。胸のまん中の黒い点は dogu.py でならした。
 - 公開はまだ(OK待ち)。kokai.sh に angel1〜3, js/gauge.js, js/hikari.js, img/sk_*.webp, img/fc_*.webp を入れること。
+- 「原作」＝ローグアセント(Richika317/rogue-ascent、/home/claude/richika317/rogue-ascent)。キングダムハーツの事ではない。原作にある場面の音は原作の音(boss/oto_genon)、ゲージの砕け方も原作の stage/gauges.js と同じ。
+- 音: `boss/oto.py`。計算で作った金属音(metal)は「最悪すぎる」と言われたので使わない。つづけて鳴る音は audio.js の GAP でおさえる(「かかかか」対策)。
+- エルフィンの火力はアストラルより少し低いくらい(12/28)。フロストバインドは原作どおりダメージなし。測る: /tmp/dps.py → hikitsugi/dps.py
