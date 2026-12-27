@@ -1,7 +1,25 @@
 # 3形態で共通の道具
 from scipy.spatial import ConvexHull
 from mathutils import Vector as V2_
-B.keep.add(BD); BT=BVHTree.FromPolygons([V(p) for p in B.P[BD][2]],B.P[BD][3]); BF0=[tuple(g) for g in B.P[BD][3]]; BVa=np.array([tuple(p) for p in B.P[BD][2]]); KT=cKDTree(BVa); BWa=np.asarray(B.WT[BD]); bw=lambda P:BWa[KT.query(np.array([tuple(p) for p in P]))[1]]; sm_bw=bw
+B.keep.add(BD)
+# 胸のまん中の みぞを なめらかに(細かい折れ目が 黒い点に見えていた)
+_mv=np.array([tuple(p) for p in B.P[BD][2]],float); _cy=MN[1]; _ni=[set() for _ in _mv]
+for g in B.P[BD][3]:
+    for i_ in range(len(g)): _ni[g[i_]].add(g[i_-1]); _ni[g[i_-1]].add(g[i_])
+_ww=np.exp(-((_mv[:,0]-X)/13.)**2)*np.clip((86-np.abs(_mv[:,1]-_cy+22))/24,0,1)*(_mv[:,2]>0); _id=np.where(_ww>.02)[0]
+for _ in range(30):      # 奥行きだけ ならす(よこへ動かすと 面がうら返る)
+    _nw=np.array([_mv[list(_ni[i_]),2].mean() for i_ in _id]); _mv[_id,2]+=(_nw-_mv[_id,2])*_ww[_id]*.7
+_ff=[f_ for f_ in B.P[BD][3] if all(abs(_mv[i_][0]-X)<14 and abs(_mv[i_][1]-_cy+22)<86 and _mv[i_][2]>0 for i_ in f_)]
+def _ar(f_): p,q,t=_mv[f_[0]],_mv[f_[1]],_mv[f_[2]]; return (q[0]-p[0])*(t[1]-p[1])-(q[1]-p[1])*(t[0]-p[0])
+_sg=1 if sum(_ar(f_)>0 for f_ in _ff)*2>len(_ff) else -1
+for _ in range(40):      # うら返った 小さな面を のばす
+    _bd=[f_ for f_ in _ff if _ar(f_)*_sg<=1e-3]
+    if not _bd: break
+    for i_ in {i_ for f_ in _bd for i_ in f_}: _mv[i_]=_mv[i_]*.35+_mv[list(_ni[i_])].mean(0)*.65
+print('うら返り',len(_bd)); _id=[i_ for i_ in range(len(_mv)) if _mv[i_][2]>0 and abs(_mv[i_][0]-X)<20]
+for i_ in _id: B.P[BD][2][i_]=V(_mv[i_])
+print('みぞ',len(_id))
+BT=BVHTree.FromPolygons([V(p) for p in B.P[BD][2]],B.P[BD][3]); BF0=[tuple(g) for g in B.P[BD][3]]; BVa=np.array([tuple(p) for p in B.P[BD][2]]); KT=cKDTree(BVa); BWa=np.asarray(B.WT[BD]); bw=lambda P:BWa[KT.query(np.array([tuple(p) for p in P]))[1]]; sm_bw=bw
 R1=lambda b:(lambda P:rigid(B,b,len(P)))
 def flat_(b,mat,T,tone=0,wt=None,vary=.03):
     """とがった多面体: 面ごとに頂点を分けて角をくっきり"""
