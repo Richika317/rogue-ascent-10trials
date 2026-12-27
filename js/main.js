@@ -7,7 +7,7 @@ import {OutputPass} from '../lib/pp/OutputPass.js';
 import {loadGLB,dropGLB,dress} from './look.js';
 import {free} from './karui.js';
 import {Rig,BIPED,BEAST,BIRD,GOLEM,ORC} from './rig.js';
-import {dressB} from './cel.js';import {BossRig,GOLEM2,ORC2,DRAGON2,SKEL1,SKEL2,DK1,DK2,IQ1,IQ2,RJ1,RJ2} from './brig.js';const BRIG={golem:GOLEM2,orc:ORC2,firedragon:DRAGON2,skelking:SKEL1,skelking2:SKEL2,dknight:DK1,dknight2:DK2,icequeen1:IQ1,icequeen2:IQ2,raiju1:RJ1,raiju2:RJ2};
+import {dressB,light as celL} from './cel.js';import {ShaderPass} from '../lib/pp/ShaderPass.js';import {BossRig,GOLEM2,ORC2,DRAGON2,SKEL1,SKEL2,DK1,DK2,IQ1,IQ2,RJ1,RJ2} from './brig.js';const BRIG={golem:GOLEM2,orc:ORC2,firedragon:DRAGON2,skelking:SKEL1,skelking2:SKEL2,dknight:DK1,dknight2:DK2,icequeen1:IQ1,icequeen2:IQ2,raiju1:RJ1,raiju2:RJ2};
 import {FX,Trail,rnd} from './fx.js';
 import {Net,connect,lobby,code,find,MAX} from './net.js';
 import {makeGirl,GIRLS,loadGirl} from './girl.js';
@@ -31,16 +31,20 @@ const sky=new THREE.Mesh(new THREE.SphereGeometry(300,32,24),new THREE.ShaderMat
  fragmentShader:'varying vec3 d;uniform sampler2D m;uniform float D;void main(){vec3 q=normalize(d);gl_FragColor=vec4(texture2D(m,vec2(atan(q.x,q.z)/6.2831853+.5,asin(clamp(q.y,-1.,1.))/3.1415927+.5)).rgb*D,1.);}'}));sky.renderOrder=1;S.add(sky);   // 空は最後に描く(隠れる所は計算しない)
 const comp=new EffectComposer(R,new THREE.WebGLRenderTarget(4,4,{type:THREE.HalfFloatType,samples:TOUCH?0:4}));comp.addPass(new RenderPass(S,cam));
 const bloom=new UnrealBloomPass(new THREE.Vector2(256,256),.55,.55,.82);comp.addPass(bloom);comp.addPass(new OutputPass());
+// 画質を下げた時(MSAAなし)だけ: ふちのギザギザをならす軽い処理
+const aa=new ShaderPass({uniforms:{tDiffuse:{value:null},px:{value:new THREE.Vector2()}},vertexShader:'varying vec2 u;void main(){u=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',fragmentShader:`varying vec2 u;uniform sampler2D tDiffuse;uniform vec2 px;float L(vec3 c){return dot(c,vec3(.3,.59,.11));}
+void main(){vec3 m=texture2D(tDiffuse,u).rgb;float a=L(texture2D(tDiffuse,u+px*vec2(-1.,-1.)).rgb),b=L(texture2D(tDiffuse,u+px*vec2(1.,-1.)).rgb),c=L(texture2D(tDiffuse,u+px*vec2(-1.,1.)).rgb),d=L(texture2D(tDiffuse,u+px).rgb),e=L(m),lo=min(e,min(min(a,b),min(c,d))),hi=max(e,max(max(a,b),max(c,d)));if(hi-lo<.06){gl_FragColor=vec4(m,1.);return;}
+vec2 q=vec2(-((a+b)-(c+d)),(a+c)-(b+d));float k=max((a+b+c+d)*.03125,.0078);q=clamp(q/(min(abs(q.x),abs(q.y))+k),-8.,8.)*px;vec3 A=.5*(texture2D(tDiffuse,u+q*(1./3.-.5)).rgb+texture2D(tDiffuse,u+q*(2./3.-.5)).rgb),B=A*.5+.25*(texture2D(tDiffuse,u-q*.5).rgb+texture2D(tDiffuse,u+q*.5).rgb);float l=L(B);gl_FragColor=vec4(l<lo||l>hi?A:B,1.);}`});aa.enabled=false;comp.addPass(aa);
 // 画質の段: [細かさの上限, 線のなめらかさ, 影の細かさ, 光のにじみ]。自動は遅いときだけ1段ずつ下げる
 const QL=[[1.5,4,2048,1],[1.25,4,2048,1],[1,4,2048,1],[1,2,1024,1],[.85,2,1024,1],[.75,0,1024,0],[.6,0,512,0]];let pr=1,ql=0;
-function quality(l){ql=clamp(l,0,QL.length-1);const [a,m,s,g]=QL[ql],d=devicePixelRatio||1,ms=TOUCH?0:d*1>1.2&&a>1?min(m,2):m;pr=min(TOUCH?min(d,1.25):d,a);if(TOUCH&&a<1)pr=a;bloom.enabled=!!g;for(const t of [comp.renderTarget1,comp.renderTarget2])if(t.samples!==ms){t.samples=ms;t.dispose()}
+function quality(l){ql=clamp(l,0,QL.length-1);const [a,m,s,g]=QL[ql],d=devicePixelRatio||1,ms=TOUCH?0:d*1>1.2&&a>1?min(m,2):m;pr=min(TOUCH?min(d,1.25):d,a);if(TOUCH&&a<1)pr=a;bloom.enabled=!!g;aa.enabled=!ms;for(const t of [comp.renderTarget1,comp.renderTarget2])if(t.samples!==ms){t.samples=ms;t.dispose()}
   const z=TOUCH?min(s,1024):s;if(sun.shadow.mapSize.x!==z){sun.shadow.mapSize.set(z,z);if(sun.shadow.map){sun.shadow.map.dispose();sun.shadow.map=null}}size()}
 // 何で描いているか: ブラウザの設定で GPU が使われていないと、とても重くなる
 const GPU=(()=>{try{const g=R.getContext(),e=g.getExtension('WEBGL_debug_renderer_info');return String(g.getParameter(e?e.UNMASKED_RENDERER_WEBGL:g.RENDERER)||'')}catch{return''}})(),SOFT=/swiftshader|llvmpipe|softpipe|basic render|software/i.test(GPU);let fps=0;
 const gpuN=()=>{const m=GPU.replace(/^ANGLE \((.*)\)$/,'$1').split(',').map(x=>x.trim());return (m.length>1?m[1]:m[0]).replace(/\s*\(0x.*?\)|Direct3D.*$|vs_\d.*$|OpenGL.*$/g,'').trim()||'不明'};
 const perf=()=>{for(const e of document.querySelectorAll('.pf'))e.innerHTML=`描いている部品：<b></b><br>${fps?'1秒に '+fps+' コマ　':''}画面 ${cv.width}×${cv.height}　画質の段 ${ql+1}/${QL.length}${SOFT?'<br><em>GPUが使われていません。ブラウザの設定で「グラフィック アクセラレーション」をオンにして、ブラウザを開き直してください。</em>':''}`,e.querySelector('b').textContent=gpuN()};
 const startQ=()=>quality(SOFT&&!save.q?5:save.q===1?0:save.q===2?4:max(0,(save.ql||0)-1));
-function size(){const w=innerWidth,h=innerHeight;R.setPixelRatio(pr);R.setSize(w,h,false);comp.setPixelRatio(pr);comp.setSize(w,h);cam.aspect=w/h;cam.fov=w<h?72:56;cam.updateProjectionMatrix();fx.pm.uniforms.h.value=h*pr*.9}
+function size(){const w=innerWidth,h=innerHeight;R.setPixelRatio(pr);R.setSize(w,h,false);comp.setPixelRatio(pr);comp.setSize(w,h);aa.uniforms.px.value.set(1/(w*pr),1/(h*pr));cam.aspect=w/h;cam.fov=w<h?72:56;cam.updateProjectionMatrix();fx.pm.uniforms.h.value=h*pr*.9}
 const fx=new FX(S);addEventListener('resize',size);
 // ---- 保存 ----
 const KEY='tounotou1';let save={floor:0,best:[],cards:[],diff:1,char:'astral',vs:.8,vb:.6};try{Object.assign(save,JSON.parse(localStorage.getItem(KEY)||'{}'))}catch{}save.top=Math.max(save.top||0,save.floor);   // floor: 今の冒険の層 / top: 行ったことのある一番上
@@ -72,7 +76,7 @@ document.querySelectorAll('[data-sk]').forEach(b=>b.addEventListener('pointerdow
 let mode='load',p=null,b=null,st=stats(),teles=[],orbs=[],rings=[],beams=[],hz=[],ghosts=[],T=0,fightT=0,ts=1,slowT=0,stop=0,shk=0,skipIntro=false,cy=0,cp=.3,cyHold=0,hero,trail,arenaG=new THREE.Group(),propsSrc,floorMat,level=0,combo=0,comboT=0,cnt={},bot=null,introT=0,endT=0,fresh=false;S.add(arenaG);
 const O={ring:null};
 // ---- 闘技場 ----
-const hipV=new THREE.Vector3();let stg=null;function arena(i){const t=BOSSES[i].theme,s=stageOf(i);arenaG.traverse(o=>{if(o.isMesh){o.geometry.dispose();o.material.dispose()}});arenaG.clear();stg=buildStage(i,R,arenaG);sky.material.uniforms.m.value=stg.sky;
+const hipV=new THREE.Vector3();let stg=null;function arena(i){const t=BOSSES[i].theme,s=stageOf(i);arenaG.traverse(o=>{if(o.isMesh){o.geometry.dispose();o.material.dispose()}});arenaG.clear();stg=buildStage(i,R,arenaG);celL.rim.value.set(['#8fb8ff','#a8c4ff','#ff9a48','#c79bff','#ff86a4','#d6f2ff','#c4e2ff','#ffe2f2','#ff9c78','#e4b4ff'][i]||'#c0d0ff');sky.material.uniforms.m.value=stg.sky;
   S.fog.color.set(s.fog[0]);S.fog.near=s.fog[1];S.fog.far=s.fog[2];hemi.color.set(s.hemiL);hemi.groundColor.set(s.fog[0]);sun.color.set(s.sunL);t.mote=s.mote}
 // ---- 主人公 ----
 function mkPlayer(){st=stats();if(!hero||hero.id!==save.char){if(hero)S.remove(hero.g);if(!girlK[save.char])save.char=Object.keys(girlK)[0];const k=girlK[save.char];hero={id:save.char,k,rig:new Rig(k,SETS[save.char]&&k.q?SETS[save.char]:BIPED),g:new THREE.Group(),girl:!!k.q};hero.mv=!k.q?{g:G1,air:A1}:save.char==='astral'?SWORD:STAFF;hero.fc=save.char==='iya'?'#b9f7d6':save.char==='elfin'?'#d9ffb0':'#ffe2a0';hero.sp=k.q?SP[save.char]:null;hero.g.add(k.root);S.add(hero.g);trail=trail||new Trail(S)}
