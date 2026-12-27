@@ -41,7 +41,7 @@ _to=SO.torso
 def torso_(P):
     q=_to(P); y=q[:,1]; z0=SO.z0(y); f=np.interp(y,[sh+20,sh+70,wa,cr-40,cr+60,kn],[1,.80 if AN==1 else .88,.90,.84,.90,.97]); df=(q[:,2]-z0)*f; df=np.where((df>0)&(AN!=2),df*(1-(.21 if AN==1 else .15)*np.exp(-((y-(sh+62))/62)**2)),df); q[:,2]=z0+df; hx=np.interp(y,[sh+55,wa-55,wa,wa+50,cr-50,cr+60,kn,an_],[1,.87,.82,.86,.93,.91,.90,.92]); q[:,0]*=hx; return q
 # 胸: 絵の正面と横から測った まるい形(まん中からのよこ, 高さ, はばの半分, 下半分の高さ, いちばん前)
-MN={1:(47,366,36,36,101,44),2:(50,399,43,44,109,50),3:(43,464,42,39,102,47)}[AN]; _zl=[None]
+MN={1:(47,366,36,39,93,44),2:(50,399,43,44,109,50),3:(43,464,42,39,102,47)}[AN]; _zl=[None]
 def mune_(q):
     cx,cy,rx,ry,zf,rz=MN; x,y,z=q[:,0].copy(),q[:,1],q[:,2]; off=X if np.median(x)>200 else 0; x=x-off; z0=SO.z0(y); ax_=np.abs(x)
     ys_=[cy-ry*2.0,cy-ry*1.4,cy-ry*.8,cy-ry*.2,cy+ry*.5,cy+ry*1.1,cy+ry*1.6]
@@ -49,8 +49,10 @@ def mune_(q):
         g=lambda yy:float(np.median(z[(np.abs(y-yy)<9)&(ax_<9)&(z>z0-4)])); _zl[0]=[g(v) for v in ys_]; print('胸の土台',[round(v) for v in _zl[0]],'さわる前の前',float(z[(np.abs(y-cy)<8)&(ax_<100)].max()))
     if _zl[0] is None: return q
     Z=_zl[0]; Z=[Z[0],Z[1],Z[2]-2,min(Z[3],(Z[2]+Z[5])/2+6),(Z[2]+Z[5]*2)/3+3,Z[5],Z[6]]; zl=np.interp(y,ys_,Z); ba=z0+(zl-z0)*np.sqrt(np.clip(1-(ax_/112.)**2,0,1)); w=np.clip((y-ys_[0])/20,0,1)*np.clip((ys_[-1]-y)/14,0,1)*np.clip((106-ax_)/18,0,1)*np.clip((z-z0)/14,0,1)
-    d=np.clip(np.abs(np.sqrt(x*x+110.)-cx)/rx,0,1); up=np.clip((cy-y)/(ry*2.0),0,1); lo=np.clip((y-cy)/ry,0,1); pw=.56+.55*up; A=np.clip(1-d*d-lo*lo,0,1)**pw*np.cos(up*np.pi/2)**1.25; b0=np.interp(cy,ys_,Z)
-    m=np.where(z>ba,ba+(z-ba)*.12,z)+(zf-b0*np.sqrt(1-(cx/112.)**2)-z0*0)*A; q[:,2]=z*(1-w)+m*w; return q
+    # 水風船: 上はなだらかに下がり, 重さで下が まるくふくらむ。いちばん前は まん中より下
+    cy=cy+ry*.16; ry=ry*.90; up=np.clip((cy-y)/(ry*2.35),0,1); lo=np.clip((y-cy)/ry,0,1); rw=rx*(1+.05*np.sin(lo*np.pi/2)-.20*up); d=np.clip(np.abs(np.sqrt(x*x+110.)-cx+3*up)/rw,0,1)
+    A=np.clip(1-d**2.2-lo**2.05,0,1)**(.50+.62*up)*(.32*(1-up)**2+.68*np.cos(up*np.pi/2)**2); b0=np.interp(cy,ys_,Z)
+    m=np.where(z>ba,ba+(z-ba)*.12,z)+(zf-b0*np.sqrt(1-(cx/112.)**2))*A; q[:,2]=z*(1-w)+m*w; q[:,1]=y+w*ry*.13*A*np.clip(1-up*1.6,0,1)*(1-lo*.35); return q
 _t2=torso_
 def torso_(P): return mune_(_t2(P))
 SO.torso=torso_
