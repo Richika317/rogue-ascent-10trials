@@ -31,6 +31,7 @@ E={
 E.update({
 'balls':("[['#a050ff',-6,2],['#ff2a40',-2,1.57],['#ffd890',2,1.57],['#4cc8ff',6,1.2]].forEach(([c,x,a])=>{const m=F.orbM(c,a);m.scale.setScalar(.8);m.position.set(x,1.6,4);F.add(m,1.5)});F.orbHit(v(0,1.4,6),{c:'#a050ff',s:.6})",[3,10,18,40]),
 'walls':("const m=F.wallM('#4cc8ff',.95);m.scale.setScalar(6);m.position.y=0;F.add(m,2,k=>m.scale.setScalar(3+k*6));const G=F.torM('#c8b8ff');G.scale.set(2,5.4,2);G.position.set(0,0,0);F.add(G,2,k=>G.children.forEach(q=>q.material.uniforms.t.value=k*2))",[10,30,50,80]),
+'wide':("F.pillar({x:-4,z:0},{r:3.4,h:9,c:'#ff3348',life:.6});F.pillar({x:5,z:0},{r:3,h:7,c:'#a02cff',life:.6})",[4,10,18,28]),
 'warp':("F.warp({x:-4,z:0},{x:4,z:1},{c:'#a050ff',h:4,r:1.4})",[3,9,16,30]),
 'warpr':("F.warp({x:-4,z:0},{x:4,z:1},{c:'#ff3348',h:4,r:1.4})",[3,9,16,30]),
 'feather':("F.feathers(v(0,2,3),{n:16,s:1.3,v:5})",[6,16,30,60]),
