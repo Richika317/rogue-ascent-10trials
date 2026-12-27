@@ -20,7 +20,9 @@ for s,g in (('R',-1),('L',1)):
     BN+=[('clav'+s,'chest',Q((26,sh-6,-6),g)),('arm'+s,'clav'+s,Q(G['sho'],g)),('fore'+s,'arm'+s,Q(G['elb'],g)),('hand'+s,'fore'+s,Q(G['wri'],g)),
       *[(f'f{i}a{s}','hand'+s,Q(hp((1.5-abs(i-2.4))*0,38+(1.5-abs(i-2.4))*3,z),g)) for i,z in ((1,11),(2,3.5),(3,-4),(4,-11.5))],*[(f'f{i}b{s}',f'f{i}a{s}',Q(hp(0,59+(1.5-abs(i-2.4))*6,z),g)) for i,z in ((1,13),(2,4),(3,-5),(4,-14))],('tha'+s,'hand'+s,Q(hp(-3,14,9),g)),('thb'+s,'tha'+s,Q(hp(-4,33,20),g)),
       ('leg'+s,'hips',Q((44,cr-6,8),g)),('shin'+s,'leg'+s,Q((40,kn,-4),g)),('foot'+s,'shin'+s,Q((36,an_,-10),g)),('toe'+s,'foot'+s,Q((36,ax(an_,to,.86),46),g))]
-kk=k/3.109; CY=G['ch']; HY=lambda y:CY+(y-256)*kk      # 骨2: 髪とスカート(第1形態の画素で書き, 頭の大きさに合わせる)
+kk=k/3.109; CY=G['ch']; HLF={1:0.,2:.42,3:.10}[AN]; HY=lambda y:CY+(y-256+max(0,y-380)*HLF)*kk      # 骨2: 髪とスカート(第1形態の画素で書き, 頭の大きさに合わせる)
+for s,g in (('R',-1),('L',1)): BN+=[('wA'+s,'chest',(X+g*46,G['sho'][1]+30,-90)),('wB'+s,'wA'+s,(X+g*{1:236,2:170,3:210}[AN],{1:236,2:90,3:300}[AN],-190)),('wC'+s,'wB'+s,(X+g*{1:430,2:390,3:410}[AN],{1:96,2:-100,3:150}[AN],-280))]
+BN+=[('halo','head',(X,HY(170),-90*kk))]
 BN+=[(f'hb{i}','head' if i==1 else f'hb{i-1}',(X,HY(y),z*kk)) for i,y,z in ((1,240,-110),(2,390,-190),(3,540,-250),(4,690,-280))]
 for s,g in (('R',-1),('L',1)):
     BN+=[(f'hs{i}{s}','head' if i==1 else f'hs{i-1}{s}',(X+g*o*kk,HY(y),z*kk)) for i,o,y,z in ((1,56,196,20),(2,44,246,40),(3,34,292,60))]
@@ -80,7 +82,8 @@ for sd,s in ((-1,'R'),(1,'L')):
         B.rod(f'f{i}a{s}',SK_,[tuple(a-(b-a)*.3),tuple(a.lerp(b,.4)),tuple(b)],[(4.6*r,)*2,(4.6*r,)*2,(4.1*r,)*2],.02,8,2); B.rod(f'f{i}b{s}',SK_,[tuple(b),tuple(b.lerp(e,.55)),tuple(e),tuple(e+(e-b)*.16)],[(4.1*r,)*2,(3.6*r,)*2,(2.8*r,)*2,(.6,.6)],.02,8,2)
     a,b=V(B.N['tha'+s][1]),V(B.N['thb'+s][1]); B.rod('tha'+s,SK_,[tuple(a-(b-a)*.2),tuple(b)],[(5.6*hk,)*2,(4.6*hk,)*2],.02,8,2); B.rod('thb'+s,SK_,[tuple(b),tuple(b+(b-a)*.7),tuple(b+(b-a)*1.1)],[(4.6*hk,)*2,(3.8*hk,)*2,(.8,.8)],.02,8,2)
 EX=lambda f:exec(compile(open('/home/claude/boss/an/'+f+'.py').read(),f,'exec'),globals())
-GD,KU,SI,AK,HA_,GR,VI='r_anG','r_anK','r_anW','r_anR','r_anH','r_gemR','r_gemV'; IC=GR
+GD,KU,SI,AK,HA_,GR,VI={1:'r_anG',2:'r_anS',3:'r_anG'}[AN],'r_anK','r_anW',{1:'r_anR',2:'r_anV',3:'r_anD'}[AN],'r_anH',{1:'r_gemR',2:'r_gemV',3:'r_gemR'}[AN],'r_gemV'; IC=GR
 if STEP>1: EX('kin'); EX('dogu'); EX('kami'); EX(f'f{AN}')
+if STEP>2: EX('tsubasa')
 if 0: exec(compile(open('/home/claude/boss/an/fuku.py').read(),'fuku','exec'))
 B.finish_ao(44); B.save3(f'/home/claude/game/out/b_{n_}.glb')
