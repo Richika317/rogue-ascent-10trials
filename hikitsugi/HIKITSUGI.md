@@ -166,3 +166,12 @@
 - ワールドエンド(最後のボス): `main.js` worldEnd/weStep。必ずHP1(死なない), そのあと約5秒ボスは動かない, MP75まで回復。確かめる: `wetest.py`。
 - ステージ10個: `game/js/stage.js`。手本は Richika317/rogue-ascent の images/bg(golem, orc, boss_*)。見る: `stagev.py`。空と床は最初に1回だけ焼く。80/90/100層は次のボスに合わせた景色を先に入れてある。
 - 勝利ポーズで足がバタバタするのを直した: `winrun.py`。
+
+
+## 12/27 午後 (main 2c0c051 で公開ずみ)
+- 公開した物: 背景10個, 大技3つずつ, ワールドエンド, ダウン, Q/E=スーパーアーマー, F技(fate.js: ボス×技×キャラ), エフェクト作り直し(fx.js), キャラの塗り(cel.js), 氷の女王の新しい体。
+- 雷獣は未OKなので公開版から外してある。kokai.sh が sotosu.py を呼び 70層を オルド に戻す。OKが出たら sotosu.py を使わない形にし raiju1/2.glb を足す。
+- シェーダーの pow() にマイナスを入れない(ふちに黒い点線が出た)。clamp/max を付ける。
+- 確認の道具: alltech.py 8130 0 1 .. / zensou.py ポート OUT / fatet.py / fxv.py / kyara.py / ffilm.py
+- 未確認: オンラインでの新しい大技・ダウン・F技, 実物のGPUでの重さ, スマホ実機。
+- 次: 雷獣を見せて OK → 堕天使長 → 魔王の影 → 迷宮の主。ゼヴはまだ作らない。
