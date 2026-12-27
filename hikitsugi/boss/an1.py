@@ -39,7 +39,7 @@ def head_(P):
     q=_hd(P); y=q[:,1]; up=np.clip(ey_-10-y,0,None); q[:,1]=y+up*.28; jw=np.exp(-((y-(G['ch']-22*k/3.1))/(17*k/3.1))**2); q[:,0]=X+(q[:,0]-X)*(1+.055*jw); w=np.clip(up/60,0,1); q[:,0]=X+(q[:,0]-X)*(1-.03*w); bz=np.clip(-31-q[:,2],0,None); q[:,2]+=bz*.10; return q
 _to=SO.torso
 def torso_(P):
-    q=_to(P); y=q[:,1]; z0=SO.z0(y); f=np.interp(y,[sh+20,sh+70,wa,cr-40,cr+60,kn],[1,.80 if AN==1 else .88,.90,.84,.90,.97]); q[:,2]=z0+(q[:,2]-z0)*f; hx=np.interp(y,[sh+55,wa-55,wa,wa+50,cr-50,cr+60,kn,an_],[1,.87,.82,.86,.93,.91,.90,.92]); q[:,0]*=hx; return q
+    q=_to(P); y=q[:,1]; z0=SO.z0(y); f=np.interp(y,[sh+20,sh+70,wa,cr-40,cr+60,kn],[1,.80 if AN==1 else .88,.90,.84,.90,.97]); df=(q[:,2]-z0)*f; df=np.where((df>0)&(AN==1),df*(1-.21*np.exp(-((y-(sh+62))/62)**2)),df); q[:,2]=z0+df; hx=np.interp(y,[sh+55,wa-55,wa,wa+50,cr-50,cr+60,kn,an_],[1,.87,.82,.86,.93,.91,.90,.92]); q[:,0]*=hx; return q
 SO.torso=torso_
 _eq=G['ch']-{1:60,2:60,3:55}[AN]; _ts={1:.874,2:1.08,3:.96}[AN]
 SO.head=lambda P,_k=k:(lambda P:np.c_[X+P[:,0]*_k,(lambda y:np.where(y>=_eq,y,_eq-(_eq-y)*_ts))(c0+(P[:,1]-75.)*_k),P[:,2]*_k-31])(np.asarray(P,float))
