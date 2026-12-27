@@ -1,6 +1,6 @@
-// 音: audio/manifest.json にある音源(ElevenLabs)を優先し、無いものは仮の合成音で鳴らす
+// 音: audio/manifest.json にある音源(ElevenLabs)を使う。作り方は boss/oto.py(録音の重ね + 物の鳴り方の計算)
 let C,master,sfxBus,musBus,buf={},man={},mus={},mbuf={},noise;
-const VAR={hit:['hit1','hit2','hit3'],swing:['sw1','sw2'],heavy:['sw4'],spin:['sw3'],st:['st1','st2'],sth:['sth1','sth2'],step:['step1','step2']},vi={};
+const VAR={hit:['hit1','hit2','hit3','hit4'],swing:['sw1','sw2','sw5'],heavy:['sw4'],spin:['sw3'],st:['st1','st2'],sth:['sth1','sth2'],step:['step1','step2','step3','step4'],guard:['guard','guard2'],dodge:['dodge','dodge2'],bswing:['bswing','bswing2'],slam:['slam','slam2'],quake:['quake','quake2'],fire:['fire','fire2'],ice:['ice','ice2'],thunder:['thunder','thunder2']},vi={};
 export const vol={sfx:.8,bgm:.6};
 export async function init(){
   if(C){C.resume();return}

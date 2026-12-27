@@ -1,6 +1,6 @@
 # 撮った技をつなぎ, 効果音とBGMを重ねる: python3 cutv.py 番号 曲 出力
-import sys,json,glob,subprocess,os,numpy as np
-bi,bgm,out=sys.argv[1:4]; SR=44100; A='/home/claude/game/audio/'; man=json.load(open(A+'manifest.json')); VAR=dict(hit=['hit1'],swing=['sw1','sw2'],heavy=['sw4'],spin=['sw3'],step=['step1','step2']); C={}
+import re,sys,json,glob,subprocess,os,numpy as np
+bi,bgm,out=sys.argv[1:4]; SR=44100; A='/home/claude/game/audio/'; man=json.load(open(A+'manifest.json')); VAR={k:re.findall(r"'(\w+)'",v) for k,v in re.findall(r"(\w+):\[([^\]]*)\]",re.search(r'const VAR=\{(.*?)\},vi',open('/home/claude/game/js/audio.js').read()).group(1))}; C={}
 def dec(f):
     if f not in C: C[f]=np.frombuffer(subprocess.run(['ffmpeg','-v','error','-i',f,'-f','f32le','-ac','2','-ar',str(SR),'-'],capture_output=True).stdout,np.float32).reshape(-1,2)
     return C[f]
@@ -8,7 +8,7 @@ D=sorted(d for d in glob.glob(f'/home/claude/film/{bi}/*') if os.path.isdir(d));
 for d in D:
     j=json.load(open(d+'/a.json')); F=sorted(glob.glob(d+'/*.jpg'))[:j['n']]; ev+=[(t+e[0],*e[1:]) for e in j['sl']]; fr+=F; t+=len(F)/30
 N=int(t*SR)+SR; mix=np.zeros((N,2),np.float32); b=dec(A+man['bgm'].get(bgm,'bgm_'+bgm+'.mp3')); k=0
-while k<N: n=min(len(b),N-k); mix[k:k+n]+=b[:n]*.34; k+=n
+while k<N: n=min(len(b),N-k); mix[k:k+n]+=b[:n]*float(os.environ.get('BG','.34')); k+=n
 last={}
 for i,(s,n,v,r) in enumerate(ev):
     if s-last.get(n,-1)<.035: continue
