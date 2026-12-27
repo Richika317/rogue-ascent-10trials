@@ -1,0 +1,13 @@
+# エフェクトを近くで見る: fxv.py OUT [ポート]
+import io,sys
+from playwright.sync_api import sync_playwright as P
+from PIL import Image
+pt=sys.argv[2] if len(sys.argv)>2 else '8123'
+with P() as p:
+    b=p.chromium.launch(executable_path='/usr/bin/google-chrome',args=['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist']); g=b.new_page(viewport=dict(width=720,height=405)); g.on('pageerror',lambda e:print('ERR',str(e)[:400])); g.on('console',lambda m:m.type=='error' and '404' not in m.text and print('CON',m.text[:900]))
+    g.add_init_script("localStorage.setItem('tounotou1',JSON.stringify({floor:9,best:[],cards:[],diff:1,char:'astral',vs:0,vb:0,tut:1}))"); g.goto(f'http://localhost:{pt}/index.html'); g.wait_for_function('window.__t&&__t.s.mode==="title"',timeout=90000); g.add_style_tag(content='body>*:not(canvas):not(#game){visibility:hidden}canvas{visibility:visible!important}')
+    g.evaluate('''async()=>{const t=__t;t.hold(true);await t.begin(3);t.hold(true);t.skip();for(let k=0;k<600&&t.s.mode!=="fight";k++)t.step(1/60);window.S=n=>{for(let i=0;i<n;i++){const b=t.b;b.wait=99;b.gen=null;b.axw=999;b.ax=[];b.pos.set(0,0,-8);t.p.pos.set(0,0,14);t.p.inv=9;t.step(1/60)}};S(60);window.V3=t.p.pos.constructor;window.__cv=c=>{c.position.set(0,4.2,10);c.fov=46;c.updateProjectionMatrix();c.lookAt(0,1.4,0);return true}}''')
+    T=[("A.fx.slash(new V3(0,1.2,2),0,{r:3.4,c:'#ffb347',ang:3.2,w:.5,life:.4,tilt:.3})",5),("A.fx.ring({x:0,y:0,z:1},{r:6,c:'#7fd0ff',life:.6,w:.3})",14),("A.fx.pillar({x:-2,z:0},{r:1.4,h:9,c:'#b45cff',life:.7});A.fx.pillar({x:2,z:0},{r:.8,h:9,c:'#ffb347',life:.7})",9),("A.fx.flash(new V3(0,2,2),{r:2.6,c:'#ffb060',life:.3});A.fx.line(new V3(-5,.6,1),new V3(5,2.4,1),{c:'#ff8a3a',w:.35,life:.5})",5),("__t.b.A.burst(0,1,2,1)",12),("A.fx.spikes({x:0,z:1},{n:10,r:2.4,h:2.6,c:'#b39a86',life:1})",14),("A.fx.crescent(new V3(0,1.2,-3),0,{c:'#ff4a5a',spd:12,len:16,s:1.6})",16),("for(const [s,x] of [['circle',-4],['cone',0],['donut',4.4]])A.tele({shape:s,x,z:1,r:2.2,r0:1,ang:100,yaw:0,T:1.4,dmg:0,raw:1,sharp:1})",50),("A.tele({shape:'line',x:-3,z:-3,yaw:0,len:8,w:2.4,T:1.4,dmg:0,raw:1,red:1});A.tele({shape:'circle',x:3,z:1,r:2.6,T:1.4,dmg:0,raw:1,low:1})",50),("A.fx.nova({x:0,z:-2},{r:7,c:'#ff7a2a',life:1})",16),("A.fx.seal({x:0,z:0},{r:6,c:'#b45cff',life:2})",50),("A.fx.bolt({x:0,z:0},{c:'#8fc8ff',life:.4});A.fx.burst(40,new V3(0,1,0),{c:'#8fc8ff',v:9,up:3})",7)]
+    C=Image.new('RGB',(720*4,405*3))
+    for i,(c,n) in enumerate(T): g.evaluate('(c)=>{const A=__t.b.A;eval(c)}',c) ; g.evaluate('n=>{S(n);__t.cam(1);__t.draw()}',n); C.paste(Image.open(io.BytesIO(g.screenshot())).convert('RGB'),(i%4*720,i//4*405)); g.evaluate('S(150)')
+    C.save(sys.argv[1])
