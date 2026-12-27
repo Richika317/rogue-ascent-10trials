@@ -41,7 +41,7 @@ def band(L,lay,wt,z0=None,kind=0):
             zq=I(y-EYQ,[-60,-40,-30,-22,-10,0,16,40],[46,38,23,11,-6,-18,-42,-60])+lay*.6; z+=(min(z,zq)-z)*sst(38,56,abs(x))
         P.append([X+x,y,z])
     if kind==1:
-        zz=[body_z(p[0],p[1],p[2],7+lay) for p in P]; zz=[max(zz[max(0,i-1):i+2])*.5+zz[i]*.5 for i in range(len(zz))]; P=[[p[0],p[1],z] for p,z in zip(P,zz)]
+        zz=[body_z(p[0],p[1],p[2],7+lay) for p in P]; zz=[max(zz[max(0,i-1):i+2])*.5+zz[i]*.5 for i in range(len(zz))]; zz=[z if P[i][1]<G['ch']+30 else max(z,max(zz[:i+1])-.10*(P[i][1]-G['ch']-30)-3) for i,z in enumerate(zz)]; P=[[p[0],p[1],z] for p,z in zip(P,zz)]
     wp=[max(.02,c.z/wm) for c in C]; pr=tuple((i/N,w) for i,w in enumerate(wp)); ct=(lambda p:V(((p.x-X)*.45,(p.y-HC.y)*.35 if kind==0 else 0,p.z+40*kk))) if kind!=2 else (lambda p:V(((1 if p.x>X else -1)*.35,-.2,1)))
     tn=((lay*37)%5-2)*.025+(.03 if kind<2 else -.08); sg=N*2; hg_=(lambda d:4.5+lay*.8+7*max(0,d.z)**2) if kind==0 else None; rib([tuple(p) for p in P],wm,wt,tn,.11,ct,sg,pr,HA_,hg_)
     if wm>4.2:

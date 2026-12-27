@@ -41,20 +41,31 @@ _to=SO.torso
 def torso_(P):
     q=_to(P); y=q[:,1]; z0=SO.z0(y); f=np.interp(y,[sh+20,sh+70,wa,cr-40,cr+60,kn],[1,.80 if AN==1 else .88,.90,.84,.90,.97]); df=(q[:,2]-z0)*f; df=np.where((df>0)&(AN!=2),df*(1-(.21 if AN==1 else .15)*np.exp(-((y-(sh+62))/62)**2)),df); q[:,2]=z0+df; hx=np.interp(y,[sh+55,wa-55,wa,wa+50,cr-50,cr+60,kn,an_],[1,.87,.82,.86,.93,.91,.90,.92]); q[:,0]*=hx; return q
 # 胸: 絵の正面と横から測った まるい形(まん中からのよこ, 高さ, はばの半分, 下半分の高さ, いちばん前)
-MN={1:(47,366,36,39,93,44),2:(50,399,43,44,109,50),3:(43,464,42,39,102,47)}[AN]; _zl=[None]
+MN={1:(48,384,40,31,109,41),2:(50,410,44,32,111,46),3:(47,470,43,32,111,39)}[AN]; _zl=[None]
 def mune_(q):
     cx,cy,rx,ry,zf,rz=MN; x,y,z=q[:,0].copy(),q[:,1],q[:,2]; off=X if np.median(x)>200 else 0; x=x-off; z0=SO.z0(y); ax_=np.abs(x)
-    ys_=[cy-ry*2.0,cy-ry*1.4,cy-ry*.8,cy-ry*.2,cy+ry*.5,cy+ry*1.1,cy+ry*1.6]
+    # 絵の横の輪かく(3形態とも ほぼ同じ形): いちばん前からの下がり方。上は 4分の1の円→なだらかに首へ, 下は まるく おなかへ
+    ys_=[cy-rz*2.3,cy-rz*1.8,cy-rz*1.3,cy-rz*.8,cy-rz*.3,cy+ry*.5,cy+ry*1.1,cy+ry*1.7]
     if _zl[0] is None and len(z)>400:
-        g=lambda yy:float(np.median(z[(np.abs(y-yy)<9)&(ax_<9)&(z>z0-4)])); _zl[0]=[g(v) for v in ys_]; print('胸の土台',[round(v) for v in _zl[0]],'さわる前の前',float(z[(np.abs(y-cy)<8)&(ax_<100)].max()))
+        g=lambda yy:float(np.nanmedian(np.append(z[(np.abs(y-yy)<9)&(ax_<9)&(z>z0-4)],[]))) if ((np.abs(y-yy)<9)&(ax_<9)&(z>z0-4)).any() else -5.; Z=[g(v) for v in ys_]; ab=Z[-1]; Z[3]=min(Z[3],52.); Z[4]=min(max(Z[4],66.),76.); Z[5]=min(max(Z[5],80.),88.); Z[6]=ab-3; _zl[0]=(Z,ab); print('胸の土台',[round(v) for v in Z])
     if _zl[0] is None: return q
-    Z=_zl[0]; Z=[Z[0],Z[1],Z[2]-2,min(Z[3],(Z[2]+Z[5])/2+6),(Z[2]+Z[5]*2)/3+3,Z[5],Z[6]]; zl=np.interp(y,ys_,Z); ba=z0+(zl-z0)*np.sqrt(np.clip(1-(ax_/112.)**2,0,1)); w=np.clip((y-ys_[0])/20,0,1)*np.clip((ys_[-1]-y)/14,0,1)*np.clip((106-ax_)/18,0,1)*np.clip((z-z0)/14,0,1)
-    # 水風船: 上はなだらかに下がり, 重さで下が まるくふくらむ。いちばん前は まん中より下
-    cy=cy+ry*.16; ry=ry*.90; up=np.clip((cy-y)/(ry*2.35),0,1); lo=np.clip((y-cy)/ry,0,1); rw=rx*(1+.05*np.sin(lo*np.pi/2)-.20*up); d=np.clip(np.abs(np.sqrt(x*x+110.)-cx+3*up)/rw,0,1)
-    A=np.clip(1-d**2.2-lo**2.05,0,1)**(.50+.62*up)*(.32*(1-up)**2+.68*np.cos(up*np.pi/2)**2); b0=np.interp(cy,ys_,Z)
-    m=np.where(z>ba,ba+(z-ba)*.12,z)+(zf-b0*np.sqrt(1-(cx/112.)**2))*A; q[:,2]=z*(1-w)+m*w; q[:,1]=y+w*ry*.13*A*np.clip(1-up*1.6,0,1)*(1-lo*.35); return q
+    Z,ab=_zl[0]; zl=np.interp(y,ys_,Z); ba=z0+(zl-z0)*np.sqrt(np.clip(1-(ax_/112.)**2,0,1)); w=np.clip((y-ys_[0])/20,0,1)*np.clip((ys_[-1]-y)/12,0,1)*np.clip((106-ax_)/18,0,1)*np.clip((z-z0)/14,0,1)
+    u=(cy-y)/rz; lo=np.clip((y-cy)/ry,0,1); T_=np.where(y<cy,zf-np.interp(u,[0,.12,.36,.60,.83,1.07,1.31,1.55,1.8,2.3],[0,.6,5,11,20.5,33,49,67,87,120]),(ab-4)+(zf-ab+4)*np.sqrt(np.clip(1-lo*lo,0,1))); bc=z0+(zl-z0)*np.sqrt(1-(cx/112.)**2); up=np.clip(u/2.1,0,1)
+    rw=rx*np.where(y>cy,np.sqrt(np.clip(1-lo*lo*.96,0,1)),1.+.10*np.sin(np.clip(u,0,2)*np.pi/2)); d=np.clip(np.abs(np.sqrt(x*x+90.)-cx)/np.maximum(rw,1.),0,1); A=np.clip(1-d**2.3,0,1)**(.52+.75*up)
+    m=np.where(z>ba,ba+(z-ba)*.12,z)+np.maximum(0,T_-bc)*A; q[:,2]=z*(1-w)+m*w; return q
+_pz=[None]; DZ=lambda x,y,z=99.:0.
+# 正しい第2形態の 横すがたの前の線 (高さ, まん中の前)
+_L2=([311,337,364,390,421,447,481,511,541,570,600,630],[0,9,42,85,94,99,100,99,96,91,84,74]); _K2=(362,399,630); _K1={1:(352,367,630),3:(446,463,692)}.get(AN,_K2)
+def atumi_(q):      # 体の前の厚みを 第2形態に そろえる
+    global DZ
+    x,y,z=q[:,0],q[:,1],q[:,2]; off=X if np.median(x)>200 else 0; ax_=np.abs(x-off); z0=SO.z0(y)
+    if _pz[0] is None and len(z)>400:
+        g=lambda yy:float(np.median(z[(np.abs(y-yy)<8)&(ax_<8)&(z>z0-4)])); ys=[_K1[1]+(v-_K2[1])*((_K1[1]-_K1[0]+30)/(_K2[1]-_K2[0]+30) if v<_K2[1] else (_K1[2]-_K1[1])/(_K2[2]-_K2[1])) for v in _L2[0]]; ys[-1]=_K1[2]; c=[g(v) for v in ys]; c=[t if v!=v else v for v,t in zip(c,_L2[1])]; dz=[max(0,a-b) for a,b in zip(_L2[1],c)]; dz[0]=0; dz[-1]=0; _pz[0]=(ys,c,dz); print('前の線',[(round(a),round(b),round(d)) for a,b,d in zip(ys,c,dz)])
+        DZ=lambda x_,y_,z_=99.:float(np.interp(y_,ys,dz))*sqrt(max(0,1-(x_/108.)**2))*min(1,max(0,(z_+6)/48.))
+    if _pz[0] is None: return q
+    ys,c,dz=_pz[0]; q[:,2]=z+np.interp(y,ys,dz)*np.sqrt(np.clip(1-(ax_/108.)**2,0,1))*np.clip((z-z0)/np.maximum(20.,(np.interp(y,ys,c)-z0)*.75),0,1); return q
 _t2=torso_
-def torso_(P): return mune_(_t2(P))
+def torso_(P): return mune_(atumi_(_t2(P)))
 SO.torso=torso_
 _eq=G['ch']-{1:60,2:60,3:55}[AN]; _ts={1:.874,2:1.08,3:.96}[AN]
 SO.head=lambda P,_k=k:(lambda P:np.c_[X+P[:,0]*_k,(lambda y:np.where(y>=_eq,y,_eq-(_eq-y)*_ts))(c0+(P[:,1]-75.)*_k),P[:,2]*_k-31])(np.asarray(P,float))

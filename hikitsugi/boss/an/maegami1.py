@@ -46,7 +46,7 @@ def band(L,lay,wt,z0=None,kind=0):
         if kind==0: y-=UPB*sst(24,42,abs(x))*(1-sst(66,88,abs(x)))      # 横から見て 目にかからないように
         P.append([X+x,y,z])
     if kind==1:
-        zz=[body_z(p[0],p[1],p[2],7+lay) for p in P]; zz=[max(zz[max(0,i-1):i+2])*.5+zz[i]*.5 for i in range(len(zz))]; P=[[p[0],p[1],z] for p,z in zip(P,zz)]
+        zz=[body_z(p[0],p[1],p[2],7+lay) for p in P]; zz=[max(zz[max(0,i-1):i+2])*.5+zz[i]*.5 for i in range(len(zz))]; zz=[z if P[i][1]<G['ch']+30 else max(z,max(zz[:i+1])-.10*(P[i][1]-G['ch']-30)-3) for i,z in enumerate(zz)]; P=[[p[0],p[1],z] for p,z in zip(P,zz)]
     wp=[max(.02,c.z/wm) for c in C]; pr=tuple((i/N,w) for i,w in enumerate(wp)); ct=(lambda p:V(((p.x-X)*.45,(p.y-HC.y)*.35 if kind==0 else 0,p.z+40*kk))) if kind!=2 else (lambda p:V(((1 if p.x>X else -1)*.35,-.2,1)))
     tn=((lay*37)%5-2)*.025+(.03 if kind<2 else -.08); sg=N*2; lock(B,[tuple(p) for p in P],wm,wt,tn,.20,ct,seg=sg,prof=pr,mat=HA_)
     if wm>4.2:      # 束の中の 細い筋

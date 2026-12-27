@@ -22,7 +22,7 @@ def blade(b,P,W,H,n,mat=GD,tone=0,wt=None,seg=7):
     T+= [tuple(R[0]),tuple(R[seg][::-1])]; c=sum((x for r in R for x in r),V((0,0,0)))/(len(R)*4); a=T[seg*2]; m=(a[1]-a[0]).cross(a[2]-a[0]); ce=sum(a,V((0,0,0)))/4; q=min(Q,key=lambda p:(p-ce).length); T=T if m.dot(ce-q)>0 else [t[::-1] for t in T]
     flat_(b,mat,T,tone,wt,.0)
 def mirr(f):
-    for sd,s in ((-1,'R'),(1,'L')): f(sd,s,lambda o,y,z,sd=sd:V((X+sd*o,y,z)))
+    for sd,s in ((-1,'R'),(1,'L')): f(sd,s,lambda o,y,z,sd=sd:V((X+sd*o,y,z+(DZ(o,y,z) if z>25 and o<100 else 0))))
 def onb(x,y,k=2,sg=1,T=None):
     r=(T or BT).ray_cast(V((x,y,500*sg)),V((0,0,-sg))); return V((x,y,(r[0].z if r[0] is not None else 0)+k*sg))
 def gline(P,w,sg=1,k=2.5,mat=GD,b='chest',mir=True,wt=None,seg=None,th=.75):

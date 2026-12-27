@@ -11,7 +11,7 @@ with P() as p:
      window.N={};t.b.g.traverse(o=>{if(o.isBone)N[o.name]=o});window.W=n=>{const v=t.b.pos.clone();N[n].getWorldPosition(v);return v};
      window.__cv=c=>{const h=W('f2bR'),a=window.A/57.3;c.position.set(h.x+Math.sin(a)*2.2,h.y+.5,h.z+Math.cos(a)*2.2);c.fov=24;c.near=.05;c.updateProjectionMatrix();c.lookAt(h.x,h.y,h.z);return true}}''')
     for i,(w,tw,s,ts) in enumerate(S):
-        r=g.evaluate('''([w,tw,s,ts])=>{const t=__t,r=t.b.rig,u=(T,o={})=>{for(let i=0;i<Math.round(T*60);i++)r.update(1/60,o)};r.spin=0;r.pose('idle',99);u(1.2);if(w==='walk')u(tw,{speed:2.4});else{r.pose(w,20);u(tw);if(s){r.spin=s==='spin'?r.set.spinV||-820:0;r.pose(s,20);u(ts)}}F0();t.b.g.position.copy(t.b.pos);t.b.g.rotation.y=0;t.b.g.updateMatrixWorld(true);
+        r=g.evaluate('''([w,tw,s,ts])=>{const t=__t,r=t.b.rig,u=(T,o={})=>{for(let i=0;i<Math.round(T*60);i++)r.update(1/60,o)};r.spin=0;r.pose('idle',99);u(1.2);if(w==='walk')u(tw,{speed:2.4});else{r.pose(w,20);u(tw);if(s){r.spin=s==='spin'&&(r.set.legs||!r.fc)?r.set.spinV||-820:0;r.pose(s,20);u(ts)}}F0();t.b.g.position.copy(t.b.pos);t.b.g.rotation.y=0;t.b.g.updateMatrixWorld(true);
           const wp=N.weapon,inv=wp.matrixWorld.clone().invert(),o={};for(const n of ['handR','f1aR','f2aR','f3aR','f4aR','f1bR','f2bR','f3bR','f4bR','thaR','thbR']){const q=W(n).applyMatrix4(inv);o[n]=[q.x,q.y,q.z].map(v=>+v.toFixed(3))}return o}''',[w,tw,s,ts])
         if i in (0,3,5): print(w,json.dumps(r))
         for k,a in enumerate((-20,)):
