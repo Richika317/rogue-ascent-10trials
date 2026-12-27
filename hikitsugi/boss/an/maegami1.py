@@ -33,6 +33,7 @@ def rib(P,w,wt,tn,th,ctr,seg,prof,mat):
     for i in range(seg):
         for k_ in range(m): fs.append((i*m+k_,i*m+(k_+1)%m,(i+1)*m+(k_+1)%m,(i+1)*m+k_))
     fs+=[tuple(range(m))[::-1],tuple(seg*m+k_ for k_ in range(m))]; B.put('head',mat,vs,fs,cs,True,wt(vs))
+UPB=6.5
 def band(L,lay,wt,z0=None,kind=0):
     if kind==1: L=[(L[0][0]*1.0,L[0][1]-22,.3)]+L      # つけ根は 前髪の下で細く
     n=len(L); ts=[0.]
@@ -42,6 +43,7 @@ def band(L,lay,wt,z0=None,kind=0):
         x,y=c.x,c.y; z=hz(x,y,2.2+lay) if kind!=2 else hz(L[0][0],L[0][1],2)+(z0)*sst(0,.8,i/N)*1.0
         if kind==1:      # 顔の横から まっすぐ下がる。ほお・胸の面には のせる
             z=hz(56 if x>0 else -56,min(y,EYQ+6),1+lay*.7,1.9)+6*sst(G['ch']-30,G['ch']+40,y); h=SO.HT.ray_cast(V((X+x,y,400)),V((0,0,-1))) if y<G['ch']+4 else (None,); z=max(z,h[0].z+3+lay*.5) if h[0] is not None else z
+        if kind==0: y-=UPB*sst(24,42,abs(x))*(1-sst(66,88,abs(x)))      # 横から見て 目にかからないように
         P.append([X+x,y,z])
     if kind==1:
         zz=[body_z(p[0],p[1],p[2],7+lay) for p in P]; zz=[max(zz[max(0,i-1):i+2])*.5+zz[i]*.5 for i in range(len(zz))]; P=[[p[0],p[1],z] for p,z in zip(P,zz)]
@@ -67,11 +69,19 @@ for sd,s in ((-1,'R'),(1,'L')):      # こめかみ・耳を おおう毛(横か
         rib([tuple(qm((XQ-1+sd*a,y,z))) for a,y,z in P],w*hq,(hr_ if b=='hr' else hs_)(s),tn,.12,lambda p,sd=sd:V((sd,0,(p.z+20)*.012)),20,((0,.03),(.18,.5),(.42,1.),(.68,.82),(.88,.42),(1,.02)),HA_)
         for u in (-.45,.4): lock(B,[tuple(qm((XQ-1+sd*(a+w*.2),y,z+u*w*(.4+.6*min(1,i/2))))) for i,(a,y,z) in enumerate(P)],w*hq*.13,(hr_ if b=='hr' else hs_)(s),tn-.12,.4,lambda p,sd=sd:V((sd,0,0)),seg=18,mat=HN_,prof=((0,.02),(.2,.5),(.5,1.),(.8,.7),(1,.02)))
 for L,lay in KM['FR']: band(L,lay,R1('head'))
-# 横から見た前髪の あつみ: 正面の束のうしろで 横を向いた面 (横の絵の線)。おでこを かくす
+# 横から見た前髪の あつみ(第1): 横の絵を マス目で読んだ形。前へ垂れる細い毛の位置から うしろへ何px か
+_zs=hz(-4,172,2.2+4)      # 細い毛の 前後の位置
 for sd in (-1,1):
-    for P,W_,tn in {1:[([(5,136,49),(10,160,51),(14 if sd>0 else 18,183,46),(19,204 if sd>0 else 198,37),(23,219 if sd>0 else 206,28)],[9,11.5,9.5,5,.3],.02),([(16,134,42),(27,152,42),(34,168,35),(41,181,24),(48,190,12)],[9,10,8,5,.3],-.02)],
-        2:[([(6,150,48),(12,172,50),(15,192,48),(14,210,43),(12,225,38)],[12,13.5,11,6,.3],.02),([(24,152,42),(33,172,41),(38,190,34),(42,204,27),(45,215,21)],[10,11,9,5,.3],-.02)],
-        3:[([(5,249,50),(11,272,52),(13,290,49),(12,303,44),(11,315,39)],[12,13.5,11,5,.3],.02),([(20,248,43),(30,268,42),(36,284,36),(40,296,29),(42,307,23)],[10,11,9,5,.3],-.02)]}[AN]:
-        wm=max(W_); wlk([(X+sd*x,y,z) for x,y,z in P],wm,R1('head'),tn,lambda p,sd=sd:V((sd,0,.15)),20,tuple((i/4,w/wm) for i,w in enumerate(W_)),.12,gl=.05,st=.10,nc=8)
+    e=1 if sd>0 else .55
+    for li,(P,tn) in enumerate((([(6,128,27,6),(10,144,18,10.5),(13,160,13,12.5),(15,180,13,12),(17,200-4*(1-e),19,8.5),(20,212-9*(1-e),29,4.6),(24,220-14*(1-e),38,.3)],.02),([(12,128,32,7),(24,140,31,13),(33,154,33,11),(41,166,38,8),(47,177,46,.3)],-.02),([(24,126,46,11),(38,140,47,13),(47,154,52,11),(53,168,60,7),(57,180,70,.3)],.0))):
+        wm=max(p[3] for p in P); Q=[]
+        for x,y,b,w_ in P:
+            if sd<0 and li==0: x*=.52
+            h=SO.HT.ray_cast(V((X+sd*x,y,400)),V((0,0,-1))); z=_zs-b; Q.append((X+sd*x,y,max(z,h[0].z+2.5) if h[0] is not None and y>185 else z))
+        m1_=len(P)-1; wlk(Q,wm,R1('head'),tn,lambda p,sd=sd:V((sd,0,.15)),26,tuple((i/m1_,p[3]/wm) for i,p in enumerate(P)),.12,gl=.04,st=.12,nc=8)
+        for u_,h_,t_ in ((-.55,.09,-.11),(-.1,.06,.09),(.4,.09,-.10)):      # 細い筋
+            N=[]
+            for q in range(m1_+1): a=Q[max(0,q-1)]; b_=Q[min(m1_,q+1)]; d=(V(b_)-V(a)).normalized(); o=V((sd,0,.15)); o=(o-d*o.dot(d)).normalized(); N.append(tuple(V(Q[q])+d.cross(o)*u_*P[q][3]+o*(P[q][3]*.12*(1-u_*u_)+.35)))
+            lock(B,N,wm*h_,R1('head'),t_,.3,lambda p,sd=sd:V((sd,0,.15)),seg=22,prof=((0,.05),(.2,.8),(.6,1.),(.85,.5),(1,.01)),mat=HN_)
 for L,lay in KM['SI']: band(L,lay,hs_('L' if L[0][0]>0 else 'R'),kind=1)
 for L,z in KM['SP']: band(L,0,hr_('L' if L[0][0]>0 else 'R'),z0=z,kind=2)
