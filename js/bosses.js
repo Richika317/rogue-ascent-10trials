@@ -1,5 +1,6 @@
 // 10体のボス。技はジェネレータで書き、yield 秒 で待つ。
 // A: 戦闘API { b,p,L,ph,sp,tele,orb,ring,beam,haz,step,leap,blink,pose,spin,fx,sfx,shake,say,fate,at,dir,rnd,burst }
+import {SECOND,OUGI} from './oogi.js';
 const PI=Math.PI,{sin,cos}=Math;
 // ---- 汎用技 ----
 function* combo(A,seq,{r=5.5,ang=140,dmg=9,gap=.12,step=3}={}){
@@ -211,6 +212,8 @@ const MORE={
  morta:A=>[m(()=>beats(A,pick(A,'jg','gjg','gjjg'),{T:1.1,dmg:10}),'any',1.7),m(()=>scythe(A,{n:2+(A.ph>1),spd:1.75}),'any',1.3),m(()=>beats(A,pick(A,'gg','ggj','gggj'),{T:1.05,dmg:10}),'any',1.3)]};
 BOSSES.forEach((d,i)=>{const h=HARD[i];Object.assign(d,{rgx:h[0],fq:h[1],wt:h[2],axT:h[3],axk:h[4],axn:h[5],aux:auxAt})});
 for(const d of BOSSES){const f=d.moves;d.moves=A=>[...f(A),...MORE[d.id](A)]}
+// 大技3つ: ult1=今までの大技 / ult2=追加 / ult3=奥義。HP75%・45%・25%で必ず1つずつ, そのあとは時間がたつとまた来る
+for(const d of BOSSES){const u=d.ult,[n,g]=SECOND[d.id];d.ults=[u,A=>ult(A,n,g(A)),OUGI[d.id]];d.ult=A=>d.ults[A.b.ultK??0](A)}
 // ---- 宿命札(試合後に1枚選ぶ) ----
 export const CARDS=[
  {n:'刃の宿命',d:'攻撃力 +10%',f:s=>s.atk*=1.1},{n:'心臓の宿命',d:'最大HP +15',f:s=>s.hp+=15},{n:'灯の宿命',d:'癒しの灯の回復量 +25%',f:s=>s.heal*=1.25},{n:'盾の宿命',d:'ジャストガードの受付 +0.04秒',f:s=>s.jg+=.04},
