@@ -67,8 +67,8 @@ def eyes_(k1):
         B.P[i]=(q[0],q[1],out,q[3],q[4],q[5])
 _ey=G['ch']-{1:60,2:60,3:55}[AN]
 def skt(p):      # 上まぶたと(第2だけ)ほおに うすい赤み
-    u,v=abs(p.x-X),p.y-_ey; f=1 if p.z>-20 else 0; return .02-f*({1:.10,2:.06,3:.13}[AN]*exp(-(((u-{1:23,2:27,3:22}[AN])/12)**2+((v+6.5)/3.2)**2))+(.26 if AN==2 else .04)*exp(-(((u-31)/13)**2+((v-14)/6.5)**2)))
-SO.putHead(B,'r_iqSf',rigid,skt)
+    u,v=abs(p.x-X),p.y-_ey; f=1 if p.z>-20 else 0; return .10-f*({1:.10,2:.06,3:.13}[AN]*exp(-(((u-{1:23,2:27,3:22}[AN])/12)**2+((v+6.5)/3.2)**2))+(.34 if AN==2 else .05)*exp(-(((u-31)/15)**2+((v-14)/8)**2)))
+SO.putHead(B,'r_anSf',rigid,skt)
 EY=[('#8a0c22','#e0304a','#ffb4b4'),('#5a1a9a','#9a4ae0','#ecccff'),('#7a1a26','#c44450','#f4c0b8')][AN-1]; iris=lambda u,v:mix(EY[0],EY[1],v/.5) if v<.5 else mix(EY[1],EY[2],(v-.5)/.5)
 SO.putFace(B,rigid,lin,dict(mouth='#a8626e',slit='#e3cccd'),mw=.25)
 # 手
