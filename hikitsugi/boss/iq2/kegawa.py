@@ -11,8 +11,11 @@ def fw(P):
     return w
 B.sheet('chest',FU,lambda u,v:kp_(38+284*u,-180+360*v,.86),64,14,2,0,0,lambda u,v:.10*sin(radians(-180+360*v))-.06,True); B.WT[len(B.P)-1]=fw(B.P[-1][2])
 rg=random.Random(5)
-for k,(f0,n_,l0,w0,tn) in enumerate(((-88,58,62,14,-.20),(-58,60,60,15,-.11),(-30,60,56,16,-.03),(-4,60,52,16,.04),(24,58,48,16,.10),(52,54,44,15,.14),(80,50,36,13,.17),(110,46,28,11,.17),(140,40,20,9,.14))):
+def ke(n_,f0,l0,w0,tn,mt,sp=.45,up=(.30,.55),jt=11):
     for i in range(n_):
-        d=38+284*(i+rg.random()*.8)/n_; c,o,r,A=kw_(d); f=f0+rg.uniform(-9,9); p,n=kp_(d,f,.90); q=radians(f); dn=(o*sin(q)+V((0,1,0))*cos(q)) if f<95 else -(o*sin(q)+V((0,1,0))*cos(q)); t=V((o.z,0,-o.x)); sc=min(1,r/40+.2)
+        d=38+284*(i+rg.random()*.9)/n_; c,o,r,A=kw_(d); f=f0+rg.uniform(-jt,jt); p,n=kp_(d,f,.90); q=radians(f); dn=(o*sin(q)+V((0,1,0))*cos(q)) if f<95 else -(o*sin(q)+V((0,1,0))*cos(q)); t=V((o.z,0,-o.x)); sc=min(1,r/40+.2)
         if f>95: dn=o*-.3+V((0,-1,0))*.8
-        tuft(B,'chest',FU,tuple(p),tuple(dn*.75+n*rg.uniform(.30,.55)+t*rg.uniform(-.45,.45)),tuple(n),l0*sc*rg.uniform(.8,1.2),w0*sc*rg.uniform(.85,1.2),tn+rg.uniform(-.03,.03),fw([p])[0],rg.uniform(-.25,.25),.12)
+        tuft(B,'chest',mt,tuple(p),tuple(dn*.75+n*rg.uniform(*up)+t*(rg.uniform(-sp,sp)+.16*sin(i*.8))),tuple(n),l0*sc*rg.uniform(.75,1.25),w0*sc*rg.uniform(.8,1.2),tn+rg.uniform(-.035,.035),fw([p])[0],rg.uniform(-.3,.3),.12)
+NF='r_iqNf'
+for f0,n_,l0,w0,tn in ((-92,84,56,9,-.19),(-70,92,56,9,-.13),(-48,96,54,9.5,-.06),(-27,98,52,9.5,.0),(-6,98,48,9.5,.05),(16,96,45,9,.09),(38,92,42,9,.12),(60,86,38,8.5,.14),(84,78,33,8,.15),(112,64,27,7,.14),(142,52,20,6,.11)): ke(n_,f0,l0,w0,tn,NF)
+ke(64,-80,64,8,-.10,FU,.5,(.35,.6)); ke(34,20,44,7,.10,FU,.5,(.25,.4),24)      # 線のある毛は少しだけ

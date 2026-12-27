@@ -89,9 +89,9 @@ def panel(B,S,a0,a1,y0,y1,w0,w1,wt,k=0,nf=2.5,amp=8,drop=.30,p=1.5,edge=9,ek=3.2
     """先のとがった一枚の布。S(角度,高さ,外へ)→点。w は布の半分の幅(px), drop はすその斜めの深さ, edge は横のふちの波"""
     wm=wm or max(w0,w1)
     def fn(U,v):
-        u=2*U-1; au=abs(u); ym=y1-(y1-y0)*drop*au**p*(1+sk*u); y=y0+(ym-y0)*v; tt=(y-y0)/(y1-y0); a=a0+(a1-a0)*tt; w=I(tt,[0,.55,1],[w0,wm,w1]); c=S(a,y,0); r=max(40,hypot(c.x-CX,c.z+20)); e=sst(.62,1,au); f=amp*sst(0,.45,tt)*(cos(u*pi*nf+ph)+.4*sin(u*pi*nf*1.9+ph*2)); wv=edge*e*sin(tt*pi*2*ek+ph+(u>0)*1.3)*sst(.05,.4,tt)
+        u=2*U-1; au=abs(u); ym=y1-(y1-y0)*drop*au**p*(1+sk*u)-9*sst(.2,.9,au)*(1+sin(u*19+ph*2)); y=y0+(ym-y0)*v; tt=(y-y0)/(y1-y0); a=a0+(a1-a0)*tt; w=I(tt,[0,.55,1],[w0,wm,w1]); c=S(a,y,0); r=max(40,hypot(c.x-CX,c.z+20)); e=sst(.62,1,au); f=amp*sst(0,.45,tt)*(cos(u*pi*nf+ph)+.4*sin(u*pi*nf*1.9+ph*2))+amp*.30*sst(.10,.55,tt)*sin(u*pi*nf*5.6+ph*3+tt*1.6)*(1-.4*au); wv=edge*e*sin(tt*pi*2*ek+ph+(u>0)*1.3)*sst(.05,.4,tt)
         d=a+degrees((u*w+wv*1.5*(1 if u>0 else -1))/r); return S(d,y,k+f+wv+(4*e*tt))
-    ruffle(B,mat,fn,nu,nv,wt,lambda U,v:tone+(.13*cos((2*U-1)*pi*nf+ph+.7)-.05)*sst(.02,.35,v)+.05*v+(.10 if abs(2*U-1)>.93 else 0),inner,ti,2.2,bone)
+    ruffle(B,mat,fn,nu,nv,wt,lambda U,v:tone+(.13*cos((2*U-1)*pi*nf+ph+.7)-.05)*sst(.02,.35,v)+.05*v+.085*sin((2*U-1)*pi*nf*5.6+ph*3+v*1.6+.8)*sst(.08,.45,v)+.045*sin((2*U-1)*pi*nf*11.3+ph+v*2)*sst(.3,.8,v)+(.10 if abs(2*U-1)>.93 else 0),inner,ti,2.2,bone)
 
 LB_,DK='r_iqL','r_iqK'
 def shard(B,b,p,d,n,L,w,th=.5,tone=0,mat=IC,pk=.34,root=.25):
