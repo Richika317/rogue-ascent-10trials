@@ -16,7 +16,7 @@ export function noiseTex(){if(NT)return NT;const S=512,D=new Uint8Array(S*S*4),R
 // 色の性格: 0 ふつうの光 1 炎 2 闇(黒い体に光るふち) 3 聖なる光
 const HS={h:0,s:0,l:0};export const kind=c=>{new THREE.Color(c).getHSL(HS,THREE.SRGBColorSpace);const h=HS.h*360;return HS.s<.12||HS.l>.86?3:h>=8&&h<38?1:h>=38&&h<66?3:h>=252&&h<318||(h>=335||h<8)&&HS.l<.72?2:0};
 const G0=`uniform sampler2D N;uniform float k,K;uniform vec3 c;vec4 T(vec2 u){return texture2D(N,u);}
-vec3 heat(float h){if(K>.5&&K<1.5){vec3 o=mix(vec3(.20,.02,.01),vec3(.78,.13,.02),smoothstep(0.,.32,h));o=mix(o,c*vec3(1.05,1.,.8),smoothstep(.25,.52,h));o=mix(o,vec3(1.,.80,.30),smoothstep(.48,.74,h));return mix(o,vec3(1.,.97,.82),smoothstep(.72,1.,h));}vec3 d=K>2.5?c*vec3(.86,.74,.62):c*c;vec3 q=mix(d*.30,mix(d,c,.6),smoothstep(0.,.42,h));q=mix(q,mix(c,vec3(1.),.45),smoothstep(.42,.74,h));return mix(q,vec3(1.),smoothstep(.70,1.,h));}
+vec3 heat(float h){if(K>.5&&K<1.5){vec3 o=mix(vec3(.20,.02,.01),vec3(.78,.13,.02),smoothstep(0.,.32,h));o=mix(o,c*vec3(1.05,1.,.8),smoothstep(.25,.52,h));o=mix(o,vec3(1.,.80,.30),smoothstep(.48,.74,h));return mix(o,vec3(1.,.97,.82),smoothstep(.72,1.,h));}vec3 d=K>2.5?c*vec3(.86,.74,.62):c*c;vec3 q=mix(d*.30,mix(d,c,.6),smoothstep(0.,.42,h));q=mix(q,mix(c,vec3(1.),K>1.5&&K<2.5?.24:.42),smoothstep(.42,.74,h));return mix(q,vec3(1.),smoothstep(.70,1.,h));}
 float sq(float x){return x*x;}
 `;
 // 光の帯: こちらを向く四角。scale.x=太さ scale.z=長さ
@@ -84,7 +84,7 @@ vec2 sigil(vec2 p,float g,float A,float n,float px){float r=length(p),z=0.,gl=0.
  z=max(z,ln(r-.455,.0045));z=max(z,ln(r-.430,.0016));z=max(z,ln(r-.215,.0030));
  {float q=atan(e.y,e.x),pt=.215+.125*pow(abs(cos(q*n*.5)),1.6);z=max(z,ln((r-pt)*.8,.0030)*step(.2,r));z=max(z,ln(r-.10-.055*cos(q*n),.0026));z=max(z,1.-smoothstep(.030,.030+px,r));}
  gl=exp(-abs(r-.96)*26.)+exp(-abs(r-.775)*30.)*.7+exp(-abs(r-.44)*26.)*.6+exp(-r*r*40.)*.8;
- float sw=smoothstep(g*1.25-.12,g*1.25,mod(an+3.1416+r*2.,6.2832)/6.2832);return vec2(z,gl)*(1.-sw*step(g,.999))*step(r,g*1.6);}
+ z*=mix(1.,.50,smoothstep(.010,.045,px));float sw=smoothstep(g*1.25-.12,g*1.25,mod(an+3.1416+r*2.,6.2832)/6.2832);return vec2(z,gl)*(1.-sw*step(g,.999))*step(r,g*1.6);}
 `;
 const MF=G0+SIG+`uniform float t,g,A,s,n,o;varying vec3 P;varying vec2 u;void main(){vec2 p=P.xz;float r=length(p);if(r>1.)discard;vec2 q=sigil(p,g,A,n,fwidth(p.x)+fwidth(p.y));float w=T(p*.35+vec2(k*.05,s)).r,fl=.72+.55*w,pu=exp(-sq((r-fract(k*.45)*1.1)*9.));
  float e=smoothstep(1.,.93,r);vec3 z=heat(.56+.26*fl)*q.x+heat(.42)*q.y*.40*fl+mix(c*c,c,.4)*pu*.35*e;float al=max(q.x*.95,e*.34*smoothstep(0.,.3,g));gl_FragColor=vec4((z+c*c*.10*e)*o,al*o);}`;
@@ -191,6 +191,13 @@ export function hikari(FX){const Q=FX.prototype;
   // ---- 飛びちる石
   Q.chips=function(p,{n=8,c='#ff8a3a',b='#5b5262',r=.4,v=7,up=7,s=.22,life=.95,hot=.5}={}){const G=iceGeo().sh,M=this.hm('rock',c,{uO:1,uG:99,hot,b:new THREE.Color(b)}),I=new THREE.InstancedMesh(G,M,n),o=new THREE.Object3D(),A=Array.from({length:n},(_,i)=>{const a=i/n*6.283+rnd(.6),w=v*rnd(.4,1);return{x:Math.sin(a)*r,z:Math.cos(a)*r,vx:Math.sin(a)*w,vz:Math.cos(a)*w,vy:up*rnd(.5,1.1),s:s*rnd(.5,1.3),a:rnd(6),b:rnd(-9,9),c:rnd(-9,9)}});I.userData.own=0;I.frustumCulled=false;I.position.set(p.x,p.y||0,p.z);
     this.add(I,life,k=>{const t=k*life;A.forEach((q,i)=>{const T=(q.vy+Math.sqrt(q.vy*q.vy))/19,u=Math.min(t,T);o.position.set(q.x+q.vx*u,Math.max(.03,.1+q.vy*u-9.5*u*u),q.z+q.vz*u);o.rotation.set(q.a+q.b*u,q.c*u,q.a);const z=q.s*(k>.75?(1-k)*4:1);o.scale.set(z,z,z);o.updateMatrix();I.setMatrixAt(i,o.matrix)});I.instanceMatrix.needsUpdate=true})};
+  // ---- ワープ: 光にほどけて消え, 出る所には先に魔法陣が開く。a=消える所(なければ出るだけ) b=出る所
+  Q.later=function(t,f){let e=0;this.add(new THREE.Group(),t+.04,k=>{if(!e&&k*(t+.04)>=t){e=1;f()}})};
+  Q.warp=function(a,b,{c='#a050ff',h=4,r=1.4}={}){if(a){const x=a.x,z=a.z,m=h*.5;this.sigil({x,z},{r:r*1.7,c,life:.55,inn:.08,spin:-7});this.pillar({x,z},{r:r*.75,h:h*1.9,c,life:.34});this.flash({x,y:m,z},{r:h*.42,c,life:.16});
+      for(let i=0;i<7;i++){const t=rnd(6.28),d=r*rnd(.2,1);this.line(new V(x+Math.sin(t)*d,rnd(.1,h*.3),z+Math.cos(t)*d),new V(x+Math.sin(t)*d*.4,h*rnd(1.1,1.8),z+Math.cos(t)*d*.4),{c,w:rnd(.05,.12),life:rnd(.18,.34)})}
+      for(let i=0;i<44;i++){const t=rnd(6.28),d=r*rnd(.1,.9),y=rnd(.1,h);this.burst(1,{x:x+Math.sin(t)*d,y,z:z+Math.cos(t)*d},{c,v:.6,up:rnd(1,5),g:1.5,life:rnd(.4,.9),size:rnd(.25,.5),dir:{x:Math.cos(t)*3,y:0,z:-Math.sin(t)*3}})}this.puff({x,y:.2,z},{n:6,c,size:r*.9,v:1.6,up:2.4,hot:.35,life:.7})}
+    const x=b.x,z=b.z;if(a){const d=Math.hypot(x-a.x,z-a.z);if(d>1.5)this.zap(new V(a.x,h*.45,a.z),new V(x,h*.45,z),{c,w:.05,life:.22,br:3,j:.06})}
+    this.sigil({x,z},{r:r*2,c,life:.85,inn:.13,spin:6});this.later(a?.13:.05,()=>{this.flash({x,y:h*.5,z},{r:h*.6,c,life:.2});this.pillar({x,z},{r:r*.95,h:h*2.1,c,life:.42});this.ring({x,y:0,z},{r:r*3.2,c,life:.42,w:.34});this.burst(30,{x,y:h*.45,z},{c,v:8,up:2.5,g:-6,life:.6,size:.42,spread:r*.5});this.puff({x,y:.1,z},{n:7,c,size:r*.8,v:r*3,up:.4,life:.6,flat:1,o:.75});for(let i=0;i<3;i++){const t=rnd(6.28);this.zap(new V(x,h*rnd(.2,.8),z),new V(x+Math.sin(t)*r*1.6,.1,z+Math.cos(t)*r*1.6),{c,w:.035,life:.24,br:2})}})};
   // ---- 床からつき出る岩のとげ
   Q.stoneSpikes=function(p,{n=7,r=2,h=2.4,c='#8fe3ff',life=.9}={}){const W=new THREE.Group(),S=iceGeo().S,M=this.hm('rock',c,{uO:1,uG:0,hot:.95,b:new THREE.Color(c).lerp(new THREE.Color('#38303e'),.86)}),I=S.map((g,k)=>new THREE.InstancedMesh(g,M,Math.max(1,Math.ceil((n-k)/4)))),o=new THREE.Object3D(),C=[0,0,0,0];
     for(let i=0;i<Math.max(n,4);i++){const a=i/n*6.283*1.62+rnd(.5),q=Math.sqrt((i+.4)/n)*r*.82,s=(1.18-.58*q/r)*rnd(.7,1.2),w=(.25*s+.09)*rnd(.85,1.25)*Math.min(1.5,Math.max(.7,r*.5)),k=i%4;if(C[k]>=I[k].count)continue;o.position.set(Math.cos(a)*q,-.06,Math.sin(a)*q);o.rotation.set(Math.sin(a)*.42*q/r,rnd(6.28),-Math.cos(a)*.42*q/r);o.scale.set(w,h*s,w);o.updateMatrix();I[k].setMatrixAt(C[k]++,o.matrix)}

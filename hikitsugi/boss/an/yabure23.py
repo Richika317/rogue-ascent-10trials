@@ -60,6 +60,12 @@ def cposL(x,y,k=0):      # 足に めりこまない: 足の前では 前へ出�
     p=cpos(x,y,k); a=abs(x-X); f=I(a,[0,34,66,84,100],[64,62,40,8,-200])*I(y,[cr,cr+240,cr+500],[1.,.86,.70]); return p if p.z>f+k*.5 else V((p.x,p.y,f+k*.5))
 def cposB(x,y,k=0):      # 下の布は 足のうしろへ
     p=cpos(x,y,k); a=abs(x-X); m=I(a,[0,72,100],[-62,-52,400]); return p if p.z<m or y<cr+40 else V((p.x,p.y,p.z+(m-p.z)*sst(cr+40,cr+130,y)))
+def usiro(p):      # 絵の横すがた: 布の前のふちは ひざから下へ行くほど うしろへ流れる
+    if AN!=3: return p
+    l=I(p.y,[cr-10,cr+90,cr+200,cr+340,cr+500,cr+690],[70,56,10,-52,-112,-150]); return p if p.z<l else V((p.x,p.y,l+(p.z-l)*.10))
+_cL,_cB=cposL,cposB
+cposL=lambda x,y,k=0:usiro(_cL(x,y,k))
+cposB=lambda x,y,k=0:usiro(_cB(x,y,k))
 for ps,LS in ((cposL,MA),(kpos,US)):
     for q,(mt,k,tn,O,Hl) in enumerate(LS):
         ps0=ps
@@ -77,4 +83,4 @@ YK=[(SI,15,.0,[(44,y_-26,T),(50,y_+100),(60,y_+220),(66,y_+370,T),(68,y_+300),(7
  (AK,1,.06,[(82,y_+200,T),(84,y_+420),(87,y_+590),(91,y_+800,T),(95,y_+640),(99,y_+580),(104,y_+740,T),(106,y_+560),(104,y_+400),(98,y_+210,T)],None)]
 for q,(mt,k,tn,O,Hl) in enumerate(YK):
     for sd in (-1,1):
-        L=rag2([(p[0]*4.,*p[1:]) for p in O],q*3+sd,11.); cloth_([(L,[])],lambda x,y,k=k,sd=sd:ssf(x/4.,y,k*1.2+8*sin(x/33.+y/170)*sst(cr+70,cr+400,y),sd),mt,mt,step=15,tone=lambda x,y,tn=tn:tn,fold=lambda x,y,q=q:.15*sin((x-.25*(y-cr))/15.+q)*sst(cr-70,cr+40,y)+.08*sin((x-.2*(y-cr))/7.)*sst(cr+20,cr+210,y)-.10*sst(cr+460,cr+760,y),th=5.)
+        L=rag2([(p[0]*4.,*p[1:]) for p in O],q*3+sd,11.); cloth_([(L,[])],lambda x,y,k=k,sd=sd:usiro(ssf(x/4.,y,k*1.2+8*sin(x/33.+y/170)*sst(cr+70,cr+400,y),sd)),mt,mt,step=15,tone=lambda x,y,tn=tn:tn,fold=lambda x,y,q=q:.15*sin((x-.25*(y-cr))/15.+q)*sst(cr-70,cr+40,y)+.08*sin((x-.2*(y-cr))/7.)*sst(cr+20,cr+210,y)-.10*sst(cr+460,cr+760,y),th=5.)
