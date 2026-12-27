@@ -9,8 +9,13 @@ def _sf(x,y,sg,k,T=None):
     for dx,dy in ((0,0),(2.5,0),(-2.5,0),(0,2.5),(0,-2.5)):
         r=(T or _TT).ray_cast(V((X+x+dx,y+dy,600*sg)),V((0,0,-sg)))
         if r[0] is not None: z.append(r[0].z*sg)
+    if not z and T is not None:      # 足より外なら 足のふちまで よせる
+        c=(1 if x>0 else -1)*{1:33,2:40,3:34}[AN]
+        for i in range(1,14):
+            xx=x+(c-x)*i/14; r=T.ray_cast(V((X+xx,y,600*sg)),V((0,0,-sg)))
+            if r[0] is not None and r[0].z*sg>-20: x=xx+(x-xx)*.08; z=[r[0].z*sg]; break
     z.sort(); return V((X+x,y,((z[len(z)//2] if z else 40)+k)*sg))
-def tsuru(LS,sg=1,k=.9,tone=.0,lim=None,wm=1.,T=None):
+def tsuru(LS,sg=1,k=.9,tone=.0,lim=None,wm=1.,T=None,mt=None):
     lim=lim or cr-78
     for P,w in LS:
         w*=wm; mid=sum(p[1] for p in P)/len(P); wt=bw if mid<lim else sx_
@@ -22,12 +27,12 @@ def tsuru(LS,sg=1,k=.9,tone=.0,lim=None,wm=1.,T=None):
                 for j,g in ((int(m*.32),1),(int(m*.55),-1),(int(m*.78),1)):      # 小さなとげ
                     (x0,y0),(x1,y1)=a[j-1],a[j+1]; l=max(.01,hypot(x1-x0,y1-y0)); tx,ty=(x1-x0)/l,(y1-y0)/l; x,y=a[j]; e=w*2.7; z=Q[j].z
                     parts.append(([(X+sd*(x+p),y+q,z) for p,q in ((0,0),(tx*e*.5-ty*g*e*.55,ty*e*.5+tx*g*e*.55),(tx*e*1.2-ty*g*e,ty*e*1.2+tx*g*e))],[(w*.66,)*2,(w*.42,)*2,(.12,.12)],tone+.04))
-            for T3_,W3_,tn in parts: B.rod("belly",GD,T3_,W3_,tn,5,1); k_=len(B.P)-1; B.WT[k_]=wt(B.P[k_][2]); B.keep.add(k_)
+            for T3_,W3_,tn in parts: B.rod("belly",mt or GD,T3_,W3_,tn,5,1); k_=len(B.P)-1; B.WT[k_]=wt(B.P[k_][2]); B.keep.add(k_)
 
 _v=[V(p) for p in BVa]; _f=[]      # 足だけの面(スカートや たれ布に かからない)
 _f=list(BF0); 
 for q in B.P:
     if q[0][:3] in ('foo','toe','shi') and q[1] in (KU,SI): k_0=len(_v); _v+=q[2]; _f+=[tuple(k_0+i for i in g) for g in q[3]]
 _TL=BVHTree.FromPolygons(_v,_f)
-def ashi(LS,k=3.4,wm=1.,both=True):
-    for sg in ((1,-1) if both else (1,)): tsuru(LS,sg,k,lim=9999,wm=wm,T=_TL)
+def ashi(LS,k=3.4,wm=1.,both=True,mt=None):
+    for sg in ((1,-1) if both else (1,)): tsuru(LS,sg,k,lim=9999,wm=wm,T=_TL,mt=mt)
