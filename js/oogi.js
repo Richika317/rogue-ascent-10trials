@@ -74,7 +74,7 @@ function* o_ice(A){yield* open(A,'氷河時代',{dark:'#061430'});let pz=0;for(l
     yield max(.05,t-.25-(t-.7)*5/6-.12);A.pose('cross',30);yield .75}
   yield* spiral(A,{arms:6,steps:9,turn:.2,dmg:36,gap:.1});yield .8;yield* finale(A,{kind:'ice',r:8,dmg:88,T:2.7});yield* rings(A,{n:2,gap:.62});yield* close(A,2)}
 // 雷獣: 雷になって場を何度も走りぬけ, 通った線がいっせいに爆発する
-function* o_rai(A){yield* open(A,'禁書解放・千の頁',{dark:'#07061c',t:1.2});const bolts=(x,z,a,L,c)=>{for(let i=0;i<4;i++){const d=L*.5+(i-1.5)*8;A.fx.bolt({x:x+sin(a)*d,z:z+cos(a)*d},{c:i%2?'#ffffff':c})}};A.pose('crouch',12);yield .3;
+function* o_rai(A){yield* open(A,'千雷一閃',{dark:'#07061c',t:1.2});const bolts=(x,z,a,L,c)=>{for(let i=0;i<4;i++){const d=L*.5+(i-1.5)*8;A.fx.bolt({x:x+sin(a)*d,z:z+cos(a)*d},{c:i%2?'#ffffff':c})}};A.pose('crouch',12);yield .3;
   for(let w=0;w<2;w++){const n=w?8:6,P=[];let a=A.rnd(TAU);for(let i=0;i<n;i++){const o=i%2?A.rnd(-5,5):0,px=A.p.pos.x+cos(a)*o,pz=A.p.pos.z-sin(a)*o,x=px-sin(a)*30,z=pz-cos(a)*30;P.push([x,z,a]);A.b.yaw=a;A.out({x,z,y:0,t:.001});A.pose('dash',60);A.b.yaw=a;yield .02;A.b.yaw=a;A.out({x:px+sin(a)*30,z:pz+cos(a)*30,y:0,t:.15});A.sfx('dash',{rate:1.4});A.fx.line(A.v(x,1.2,z),A.v(x+sin(a)*60,1.2,z+cos(a)*60),{c:A.c,w:.35,life:.5});const left=(n-i)*.2;A.tele({shape:'line',x,z,yaw:a,len:60,w:2.5,T:wait(A,1.15,1)+left,dmg:dm(A,46),raw:1,red:w,quiet:i>0,fire:()=>{A.fx.line(A.v(x,1,z),A.v(x+sin(a)*60,1,z+cos(a)*60),{c:'#ffffff',w:.6,life:.4});bolts(x,z,a,60,A.c);if(!i){A.sfx('thunder',{v:1});A.shake(1.1)}}});yield .18;a+=PI*.62+A.rnd(.5)}yield wait(A,1.15,1)+.45}
   A.out({x:0,z:0,y:0,t:.12,end:1});yield .2;A.fx.bolt({x:0,z:0},{c:A.c});A.sfx('thunder');yield* clock(A,{n:12,rounds:1,hands:2,gap:.15,dmg:46});yield* finale(A,{kind:'orb',r:7.5,dmg:88,T:2.4,pose:['roarW','roar']});yield* finale(A,{dmg:55,T:1.9,n:10,pose:['judge','judgeS']});yield* close(A,2)}
 // ノクス: 鏡の分身が囲んで順に斬り, 最後は空間ごと斬る
@@ -93,8 +93,8 @@ export const SECOND={
  skelking:['墓標の迷路',function*(A){yield* stripes(A,{rep:4,dmg:40});yield* closing(A,{rows:4,dmg:36,out:1})}],
  dknight:['黒月・乱れ斬り',function*(A){yield* cuts(A,{n:7,rep:3,dmg:38});yield* cuts(A,{n:12,rep:1,dmg:44,T:1.45,red:1})}],
  icequeen1:['氷の大華',function*(A){yield* spiral(A,{arms:6,steps:8,turn:.16,dmg:34});yield .45;yield* spiral(A,{arms:6,steps:8,turn:-.16,dmg:34});yield .5;yield* closing(A,{rows:4,dmg:36})}],
- ordo:['禁書・百雷の頁',function*(A){yield* closing(A,{rows:4,dmg:36,gap:.36});yield* stripes(A,{rep:4,T:1.2,dmg:40,w:4})}],
+ raiju1:['雷檻・百雷',function*(A){yield* closing(A,{rows:4,dmg:36,gap:.36});yield* stripes(A,{rep:4,T:1.2,dmg:40,w:4})}],
  nox:['鏡花・八面斬',function*(A){yield* cuts(A,{n:8,rep:4,T:1.05,dmg:40})}],
  dragon:['火の海',function*(A){yield* stripes(A,{rep:4,T:1.2,dmg:44});yield* spiral(A,{arms:5,steps:9,dmg:36,gap:.1})}],
  morta:['糸の檻',function*(A){yield* closing(A,{rows:5,gap:.32,dmg:40,r:2.1});yield* cuts(A,{n:9,rep:2,dmg:42});yield* clock(A,{n:12,hands:2,gap:.15,dmg:42});yield* clock(A,{n:12,hands:3,gap:.2,dmg:42,dir:-1});yield* finale(A,{kind:'orb',r:7,dmg:80,T:2.4});yield* close(A,1.2)}]};
-export const OUGI={golem:o_golem,orc:o_orc,firedragon:o_fire,skelking:o_skel,dknight:o_dk,icequeen1:o_ice,ordo:o_rai,nox:o_nox,dragon:o_rag,morta:o_last};
+export const OUGI={golem:o_golem,orc:o_orc,firedragon:o_fire,skelking:o_skel,dknight:o_dk,icequeen1:o_ice,raiju1:o_rai,nox:o_nox,dragon:o_rag,morta:o_last};
