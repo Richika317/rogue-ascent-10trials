@@ -8,10 +8,10 @@ e('head',(22,372,420),(25,17,29),(4,20,8),k=9); e('head',(38,367,394),(23,20,32)
 e('head',(0,300,398),(24,20,20),m=0,k=14); c_('head',(13,318,408),(48,301,392),9.5,12,k=9); c_('head',(48,301,392),(80,284,330),12,8,k=14); c_('head',(44,286,374),(70,270,320),16,12,k=20)       # まゆ: 外へはね上がる
 c_('head',(42,350,378),(80,332,324),16,17,k=16); e('head',(64,352,314),(30,36,38),k=22); e('head',(54,386,322),(24,26,34),k=18)               # ほお骨
 c_('head',(9,300,396),(15,330,418),6.5,6,k=7); c_('head',(22,336,406),(40,354,388),5,6,k=6)              # 鼻のしわ
-e('head',(42,325,392),(23,9,14),(0,24,-24),k=4,op='-')                                              # 目のくぼみ
+e('head',(43,325,412),(29,10,33),(0,16,-24),k=3,op='-')                                              # 目のくぼみ
 e('head',(9.5,366,455),(5.5,4,7),(0,20,30),k=3,op='-')                                                # 鼻の穴
 c_('head',(0,370,452),(0,384,446),2.2,2,k=5,op='-',m=0)                                               # 人中
-JD=14 if F2 else 0     # 第2形態は口がもっと開く
+JD=22 if F2 else 3     # 第2形態は口がもっと開く
 c_('jaw',(46,388,322),(17,432+JD,402),15,10,k=12); c_('jaw',(0,436+JD,366),(0,441+JD,402),20,15,k=12,m=0); e('jaw',(10,435+JD,408),(12,9,11),k=8); e('jaw',(48,396,318),(22,30,30),k=14); c_('jaw',(0,424,300),(0,440+JD,370),34,22,k=16,m=0)
 e('head',(0,400,402),(29,16,66),(8,0,0),m=0,k=4,op='-'); e('jaw',(0,408+JD*.5,384),(23,22,60),(20,0,0),m=0,k=4,op='-'); e('head',(33,400,380),(11,13,30),(0,20,0),k=4,op='-')      # 口の中・口角
 v,f,c=C.mesh(1.7,42000); w=C.bw(v,B.order,{n:B.N[n][0] for n in B.order},5)
@@ -26,7 +26,8 @@ def htone(x,y,z):
 MC=[q for q in C.L if q[4]=='-' and q[0]=='e'][-5:]; dm=np.min([C.d(q,v) for q in MC],0); ms=[max(dm[i] for i in t)<1.6 for t in f]
 def part_(F,mat,cf):
     ix=sorted({i for t in F for i in t}); m={a:b for b,a in enumerate(ix)}; B.put('head',mat,[v[i] for i in ix],[tuple(m[i] for i in t) for t in F],[cf(i) for i in ix],True,w[ix]); B.keep.add(len(B.P)-1)
-part_([t for t,q in zip(f,ms) if not q],FB,lambda i:(1.,.53+.20*float(c[i])+htone(*v[i]),nz(*v[i],.05))); HP=len(B.P)-1; part_([t for t,q in zip(f,ms) if q],'r_rjK',lambda i:(1.,.44-.2*sst(420,380,v[i][2]),.5))
+part_([t for t,q in zip(f,ms) if not q],FB,lambda i:(1.,.53+.20*float(c[i])+htone(*v[i]),nz(*v[i],.05))); HP=len(B.P)-1; ob={i for t,q in zip(f,ms) if not q for i in t}; LK=__import__('scipy.spatial',fromlist=['cKDTree']).cKDTree(np.array([v[i] for i in ob])); dl=LK.query(v)[0]; lip=[max(dl[i] for i in t)<6.5 for t in f]
+part_([t for t,q,l in zip(f,ms,lip) if q and l],'r_rjK',lambda i:(1.,.40,.5)); part_([t for t,q,l in zip(f,ms,lip) if q and not l],'r_rjM',lambda i:(1.,.34-.24*sst(410,350,v[i][2]),.5))
 HT=BVHTree.FromPolygons([V(p) for p in v],f); HP=len(B.P)-1
 Rh=lambda k0,b='head':fix_w(k0,b)
 def nf(x,y,o=0): r=HT.ray_cast(V((x,y,700)),V((0,0,-1))); return V((x,y,(r[0].z if r[0] is not None else 380)+o))
@@ -36,7 +37,7 @@ relief(B,'head','r_rjK',[([(X+x,y+HY) for x,y in ((-23,353),(-13,350),(0,352),(1
 PLN={}
 def plate(P,mat,col,off,b='head'):
     q=[nf(X+x,y+HY) for x,y in P]; k='R' if P[0][0]<0 else 'L'
-    if k not in PLN: A=np.array([(p.x,p.y,1) for p in q]); zz=np.array([p.z for p in q]); co=np.linalg.lstsq(A,zz,rcond=None)[0]; co[2]+=max(0,np.percentile(zz-A@co,70)); PLN[k]=co
+    if k not in PLN: sg=1 if k=='L' else -1; m_=[HT.ray_cast(V((X+sg*x,y+HY,700)),V((0,0,-1)))[0].z for x,y in ((36,326),(44,323),(52,320),(46,326))]; z0=max(m_)+5.5; PLN[k]=np.array([-.62*sg,-.10,z0+.62*sg*(X+sg*46)+.10*(323+HY)])
     co=PLN[k]; cx,cy=sum(p.x for p in q)/len(q),sum(p.y for p in q)/len(q); Z=lambda x,y,o:float(co[0]*x+co[1]*y+co[2])+o
     vs=[V((p.x,p.y,Z(p.x,p.y,off))) for p in q]+[V((cx,cy,Z(cx,cy,off)))]; n=len(q); fs=[(i,(i+1)%n,n) for i in range(n)]
     if (vs[1]-vs[0]).cross(vs[n]-vs[0]).z<0: fs=[t[::-1] for t in fs]
@@ -59,7 +60,8 @@ for sd in (-1,1):
     B.rod('jaw','r_rjM',[(X+sd*x,y+JD*g+HY,z) for x,y,z,g in ((3,434,411,1),(16,433,404,1),(25,425,384,1),(32,412,358,.7))],[(5,4),(6,5),(6,5),(5,4)],.0,7,3); fix_w(k1,'jaw'); k1=len(B.P)
     B.rod('head','r_rjM',[(X+sd*x,y+HY,z) for x,y,z in ((3,386,434),(18,385,429),(30,388,412),(36,392,384))],[(5,3.5),(6,4.5),(6,5),(5,4)],-.02,7,3); fix_w(k1,'head')
 k1=len(B.P); B.blob('jaw','r_rjM',(X,419+JD+HY,376),(19,11,46),.22,None,16,10); B.rod('jaw','r_rjM',[(X,411+JD+HY,340),(X,409+JD+HY,366),(X,413+JD+HY,400)],[(2,2),(2.4,2),(1.5,1.5)],-.18,6,3); fix_w(k1,'jaw')
-k1=len(B.P); B.blob('head','r_rjK',(X,404+HY,330),(40,26,22),-.12,None,16,10); fix_w(k1,'head')
+k1=len(B.P); B.blob('head','r_rjM',(X,402+HY+JD*.3,334),(33,22+JD*.4,22),-.34,None,18,12); fix_w(k1,'head')
+for sd in (-1,1): k1=len(B.P); B.blob('head','r_rjM',(X+sd*31,401+HY+JD*.35,366),(6,14+JD*.45,20),-.16,None,14,10); q=len(B.P)-1; hj=IXB['head'],IXB['jaw']; w_=np.zeros((len(B.P[q][2]),len(B.order))); jt=np.array([sst(394+HY,414+HY+JD,p.y) for p in B.P[q][2]]); w_[:,hj[0]]=1-jt; w_[:,hj[1]]=jt; B.WT[q]=w_
 HW=lambda P:rigid(B,'head',len(P)); JW=lambda P:rigid(B,'jaw',len(P))
 for q in range(k0,len(B.P)):
     if q not in B.WT: B.WT[q]=rigid(B,B.P[q][0],len(B.P[q][2]))

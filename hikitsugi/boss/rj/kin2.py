@@ -44,7 +44,7 @@ def dense(P,st):
     R=[]
     for (a,b),(c,d) in zip(P,P[1:]+P[:1]): n=max(1,int(hypot(c-a,d-b)/st)); R+=[(a+(c-a)*k/n,b+(d-b)*k/n) for k in range(n)]
     return R
-def plate_(bone,PL,pos,h=11,th=7,mat=GD,tone=0,wt=None,st=16,sl=.85,rim=2.2,bk=None):
+def plate_(bone,PL,pos,h=11,th=7,mat=GD,tone=0,wt=None,st=16,sl=.85,rim=2.2,bk=None,dbl=0,tf_=None):
     """pos(x,y,高さ)→3D。ふち0 → 稜線 h。ふちの内側に細い面取り"""
     for out,hs in PL:
         xs=[p[0] for p in out]; ys=[p[1] for p in out]; x0,y0=min(xs)-6,min(ys)-6; sc=2; M=np.zeros((int((max(ys)-y0+8)*sc),int((max(xs)-x0+8)*sc)),np.uint8); T_=lambda q:np.array([[(x-x0)*sc,(y-y0)*sc] for x,y in q],np.int32); cv2.fillPoly(M,[T_(out)],1); [cv2.fillPoly(M,[T_(q)],0) for q in hs]
@@ -65,7 +65,7 @@ def plate_(bone,PL,pos,h=11,th=7,mat=GD,tone=0,wt=None,st=16,sl=.85,rim=2.2,bk=N
         for t in f:
             cx,cy=sum(v[i][0] for i in t)/3,sum(v[i][1] for i in t)/3
             if inM(cx,cy): F.append(tuple(t))
-        hv=[ht[o[0]] if o else 0 for o in ov]; T3=[pos(p[0],p[1],hv[i]) for i,p in enumerate(v)]; Bk=[pos(p[0],p[1],-(th if bk is None else bk)) for p in v]; vs=[];fs=[];cs=[]; fn=[]
+        hv=[ht[o[0]] if o else 0 for o in ov]; T3=[pos(p[0],p[1],hv[i]) for i,p in enumerate(v)]; Bk=[pos(p[0],p[1],-(th if bk is None else bk)-(hv[i]*.9 if dbl else 0)) for i,p in enumerate(v)]; vs=[];fs=[];cs=[]; fn=[]
         s0=1
         if F: a=(T3[F[0][1]]-T3[F[0][0]]).cross(T3[F[0][2]]-T3[F[0][0]]); s0=1 if a.dot(pos(*v[F[0][0]],10)-pos(*v[F[0][0]],0))>0 else -1
         FF=[(t if s0>0 else t[::-1]) for t in F]; N_=[((T3[t[1]]-T3[t[0]]).cross(T3[t[2]]-T3[t[0]])).normalized() for t in FF]; adj={}
@@ -75,7 +75,7 @@ def plate_(bone,PL,pos,h=11,th=7,mat=GD,tone=0,wt=None,st=16,sl=.85,rim=2.2,bk=N
             q=[]
             for i in t:
                 g=tuple(j for j in adj[i] if N_[j].dot(N_[k])>.86); key=(i,g)
-                if key not in cache: cache[key]=len(vs); vs.append(T3[i]); cs.append((1.,.50+tone+(.10 if hv[i]>1 else 0),.5))
+                if key not in cache: cache[key]=len(vs); vs.append(T3[i]); cs.append((1.,.50+tone+(.10 if hv[i]>1 else 0)+(tf_(*v[i]) if tf_ else 0),.5))
                 q.append(cache[key])
             fs.append(tuple(q))
         E_={}
@@ -84,7 +84,9 @@ def plate_(bone,PL,pos,h=11,th=7,mat=GD,tone=0,wt=None,st=16,sl=.85,rim=2.2,bk=N
         for a,b in E_:
             if (b,a) in E_: continue
             k=len(vs); vs+=[T3[a],T3[b],Bk[b],Bk[a]]; fs.append((k+1,k,k+3,k+2)); cs+=[(1.,.36+tone,.5)]*2+[(1.,.22+tone,.5)]*2
-        k=len(vs); vs+=Bk; cs+=[(1.,.20+tone,.5)]*len(Bk); fs+=[tuple(k+i for i in t[::-1]) for t in FF]
+        if dbl:
+            for t in FF: k=len(vs); vs+=[Bk[i] for i in t[::-1]]; cs+=[(1.,.46+tone+(tf_(*v[i]) if tf_ else 0),.5) for i in t[::-1]]; fs.append((k,k+1,k+2))
+        else: k=len(vs); vs+=Bk; cs+=[(1.,.20+tone,.5)]*len(Bk); fs+=[tuple(k+i for i in t[::-1]) for t in FF]
         B.put(bone,mat,vs,fs,cs,True,wt(vs) if wt else rigid(B,bone,len(vs))); B.keep.add(len(B.P)-1)
 ALLT=None
 def allT():
@@ -110,13 +112,13 @@ def depth(i,PTS=None,PL=None,off=6,T=None,far=900,pc=70,quad=True,lim=None):
     return g
 def nz_(i,f,x,y):
     e_=6.; a=P3(i,x+e_,y,f(x+e_,y))-P3(i,x-e_,y,f(x-e_,y)); b=P3(i,x,y+e_,f(x,y+e_))-P3(i,x,y-e_,f(x,y-e_)); n=a.cross(b); D=V(_AX[i][1]); n=n if n.dot(D)>0 else -n; return n.normalized()
-def put_gold(i,PL,f,bone,mir=True,h=11,th=7,wt=None,tone=0,st=16,mat=GD,tf=None):
+def put_gold(i,PL,f,bone,mir=True,h=11,th=7,wt=None,tone=0,st=16,mat=GD,tf=None,dbl=0,tf_=None):
     """絵 i の輪郭 PL を面 f に置く。mir: 反対側にも"""
     def pos(x,y,z): return P3(i,x,y,f(x,y))+nz_(i,f,x,y)*z
     for g in ((1,-1) if mir else (1,)):
         p2=(lambda x,y,z:pos(x,y,z)) if g>0 else (lambda x,y,z:(lambda q:V((2*X-q.x,q.y,q.z)))(pos(x,y,z)))
         if tf: p3=p2; p2=lambda x,y,z,p3=p3:tf(p3(x,y,z))
-        b=bone if g>0 or not isinstance(bone,str) else (bone[:-1]+{'L':'R','R':'L'}[bone[-1]] if bone[-1] in 'LR' and bone!='chest' and bone[:3] in ('leg','shi','foo','toe') else bone); k0=len(B.P); plate_(b,PL,p2,h,th,mat,tone,wt,st)
+        b=bone if g>0 or not isinstance(bone,str) else (bone[:-1]+{'L':'R','R':'L'}[bone[-1]] if bone[-1] in 'LR' and bone!='chest' and bone[:3] in ('leg','shi','foo','toe') else bone); k0=len(B.P); plate_(b,PL,p2,h,th,mat,tone,wt,st,dbl=dbl,tf_=tf_)
 def half(PL,i=0,side=1):
     """正面の絵の片側だけ(まん中で切る)"""
     return PL
