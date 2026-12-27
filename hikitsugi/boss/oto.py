@@ -235,6 +235,18 @@ _im=W['impact']
 @oto('impact')
 def _(n):      # 元のアストインパクト: 斬る音を2回 重ねる
     s=gen_('slash',1.); out(n,room(mix(2.8,(nrm(s),.03,.45),(nrm(s),.14,.45),(L(n),0,.5),(thud(1.4,42,.8,2.6),.13,1.),(env(flame(1.8,50,1100),(0,1),(1.8,0)),.15,.45),(debris(2.4,120),.18,.35)),2.,.33),n)
+# ---- 計算で作った金属音(metal)は 使わない: 12/28 「最悪すぎる」 → 録音の音だけを重ねる ----
+gn=lambda k,r=1.,t=None:(lambda x:nrm(x if t is None else fo(x,t)))(gen_(k,r))
+def fo(x,t): u=T_(len(x)); return x*(np.clip(1-u/t,0,1)**1.4)[:,None]
+W['shield']=lambda n:out(n,room(mix(.6,(gn('rustle',1.5,.34),0,.8),(gn('def2',1.35,.22),.09,.42)),.35,.10),'shield',.5)      # 布と革がこすれて 盾が コッと止まる
+W['bash']=lambda n:out(n,room(mix(1.5,(L('bash'),0,.8),(gn('patk'),0,.4),(gn('hurt'),0,.6)),.9,.18),'bash')
+W['jguard']=lambda n:out(n,room(mix(1.3,(L('jguard',0,.35),0,.6),(gn('def2',1.5),0,.8),(gn('crit',1.5),.0,.5)),1.,.26),'jguard')
+W['break']=lambda n:out(n,room(mix(2.4,(L('break'),0,.8),(gn('hurt',.7),0,.6),(debris(1.6,60),.05,.22)),1.2,.2),'break')
+W['jj']=lambda n:out(n,room(mix(.7,(L('jj'),0,.8),(gn('evup',2.),0,.35)),.6,.18),'jj')
+W['warn']=lambda n:out(n,L('warn'),'warn')
+W['fatehit']=lambda n:out(n,room(mix(1.8,(L('crit'),0,.7),(gn('patk'),0,.5),(L('impact',.12,1.6),.02,.7)),1.1,.2),'crit',1.15)
+W['ready']=lambda n:out(n,gn('bup',2.),.12)
+W['ult']=lambda n:out(n,room(mix(2.4,(gn('bup',1.3),0,.7),(L('impact',.12,1.8),.42,.8),(gn('fire',1.3),.42,.45)),1.2,.2),.27)
 if __name__=='__main__':
     for n in sys.argv[1:] or W: rg=np.random.default_rng(zlib.crc32(n.encode())); W[n](n)
     j=json.load(open(A+'manifest.json'))
