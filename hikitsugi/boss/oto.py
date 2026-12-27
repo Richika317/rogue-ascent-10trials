@@ -35,14 +35,14 @@ def metal(T,f,t60,b=.9): return nrm(modal(T,f,BLADE,t60,b)+.45*dec(hp(nz(T),3500
 def shards(T,n,f=(2200,8500),t0=0.,skew=2.2,t60=.18):
     """ガラス・氷のかけら: ばらばらの大きさのかけらが 次々に当たる"""
     o=np.zeros((int(T*R),2))
-    for _ in range(n):
-        at=t0+(T-t0-.05)*rg.random()**skew*.8; x=modal(.22,rg.uniform(*f),GLASS,t60*rg.uniform(.3,1.2),.75,.0006); g=rg.random()**2*.9+.1; i=int(at*R); m=min(len(x),len(o)-i); o[i:i+m]+=pan(x[:m],rg.uniform(-.8,.8))*g*np.exp(-at*2)
+    for _ in range(int(n*2.2)):
+        at=t0+(T-t0-.05)*rg.random()**(skew*2.1)*.7; x=modal(.3,rg.uniform(*f),GLASS,t60*rg.uniform(.6,1.8),.75,.002); g=rg.uniform(.35,1.); i=int(at*R); m=min(len(x),len(o)-i); o[i:i+m]+=pan(x[:m],rg.uniform(-.8,.8))*g*np.exp(-at*7)
     return nrm(o)
 def debris(T,n,f=(180,1600),skew=1.6):
     """石のかけら・土"""
     o=np.zeros((int(T*R),2))
-    for _ in range(n):
-        at=(T-.1)*rg.random()**skew; c=np.exp(rg.uniform(np.log(f[0]),np.log(f[1]))); x=dec(bp(nz(.09),c*.6,c*1.7),rg.uniform(.02,.08),.0006); i=int(at*R); m=min(len(x),len(o)-i); o[i:i+m]+=pan(nrm(x)[:m],rg.uniform(-.8,.8))*(rg.random()**2.5+.05)*np.exp(-at*2.2/T)
+    for _ in range(n*7):
+        at=max(.02,T-.16)*rg.random()**(skew*1.25); c=np.exp(rg.uniform(np.log(f[0]),np.log(f[1]*.8))); x=dec(bp(nz(.15),c*.5,c*1.8),rg.uniform(.06,.15),.009); i=int(at*R); m=min(len(x),len(o)-i); o[i:i+m]+=pan(nrm(x)[:m],rg.uniform(-.8,.8))*rg.uniform(.3,1.)*np.exp(-at*4.2/T)
     return nrm(o)
 def thud(T,f=62,t60=.35,drop=1.9):
     """重い物が当たる低い音(高さは落ちて すぐ消える) + 土けむり"""
@@ -68,8 +68,8 @@ def bolt(T,near=60.,seg=420,H=900.,rough=1.):
 def crack(T,n,f=(1500,9000),len_=.006,skew=1.):
     """ぱちぱち: 火の粉・放電"""
     o=np.zeros((int(T*R),2))
-    for _ in range(n):
-        at=(T-.03)*rg.random()**skew; c=rg.uniform(*f); x=nrm(dec(bp(nz(.02),c*.5,min(c*1.6,16000)),len_*rg.uniform(.4,2),.0002)); i=int(at*R); o[i:i+len(x)][:]+=(pan(x,rg.uniform(-.9,.9))*(rg.random()**3+.04))[:len(o)-i]
+    for _ in range(n*6):
+        at=(T-.05)*rg.random()**skew; c=rg.uniform(*f)*.8; x=nrm(dec(bp(nz(.04),c*.45,min(c*1.7,16000)),len_*rg.uniform(2,6),.0015)); i=int(at*R); o[i:i+len(x)][:]+=(pan(x,rg.uniform(-.9,.9))*rg.uniform(.25,1.))[:len(o)-i]
     return nrm(o)
 def flame(T,lo=60,hi=1400,flick=11):
     """炎のうなり: ゆらぐ低いごうごう"""
@@ -220,6 +220,21 @@ def _(n): out(n,room(mix(2.6,(whoosh(.56,150,3400,2600,.94,1.),0,.7),(thud(1.3,4
 def _(n): out(n,room(mix(1.4,(shards(1.3,95,(1700,9000),0,2.6,.22),0,.8),(L('ice',.30),0,.4),(crack(.18,24,(1500,8000),.005,2.),0,.5),(thud(.3,120,.12),0,.45)),1.1,.3),.20)
 @oto('gcrack')
 def _(n): out(n,room(mix(.55,(shards(.5,28,(2600,9500),0,2.4,.12),0,.8),(crack(.12,14,(2000,9000),.004,2.),0,.5),(thud(.15,150,.06),0,.3)),.5,.22),.13)
+# ==== 元のローグアセント(Richika317/rogue-ascent)の音: 同じ場面には この音を そのまま使う。(元の名前, 速さ) は 元のゲームの SE と同じ ====
+GEN=dict(sw1=('slash',1.),sw2=('slash',1.05),sw5=('slash',.96),sw3=('slash',.92),sw4=('slash',.85),triple=('slash',1.),hit1=('patk',1.),hit2=('patk',1.06),hit3=('pierce',1.),hit4=('patk',.95),crit=('crit',2.),
+ hurt=('hurt',1.),guard=('def2',2.),guard2=('def2',1.9),dodge=('dodge2',2.),dodge2=('dodge2',1.9),jdodge=('evup',2.),heal=('heal2',1.5),fire=('fire',1.5),fire2=('fire',1.42),ice=('ice',1.),ice2=('ice',1.07),frost=('icem',1.),
+ thunder=('bolt',2.),thunder2=('bolt',1.88),lightning=('bolt',2.),cast=('cast',1.),cutin=('cutin2',2.),roar=('roar',1.),ok=('dec',1.),can=('can',1.),lose=('lose2',.8),bossdie=('brk',.5),appear=('app',2.))
+REF=dict(sw5='sw1',hit4='hit3',guard2='guard',dodge2='dodge',fire2='fire',ice2='ice',thunder2='thunder',bossdie=.34,appear=.20)
+def gen_(k,rate):
+    x=raw('/home/claude/boss/oto_genon/'+k+'.mp3'); e=np.abs(x).max(1); i=np.where(e>e.max()*.02)[0][0]; x=x[max(0,i-300):]
+    if rate!=1: j=np.arange(0,len(x)-1,rate); x=(lp(x,20000/rate) if rate>1 else x); x=np.stack([np.interp(j,np.arange(len(x)),x[:,c]) for c in (0,1)],1)
+    return x
+def g_w(n): out(n,gen_(*GEN[n]),REF.get(n,n))
+for n in GEN: W[n]=g_w
+_im=W['impact']
+@oto('impact')
+def _(n):      # 元のアストインパクト: 斬る音を2回 重ねる
+    s=gen_('slash',1.); out(n,room(mix(2.8,(nrm(s),.03,.45),(nrm(s),.14,.45),(L(n),0,.5),(thud(1.4,42,.8,2.6),.13,1.),(env(flame(1.8,50,1100),(0,1),(1.8,0)),.15,.45),(debris(2.4,120),.18,.35)),2.,.33),n)
 if __name__=='__main__':
     for n in sys.argv[1:] or W: rg=np.random.default_rng(zlib.crc32(n.encode())); W[n](n)
     j=json.load(open(A+'manifest.json'))

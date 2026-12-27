@@ -1,9 +1,10 @@
 # 音の一覧動画: 名前を出しながら 1つずつ鳴らす
-import subprocess,json,glob,numpy as np
+import subprocess,json,glob,sys,numpy as np
 from PIL import Image,ImageDraw,ImageFont
 A='/home/claude/game/audio/'; SR=44100; F=sorted(glob.glob('/usr/share/fonts/**/*CJK*Bold*',recursive=True))[0]; f1,f2,f3=[ImageFont.truetype(F,s) for s in (76,34,30)]
 L=[('剣',[('sw1','剣をふる'),('sw4','強くふる'),('hit1','当たった'),('crit','強い一発'),('triple','トリプルラッシュ')]),('杖',[('st1','杖をふる'),('sth1','魔法が当たる'),('stb','大きな魔法')]),('防ぐ・よける',[('guard','ガード'),('jguard','ジャストガード'),('shield','盾をかまえる'),('bash','シールドバッシュ'),('dodge','回避'),('jdodge','ジャスト回避')]),('動き',[('step1','足音'),('jump','ジャンプ'),('land','着地'),('dash','ダッシュ'),('hurt','ダメージ'),('heal','回復')]),('魔法',[('fire','炎'),('ice','氷'),('thunder','雷'),('lightning','大きな雷'),('frost','こおらせる'),('shatter','氷がくだける'),('laser','ビーム'),('meteor','いん石'),('burst','大ばくはつ'),('cast','魔法をとなえる')]),('ボス',[('bswing','ボスがふる'),('slam','たたきつけ'),('quake','地ひびき'),('judge','さばきの一撃'),('roar','ほえる'),('charge','力をためる'),('warp','ワープ'),('shot','弾をうつ'),('break','体幹くずれ')]),('あぶない合図',[('warn','金：ガード'),('warnred','赤：回避'),('warnlow','青：ジャンプ'),('warnwide','紫：ジャスト')]),('必殺・追撃',[('ready','スキルがたまった'),('ult','必殺がたまった'),('cutin','必殺の絵が出る'),('impact','アストインパクト'),('jj','追撃チャンス'),('fatehit','追撃が決まる')]),('ゲージ・ボタン',[('gcrack','自分のゲージが割れる'),('gshat','ボスのゲージが割れる'),('ok','決定'),('can','もどる'),('win','勝ち'),('lose','負け')])]
-J=[(g,n,t) for g,q in L for n,t in q]; mix=[];lst='';k=0
+sys.path.insert(0,'/home/claude/boss'); from oto import GEN; L[5][1].append(('appear','ボスが出てくる')); L[5][1].append(('bossdie','ボスをたおした')); L[-1][1][:2]=[]
+J=[(g+('　【元のローグアセントの音】' if n in GEN else '　【新しく作った音】'),n,t) for g,q in L for n,t in q]; mix=[];lst='';k=0
 for g,n,t in J:
     x=np.frombuffer(subprocess.run(['ffmpeg','-v','error','-i',A+n+'.mp3','-f','f32le','-ac','2','-ar',str(SR),'-'],capture_output=True).stdout,np.float32).reshape(-1,2); T=int(np.ceil(max(.85,len(x)/SR+.22)*30)); y=np.zeros((T*SR//30,2),np.float32); m=min(len(x),len(y)); y[:m]=x[:m]; mix.append(y)
     im=Image.new('RGB',(1280,720),'#0a0f30'); d=ImageDraw.Draw(im); d.rectangle((0,300,1280,440),fill='#16246c'); d.line((0,300,1280,300),fill='#a9c1ff',width=2); d.line((0,440,1280,440),fill='#a9c1ff',width=2); d.text((640,370),t,font=f1,fill='#fff',anchor='mm'); d.text((640,250),g,font=f2,fill='#ffe08a',anchor='mm'); d.text((640,490),f'{k+1} / {len(J)}',font=f3,fill='#8fa6d8',anchor='mm'); im.save(f'/tmp/w/ol{k:02d}.png'); lst+=f"file '/tmp/w/ol{k:02d}.png'\nduration {T/30:.6f}\n"; k+=1
