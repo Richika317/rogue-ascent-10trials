@@ -24,7 +24,7 @@ export class Shatter{
     if(v>=this.v)this.v=v;else{const d=(this.v-v)*this.g.L;if(d>=3||v<=0){const pw=Math.min(1,(this.v-v)*3.2);this.cut(v,this.v,col,pw);if(d>this.g.L*.05)this.shake(.35+pw*.65);this.v=v}}
     this.col=col;if(this.live)this.draw()}
   draw(){const n=now(),dt=Math.min(.05,Math.max(0,n-this.last)),x=this.x,d=this.d,[bx,by]=this.g.box;this.last=n;x.setTransform(d,0,0,d,0,0);x.clearRect(0,0,this.g.box[2],this.g.box[3]);x.translate(-bx,-by);x.lineJoin='round';
-    this.P=this.P.filter(p=>{if(n-p.t>=p.h){this.fly(p);return false}return true});
+    this.P=this.P.filter(p=>{if(n-p.t>=p.h){if(n-(this.sn??-9)>.3)this.o.onFly?.();this.sn=n;this.fly(p);return false}return true});
     for(const p of this.P){const e=n-p.t,k=e/HOLD;x.beginPath();p.T.forEach((q,i)=>i?x.lineTo(...q):x.moveTo(...q));x.closePath();x.fillStyle=e<.07?'#fff':mix(e<.13?'#ff8a7a':'#d01838','#6a0820',Math.min(1,k*.7+p.m*.35));x.fill();x.lineWidth=e<.07?.6:.5+k*1.1;x.strokeStyle=e<.07?'#fff':`rgba(255,235,235,${Math.min(1,.15+k*1.1)})`;x.stroke()}
     this.S=this.S.filter(s=>(s.t+=dt)<s.T);
     for(const s of this.S){const k=s.t/s.T;s.vy+=780*dt;s.vx*=1-dt*1.2;s.x+=s.vx*dt;s.y+=s.vy*dt;x.globalAlpha=k<.55?1:1-(k-.55)/.45;

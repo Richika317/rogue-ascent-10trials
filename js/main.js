@@ -348,7 +348,7 @@ let bnT=0;function banner(t,c){const e=$('banner');e.textContent=t;e.className='
 function pop(t,c){const e=$('pop');e.textContent=t;e.className='';e.offsetWidth;e.className='on '+c}
 const css=(e,k,v)=>{if(e['_'+k]!==v){e['_'+k]=v;e.style.setProperty(k,v)}},txt=(e,v)=>{if(e._t!==v){e._t=v;e.textContent=v}};
 let gzB,gzP;function gauges(v,left,col){ // 砕けて減るゲージ(ボス・自分)
-  if($('hud').hidden)return;if(!gzB){gzB=new Shatter($('hud'),barGeo($('bhp')),$('boss'),{onBreak:()=>au.sfx('break',{v:.28,rate:1.7})});gzP=new Shatter($('hud'),arcGeo($('hp').querySelector('.v')),$('me'),{out:(x,y)=>{const c=gzP.g.c,l=hypot(x-c[0],y-c[1])||1;return[(x-c[0])/l,(y-c[1])/l]}})}
+  if($('hud').hidden)return;if(!gzB){gzB=new Shatter($('hud'),barGeo($('bhp')),$('boss'),{onBreak:()=>au.sfx('gshat',{v:.6})});gzP=new Shatter($('hud'),arcGeo($('hp').querySelector('.v')),$('me'),{onFly:()=>au.sfx('gcrack',{v:.5}),out:(x,y)=>{const c=gzP.g.c,l=hypot(x-c[0],y-c[1])||1;return[(x-c[0])/l,(y-c[1])/l]}})}
   if(gzB.who!==b){gzB.who=b;gzB.reset(v);gzB.la=left;gzB.k='';gzP.reset(clamp(p.hp/p.max,0,1));gzP.k=''}
   gzB.tick(v,col,left);gzP.tick(clamp(p.hp/p.max,0,1),p.hp<p.max*.3?'#ff5a4a':'#7df07a')}
 function hud(){
