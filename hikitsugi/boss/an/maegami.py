@@ -32,7 +32,9 @@ def band(L,lay,wt,z0=None,kind=0):
     for a,b in zip(L,L[1:]): ts.append(ts[-1]+hypot(b[0]-a[0],b[1]-a[1]))
     ts=[t/ts[-1] for t in ts]; wm=max(w for *_,w in L); N=11 if n<8 else 14; C=cat([(x,y,w) for x,y,w in L],N); P=[]
     for i,c in enumerate(C):
-        x,y=c.x,c.y; z=hz(x,y,2.2+lay) if kind!=2 else hz(L[0][0],L[0][1],2)+(z0)*sst(0,.8,i/N)*1.0
+        x,y=c.x,c.y
+        if kind==1 and y<G['ch']-4 and abs(x)<46: x=(1 if x>0 else -1)*(46-(46-abs(x))*.30)      # ほおの毛が 顔の前へ 回りこまないように
+        z=hz(x,y,2.2+lay) if kind!=2 else hz(L[0][0],L[0][1],2)+(z0)*sst(0,.8,i/N)*1.0
         if kind==1:      # 顔の横から まっすぐ下がる。ほお・胸の面には のせる
             z=hz(56 if x>0 else -56,min(y,EYQ+6),-7+lay*.7,1.9)+6*sst(G['ch']-30,G['ch']+40,y); h=SO.HT.ray_cast(V((X+x,y,400)),V((0,0,-1))) if y<G['ch']+4 else (None,); z=max(z,h[0].z+3+lay*.5) if h[0] is not None else z
         if kind==0 and abs(x)>35:      # 横へ流れる前髪は 目じりの うしろへ回す(横の絵の線)
