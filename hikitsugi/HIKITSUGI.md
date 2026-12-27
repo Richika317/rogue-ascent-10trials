@@ -155,3 +155,10 @@
 - 女王の部品: `boss/iq2/` の sotai / fuku / kegawa / kami / obi / suso / legs。組み立ては `iqbuild.sh`（顔は FB で軽量化から守る）
 - 見比べ: `iqkurabe.py` → film/iq_kurabe1.png, 2.png（動画8方向と比べる）、`kaog.py 5 出力`（顔）
 - 公開の注意: `kokai.sh` はまだOKの出ていない雷獣も一緒に出すので、そのまま使わない
+
+## 2026-12-27 の追加（まだ main に出していない）
+- 氷を本物っぽく: `game/js/ice.js` を `fx.js` `special.js` `cel.js`(女王の氷 r_iqG) で使う。見るのは `koori.py`。
+- Q/E=スーパーアーマー(のけぞらない・ダメージ半分)、超必殺=無敵: `main.js` hurt()。測るのは `armor.py`。
+- 強い技(元の威力12以上=KO)で吹き飛びダウン: 状態 `blow`、ポーズ blow/lie/rise(`motion.js`)。4秒に1回まで、起きるまで無敵。`down.py` `downn.py` `demo.py`。
+- ゼヴの資料: refs/zev_4men.png, zev_kunai.png（使い道は未確認）。
+- 公開の時は、まだOKをもらっていない雷獣を入れないこと。
