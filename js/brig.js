@@ -4,7 +4,7 @@ const D=Math.PI/180,{sin,cos,min,max,PI,abs}=Math,cl=(v,a,b)=>min(b,max(a,v)),ss
 const Q=()=>new THREE.Quaternion(),V=(x=0,y=0,z=0)=>new THREE.Vector3(x,y,z),E=new THREE.Euler();
 const qe=v=>Q().setFromEuler(E.set((v[0]||0)*D,(v[1]||0)*D,(v[2]||0)*D,'XYZ'));
 // 体の芯から先へ行くほど遅れて動く(秒)
-import {SW_SKEL,SW_DK1,SW_DK2,SW_IQ2,IQI2,IQA} from './bsword.js';
+import {SW_SKEL,SW_DK1,SW_DK2,SW_IQ2,IQI2,IQA,SW_AN3,ANA} from './bsword.js';
 const LAG=n=>/^hips/.test(n)?0:/^belly/.test(n)?.012:/^chest/.test(n)?.026:/^neck1/.test(n)?.03:/^neck2/.test(n)?.045:/^neck3/.test(n)?.06:/^neck/.test(n)?.03:/^(head|jaw)/.test(n)?(n==='jaw'?.03:.06):/^clav/.test(n)?.034:/^arm/.test(n)?.044:/^fore/.test(n)?.062:/^hand/.test(n)?.082:/^f\d/.test(n)?.10:/^weapon/.test(n)?.09:/^neck/.test(n)?.03:/^wA/.test(n)?.02:/^wB/.test(n)?.05:/^w\da/.test(n)?.08:/^w\db/.test(n)?.115:/^w\dc/.test(n)?.15:/^tail/.test(n)?.02+.028*+n[4]:.05;
 const flipN=n=>n==='FR'?'FL':n==='FL'?'FR':n.endsWith('R')?n.slice(0,-1)+'L':n.endsWith('L')?n.slice(0,-1)+'R':n;
 export const mirK=K=>K.map(([t,o])=>{const r={};for(const n in o){const v=o[n],m=flipN(n);r[m]=/^(H|FR|FL|BR|BL)$/.test(n)?[-(v[0]||0),v[1]||0,v[2]||0,v[3]||0,-(v[4]||0)]:Array.isArray(v)?[v[0],-(v[1]||0),-(v[2]||0)]:v}return[t,r]});
@@ -278,3 +278,42 @@ const RJB={hug:1,spinV:-640,legs:LG4,gait:[0,.5,.75,.25],drag:{b:['tail1','tail2
  alias:{cast:'fireW',breath:'fire',run:'idle',s2:'s1m',sT:'knuS',sTm:'knuS',wTm:'wT',cling:'idle'}})};
 export const RJ1=RJB,RJ2={...RJB,br:1.55,chains:MCH.map(c=>({...c,k:42,w:1.4,max:34}))};
 
+// ---- 堕天使長: 第1 素手と赤黒の翼 / 第2 紫の星の魔法と夜の翼 / 第3 大剣と 白と黒の翼。ずっと浮いている ----
+// 翼の形 [前へ, 上へ](度)。技の名前ごとに 右・左
+const WGA={w1:[[-34,16],[6,6]],s1:[[72,-6],[-14,4]],w1m:[[6,6],[-34,16]],s1m:[[-14,4],[72,-6]],w3:[-26,32],s3:[44,-22],wgW:[-48,24],wgS:[86,-4],cast:[8,16],both:[-12,30],cross:[58,4],raiseW:[24,-26],raise:[-10,38],judge:[-16,32],judgeS:[34,-22],spinW:[-20,10],spin:[24,2],dash:[-56,2],jump:[-8,34],crouch:[34,-24],roarW:[62,-18],roar:[-14,36],lowW:[-20,14],lowS:[40,-14],wT:[-40,12],sT:[50,4],hurt:[22,-8],broken:[26,-34],hug:[96,-10],knuW:[-34,16],knuS:[60,0]};
+const WXA=(rg,ad,{T,dt})=>{const n=rg.name,w=WGA[n],two=w&&Array.isArray(w[0]),st=/^(s\d|spin|wgS|cross|judgeS|lowS|sT|dash|roar$|raise$)/.test(n),k=1-Math.exp(-dt*(st?17:6)),fl=/jump/.test(n)?8:/idle|cast|both/.test(n)?1.7:1.3,am=/jump/.test(n)?17:3.4;rg.wq=rg.wq||[[0,0],[0,0]];rg.wfp=(rg.wfp||0)+fl*dt;rg.wam=(rg.wam??3)+(am-(rg.wam??3))*min(1,dt*6);
+  for(const[i,s,g]of[[0,'R',-1],[1,'L',1]]){const t=w?(two?w[i]:w):[0,0],q=rg.wq[i];q[0]+=(t[0]-q[0])*k;q[1]+=(t[1]-q[1])*k;for(const[b,m,l]of[['wA',.46,0],['wB',.34,.55],['wC',.26,1.1]]){const f=sin(rg.wfp-l+(i?.18:0))*rg.wam;ad(b+s,-f*.25,-g*q[0]*m,g*(q[1]*m+f*m*1.5))}}};
+const CH3=(a,o)=>({b:[1,2,3].map(i=>a+i),...o});
+const ANCH=[...['R','L'].flatMap((s,i)=>[CH4(['sF',s],{k:44,g:4,d:5,w:.7,ph:i*2,max:42,leg:.6,end:[0,-.7,.05]}),CH4(['sS',s],{k:32,g:3.4,d:4.4,w:1.1,ph:1+i*2,max:38,end:[0,-.7,-.1]}),CH4(['sB',s],{k:27,g:3.4,d:4.2,w:1.2,ph:2+i*2,max:40,end:[0,-.7,-.3]}),
+ {b:['hs1'+s,'hs2'+s,'hs3'+s],k:56,g:3.6,d:5,w:.5,ph:i,max:34,end:[0,-.3,0]},{b:['hr1'+s,'hr2'+s,'hr3'+s,'hr4'+s],k:30,g:2.4,d:4,w:1.5,ph:i*1.7,max:42,end:[.1,-.45,-.1]}]),
+ CH3('tF',{k:50,g:5,d:5,w:.5,max:55,leg:.9,end:[0,-.7,0]}),CH3('tB',{k:32,g:4,d:4.6,w:.9,max:42,leg:-1,ph:2,end:[0,-.8,-.2]}),{b:['hb1','hb2','hb3','hb4'],k:30,g:2.6,d:4.2,w:1.2,max:42,end:[0,-.5,-.1]}];
+const ANC={...IQC,hov:.46,hr:.34,deep:.24,br:1.1,bs:.8,dsp:11,chains:ANCH};
+const AA=ANA,Ai=[.6,{H:[0,-.01,0],hips:[0,-3,0],belly:[-1,0,0],chest:[-3,-2,0],head:[2,5,0],...AA.open,fist:.16,FR:[-.02,0,.05,0,-4],FL:[.02,0,-.06,0,6]}];
+const aP=(H,b,a,x={})=>iqP(H,b,a,x);
+export const AN1={...IQB,...ANC,runs:['dash'],
+ extra(rg,ad,q){ad('halo',sin(q.T*.9)*2,0,sin(q.T*.6)*2.5);ad('chest',0,sin(q.T*.45)*2*q.ca,0);WXA(rg,ad,q)},
+ idle:[Ai,[1.2,Ai[1]]],
+ cast:[[.4,aP(-.03,-5,mixA(AA.fwd,AA.open,'R'),{hips:[0,-12,0],chest:[-4,-14,0],head:[3,24,0],fist:.05,FR:[0,0,-.1],FL:[0,0,.1]})],[1.6,aP(-.04,-7,mixA(AA.fwd,AA.open,'R'),{hips:[0,-15,0],chest:[-6,-17,0],head:[4,30,0],fist:.02,FR:[0,0,-.1],FL:[0,0,.1]})]],
+ both:[[.38,aP(-.02,-9,AA.open,{fist:.1})],[.9,aP(.02,-14,AA.wide,{fist:.03})],[1.8,aP(.03,-16,AA.wide,{fist:0})]],
+ cross:[[.13,aP(-.05,11,AA.fwd,{H:[0,-.06,.12],fist:.02,FR:[0,0,.2],FL:[0,0,-.12,10]})],[.5,aP(-.05,9,AA.fwd,{H:[0,-.05,.10],fist:.04,FR:[0,0,.2],FL:[0,0,-.12,10]})],[1.2,Ai[1]]],
+ raiseW:[[.4,aP(-.09,12,AA.low,{fist:.35})],[1.4,aP(-.11,14,AA.low,{fist:.5})]],
+ raise:[[.18,aP(.04,-13,AA.up,{fist:.04})],[.8,aP(.04,-15,AA.up,{fist:.02})],[1.5,Ai[1]]],
+ // 翼で打つ: 腰からひねって両翼を引き, 体ごと前へ
+ wgW:[[.35,aP(-.04,-9,AA.back,{H:[0,-.05,-.10],hips:[-3,-8,0],fist:.5,FR:[0,0,.10],FL:[0,0,.04]})],[1.4,aP(-.06,-13,AA.back,{H:[0,-.07,-.14],hips:[-4,-10,0],fist:.7,FR:[0,0,.12],FL:[0,0,.05]})]],
+ wgS:[[.12,aP(-.05,16,AA.low,{H:[0,-.08,.16],hips:[8,4,0],fist:.1,FR:[0,0,-.16,16],FL:[0,0,-.24,20]})],[.45,aP(-.05,14,AA.low,{H:[0,-.07,.15],hips:[7,3,0],fist:.12,FR:[0,0,-.14,14],FL:[0,0,-.2,16]})],[1.1,Ai[1]]]};
+AN1.s1=IQB.s1.map(([t,o],i)=>[t,i<3?{...o,fist:.28}:o]);AN1.w1=IQB.w1.map(([t,o])=>[t,{...o,fist:.35}]);
+export const AN2={...AN1,
+ // 手刀の代わりに 星の光を両手から放つ
+ w1:[[.34,{H:[0,-.05,-.08],hips:[2,-26,0],belly:[0,-13,0],chest:[-4,-20,0],head:[4,50,0],...AA.fwd,armR:AA.wide.armR,foreR:AA.wide.foreR,handR:AA.wide.handR,fist:.1,FR:[0,0,-.14],FL:[0,0,.12]}],[1.5,{H:[0,-.07,-.10],hips:[2,-30,0],belly:[0,-15,0],chest:[-5,-24,0],head:[4,58,0],...AA.fwd,armR:AA.back.armR,foreR:AA.wide.foreR,handR:AA.wide.handR,fist:.15,FR:[0,0,-.14],FL:[0,0,.12]}]],
+ s1:[[.12,{H:[0,-.08,.13],hips:[5,18,0],belly:[4,11,0],chest:[7,18,0],head:[-8,-40,0],...AA.fwd,armL:AA.back.armL,foreL:AA.wide.foreL,handL:AA.wide.handL,fist:.05,FR:[0,0,.22],FL:[0,0,-.1,10]}],[.26,{H:[0,-.08,.14],hips:[5,34,0],belly:[4,18,0],chest:[7,30,0],head:[-8,-70,0],...AA.fwd,armR:[-52,58,14],armL:AA.back.armL,foreL:AA.wide.foreL,handL:AA.wide.handL,fist:.05,FR:[0,0,.22],FL:[0,0,-.1,10]}],[.55,{H:[0,-.06,.10],hips:[4,26,0],belly:[3,13,0],chest:[5,22,0],head:[-6,-54,0],...AA.fwd,armR:[-44,50,10],armL:AA.wide.armL,foreL:AA.wide.foreL,handL:AA.wide.handL,fist:.08,FR:[0,0,.18],FL:[0,0,-.08,6]}],[1.1,Ai[1]]]};
+// 第3: 大剣。振りはアストラルから
+const A3I={armR:[-6,0,-14],foreR:[-34,0,0],handR:[0,0,0],weapon:[58,0,0],armL:AA.open.armL,foreL:AA.open.foreL,handL:AA.open.handL,fistL:.2},A3i=[.6,{H:[0,-.02,0],hips:[1,-12,0],belly:[0,-4,0],chest:[-2,-6,0],head:[1,21,0],...A3I,FR:[-.02,0,-.06,0,-8],FL:[.03,0,.08,0,6]}];
+const L3=a=>({armL:a.armL,foreL:a.foreL,handL:a.handL}),sw=(K,x={})=>K.map(([t,o],i)=>[t,{...o,...A3I,...L3(o),fistL:o.fist??.2,...(Array.isArray(x)?x[i]:x)}]);
+export const AN3={...IQB,...ANC,hold:'R',curl:[50,104],thumb:[24,-34],exact:EXA,spinV:820,grip2:[.02,-.20,.01,-.44],wtip:[[0,-.85,.8],[0,.85,.8],[0,0,3.9],[0,0,-.79]],dig:.12,runs:['dash'],
+ ...['hurt','jump','crouch','dash','judge','judgeS','lowW','lowS'].reduce((r,n)=>(IQB[n]&&(r[n]=IQB[n].map(([t,o])=>[t,{...o,weapon:/dash|low/.test(n)?[62,0,0]:[34,0,0],fistL:.2}])),r),{}),
+ ...SW_AN3,extra(rg,ad,q){ad('halo',sin(q.T*.9)*2,0,sin(q.T*.6)*2.5);WXA(rg,ad,q)},
+ idle:[A3i,[1.2,A3i[1]]],
+ cast:sw(AN1.cast),both:sw(AN1.both),cross:sw(AN1.cross),raiseW:sw(AN1.raiseW),wgW:sw(AN1.wgW,{weapon:[66,0,0]}),wgS:sw(AN1.wgS,{weapon:[66,0,0]}),roarW:sw(IQB.roarW),roar:sw(IQB.roar),
+ raise:sw(AN1.raise,[{armR:AA.up.armR,foreR:AA.up.foreR,weapon:[-84,0,0]},{armR:AA.up.armR,foreR:AA.up.foreR,weapon:[-84,0,0]},{}]),
+ broken:IQB.broken.map(([t,o])=>[t,{...o,armR:[-20,0,-20],foreR:[-56,0,0],weapon:[50,0,0],fistL:.2}]),
+ alias:{...HUM.alias,s2:'s1m',sT:'s3',knuW:'w3',knuS:'s3',wT:'w3',wTm:'w3',sTm:'s3'}};

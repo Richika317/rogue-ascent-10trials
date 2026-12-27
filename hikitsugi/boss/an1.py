@@ -29,6 +29,7 @@ for s,g in (('R',-1),('L',1)):
     BN+=[(f'hr{i}{s}','head' if i==1 else f'hr{i-1}{s}',(X+g*o*kk,HY(y),z*kk)) for i,o,y,z in ((1,78,230,-90),(2,160,360,-130),(3,235,480,-160),(4,290,600,-175))]
     for c,o0,o1,z0,z1 in (('sF',62,210,46,-20),('sS',84,430,-10,-110),('sB',46,210,-70,-400)): BN+=[(f'{c}{i}{s}','hips' if i==1 else f'{c}{i-1}{s}',(X+g*ax(o0,o1,t),ax(cr-90,to-110,t),ax(z0,z1,t))) for i,t in ((1,0.),(2,.27),(3,.54),(4,.8))]
 for c,z0,z1 in (('tF',62,34),('tB',-66,-330)): BN+=[(f'{c}{i}','hips' if i==1 else f'{c}{i-1}',(X,ax(cr-110,cr+480,t),ax(z0,z1,t))) for i,t in ((1,0.),(2,.33),(3,.7))]
+if AN==3: _w=[c for b,p,c in BN if b=='handR'][0]; BN.append(('weapon','handR',(_w[0]-.5,_w[1]+51,_w[2]+3)))
 for b,p,c in BN: B.bone(b,p,c)
 SK_=iqc.SK='r_iqSk'
 SO=So(X,k,YM,[(G['ch']-60,-31),(G['ch']+8,-31),(sh+30,-14),(wa,-8),(1500,-8)],G['sho'],G['elb'],G['wri'],G['bw'])
@@ -85,5 +86,6 @@ EX=lambda f:exec(compile(open('/home/claude/boss/an/'+f+'.py').read(),f,'exec'),
 GD,KU,SI,AK,HA_,GR,VI={1:'r_anG',2:'r_anS',3:'r_anG'}[AN],'r_anK','r_anW',{1:'r_anR',2:'r_anV',3:'r_anD'}[AN],'r_anH',{1:'r_gemR',2:'r_gemV',3:'r_gemR'}[AN],'r_gemV'; IC=GR
 if STEP>1: EX('kin'); EX('dogu'); EX('kami'); EX(f'f{AN}')
 if STEP>2: EX('tsubasa')
+if STEP>2 and AN==3: EX('ken')
 if 0: exec(compile(open('/home/claude/boss/an/fuku.py').read(),'fuku','exec'))
 B.finish_ao(44); B.save3(f'/home/claude/game/out/b_{n_}.glb')
