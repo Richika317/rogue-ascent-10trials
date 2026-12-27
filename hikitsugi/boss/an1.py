@@ -41,7 +41,7 @@ _to=SO.torso
 def torso_(P):
     q=_to(P); y=q[:,1]; z0=SO.z0(y); f=np.interp(y,[sh+20,sh+70,wa,cr-40,cr+60,kn],[1,.80 if AN==1 else .88,.90,.84,.90,.97]); q[:,2]=z0+(q[:,2]-z0)*f; hx=np.interp(y,[sh+55,wa-55,wa,wa+50,cr-50,cr+60,kn,an_],[1,.87,.82,.86,.93,.91,.90,.92]); q[:,0]*=hx; return q
 SO.torso=torso_
-_eq=G['ch']-{1:60,2:60,3:55}[AN]; _ts={1:.90,2:1.08,3:.96}[AN]
+_eq=G['ch']-{1:60,2:60,3:55}[AN]; _ts={1:.874,2:1.08,3:.96}[AN]
 SO.head=lambda P,_k=k:(lambda P:np.c_[X+P[:,0]*_k,(lambda y:np.where(y>=_eq,y,_eq-(_eq-y)*_ts))(c0+(P[:,1]-75.)*_k),P[:,2]*_k-31])(np.asarray(P,float))
 BD=SO.put(B,SK_,[(G['ch']-16,'neck'),(sh-16,'neck'),(ax(sh,wa,.5),'chest'),(ax(wa,cr,.1),'belly'),(cr-50,'hips')],kn,an_,12000,lambda p:.03)
 def foot_(vs):
