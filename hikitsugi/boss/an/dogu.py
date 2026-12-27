@@ -1,7 +1,7 @@
 # 3形態で共通の道具
 from scipy.spatial import ConvexHull
 from mathutils import Vector as V2_
-B.keep.add(BD); BT=BVHTree.FromPolygons([V(p) for p in B.P[BD][2]],B.P[BD][3]); BVa=np.array([tuple(p) for p in B.P[BD][2]]); KT=cKDTree(BVa); BWa=np.asarray(B.WT[BD]); bw=lambda P:BWa[KT.query(np.array([tuple(p) for p in P]))[1]]; sm_bw=bw
+B.keep.add(BD); BT=BVHTree.FromPolygons([V(p) for p in B.P[BD][2]],B.P[BD][3]); BF0=[tuple(g) for g in B.P[BD][3]]; BVa=np.array([tuple(p) for p in B.P[BD][2]]); KT=cKDTree(BVa); BWa=np.asarray(B.WT[BD]); bw=lambda P:BWa[KT.query(np.array([tuple(p) for p in P]))[1]]; sm_bw=bw
 R1=lambda b:(lambda P:rigid(B,b,len(P)))
 def flat_(b,mat,T,tone=0,wt=None,vary=.03):
     """とがった多面体: 面ごとに頂点を分けて角をくっきり"""
