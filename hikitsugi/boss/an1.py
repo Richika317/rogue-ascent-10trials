@@ -41,7 +41,7 @@ _to=SO.torso
 def torso_(P):
     q=_to(P); y=q[:,1]; z0=SO.z0(y); f=np.interp(y,[sh+20,sh+70,wa,cr-40,cr+60,kn],[1,.80 if AN==1 else .88,.90,.84,.90,.97]); q[:,2]=z0+(q[:,2]-z0)*f; hx=np.interp(y,[sh+55,wa-55,wa,wa+50,cr-50,cr+60,kn,an_],[1,.87,.82,.86,.93,.91,.90,.92]); q[:,0]*=hx; return q
 SO.torso=torso_
-_eq=G['ch']-{1:60,2:60,3:55}[AN]; _ts={1:.874,2:1.03,3:.95}[AN]
+_eq=G['ch']-{1:60,2:60,3:55}[AN]; _ts={1:.90,2:1.08,3:.96}[AN]
 SO.head=lambda P,_k=k:(lambda P:np.c_[X+P[:,0]*_k,(lambda y:np.where(y>=_eq,y,_eq-(_eq-y)*_ts))(c0+(P[:,1]-75.)*_k),P[:,2]*_k-31])(np.asarray(P,float))
 BD=SO.put(B,SK_,[(G['ch']-16,'neck'),(sh-16,'neck'),(ax(sh,wa,.5),'chest'),(ax(wa,cr,.1),'belly'),(cr-50,'hips')],kn,an_,12000,lambda p:.03)
 def foot_(vs):
@@ -68,10 +68,11 @@ def eyes_(k1):
         B.P[i]=(q[0],q[1],out,q[3],q[4],q[5])
 _ey=G['ch']-{1:60,2:60,3:55}[AN]
 def skt(p):      # 上まぶたと(第2だけ)ほおに うすい赤み
-    u,v=abs(p.x-X),p.y-_ey; f=1 if p.z>-20 else 0; return .10-f*({1:.10,2:.06,3:.13}[AN]*exp(-(((u-{1:23,2:27,3:22}[AN])/12)**2+((v+6.5)/3.2)**2))+(.34 if AN==2 else .05)*exp(-(((u-31)/15)**2+((v-14)/8)**2)))
+    u,v=abs(p.x-X),p.y-_ey; f=1 if p.z>-20 else 0; return .06-f*({1:.10,2:.08,3:.13}[AN]*exp(-(((u-{1:23,2:27,3:22}[AN])/12)**2+((v+6.)/3.4)**2))+{1:.07,2:.26,3:.12}[AN]*exp(-(((u-{1:32,2:30,3:28}[AN])/13)**2+((v-13)/7)**2))+.05*exp(-((u/16)**2+((v-58)/6)**2)))
+EX=lambda f:exec(compile(open('/home/claude/boss/an/'+f+'.py').read(),f,'exec'),globals())
+EX('kao')
 SO.putHead(B,'r_anSf',rigid,skt)
 EY=[('#8a0c22','#e0304a','#ffb4b4'),('#5a1a9a','#9a4ae0','#ecccff'),('#7a1a26','#c44450','#f4c0b8')][AN-1]; iris=lambda u,v:mix(EY[0],EY[1],v/.5) if v<.5 else mix(EY[1],EY[2],(v-.5)/.5)
-SO.putFace(B,rigid,lin,dict(mouth='#a8626e',slit='#e3cccd'),mw=.25)
 # 手
 for sd,s in ((-1,'R'),(1,'L')):
     P=lambda o,u,z:Q(hp(o,u,z),sd); L=G['wri']; A=V(P(0,-6,0)); M=V(P(0,38,0))
@@ -84,9 +85,13 @@ for sd,s in ((-1,'R'),(1,'L')):
         a,b=V(B.N[f'f{i}a{s}'][1]),V(B.N[f'f{i}b{s}'][1]); e=b+(b-a)*(.95 if i in (2,3) else .82); r=hk
         B.rod(f'f{i}a{s}',SK_,[tuple(a-(b-a)*.3),tuple(a.lerp(b,.4)),tuple(b)],[(4.6*r,)*2,(4.6*r,)*2,(4.1*r,)*2],.02,8,2); B.rod(f'f{i}b{s}',SK_,[tuple(b),tuple(b.lerp(e,.55)),tuple(e),tuple(e+(e-b)*.16)],[(4.1*r,)*2,(3.6*r,)*2,(2.8*r,)*2,(.6,.6)],.02,8,2)
     a,b=V(B.N['tha'+s][1]),V(B.N['thb'+s][1]); B.rod('tha'+s,SK_,[tuple(a-(b-a)*.2),tuple(b)],[(5.6*hk,)*2,(4.6*hk,)*2],.02,8,2); B.rod('thb'+s,SK_,[tuple(b),tuple(b+(b-a)*.7),tuple(b+(b-a)*1.1)],[(4.6*hk,)*2,(3.8*hk,)*2,(.8,.8)],.02,8,2)
-EX=lambda f:exec(compile(open('/home/claude/boss/an/'+f+'.py').read(),f,'exec'),globals())
-GD,KU,SI,AK,HA_,GR,VI={1:'r_anG',2:'r_anS',3:'r_anG'}[AN],'r_anK','r_anW' if AN<3 else 'r_anWg',{1:'r_anR',2:'r_anV',3:'r_anD'}[AN],'r_anH' if AN==1 else 'r_anHv',{1:'r_gemR',2:'r_gemV',3:'r_gemR'}[AN],'r_gemV'; IC=GR; HN_='r_anN' if AN==1 else 'r_anNv'
+GD,KU,SI,AK,HA_,GR,VI={1:'r_anG',2:'r_anS',3:'r_anG'}[AN],'r_anK','r_anW' if AN<3 else 'r_anWg',{1:'r_anR',2:'r_anV',3:'r_anD'}[AN],{1:'r_anH',2:'r_anHv',3:'r_anHd'}[AN],{1:'r_gemR',2:'r_gemV',3:'r_gemR'}[AN],'r_gemV'; IC=GR; HN_={1:'r_anN',2:'r_anNv',3:'r_anNd'}[AN]
 if STEP>1: EX('kin'); EX('dogu'); EX('me'); EX('kami'); EX(f'f{AN}')
+# 動画の真横に合わせて 頭と首を前へ(首から なめらかに)
+HF={1:25,2:24,3:23}[AN]; hs=lambda y:1-sst(G['ch']-6,G['ch']+104,y)
+if STEP>1:
+    for i,q in enumerate(B.P): B.P[i]=(q[0],q[1],[V((p.x,p.y,p.z+HF*hs(p.y))) for p in q[2]],q[3],q[4],q[5]) if min(p.y for p in q[2])<G['ch']+104 else q
+    for n,(pr,p) in list(B.N.items()): B.N[n]=(pr,V((p.x,p.y,p.z+HF*hs(p.y))))
 if STEP>2: EX('tsubasa')
 if STEP>2 and AN==3: EX('ken')
 if 0: exec(compile(open('/home/claude/boss/an/fuku.py').read(),'fuku','exec'))
