@@ -280,13 +280,13 @@ export const RJ1=RJB,RJ2={...RJB,br:1.55,chains:MCH.map(c=>({...c,k:42,w:1.4,max
 
 // ---- 堕天使長: 第1 素手と赤黒の翼 / 第2 紫の星の魔法と夜の翼 / 第3 大剣と 白と黒の翼。ずっと浮いている ----
 // 翼の形 [前へ, 上へ](度)。技の名前ごとに 右・左
-const WGA={w1:[[-34,16],[6,6]],s1:[[72,-6],[-14,4]],w1m:[[6,6],[-34,16]],s1m:[[-14,4],[72,-6]],w3:[-26,32],s3:[44,-22],wgW:[-48,24],wgS:[86,-4],cast:[8,16],both:[-12,30],cross:[58,4],raiseW:[24,-26],raise:[-10,38],judge:[-16,32],judgeS:[34,-22],spinW:[-20,10],spin:[24,2],dash:[-56,2],jump:[-8,34],crouch:[34,-24],roarW:[62,-18],roar:[-14,36],lowW:[-20,14],lowS:[40,-14],wT:[-40,12],sT:[50,4],hurt:[22,-8],broken:[26,-34],hug:[96,-10],knuW:[-34,16],knuS:[60,0]};
+const WGA={w1:[[-34,16],[6,6]],s1:[[52,2],[-14,4]],w1m:[[6,6],[-34,16]],s1m:[[-14,4],[52,2]],w3:[-26,32],s3:[44,-22],wgW:[-48,24],wgS:[86,-4],cast:[8,16],both:[-12,30],cross:[58,4],raiseW:[24,-26],raise:[-10,38],judge:[-16,32],judgeS:[34,-22],spinW:[-20,10],spin:[24,2],dash:[-56,2],jump:[-8,34],crouch:[34,-24],roarW:[62,-18],roar:[-14,36],lowW:[-20,14],lowS:[40,-14],wT:[-40,12],sT:[50,4],hurt:[22,-8],broken:[26,-34],hug:[96,-10],knuW:[-34,16],knuS:[60,0]};
 const WXA=(rg,ad,{T,dt})=>{const n=rg.name,w=WGA[n],two=w&&Array.isArray(w[0]),st=/^(s\d|spin|wgS|cross|judgeS|lowS|sT|dash|roar$|raise$)/.test(n),k=1-Math.exp(-dt*(st?17:6)),fl=/jump/.test(n)?8:/idle|cast|both/.test(n)?1.7:1.3,am=/jump/.test(n)?17:3.4;rg.wq=rg.wq||[[0,0],[0,0]];rg.wfp=(rg.wfp||0)+fl*dt;rg.wam=(rg.wam??3)+(am-(rg.wam??3))*min(1,dt*6);
   for(const[i,s,g]of[[0,'R',-1],[1,'L',1]]){const t=w?(two?w[i]:w):[0,0],q=rg.wq[i];q[0]+=(t[0]-q[0])*k;q[1]+=(t[1]-q[1])*k;for(const[b,m,l]of[['wA',.46,0],['wB',.34,.55],['wC',.26,1.1]]){const f=sin(rg.wfp-l+(i?.18:0))*rg.wam;ad(b+s,-f*.25,-g*q[0]*m,g*(q[1]*m+f*m*1.5))}}};
 const CH3=(a,o)=>({b:[1,2,3].map(i=>a+i),...o});
 const ANCH=[...['R','L'].flatMap((s,i)=>[CH4(['sF',s],{k:44,g:4,d:5,w:.7,ph:i*2,max:42,leg:.6,end:[0,-.7,.05]}),CH4(['sS',s],{k:32,g:3.4,d:4.4,w:1.1,ph:1+i*2,max:38,end:[0,-.7,-.1]}),CH4(['sB',s],{k:27,g:3.4,d:4.2,w:1.2,ph:2+i*2,max:40,end:[0,-.7,-.3]}),
- {b:['hs1'+s,'hs2'+s,'hs3'+s],k:56,g:3.6,d:5,w:.5,ph:i,max:34,end:[0,-.3,0]},{b:['hr1'+s,'hr2'+s,'hr3'+s,'hr4'+s],k:30,g:2.4,d:4,w:1.5,ph:i*1.7,max:42,end:[.1,-.45,-.1]}]),
- CH3('tF',{k:50,g:5,d:5,w:.5,max:55,leg:.9,end:[0,-.7,0]}),CH3('tB',{k:32,g:4,d:4.6,w:.9,max:42,leg:-1,ph:2,end:[0,-.8,-.2]}),{b:['hb1','hb2','hb3','hb4'],k:30,g:2.6,d:4.2,w:1.2,max:42,end:[0,-.5,-.1]}];
+ {b:['hs1'+s,'hs2'+s,'hs3'+s],k:56,g:3.6,d:5,w:.5,ph:i,max:34,end:[0,-.3,0]},{b:['hr1'+s,'hr2'+s,'hr3'+s,'hr4'+s],k:46,g:2.4,d:4.6,w:1.3,ph:i*1.7,max:24,end:[.1,-.45,-.1]}]),
+ CH3('tF',{k:50,g:5,d:5,w:.5,max:55,leg:.9,end:[0,-.7,0]}),CH3('tB',{k:32,g:4,d:4.6,w:.9,max:42,leg:-1,ph:2,end:[0,-.8,-.2]}),{b:['hb1','hb2','hb3','hb4'],k:44,g:2.6,d:4.8,w:1,max:26,end:[0,-.5,-.1]}];
 const ANC={...IQC,hov:.46,hr:.34,deep:.24,br:1.1,bs:.8,dsp:11,chains:ANCH};
 const AA=ANA,Ai=[.6,{H:[0,-.01,0],hips:[0,-3,0],belly:[-1,0,0],chest:[-3,-2,0],head:[2,5,0],...AA.open,fist:.16,FR:[-.02,0,.05,0,-4],FL:[.02,0,-.06,0,6]}];
 const aP=(H,b,a,x={})=>iqP(H,b,a,x);

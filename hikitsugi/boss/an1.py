@@ -3,7 +3,7 @@ import os; AN=int(os.environ.get('AN','1')); STEP=int(os.environ.get('STEP','1')
 from iqc import *
 import iqc,dkc,plate
 from kisotai import So,D as SD
-CX=X=512; iqc.CX=dkc.CX=512; n_=f'angel{AN}'
+CX=X=512; iqc.CX=dkc.CX=512; n_=f'angel{AN}'+('_n' if STEP==2 else '')
 # あご 肩 ひじ 手首 腰のくびれ また ひざ 足首 つま先 / 目の横・目の高さ
 G=[dict(ch=256,eyx=27,eyy=196,sho=(92,352,-14),elb=(168,520,-20),wri=(244,668,4),wa=505,cr=690,kn=985,an=1330,to=1478,bw=.93),
    dict(ch=276,eyx=28,eyy=216,sho=(92,362,-14),elb=(152,548,-20),wri=(200,712,2),wa=500,cr=690,kn=1030,an=1365,to=1500,bw=.93),
@@ -83,7 +83,7 @@ for sd,s in ((-1,'R'),(1,'L')):
         B.rod(f'f{i}a{s}',SK_,[tuple(a-(b-a)*.3),tuple(a.lerp(b,.4)),tuple(b)],[(4.6*r,)*2,(4.6*r,)*2,(4.1*r,)*2],.02,8,2); B.rod(f'f{i}b{s}',SK_,[tuple(b),tuple(b.lerp(e,.55)),tuple(e),tuple(e+(e-b)*.16)],[(4.1*r,)*2,(3.6*r,)*2,(2.8*r,)*2,(.6,.6)],.02,8,2)
     a,b=V(B.N['tha'+s][1]),V(B.N['thb'+s][1]); B.rod('tha'+s,SK_,[tuple(a-(b-a)*.2),tuple(b)],[(5.6*hk,)*2,(4.6*hk,)*2],.02,8,2); B.rod('thb'+s,SK_,[tuple(b),tuple(b+(b-a)*.7),tuple(b+(b-a)*1.1)],[(4.6*hk,)*2,(3.8*hk,)*2,(.8,.8)],.02,8,2)
 EX=lambda f:exec(compile(open('/home/claude/boss/an/'+f+'.py').read(),f,'exec'),globals())
-GD,KU,SI,AK,HA_,GR,VI={1:'r_anG',2:'r_anS',3:'r_anG'}[AN],'r_anK','r_anW',{1:'r_anR',2:'r_anV',3:'r_anD'}[AN],'r_anH',{1:'r_gemR',2:'r_gemV',3:'r_gemR'}[AN],'r_gemV'; IC=GR
+GD,KU,SI,AK,HA_,GR,VI={1:'r_anG',2:'r_anS',3:'r_anG'}[AN],'r_anK','r_anW' if AN<3 else 'r_anWg',{1:'r_anR',2:'r_anV',3:'r_anD'}[AN],'r_anH' if AN==1 else 'r_anHv',{1:'r_gemR',2:'r_gemV',3:'r_gemR'}[AN],'r_gemV'; IC=GR; HN_='r_anN' if AN==1 else 'r_anNv'
 if STEP>1: EX('kin'); EX('dogu'); EX('kami'); EX(f'f{AN}')
 if STEP>2: EX('tsubasa')
 if STEP>2 and AN==3: EX('ken')
