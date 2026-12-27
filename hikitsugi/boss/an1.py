@@ -95,4 +95,13 @@ if STEP>1:
 if STEP>2: EX('tsubasa')
 if STEP>2 and AN==3: EX('ken')
 if 0: exec(compile(open('/home/claude/boss/an/fuku.py').read(),'fuku','exec'))
+if os.environ.get('SPY'):
+    T_=[(i,q[0],q[1],BVHTree.FromPolygons(q[2],q[3])) for i,q in enumerate(B.P)]
+    for z,y in ((-87,398),(-100,372),(-70,395),(-120,400),(-140,385),(-95,398),(-155,375)):
+        for sd in (1,-1):
+            H=[]
+            for i,b,m,tr in T_:
+                h=tr.ray_cast(V((X+sd*500,y,z)),V((-sd,0,0)))
+                if h[0] is not None: H.append((round(h[3],1),i,b,m,round(h[1].x*sd,2)))
+            print('SPY',(z,y,sd),sorted(H)[:3],'髪の始まり',KB0)
 B.finish_ao(44); B.save3(f'/home/claude/game/out/b_{n_}.glb')
