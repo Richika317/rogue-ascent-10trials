@@ -162,3 +162,7 @@
 - 強い技(元の威力12以上=KO)で吹き飛びダウン: 状態 `blow`、ポーズ blow/lie/rise(`motion.js`)。4秒に1回まで、起きるまで無敵。`down.py` `downn.py` `demo.py`。
 - ゼヴ: 新しく使えるキャラ(クナイで戦う)として入れる。ユーザーの指示で「まだ作らなくていい」。技は未定。資料: refs/zev_4men.webp, zev_kunai.webp。
 - 公開の時は、まだOKをもらっていない雷獣を入れないこと。
+- 大技3つ: `game/js/oogi.js`(SECOND=追加, OUGI=奥義)。HP75/45/25%で1つずつ, あとは34〜42秒ごと。新しいボス(堕天使長・魔王の影・迷宮の主)に変える時は id を書きかえる。見る: `ougi.py` 撮る: `ougifilm.py`。
+- ワールドエンド(最後のボス): `main.js` worldEnd/weStep。必ずHP1(死なない), そのあと約5秒ボスは動かない, MP75まで回復。確かめる: `wetest.py`。
+- ステージ10個: `game/js/stage.js`。手本は Richika317/rogue-ascent の images/bg(golem, orc, boss_*)。見る: `stagev.py`。空と床は最初に1回だけ焼く。80/90/100層は次のボスに合わせた景色を先に入れてある。
+- 勝利ポーズで足がバタバタするのを直した: `winrun.py`。
