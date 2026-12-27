@@ -6,7 +6,7 @@ const wait=(A,t,lo=.7)=>max(lo,t*(1.12-.27*A.L));   // 上の層ほど少し速�
 const sun=(n,r,a0=0)=>Array.from({length:n},(_,i)=>{const q=Math.sqrt((i+.5)/n)*r,a=i*2.4+a0;return[sin(a)*q,cos(a)*q]});
 const clampR=(x,z,m)=>{const l=hypot(x,z);return l>m?[x*m/l,z*m/l]:[x,z]};
 // 場の真ん中へ跳んで力をためる
-function* open(A,name,{dark='#05030c',t=1.9,move=true,pose=['judge','judgeS']}={}){A.track(false);A.fx.dome({c:dark,life:30});A.cut(name);A.fx.seal({x:0,z:0},{r:20,c:A.c,life:t+1.6});A.sfx('charge',{v:.9,rate:.55});A.sfx('roar',{v:.6,rate:.7});A.shake(.6);
+function* open(A,name,{dark='#05030c',t=1.9,move=true,pose=['judge','judgeS']}={}){A.track(false);A.fx.dome({c:dark,life:30});if(name)A.cut(name);A.fx.seal({x:0,z:0},{r:20,c:A.c,life:t+1.6});A.sfx('charge',{v:.9,rate:.55});A.sfx('roar',{v:.6,rate:.7});A.shake(.6);
   if(move&&hypot(A.b.pos.x,A.b.pos.z)>2){A.pose('jump',12);A.leap({x:0,z:0},.8,5);yield .82;A.sfx('slam');A.shake(.5)}
   A.pose(pose[0],7);for(let i=0;i<4;i++){A.fx.ring(A.b.pos,{r:14-i*2.5,c:A.c,life:.5,w:.2});A.fx.pillar(A.b.pos,{r:2.4,h:16,c:A.c,life:.5});A.fx.burst(14,A.at(0,A.h*.8),{c:A.c,v:7,up:4,g:0,life:.8,spread:1.5});yield t/4}}
 function* close(A,t=1.5){A.pose('idle',5);A.fx.dome({off:1});yield t}
@@ -83,7 +83,7 @@ function* o_nox(A){yield* open(A,'千鏡・無明斬',{dark:'#03020c'});for(let 
 function* o_rag(A){yield* open(A,'天喰い・滅びの星',{dark:'#0e0208'});for(let i=0;i<9;i++){const t=wait(A,1.5,1.2),o=i%2?A.rnd(4,9):0,q=A.rnd(TAU),[x,z]=clampR(A.p.pos.x+sin(q)*o,A.p.pos.z+cos(q)*o,18);A.pose(i%2?'both':'judge',12);A.fx.giant('fire',{x,z},{r:2.4,T:t-.4,D:.4,h0:20,c:A.c});A.tele({shape:'circle',x,z,r:5.6,T:t,dmg:dm(A,46),raw:1,red:i%3===2,quiet:i%2>0,fire:()=>{for(const [a,c] of sun(4,4))A.burst(x+a,z+c,2,1);A.sfx('quake',{v:.6});A.shake(.6)}});yield t*.42}yield 1;
   yield* refuge(A,{n:4,T:1.6,dmg:60,r:3.2});yield* finale(A,{kind:'fire',r:10,dmg:92,T:2.8,c:'#ff4030'});yield* rings(A,{n:4,gap:.6});yield* finale(A,{dmg:60,T:1.9,n:10});yield* close(A,1.8)}
 // 最後のボス: ワールドエンド。暗転 → カメラが引く → ありえない大きさのメテオ → 全員のHPが必ず1になる
-function* o_last(A){yield* open(A,'ワールドエンド',{dark:'#02000a',t:1.5});A.world();yield 9.4;A.track(true);A.pose('broken',6);yield 5.5;yield* close(A,.4)}
+function* o_last(A){yield* open(A,'',{dark:'#02000a',t:1.5});A.world();yield 9.4;A.track(true);A.pose('broken',6);yield 5.5;yield* close(A,.4)}
 // ---- 追加の大技 ----
 export const SECOND={
  golem:['岩なだれ',function*(A){yield* spiral(A,{arms:3,steps:9,dmg:32});yield .5;yield* spiral(A,{arms:3,steps:9,dmg:32,dir:-1});yield .6;yield* rings(A,{n:2,gap:.8,dmg:24})}],

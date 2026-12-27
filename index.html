@@ -112,7 +112,7 @@ input[type=range]{accent-color:var(--gold);width:200px;height:44px}label{display
 @media(prefers-reduced-motion:reduce){#start b{animation:none}}
 .v_q{flex:1;min-height:40px;padding:0 12px;font:700 16px var(--got);color:#fff;background:#060b16;border:1px solid #caa367;border-radius:6px}.pf{font:500 13px/1.7 var(--got);color:#c9c2dc;margin:4px 0 10px;text-align:left}.pf em{color:#ffb199;font-style:normal}#soft{position:absolute;z-index:5;top:10px;left:50%;transform:translateX(-50%);width:min(680px,92vw);padding:12px 16px;font:500 14px/1.7 var(--got);color:#fff;background:#3a1420f2;border:1px solid #ff9a7a;border-radius:8px}#soft[hidden]{display:none}#soft button{margin-left:10px;padding:4px 14px;color:#fff;background:#0006;border:1px solid #fff8;border-radius:5px}#loadt{display:block;max-width:86vw}#ld_go{margin:26px auto 0;padding:10px 22px;font:700 15px var(--min);color:#fff1c8;background:#0b1a26;border:1px solid #caa367;border-radius:6px}#ld_go[hidden]{display:none}</style>
 <script type="importmap">{"imports":{"three":"./lib/three.js"}}</script></head><body>
-<canvas id="cv"></canvas>
+<canvas id="cv"></canvas><div id="ofl"></div><div id="web"></div><div id="wet"><b>ワールドエンド</b><span>WORLD END</span></div><div id="ocut"><i></i><small>奥義</small><b></b></div>
 <div id="hud" hidden>
  <div id="nums"></div><div id="hurt"></div>
  <div id="clock"></div>
@@ -124,7 +124,7 @@ input[type=range]{accent-color:var(--gold);width:200px;height:44px}label{display
  <div id="me"><div id="hpt"></div><div id="hp" class="bar"></div><div id="mp" class="bar"></div><div id="dg" title="回避"><i></i><i></i><i></i></div><div id="fm" class="bar"></div></div>
  <div id="sk"><div class="chip" id="c_skA" data-sk="skA" style="--c:#d8452e"><kbd>Q</kbd><i></i><b>千灯乱舞</b></div><div class="chip" id="c_skB" data-sk="skB" style="--c:#c98a1e"><kbd>E</kbd><i></i><b>流星五連</b></div><div class="chip" id="c_heal" data-sk="heal" style="--c:#2f9a5a"><kbd>R</kbd><b>癒しの灯</b></div><div class="chip" id="c_form" data-sk="form" style="--c:#e0702a"><kbd>C</kbd><b>灯火解放</b></div></div>
  <div id="touch" hidden><div id="stick"><div id="knob"></div></div><button data-k="atk" style="right:26px;bottom:112px;width:82px;height:82px">攻撃</button><button data-k="guard" style="right:118px;bottom:106px">ガード</button><button data-k="dodge" style="right:112px;bottom:178px">回避</button><button data-k="jump" style="right:34px;bottom:204px">跳ぶ</button><button data-k="fate" style="right:112px;bottom:250px;background:#0e6d86cc">宿命</button></div>
- <div id="ofl"></div><div id="web"></div><div id="wet"><b>ワールドエンド</b><span>WORLD END</span></div><div id="ocut"><i></i><small>奥義</small><b></b></div><div id="cutin"><div id="cutbg"></div><div id="cutimg"></div><div id="cuttx"><small>SPECIAL</small><b id="cutn"></b></div></div>
+ <div id="cutin"><div id="cutbg"></div><div id="cutimg"></div><div id="cuttx"><small>SPECIAL</small><b id="cutn"></b></div></div>
  <div id="tips" hidden><ul style="padding:0"><li><b>金の輪</b>が縮んで重なる瞬間に<b>ガード</b>（右クリック / K）</li><li><b>赤の輪</b>はガード不可。重なる瞬間に<b>回避</b>（Shift）</li><li><b>青の輪</b>は地を走る技。<b>ジャンプ</b>（Space）で跳び越える。ほかの攻撃は空中でも当たる</li><li><b>紫の輪</b>は逃げ場なし。<b>ジャスト</b>のガードか回避で防ぐ</li><li>成功すると<b>体幹</b>を大きく削り、攻撃で<b>反撃</b></li><li>体幹を0にすると<b>10秒間</b>攻め放題</li></ul><button id="tipx">閉じる</button></div>
  <button id="pb" aria-label="一時停止">Ⅱ</button>
 </div>
