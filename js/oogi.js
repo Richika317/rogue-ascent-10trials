@@ -13,7 +13,7 @@ function* close(A,t=1.5){A.pose('idle',5);A.fx.dome({off:1});yield t}
 // 最後の一発: 場ぜんぶ。ジャストガードかジャスト回避。ふつうのガードでも半分以下
 function* finale(A,{dmg=88,T=2.3,kind,r=6,c,n=14,pose=['judge','judgeS'],from=20}={}){const t=wait(A,T,1.9);A.hint('g');A.track(true);A.pose(pose[0],6);A.sfx('charge',{v:1,rate:.6});A.fx.seal({x:0,z:0},{r:21,c:c||A.c,life:t+.3});if(kind)A.fx.giant(kind,{x:0,z:0},{r,c:c||A.c,T:t-.42,D:.42,h0:from});
   A.tele({shape:'circle',x:0,z:0,r:R+.6,T:t,dmg:dm(A,dmg),wide:1,fire:()=>{for(const [x,z] of sun(n,R-2))A.burst(x,z,2.4,1);A.fx.nova({x:0,z:0},{r:25,c:c||A.c});A.flash(c||A.c);A.fx.flash(A.v(0,3,0),{r:16,c:'#ffffff',life:.35});A.sfx('quake',{v:1});A.sfx('judge');A.shake(1.35)}});
-  yield t-.14;A.track(false);A.pose(pose[1],38);yield .5}
+  yield t-1.05;A.fate(.86,'ult');yield .91;A.track(false);A.pose(pose[1],38);yield .5}
 // 安全な丸の中だけ助かる。spots: 丸の数
 function* refuge(A,{n=3,spots=1,r=3.4,T=1.7,dmg=62,far=7,boom=10,on}={}){let px=A.p.pos.x,pz=A.p.pos.z;for(let i=0;i<n;i++){const t=wait(A,T*(i?.9:1.1),1.25),S=[];for(let k=0;k<spots;k++){const a=A.rnd(TAU),d=A.rnd(far*.55,far);const [x,z]=clampR(px+sin(a)*d,pz+cos(a)*d,R-r-1);S.push([x,z,r])}
     A.pose(i%2?'both':'judge',12);A.sfx('charge',{v:.6,rate:.8+i*.12});for(const [x,z] of S)A.fx.pillar({x,z},{r:r*.9,h:5,c:'#bfffe0',life:t});on&&on(S,t);
