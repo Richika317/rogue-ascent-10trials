@@ -54,7 +54,7 @@ const CF=G0+`uniform float t,h,a,s,Y0;varying vec2 u;varying float R;void main()
  float co=exp(-sq(xx/(.10+.03*A.r)))*(1.-v)*(1.-t);
  float ht=mix(mix(.22+.45*A.r+.35*(1.-v)*(1.-ax/w)*B.r,.42+.5*ry,ho),.04+.14*A.r,dk);ht+=fr*(.20*(1.-v)-.12*lim);
  float al=bd*er*mix(.92,.42+.5*ry,ho),fi=clamp(f*1.5+lim*mix(.35,.55,max(dk,ho)),0.,1.)*bd*er;vec3 q=heat(ht);q=mix(q,heat(.66+.3*f),fi*mix(.75,.9,dk));q=mix(q,vec3(1.),co*mix(.9,.35,dk));al=max(al,max(fi*.8,co*er));
- float ha=exp(-sq(x/(w+.16)))*.30*(1.-v)*(1.-t)*(1.-smoothstep(.8,1.,abs(x))),o=a*smoothstep(1.,.80,t)*step(v,h);float fw=mix(.55,.12,smoothstep(3.,9.,R)),be=u.y-mix(.60,.40,smoothstep(3.,9.,R))*w*(1.-sqrt(max(0.,1.-sq(min(1.,ax/(w+.14))))));al*=smoothstep(-.02,fw,be+(A.r-.5)*fw*.9);ha*=smoothstep(0.,fw*1.6,be);gl_FragColor=vec4((q*al+mix(c*c,c,.5)*ha*(1.-al))*o,al*o);}`;
+ float ha=exp(-sq(x/(w+.16)))*.30*(1.-v)*(1.-t)*(1.-smoothstep(.8,1.,abs(x))),o=a*smoothstep(1.,.80,t)*smoothstep(h+.001,h*.72,v);float fw=mix(.55,.12,smoothstep(3.,9.,R)),be=u.y-mix(.60,.40,smoothstep(3.,9.,R))*w*(1.-sqrt(max(0.,1.-sq(min(1.,ax/(w+.14))))));al*=smoothstep(-.02,fw,be+(A.r-.5)*fw*.9);ha*=smoothstep(0.,fw*1.6,be);gl_FragColor=vec4((q*al+mix(c*c,c,.5)*ha*(1.-al))*o,al*o);}`;
 // 斬撃: かみそりのような刃先と, はけで引いたような細いすじ
 const AF=G0+`uniform float t,r,w,f,A,s;varying vec3 P;varying vec2 u;void main(){float L=length(P.xz)/r,d=clamp((L-(1.-w))/w,0.,1.),b=atan(P.x,P.z)/A+.5;if(f>.5)b=1.-b;float h=t*1.95,tl=clamp((h-b)/.95,0.,1.),on=step(b,h),e=smoothstep(0.,.16,b)*smoothstep(1.,.84,b);
  float th=clamp((h-b)*5.,.03,1.)*mix(.35,1.,e);d=1.-(1.-d)/th;if(d<0.||on<.5)discard;float dk=step(1.5,K)*step(K,2.5);
