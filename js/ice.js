@@ -10,10 +10,10 @@ vec3 s2=vec3(dot(I[0].xyz,I[0].xyz),dot(I[1].xyz,I[1].xyz),dot(I[2].xyz,I[2].xyz
 float g=clamp((uG-length(I[3].xz)*.035-fract(vS)*.03)/.10,0.,1.);g=g<1.?g*(2.-g)*1.07:1.;vec3 p=position;p.y*=g;p.xz*=mix(.45,1.,g);
 vec4 w=modelMatrix*I*vec4(p,1.);vP=position*sqrt(s2)*length(modelMatrix[0].xyz);vN=mat3(modelMatrix)*(mat3(I)*(normal/s2));vV=cameraPosition-w.xyz;vY=w.y;vE=e;gl_Position=projectionMatrix*viewMatrix*w;}`;
 const FS=NS+`varying vec3 vE,vP,vN,vV;varying float vS,vY;uniform float uO,uF;
-float crk(vec3 x){return pow(1.-abs(2.*ns(x)-1.),11.);}
+float crk(vec3 x){return pow(max(0.,1.-abs(2.*ns(x)-1.)),11.);}
 void main(){vec3 n=normalize(vN),v=normalize(vV);if(dot(n,v)<0.)n=-n;
  float w1=ns(vP*4.3+vS),w2=ns(vP*4.3+vS+11.);n=normalize(n+vec3(w1-.5,w2-.5,w1-w2)*.30);
- float dv=max(dot(n,v),0.),fr=pow(1.-dv,3.);vec3 r=reflect(-v,n),d=refract(-v,n,.76);
+ float dv=max(dot(n,v),0.),fr=pow(clamp(1.-dv,0.,1.),3.);vec3 r=reflect(-v,n),d=refract(-v,n,.76);
  // 中: 奥のにごりと, ひびの面
  vec3 a=vP+d*.22,b=vP+d*.60;float cl=ns(b*1.9+vS)*.65+ns(b*4.6+vS)*.35,c1=crk(a*vec3(2.1,1.0,2.1)+vS),c2=crk(b*vec3(3.4,1.7,3.4)+vS*2.+5.);
  vec3 c=mix(vec3(.035,.20,.42),vec3(.36,.68,.87),smoothstep(.25,.75,cl));c=mix(c,vec3(.80,.94,1.),smoothstep(.62,.86,cl)*.7);float fine=crk(b*vec3(9.,3.,9.)+vS)*smoothstep(.45,.7,ns(a*1.3+vS+3.));c+=(c1*.26+c2*.20+fine*.30)*vec3(.82,.95,1.);
