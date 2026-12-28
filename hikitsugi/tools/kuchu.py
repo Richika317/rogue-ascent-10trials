@@ -15,6 +15,13 @@ with P() as p:
         ok('ダッシュのあとは速く落ちる','S(60);J(1);t.press("dodge");S(20);let m=0;while(p.air){S(1);m=Math.min(m,p.v.y)}return [m<-10,"落ちる速さ",+m.toFixed(1)]')
         ok('2段ジャンプのあとでも, ジャンプでふわっと','S(60);J(1);t.press("dodge");S(12);t.press("jump");S(8);return [p.air&&p.v.y>-3&&!p.ff,+p.v.y.toFixed(1)]')
         ok('ふつうのジャンプは前と同じ高さ','S(60);p.st="move";t.press("jump");let h=0;for(let k=0;k<70;k++){S(1);h=Math.max(h,p.pos.y)}return [Math.abs(h-2.03)<.05,+h.toFixed(2)]')
+        g.keyboard.down('KeyW')
+        D='const X=[p.pos.x,p.pos.z],d=()=>Math.hypot(p.pos.x-X[0],p.pos.z-X[1]);'
+        ok('ジャンプ → ガードは 勢いなし(真下へ)','S(60);J(1);const v0=Math.hypot(p.v.x,p.v.z);t.press("guard");S(1);'+D+'while(p.air)S(1);return [v0>4&&d()<.05,"前の速さ",+v0.toFixed(1),"ずれ",+d().toFixed(2)]')
+        g.keyboard.up('KeyW')
+        ok('ダッシュ → ガードは 勢いを残す','S(60);J(1);t.press("dodge");S(12);t.press("guard");S(2);'+D+'const st=p.st;while(p.air)S(1);return [st==="guard"&&d()>1.5,"進んだ",+d().toFixed(2)]')
+        ok('ダッシュ → ジャンプは 勢いを残す','S(60);J(1);t.press("dodge");S(10);t.press("jump");S(2);'+D+'const vy=p.v.y,v=Math.hypot(p.v.x,p.v.z);while(p.air)S(1);return [vy>5&&d()>5,"速さ",+v.toFixed(1),"進んだ",+d().toFixed(2)]')
+        ok('着地したら 次のジャンプは ふつう','S(60);J();t.press("jump");S(5);return [!p.kan&&Math.hypot(p.v.x,p.v.z)<1]')
         ok('空中でジャストガード','J();p.inv=0;t.press("guard");S(3);p.inv=0;const c=t.s.cnt.jg;t.hurt(20);return [t.s.cnt.jg===c+1,p.rig.name]')
         ok('空中ダッシュ','J();const y=p.pos.y,z=p.pos.x,z2=p.pos.z;t.press("dodge");S(2);const n=p.rig.name;S(14);const d=Math.hypot(p.pos.x-z,p.pos.z-z2);return [n==="adash"&&Math.abs(p.pos.y-y)<.5,"進んだ",+d.toFixed(2),"高さの差",+(p.pos.y-y).toFixed(2)]')
         ok('空中ダッシュの無敵とジャスト回避','J();S(5);p.inv=0;t.press("dodge");S(2);const h=p.hp,c=t.s.cnt.jd;t.hurt(20);return [p.hp===h&&t.s.cnt.jd===c+1]')
