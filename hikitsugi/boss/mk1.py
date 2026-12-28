@@ -53,7 +53,7 @@ for i in range(9):      # 背中の うろこの板
     for sd in (-1,1): plt8(B,'chest',AR,[(X-8,y-10),(X-w,y-26),(X-w-6,y+6),(X-w*.55,y+26),(X-8,y+44)],fbt,9,14,1,6,out=(0,0,-1),wt=tw,sd=sd,ed=.24)
 fb2=lambda x,y:V((x,y,cz(min(y,700))-I(y,[570,640,700,780],[84,96,100,104])*max(0,1-min(1,abs((x-X)/88))**2.4)**.5))
 plt8(B,'hips',AR,mirh([(512,585),(464,596),(458,650),(470,705),(488,745),(512,785)]),fb2,9,20,12,20,out=(0,0,-1),wt=tw,ed=.24)
-for y in (640,690): plt8(B,'hips',ST,mirh([(512,y+22),(478,y-10),(464,y-14),(470,y+12),(494,y+36),(512,y+62)]),fb2,9,8,20,10,out=(0,0,-1),wt=tw)
+for y in (640,690): plt8(B,'hips',ST,mirh([(512,y+22),(478,y-10),(464,y-14),(470,y+12),(494,y+36),(512,y+62)]),fb2,9,8,27,14,out=(0,0,-1),wt=tw)
 for i in range(11):
     y=372+i*32; b='chest' if y<530 else 'belly' if y<640 else 'hips'; z=fbt(X,min(720,y)).z; B.pyr(b,ST if i%2==0 else AR,[(X-19,y-13),(X,y-24),(X+19,y-13),(X+8,y+16),(X,y+30),(X-8,y+16)],z-3,(X,y+2,17)); B.WT[len(B.P)-1]=tw(B.P[-1][2])
 # ==== 腰の金具・爪の形の板 ====
@@ -76,7 +76,7 @@ HS3=[(530,780),(545,795),(558,812),(570,812),(570,840),(575,880),(580,913),(565,
 for sd,s in ((-1,'R'),(1,'L')):
     def fs(z,y,sd=sd):
         zz=z-cz(y)*.5; a=I(y,[540,640,720,920],[104,172,186,212]) if zz>0 else I(y,[540,600,700,820,920],[104,140,172,190,205]); m=I(y,[540,617,700,780,920],[96,104,100,98,92]) if zz>0 else I(y,[600,700,820],[80,92,100]); return V((X+sd*a*max(0,1-min(1,abs(zz)/m)**(1.667 if zz>0 else 1.9))**.47,y,z))
-    K=dict(out=(sd,0,0),wt=hw,mp=mz); plt8(B,'hips',ST,HS3,fs,13,12,6,11,**K); plt8(B,'hips',ST,HS4,fs,12,13,5,11,**K)
+    K=dict(out=(sd,0,0),wt=hw,mp=mz); plt8(B,'hips',ST,HS3,fs,13,12,6,11,**K); plt8(B,'hips',ST,[(428,644),(452,633),(448,650),(455,675),(470,700),(486,713),(470,718),(463,735),(463,760),(466,785),(455,760),(440,730),(428,714),(424,690)],fs,14,12,7,11,holes=[[(432,668),(442,664),(448,676),(450,694),(440,692)]],**K); plt8(B,'hips',ST,[(424,776),(440,790),(462,815),(450,835),(437,850),(425,838),(416,842),(418,800)],fs,12,11,6,11,**K); plt8(B,'hips',AR,[(420,650),(480,640),(540,640),(560,700),(545,790),(500,830),(450,800),(425,730)],fs,5,20,1,8,ed=.05,**K); plt8(B,'hips',ST,HS4,fs,12,13,5,11,**K)
     for x0,y0,w,l in ((96,650,28,150),):   # 後ろの板
         fb=lambda x,y:V((x,y,cz(y)*.5-I(y,[600,700,820],[80,92,100])*max(0,1-(abs(x-X)/I(y,[600,700,820],[130,160,186]))**2.2)**.55)); plt8(B,'hips',ST,[(X-x0+w*.6,y0),(X-x0+w,y0+l*.45),(X-x0,y0+l),(X-x0-w,y0+l*.45),(X-x0-w*.6,y0),(X-x0,y0+14)],fb,13,14,3,9,out=(0,0,-1),wt=hw,sd=sd)
 print('胴まで',len(B.P))
@@ -116,7 +116,8 @@ for sd,s in ((-1,'R'),(1,'L')):
     fa_=lambda x,y,sd=sd:V((x,y,I(y,[1260,1300,1340,1390],[26,32,46,58])-I(y,[1260,1390],[40,52])*(1-max(0,1-min(1,abs(((x-X)*sd-lxf(y))/54))**2)**.5)))
     for P,d in ((A1,0),(A2,4)): plt8(B,'foot'+s,ST,P,lambda x,y,d=d:fa_(x,y)+V((0,0,d)),13,11,2,16,**K)
     fs=lambda z,y,sd=sd:V((X+sd*(lxf(y)+lr(y)*max(.0,1-min(1,abs((z-lz(min(y,1330))+I(y,[940,1065,1300],[0,14,4]))/(lr(y)*1.55)))**2.2)**.5),y,z)); Kz=dict(out=(sd,0,0),wt=lw,mp=mz)
-    for P,d,h_,b_ in ((SS2,3,9,8),(SS1,1,9,9)): plt8(B,'shin'+s,ST,P,fs,h_,b_,d,12,**Kz)
+    KS2=[(430,1038),(455,1044),(478,1038),(470,1060),(468,1088),(455,1075),(440,1075),(431,1090),(428,1062)]
+    for P,d,h_,b_ in ((SS2,3,9,8),(SS1,1,9,9),(KS2,9,13,11)): plt8(B,'shin'+s,ST,P,fs,h_,b_,d,12,**Kz)
     ffs=lambda z,y,sd=sd:V((X+sd*(lxf(y)+I(y,[1290,1350,1440,1480],[38,48,46,40])*max(0,1-min(1,abs((z+12)/86))**2.6)**.4),y,z))
     for P,d in ((AS1,3),(AS2,5),(HL,3)): plt8(B,'foot'+s,ST,P,ffs,12,12,d,14,**Kz)
     fis=lambda z,y,sd=sd:fs(z,y,-sd)-V((sd*0,0,0)); ins=lambda z,y,sd=sd:V((X+sd*(lxf(y)-lr(y)*max(.0,1-min(1,abs((z-lz(min(y,1330))+I(y,[940,1065,1300],[0,14,4]))/(lr(y)*1.55)))**2.2)**.5),y,z)); inf=lambda z,y,sd=sd:V((X+sd*(lxf(y)-I(y,[1290,1350,1440,1480],[34,42,40,36])*max(0,1-min(1,abs((z+12)/86))**2.6)**.4),y,z)); Ki=dict(out=(-sd,0,0),wt=lw,mp=mz)
@@ -236,7 +237,7 @@ def fold_t(c,hole):
     g=toneV(c,.8,(('r_vioM',88),('r_crimM',122),('r_nigM',44)),4.5)
     def f(x,y,mat):
         if hole[int(min(1535,max(0,y))),int(min(1023,max(0,x)))]: return .13*sin((x-512)/(1+.00055*(y-300))*.075+.9*sin(y*.0055))-.08
-        return g(x,y,mat)
+        return g(x,y,mat)-.10*sst(760,460,-y+1220)
     return f
 TN={id(L0i):fold_t(c0,hole),id(Lw):lambda x,y,m:t1(x,iYs(y),m),id(L2f):fold_t(c2,ga)}; import dkc; dkc.card=card
 cape(B,n_,(M1,Lw,Zc),(inn,flap&base&~hole),L0i,bm,L2f,CM,tb,Xb,Yb,CZ,RZ,RXf,RXb,front,IN,IN,top=(430,600))

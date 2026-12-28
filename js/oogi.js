@@ -86,8 +86,8 @@ function* o_ten(A){const W='#fff0c0',K='#a02cff';yield* open(A,'失楽園・天�
   // 3 天の大剣: 相手を追って落ち, 十字にさける
   for(let i=0;i<4;i++){const t=wait(A,1.5,1.25),x=A.p.pos.x*.9,z=A.p.pos.z*.9,b=A.rnd(PI);A.pose('raise',12);A.fx.fallsword(A.v(x,0,z),{c:i%2?W:'#ff3348',d:t-.34,T:.34,s:7,h0:34,k0:i%2?'#efe6d8':'#3a1a28',life:1.1});A.tele({shape:'circle',x,z,r:5.4,T:t,dmg:dm(A,50),raw:1,red:i===3,fire:()=>{A.burst(x,z,4,1);A.sfx('quake',{v:1});A.shake(1);for(let h=0;h<4;h++){const y=b+h*PI/2;A.tele({shape:'line',x,z,yaw:y,len:40,w:2.4,T:.8,dmg:dm(A,36),raw:1,quiet:h>0,fire:()=>{A.fx.line(A.v(x,1,z),A.v(x+sin(y)*40,1,z+cos(y)*40),{c:i%2?W:'#ff3348',w:.7,life:.4});if(!h)A.sfx('laser',{v:.7})}})}}});yield t*.86}yield .9;
   A.out({x:0,z:0,y:0,t:.8,end:1});yield .82;A.sfx('slam');A.fx.feathers(A.at(0,1),{n:40,c:'#ffffff',c2:'#1c0a26',v:14,r:1.5,life:2});A.shake(.9);A.fx.halo({x:0,z:0},{y:15,r:12,life:3.4,c:'#ffd890',n:16,spin:1.4});yield* finale(A,{kind:'orb',r:8,dmg:90,T:2.6,c:'#ffd0a0'});yield* rings(A,{n:3,gap:.6});yield* close(A,2)}
-// ラグナード: 空の星をかみくだいて落とす
-function* o_rag(A){yield* open(A,'天喰い・滅びの星',{dark:'#0e0208'});for(let i=0;i<9;i++){const t=wait(A,1.5,1.2),o=i%2?A.rnd(4,9):0,q=A.rnd(TAU),[x,z]=clampR(A.p.pos.x+sin(q)*o,A.p.pos.z+cos(q)*o,18);A.pose(i%2?'both':'judge',12);A.fx.giant('fire',{x,z},{r:2.4,T:t-.4,D:.4,h0:20,c:A.c});A.tele({shape:'circle',x,z,r:5.6,T:t,dmg:dm(A,46),raw:1,red:i%3===2,quiet:i%2>0,fire:()=>{for(const [a,c] of sun(4,4))A.burst(x+a,z+c,2,1);A.sfx('quake',{v:.6});A.shake(.6)}});yield t*.42}yield 1;
+// 魔王の影: 黒い星を次々に落とす
+function* o_rag(A){yield* open(A,'黒星・玉座の落日',{dark:'#0e0208'});for(let i=0;i<9;i++){const t=wait(A,1.5,1.2),o=i%2?A.rnd(4,9):0,q=A.rnd(TAU),[x,z]=clampR(A.p.pos.x+sin(q)*o,A.p.pos.z+cos(q)*o,18);A.pose(i%2?'both':'judge',12);A.fx.giant('fire',{x,z},{r:2.4,T:t-.4,D:.4,h0:20,c:A.c});A.tele({shape:'circle',x,z,r:5.6,T:t,dmg:dm(A,46),raw:1,red:i%3===2,quiet:i%2>0,fire:()=>{for(const [a,c] of sun(4,4))A.burst(x+a,z+c,2,1);A.sfx('quake',{v:.6});A.shake(.6)}});yield t*.42}yield 1;
   yield* refuge(A,{n:4,T:1.6,dmg:60,r:3.2});yield* finale(A,{kind:'fire',r:10,dmg:92,T:2.8,c:'#ff4030'});yield* rings(A,{n:4,gap:.6});yield* finale(A,{dmg:60,T:1.9,n:10});yield* close(A,1.8)}
 // 最後のボス: ワールドエンド。暗転 → カメラが引く → ありえない大きさのメテオ → 全員のHPが必ず1になる
 function* o_last(A){yield* open(A,'',{dark:'#02000a',t:1.5});A.world();yield 9.4;A.track(true);A.pose('broken',6);yield 5.5;yield* close(A,.4)}
@@ -101,6 +101,6 @@ export const SECOND={
  icequeen1:['氷の大華',function*(A){yield* spiral(A,{arms:6,steps:8,turn:.16,dmg:34});yield .45;yield* spiral(A,{arms:6,steps:8,turn:-.16,dmg:34});yield .5;yield* closing(A,{rows:4,dmg:36})}],
  raiju1:['雷檻・百雷',function*(A){yield* closing(A,{rows:4,dmg:36,gap:.36});yield* stripes(A,{rep:4,T:1.2,dmg:40,w:4})}],
  angel1:['黒白の羽時計',function*(A){yield* clock(A,{n:12,hands:2,gap:.15,dmg:40});yield* closing(A,{rows:4,dmg:36,gap:.36});yield* clock(A,{n:12,hands:3,gap:.2,dmg:40,dir:-1})}],
- dragon:['火の海',function*(A){yield* stripes(A,{rep:4,T:1.2,dmg:44});yield* spiral(A,{arms:5,steps:9,dmg:36,gap:.1})}],
+ maou1:['影の海',function*(A){yield* stripes(A,{rep:4,T:1.2,dmg:44});yield* spiral(A,{arms:5,steps:9,dmg:36,gap:.1})}],
  morta:['糸の檻',function*(A){yield* closing(A,{rows:5,gap:.32,dmg:40,r:2.1});yield* cuts(A,{n:9,rep:2,dmg:42});yield* clock(A,{n:12,hands:2,gap:.15,dmg:42});yield* clock(A,{n:12,hands:3,gap:.2,dmg:42,dir:-1});yield* finale(A,{kind:'orb',r:7,dmg:80,T:2.4});yield* close(A,1.2)}]};
-export const OUGI={golem:o_golem,orc:o_orc,firedragon:o_fire,skelking:o_skel,dknight:o_dk,icequeen1:o_ice,raiju1:o_rai,angel1:o_ten,dragon:o_rag,morta:o_last};
+export const OUGI={golem:o_golem,orc:o_orc,firedragon:o_fire,skelking:o_skel,dknight:o_dk,icequeen1:o_ice,raiju1:o_rai,angel1:o_ten,maou1:o_rag,morta:o_last};

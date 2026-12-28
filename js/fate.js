@@ -14,11 +14,11 @@ export const FNAME={
  icequeen1:{swing:'氷の階段を駆け上がる',air:'氷の翼を砕く',rush:'氷の上をすべって断つ',shot:'氷の弾を打ち返す',breath:'吹雪を切り開く',ult:'降る氷の星を砕く'},
  raiju1:{swing:'背中を駆け上がる',air:'雷より高く跳ぶ',rush:'雷の速さに並ぶ',shot:'雷の玉をはね返す',breath:'雷を受けて返す',ult:'天の雷を斬る'},
  angel1:{swing:'黒い翼を駆け上がる',air:'天使と空で斬り結ぶ',rush:'羽の嵐を斬りぬける',shot:'羽の矢を打ち返す',breath:'裁きの光を切り開く',ult:'失楽園を打ちやぶる'},
- dragon:{swing:'角を駆け上がる',air:'天喰いの背に立つ',rush:'牙の下をくぐる',shot:'炎の雨を打ち返す',breath:'滅びの炎を切り開く',ult:'滅びの星を割る'},
+ maou1:{swing:'黒いマントを駆け上がる',air:'影の王と空で打ち合う',rush:'影より先に斬りぬける',shot:'赤い星を打ち返す',breath:'胸の光を切り開く',ult:'落ちる玉座を割る'},
  morta:{swing:'運命の糸を駆け上がる',air:'糸車の上で舞う',rush:'断たれる前に断つ',shot:'糸の玉をはね返す',breath:'終わりの光を切り開く',ult:'運命を書きかえる'}};
 FNAME.ordo=FNAME.raiju1;
 export const fateName=(id,k)=>FNAME[id]?.[k]||N0[k]||N0.swing;
-const EL={golem:'stone',orc:'stone',firedragon:'fire',skelking:'soul',dknight:'shade',icequeen1:'ice',raiju1:'storm',ordo:'storm',angel1:'wing',dragon:'fire',morta:'thread'};
+const EL={golem:'stone',orc:'stone',firedragon:'fire',skelking:'soul',dknight:'shade',icequeen1:'ice',raiju1:'storm',ordo:'storm',angel1:'wing',maou1:'shade',morta:'thread'};
 // ボスの属性のかけら
 function chip(A,p,s=1){const fx=A.fx,e=EL[A.b.def.id],c=A.b.color||A.b.def.color;if(e==='ice')fx.shards(p,{n:floor(6*s),r:.5*s,h:.6,s:.9*s,v:6,life:.6});else if(e==='stone'){fx.burst(floor(14*s),p,{c:'#cbb298',v:9,up:4,g:-14,life:.6,size:.6})}else if(e==='storm'){A.b.elT=.5;fx.bolt({x:p.x+rnd(-1,1),z:p.z+rnd(-1,1)},{c,h:14,life:.2})}else if(e==='wing'?(fx.feathers(p,{n:floor(6*s),c,c2:'#1a0a18',v:6,r:.4,life:.9,s:.7}),fx.burst(floor(8*s),p,{c,v:4,up:4,g:0,life:.6})):e==='soul'||e==='shade'){fx.burst(floor(12*s),p,{c,v:3,up:5,g:3,life:.8,size:.8,spread:.6})}else fx.burst(floor(14*s),p,{c,v:7,up:5,g:-3,life:.7,size:.65});fx.burst(floor(8*s),p,{c:'#fff4d8',v:9,up:2,life:.3,size:.45})}
 // 締め: 層が上がるほど重ねる
