@@ -2,8 +2,9 @@
 // x: + で前へ倒れる / 腕と脚は - で前へ上がる, fore は - で曲がる, shin は + で曲がる, z は横へ開く。N: 次に続くポーズ, T: 武器を回す速さ
 import {BIPED,mir} from './rig.js';
 const base={...BIPED,
- jump:{chest:[-4,0,0],armR:[24,0,-44],foreR:[-34,0,0],handR:[60,0,0],armL:[-60,0,52],foreL:[-40,0,0],legR:[-62,0,0],shinR:[86,0,0],legL:[16,0,0],shinL:[26,0,0]},
- fall:{chest:[12,0,0],armR:[-10,0,-74],foreR:[-28,0,0],handR:[50,0,0],armL:[-14,0,80],foreL:[-28,0,0],legR:[-34,0,-4],shinR:[42,0,0],legL:[-6,0,4],shinL:[30,0,0]},
+ jump:{hips:[8,-14,0],chest:[8,-12,0],head:[-14,18,0],armR:[54,0,-26],foreR:[-22,0,0],handR:[72,0,0],armL:[-22,0,18],foreL:[-84,0,0],legR:[10,0,-3],shinR:[7,0,0],legL:[-104,0,2],shinL:[112,0,0]},
+ jumpS:{hips:[8,-14,0],chest:[8,-12,0],head:[-14,18,0],armR:[54,0,-26],foreR:[-22,0,0],handR:[72,0,0],armL:[-22,0,18],foreL:[-84,0,0],legR:[10,0,-3],shinR:[7,0,0],legL:[-104,0,2],shinL:[112,0,0]},   // 回転中(エルフィンは jump と同じ形)
+ fall:{hips:[4,-8,0],chest:[8,-6,0],head:[6,10,0],armR:[34,0,-38],foreR:[-28,0,0],handR:[66,0,0],armL:[-10,0,36],foreL:[-56,0,0],legR:[2,0,-4],shinR:[34,0,0],legL:[-46,0,4],shinL:[66,0,0]},
  land:{hips:[6,0,0],chest:[24,0,0],armR:[24,0,-40],foreR:[-30,0,0],handR:[50,0,0],armL:[10,0,48],foreL:[-30,0,0],legR:[-52,0,-7],shinR:[88,0,0],legL:[-38,0,7],shinL:[78,0,0],N:{n:'idle',t:.13,r:9}},
  stop:{hips:[-9,-16,0],chest:[-6,-8,0],armR:[10,0,-40],foreR:[-24,0,0],handR:[46,0,0],armL:[-34,0,44],foreL:[-34,0,0],legR:[8,0,-4],shinR:[34,0,0],legL:[-34,0,6],shinL:[14,0,0],N:{n:'idle',t:.17,r:8}},
  dodgeF:{hips:[24,0,0],chest:[26,0,0],armR:[58,0,-30],foreR:[-16,0,0],handR:[78,0,0],armL:[46,0,34],foreL:[-22,0,0],legR:[-78,0,0],shinR:[84,0,0],legL:[34,0,0],shinL:[34,0,0]},
@@ -18,6 +19,11 @@ const base={...BIPED,
  down2:{hips:[74,0,0],chest:[8,0,0],head:[-6,34,0],armR:[-130,0,-24],foreR:[-30,0,0],handR:[60,0,0],armL:[-60,0,30],foreL:[-50,0,0],legR:[8,0,-6],shinR:[14,0,0],legL:[2,0,7],shinL:[26,0,0]}};
 // ---- アストラル: 大きな剣。低く構え、腰から振って、重さで流れる ----
 const A={...base,
+ // 空中(脇をしめる): 腕を体にそわせ, 剣は後ろ下へ流す
+ jump:{...base.jump,hips:[34,-12,0],chest:[26,-10,0],head:[-42,16,0],armR:[-8,0,2],foreR:[-14,0,0],handR:[104,0,0],armL:[-14,0,-4],foreL:[-88,0,0],legL:[-112,0,2],shinL:[112,0,0],legR:[12,0,-3],shinR:[8,0,0]},
+ jumpS:{...base.jump,hips:[4,0,0],chest:[4,0,0],head:[-4,0,0],armR:[14,0,8],foreR:[-20,0,0],handR:[92,0,0],armL:[-34,0,-14],foreL:[-100,0,0],legL:[-84,0,2],shinL:[104,0,0],legR:[2,0,-1],shinR:[6,0,0]},   // 2回目の回転中だけ: 体を起こして軸を細く
+ fall:{...base.fall,hips:[28,-8,0],chest:[24,-6,0],head:[-34,10,0],armR:[-8,0,-2],foreR:[-16,0,0],handR:[104,0,0],armL:[22,0,2],foreL:[-62,0,0],legL:[-70,0,4],shinL:[80,0,0],legR:[4,0,-4],shinR:[26,0,0]},
+ glide:{...base.glide,armR:[44,0,-22],foreR:[-24,0,0],armL:[36,0,22],foreL:[-30,0,0]},
  idle:{hips:[2,-20,0],chest:[7,-6,0],armR:[24,0,-24],foreR:[-24,0,0],handR:[44,0,0],armL:[-16,0,24],foreL:[-52,0,0],handL:[-8,0,0],legR:[14,0,-9],shinR:[20,0,0],legL:[-22,0,9],shinL:[24,0,0]},
  run:{spr:1,legR:[0,0,5],legL:[0,0,-5],shinR:[0,0,0],shinL:[0,0,0],hips:[53,0,0],chest:[8,0,0],up:[16,0,0],head:[-46,0,0],armR:[15.2,40.7,-37.9],foreR:[0.2,-38.3,-27.5],handR:[85.3,7.2,59.1],armL:[14,0,14],foreL:[-92,0,0]},
  guard:{hips:[2,-26,0],chest:[10,8,0],armR:[-72,0,34],foreR:[-58,0,0],handR:[-18,0,62],armL:[-78,0,-10],foreL:[-46,0,0],legR:[20,0,-10],shinR:[34,0,0],legL:[-32,0,9],shinL:[46,0,0]},
@@ -123,6 +129,13 @@ throwd:[[0.05,{hips:[-14,-26,0.9],chest:[-13.4,-8.6,-3.0],up:[-18.6,-9.4,-3.0],h
 for(const n in ST){S[n]={K:ST[n]};if(n==='raise')S.raise2=S.raise;if(n[0]==='e'){const L=ST[n].slice(1),t0=L[0][0]-.03;S[n+'h']={K:L.map(([t,o])=>[t-t0,o])}}}
 // 杖ここまで
 export const SETS={astral:A,elfin:S,iya:I};
+// ガード: 右手で柄を持ち, 左の手のひらを武器の真ん中に当てて 盾にする。武器は前へ倒さず, 正面から見て斜め (gtoku.py で計算)。素手(bare)は 腕を交差。空中は同じ腕のまま ひざを引く
+{const tr={hips:[4,-10,0],chest:[4,4,0],up:[4,4,0],head:[2,4,0]},GS={legR:[20,0,-5],shinR:[30,0,0],legL:[-30,0,5],shinL:[42,0,0]},GA={legR:[-66,0,-4],shinR:[88,0,0],legL:[-22,0,5],shinL:[58,0,0]};
+ const AG={armR:[-55.7,22.2,16.9],foreR:[-12.6,17.5,-15.2],handR:[-17.1,19.1,35],armL:[-80,-13,-15.5],foreL:[-11.9,-45,45],handL:[-12,-45,45],R:41.4},SG={armR:[-66.3,3.7,7.1],foreR:[-6,18.2,3.7],handR:[-19.6,31.4,8.8],armL:[-78.7,-33,-8.8],foreL:[-5.2,-33.8,45],handL:[-12.7,-39.3,45],R:2.7,G:.2},
+  XG={A:{armR:[-76.4,30.9,33.9],foreR:[-76,15,32.9],handR:[0,0,0],armL:[-79.8,-18.5,-32.3],foreL:[-83.2,-19.5,-35.5],handL:[0,0,0]},S:{armR:[-88.8,24.3,22.4],foreR:[-68.4,14,40.8],handR:[0,0,0],armL:[-81.4,-44.1,-15.3],foreL:[-88.7,-2.4,-26],handL:[0,0,0]}};
+ for(const P of [A,S,I]){const w={hips:[4,-6,0],chest:[4,0,0],up:[3,0,0],head:[-1,5,0],...(P===A?AG:SG)},x=P===A?XG.A:XG.S;P.guard={...w,...GS};P.guardA={...w,...GA};P.guardX={...tr,...x,...GS};P.guardXA={...tr,...x,...GA};P.parryA={...P.parry,...{legR:GA.legR,shinR:GA.shinR,legL:GA.legL,shinL:GA.shinL},N:{n:'guardA',t:.2,r:14}};
+  // 空中ダッシュ: 体を前へたおし, 武器は後ろへ流す
+  P.adash={hips:[58,0,0],chest:[10,0,0],up:[8,0,0],head:[-48,0,0],armR:[44,0,-24],foreR:[-14,0,0],handR:[80,0,0],armL:[52,0,30],foreL:[-20,0,0],legR:[-34,0,-3],shinR:[70,0,0],legL:[14,0,4],shinL:[22,0,0]}}}
 // 背中を丸める: 剣や杖を両手で支えない姿勢は、胸の曲げを背骨2か所に分ける
 for(const s of [A,S])for(const n in s){const q=s[n];if(!/^(dash|jump|fall|land|stop|dodge|roll|hurt|down)/.test(n)||!q.chest||q.up||q.K)continue;const [x,y=0,z=0]=q.chest;s[n]={...q,chest:[x*.45,y*.55,z*.55],up:[x*.75,y*.45,z*.45]}}
 // 連撃: w ため, s 当たり, a 当たる時刻, T 次へ移れる時刻, turn その場で一回転

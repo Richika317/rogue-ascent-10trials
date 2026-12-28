@@ -318,6 +318,14 @@ export const AN2={...AN1,
  // 手刀の代わりに 星の光を両手から放つ
  w1:[[.34,{H:[0,-.05,-.08],hips:[2,-26,0],belly:[0,-13,0],chest:[-4,-20,0],head:[4,50,0],...AA.fwd,armR:AA.wide.armR,foreR:AA.wide.foreR,handR:AA.wide.handR,fist:.1,FR:[0,0,-.14],FL:[0,0,.12]}],[1.5,{H:[0,-.07,-.10],hips:[2,-30,0],belly:[0,-15,0],chest:[-5,-24,0],head:[4,58,0],...AA.fwd,armR:AA.back.armR,foreR:AA.wide.foreR,handR:AA.wide.handR,fist:.15,FR:[0,0,-.14],FL:[0,0,.12]}]],
  s1:[[.12,{H:[0,-.08,.13],hips:[5,18,0],belly:[4,11,0],chest:[7,18,0],head:[-8,-40,0],...AA.fwd,armL:AA.back.armL,foreL:AA.wide.foreL,handL:AA.wide.handL,fist:.05,FR:[0,0,.22],FL:[0,0,-.1,10]}],[.26,{H:[0,-.08,.14],hips:[5,34,0],belly:[4,18,0],chest:[7,30,0],head:[-8,-70,0],...AA.fwd,armR:[-52,58,14],armL:AA.back.armL,foreL:AA.wide.foreL,handL:AA.wide.handL,fist:.05,FR:[0,0,.22],FL:[0,0,-.1,10]}],[.55,{H:[0,-.06,.10],hips:[4,26,0],belly:[3,13,0],chest:[5,22,0],head:[-6,-54,0],...AA.fwd,armR:[-44,50,10],armL:AA.wide.armL,foreL:AA.wide.foreL,handL:AA.wide.handL,fist:.08,FR:[0,0,.18],FL:[0,0,-.08,6]}],[1.1,Ai[1]]]};
+// ---- 魔王の影 第1: 黒い鎧。爪と影の魔法。床すれすれに浮く ----
+const MAC=[...CLK,CH4(['lcF',''],{k:50,g:5,d:5,w:.5,max:50,leg:1,end:[0,-.6,0]}),CH4(['lcB',''],{k:34,g:3.4,d:4.6,w:.8,max:42,leg:-1,ph:2,end:[0,-.9,-.1]}),...['R','L'].flatMap((s,i)=>[{b:['skA1'+s,'skA2'+s,'skA3'+s],k:46,g:4,d:5,w:.7,ph:i*2,max:44,leg:.7,end:[0,-.5,0]},{b:['rg1'+s,'rg2'+s],k:60,g:3,d:5,w:.6,ph:i,max:26,end:[0,-.4,0]}])];
+export const MA1={...AN2,hov:.16,hr:.5,deep:.24,br:1.5,bs:.8,dsp:10,chains:MAC,extra(rg,ad,q){ad('halo',sin(q.T*.9)*2.5,0,sin(q.T*.5)*4);ad('chest',0,sin(q.T*.45)*2*q.ca,0)}};
+// 魔王の影 第2: 白い鎧と 白黒の翼。高く浮き, 手と翼で打つ
+const M2S=['R','L'].map((s,i)=>({b:['st1'+s,'st2'+s,'st3'+s],k:52,g:4.4,d:5,w:.5,ph:1+i*2,max:34,end:[0,-.5,0]}));
+export const MA2={...AN2,hov:.46,hr:.5,deep:.24,br:1.3,bs:.8,dsp:12,chains:[...ANCH,...M2S],extra(rg,ad,q){ad('halo',sin(q.T*.8)*2,0,sin(q.T*.5)*3);ad('chest',0,sin(q.T*.45)*2*q.ca,0);WXA(rg,ad,q)},
+ // 王の構え: 片手を前へ, もう片手は低く
+ idle:[[.6,{H:[0,.0,0],hips:[-1,-5,0],belly:[-1,0,0],chest:[-4,-3,0],head:[3,8,0],...AA.open,fist:.12,FR:[-.02,0,.07,0,-4],FL:[.02,0,-.05,0,6]}],[1.4,{H:[0,.0,0],hips:[-1,-5,0],belly:[-1,0,0],chest:[-4,-3,0],head:[3,8,0],...AA.open,fist:.12,FR:[-.02,0,.07,0,-4],FL:[.02,0,-.05,0,6]}]]};
 // 第3: 大剣。振りはアストラルから
 const A3I={armR:[-6,0,-14],foreR:[-34,0,0],handR:[0,0,0],weapon:[58,0,0],armL:AA.open.armL,foreL:AA.open.foreL,handL:AA.open.handL,fistL:.2},A3i=[.6,{H:[0,-.02,0],hips:[1,-12,0],belly:[0,-4,0],chest:[-2,-6,0],head:[1,21,0],...A3I,FR:[-.02,0,-.06,0,-8],FL:[.03,0,.08,0,6]}];
 const L3=a=>({armL:a.armL,foreL:a.foreL,handL:a.handL}),sw=(K,x={})=>K.map(([t,o],i)=>[t,{...o,...A3I,...L3(o),fistL:o.fist??.2,...(Array.isArray(x)?x[i]:x)}]);
