@@ -18,7 +18,7 @@ export function toon(kind,shared){
      .replace('#include <opaque_fragment>',`vec3 V=normalize(vViewPosition);float fr=1.-max(dot(normal,V),0.);
       outgoingLight+=uRim*smoothstep(.62,.8,fr)*${metal?'.75':'.42'};
       ${metal?'float sp=dot(reflect(-V,normal),normalize(vec3(.25,.9,.35)));outgoingLight+=diffuseColor.rgb*(smoothstep(.55,.62,sp)*.55+smoothstep(.88,.92,sp)*.9)+diffuseColor.rgb*smoothstep(-.1,-.2,sp)*-.18;':''}
-      outgoingLight=mix(outgoingLight,uFlashC,uFlash);
+      {float sg_=dot(outgoingLight,vec3(.3,.59,.11));outgoingLight=uFlash<0.?mix(outgoingLight,mix(vec3(sg_),outgoingLight,.30)*uFlashC*.72+uFlashC*(sg_*.55+.07),-uFlash):mix(outgoingLight,uFlashC,uFlash);};
       #include <opaque_fragment>`);
   };
   m.customProgramCacheKey=()=>kind; return m;
@@ -58,4 +58,4 @@ export function dress(src,{outline=.012,line='#14101f',rim='#9fb4ff'}={}){
 }
 
 const fr=new THREE.DataTexture(new Uint8Array([200,200,236,255,255,255,255,255]),8,1,THREE.RedFormat);fr.minFilter=fr.magFilter=THREE.LinearFilter;fr.needsUpdate=true;
-function faceMat(map,sh){map.colorSpace=THREE.SRGBColorSpace;map.anisotropy=8;const m=new THREE.MeshToonMaterial({map,gradientMap:fr});m.onBeforeCompile=s=>{s.uniforms.uFlash=sh.flash;s.uniforms.uFlashC=sh.flashC;s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nuniform float uFlash;uniform vec3 uFlashC;').replace('#include <opaque_fragment>','outgoingLight=mix(outgoingLight,uFlashC,uFlash);\n#include <opaque_fragment>')};m.customProgramCacheKey=()=>'face';return m}
+function faceMat(map,sh){map.colorSpace=THREE.SRGBColorSpace;map.anisotropy=8;const m=new THREE.MeshToonMaterial({map,gradientMap:fr});m.onBeforeCompile=s=>{s.uniforms.uFlash=sh.flash;s.uniforms.uFlashC=sh.flashC;s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nuniform float uFlash;uniform vec3 uFlashC;').replace('#include <opaque_fragment>','{float sg_=dot(outgoingLight,vec3(.3,.59,.11));outgoingLight=uFlash<0.?mix(outgoingLight,mix(vec3(sg_),outgoingLight,.30)*uFlashC*.72+uFlashC*(sg_*.55+.07),-uFlash):mix(outgoingLight,uFlashC,uFlash);};\n#include <opaque_fragment>')};m.customProgramCacheKey=()=>'face';return m}

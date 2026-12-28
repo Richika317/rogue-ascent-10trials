@@ -21,7 +21,7 @@ export function paint(root,shared,{line=.0032,skin=false}={}){
   root.traverse(o=>{if(!o.isMesh||o.userData.done)return;const map=o.material.map;map.anisotropy=4;map.colorSpace=THREE.SRGBColorSpace;
     const m=new THREE.MeshToonMaterial({map,vertexColors:!!o.geometry.attributes.color,gradientMap:ramp,alphaTest:.5});
     m.onBeforeCompile=s=>{s.uniforms.uFlash=shared.flash;s.uniforms.uFlashC=shared.flashC;s.uniforms.uRim=shared.rim;
-      s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nuniform float uFlash;uniform vec3 uFlashC,uRim;').replace('#include <opaque_fragment>','float fr=1.-max(dot(normal,normalize(vViewPosition)),0.);outgoingLight+=uRim*smoothstep(.7,.95,fr)*.16;outgoingLight=mix(outgoingLight,uFlashC,uFlash);\n#include <opaque_fragment>')};
+      s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nuniform float uFlash;uniform vec3 uFlashC,uRim;').replace('#include <opaque_fragment>','float fr=1.-max(dot(normal,normalize(vViewPosition)),0.);outgoingLight+=uRim*smoothstep(.7,.95,fr)*.16;{float sg_=dot(outgoingLight,vec3(.3,.59,.11));outgoingLight=uFlash<0.?mix(outgoingLight,mix(vec3(sg_),outgoingLight,.30)*uFlashC*.72+uFlashC*(sg_*.55+.07),-uFlash):mix(outgoingLight,uFlashC,uFlash);};\n#include <opaque_fragment>')};
     m.customProgramCacheKey=()=>'girl';o.material=m;o.castShadow=true;o.frustumCulled=false;o.userData.done=1})}
 
 // ゲーム用: 骨を名前で引けるようにし、武器を手に持たせる

@@ -9,7 +9,7 @@ I=instanceMatrix;
 vec3 s2=vec3(dot(I[0].xyz,I[0].xyz),dot(I[1].xyz,I[1].xyz),dot(I[2].xyz,I[2].xyz));vS=fract(I[3].x*7.31+I[3].z*3.17)*9.;
 float g=clamp((uG-length(I[3].xz)*.035-fract(vS)*.03)/.10,0.,1.);g=g<1.?g*(2.-g)*1.07:1.;vec3 p=position;p.y*=g;p.xz*=mix(.45,1.,g);
 vec4 w=modelMatrix*I*vec4(p,1.);vP=position*sqrt(s2)*length(modelMatrix[0].xyz);vN=mat3(modelMatrix)*(mat3(I)*(normal/s2));vV=cameraPosition-w.xyz;vY=w.y;vE=e;gl_Position=projectionMatrix*viewMatrix*w;}`;
-const FS=NS+`varying vec3 vE,vP,vN,vV;varying float vS,vY;uniform float uO,uF;
+const FS=NS+`varying vec3 vE,vP,vN,vV;varying float vS,vY;uniform float uO,uF,uK;
 float crk(vec3 x){return pow(max(0.,1.-abs(2.*ns(x)-1.)),11.);}
 void main(){vec3 n=normalize(vN),v=normalize(vV);if(dot(n,v)<0.)n=-n;
  float w1=ns(vP*4.3+vS),w2=ns(vP*4.3+vS+11.);n=normalize(n+vec3(w1-.5,w2-.5,w1-w2)*.30);
@@ -24,10 +24,10 @@ void main(){vec3 n=normalize(vN),v=normalize(vV);if(dot(n,v)<0.)n=-n;
  // 床に近い所の霜
  float fz=uF*smoothstep(.95,.0,vY+(ns(vP*6.+vS)-.5)*.9);c=mix(c,vec3(.88,.95,1.)*(.86+.2*w1),fz*.85);
  
- float o=clamp(.60+.40*fr+ed*.25+c1*.25+smoothstep(.5,.9,cl)*.22+fz*.4+sp,0.,1.);gl_FragColor=vec4(c,o*uO);
+ float o=clamp(uK+(1.-uK)*fr+ed*.25+c1*.25+smoothstep(.5,.9,cl)*.22+fz*.4+sp,0.,1.);gl_FragColor=vec4(c,o*uO);
  #include <colorspace_fragment>
 }`;
-export const iceMat=()=>{const m=new THREE.ShaderMaterial({transparent:true,side:THREE.DoubleSide,uniforms:{uO:{value:1},uF:{value:1},uG:{value:99}},vertexShader:VS,fragmentShader:FS});m.userData.pool=1;return m};
+export const iceMat=()=>{const m=new THREE.ShaderMaterial({transparent:true,side:THREE.DoubleSide,uniforms:{uO:{value:1},uF:{value:1},uG:{value:99},uK:{value:.6}},vertexShader:VS,fragmentShader:FS});m.userData.pool=1;return m};
 // 形: 面(多角形)の集まり → 辺の光る三角形
 const rng=s=>()=>(s=(s*16807)%2147483647)/2147483647;
 function poly(F){const P=[],E=[],N=[],A=new THREE.Vector3(),B=new THREE.Vector3(),C=new THREE.Vector3();for(const f of F)for(let i=1;i<f.length-1;i++){const t=[f[0],f[i],f[i+1]];A.set(...t[0]);B.set(...t[1]).sub(A);C.set(...t[2]).sub(A);B.cross(C).normalize();const y=i+1===f.length-1?0:1,z=i===1?0:1;t.forEach((p,k)=>{P.push(...p);N.push(B.x,B.y,B.z);E.push(k===0?1:0,(k===1?1:0)+y,(k===2?1:0)+z)})}
@@ -52,3 +52,14 @@ export const FROST=NS+`uniform float a;float rd(vec3 p){return 1.-abs(2.*ns(p)-1
  float e=.70+.30*ns(vec3(cos(g)*5.,sin(g)*5.,4.)),k=min(1.,t*7.),in_=1.-smoothstep(e*k*.45,e*k,d);float fz=in_*clamp(.34*smoothstep(.25,.7,cl)+.42*br+.34*fe*smoothstep(.3,.6,gr)+.55*smoothstep(.62,.80,gr)*smoothstep(.35,.6,cl)+(1.-smoothstep(.0,.55,d))*.35,0.,1.);
  float R=.25+t,mi=(1.-smoothstep(.0,.42,abs(d-R*.8)))*smoothstep(.34,.80,ns(vec3(u2*2.6-u2*t*2.,t*2.2))*.6+ns(vec3(u2*6.,t*3.))*.4)*(1.-t)*(1.-smoothstep(.75,1.,d));
  float o=max(fz*(1.-smoothstep(.72,1.,t))*.90,mi*.55);gl_FragColor=vec4(mix(vec3(.74,.88,.98),vec3(.98,1.,1.),clamp(gr+mi*.5,0.,1.)),o);}`;
+
+// 大きな氷塊: 相手をまるごと閉じこめる(半径1・高さ1)。面は大きく割れた氷、足もとと肩から結晶がつき出る
+let BK=null;
+export function iceBlock(){if(!BK){const R=rng(9091),n=9,Y=[-.02,.20,.47,.74,.93,1.03],Q=[1.10,1.14,1.08,1.00,.84,.46],a0=R()*6,A=Array.from({length:n},(_,i)=>a0+(i+(R()-.5)*.5)/n*6.283),L=Y.map((y,j)=>A.map((a,i)=>{const q=Q[j]*(1+(R()-.5)*(j===0?.10:.17)),t=a+(R()-.5)*.16;return[Math.cos(t)*q,y+(j&&j<5?(R()-.5)*.11:j===5?(R()-.5)*.07:0),Math.sin(t)*q]})),F=[];
+  for(let j=0;j<5;j++)for(let i=0;i<n;i++){const k=(i+1)%n,a=L[j][i],b=L[j+1][i],c=L[j+1][k],d=L[j][k];if(R()<.5)F.push([a,b,c],[a,c,d]);else F.push([a,b,d],[b,c,d])}
+  F.push(L[5].slice().reverse().reverse());
+  const C=[];for(let i=0;i<13;i++){const a=i/13*6.283+R()*.3,h=.20+R()*.26,w=.15+R()*.10;C.push(...crys(R,5+(i%2),[Math.cos(a)*1.0,-.02,Math.sin(a)*1.0],[w,h,w],[Math.cos(a)*.75,Math.sin(a)*.75]))}
+  for(let i=0;i<6;i++){const a=i/6*6.283+R(),h=.20+R()*.16,w=.10+R()*.06;C.push(...crys(R,5,[Math.cos(a)*.62,.70+R()*.12,Math.sin(a)*.62],[w,h,w],[Math.cos(a)*.7,Math.sin(a)*.7]))}
+  BK=[poly(F),poly(C)]}
+  const G=new THREE.Group(),mk=(g,side,k,o,f)=>{const m=iceMat();m.side=side;m.depthWrite=false;m.uniforms.uK.value=k;m.uniforms.uF.value=f;m.userData.o=o;const q=new THREE.Mesh(g,m);q.userData.own=0;q.frustumCulled=false;G.add(q);return q};
+  mk(BK[0],THREE.BackSide,.20,.75,.5).renderOrder=2;mk(BK[1],THREE.DoubleSide,.55,1,.8).renderOrder=3;mk(BK[0],THREE.FrontSide,.13,.9,.7).renderOrder=4;return G}
