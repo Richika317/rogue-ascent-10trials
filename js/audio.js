@@ -1,6 +1,6 @@
 // 音: audio/manifest.json にある音源(ElevenLabs)を使う。作り方は boss/oto.py(録音の重ね + 物の鳴り方の計算)
 let C,master,sfxBus,musBus,buf={},man={},mus={},mbuf={},noise;
-const VAR={fth:['fth1','fth2','fth3'],fta:['fta1','fta2','fta3'],ftp:['ftp1','ftp2','ftp3'],hit:['hit1','hit2','hit3','hit4'],swing:['sw1','sw2','sw5'],heavy:['sw4'],spin:['sw3'],st:['st1','st2'],sth:['sth1','sth2'],step:['step1','step2','step3','step4'],guard:['guard','guard2'],dodge:['dodge','dodge2'],bswing:['bswing','bswing2'],slam:['slam','slam2'],quake:['quake','quake2'],fire:['fire','fire2'],ice:['ice','ice2'],thunder:['thunder','thunder2']},vi={};
+const VAR={mr0:['mr0','mr0b'],mr1:['mr1','mr1b'],mr2:['mr2','mr2b'],mr3:['mr3','mr3b','mr3c'],mh0:['mh0','mh0b'],mh1:['mh1','mh1b'],mh2:['mh2','mh2b'],fth:['fth1','fth2','fth3'],fta:['fta1','fta2','fta3'],ftp:['ftp1','ftp2','ftp3'],hit:['hit1','hit2','hit3','hit4'],swing:['sw1','sw2','sw5'],heavy:['sw4'],spin:['sw3'],st:['st1','st2'],sth:['sth1','sth2'],step:['step1','step2','step3','step4'],guard:['guard','guard2'],dodge:['dodge','dodge2'],bswing:['bswing','bswing2'],slam:['slam','slam2'],quake:['quake','quake2'],fire:['fire','fire2'],ice:['ice','ice2'],thunder:['thunder','thunder2']},vi={};
 export const vol={sfx:.8,bgm:.6};
 export async function init(){
   if(C){C.resume();return}

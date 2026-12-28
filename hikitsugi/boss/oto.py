@@ -281,6 +281,23 @@ for k_ in MR: W['mr%d'%k_]=lambda n,k=k_:out(n,room(MR[k](),.5,.14),.18)
 for k_ in MH: W['mh%d'%k_]=lambda n,k=k_:out(n,room(MH[k](),.8,.18),[.27,.27,.27,.24,.33][k])
 for i_ in (0,1): W['st%d'%(i_+1)]=lambda n,i=i_:out(n,room(MR[3](),.5,.14),.18); W['sth%d'%(i_+1)]=lambda n,i=i_:out(n,room(mix(.7,(sg('evup',.06,.6,1.2+.1*i,.002,.4),0,1.),(sg('icem',.8,1.4,1.3,.004,.4),0,.4)),.6,.16),.26)
 W['stb']=lambda n:out(n,room(MH[4](),.9,.2),.33)
+W['para']=lambda n:out(n,mix(.42,(sg('bolt',.2,.9,1.7,.004,.4),0,1.)),.12)
+W['shatter']=lambda n:out(n,room(mix(1.5,(sg('ice',.31,1.55,.92,.001,1.3),0,1.),(sg('ice',.31,1.4,1.25,.001,.9),.05,.5),(sg('icem',.78,2.2,1.,.004,1.2),0,.6),(lp(sg('crit',0,.45,.7,.001,.4),1100),0,.6)),1.1,.22),.30)
+# ==== 風(竜巻)の変化: 録音を 速さを変えながら再生して 音の高さが うねる(12/28 「風の音ちょっと変化も」) ====
+def vs(k,a,b,rs,at=.02,dc=None,trem=0,tf=9):      # rs=[速さの変化], trem=ゆれ
+    x=raw('/home/claude/boss/oto_genon/'+k+'.mp3')[int(a*R):int(b*R)]; q=np.interp(np.linspace(0,1,400),np.linspace(0,1,len(rs)),rs); pos=np.cumsum(np.interp(np.arange(int(len(x)/min(rs))),np.linspace(0,len(x)/np.mean(rs),400),q)); pos=pos[pos<len(x)-1]; y=np.stack([np.interp(pos,np.arange(len(x)),x[:,c]) for c in (0,1)],1)
+    u=T_(len(y)); y=y*np.clip(u/at,0,1)[:,None]
+    if trem: ph=2*np.pi*tf*u; y=np.stack([y[:,0]*(1-trem*.5*(1+np.sin(ph))),y[:,1]*(1-trem*.5*(1+np.sin(ph+2)))],1)      # 左右に 回る
+    return nrm(fo(y,dc or len(y)/R))
+WD=dict(mr3=lambda:mix(.8,(vs('cast',.3,1.5,[1.1,1.9],.06,.65),0,1.),(sg('whiff2',0,.19,.6,.02),.05,.5)),
+ mr3b=lambda:mix(.8,(vs('cast',.6,1.9,[1.9,1.2],.03,.6),0,1.),(vs('grv2',.1,1.0,[1.8,2.4],.05,.4),.0,.35)),
+ mr3c=lambda:mix(.8,(vs('cast',.4,1.7,[1.3,2.1,1.5],.05,.65,.5,13),0,1.),(sg('whiff2',0,.19,.45,.02),.08,.55)),
+ mh3=lambda:mix(1.,(vs('cast',.3,1.8,[.9,1.7],.01,.9,.35,8),0,1.),(sg('whiff2',0,.19,.45,.01),0,.8)),      # 巻き上がる
+ mh3b=lambda:mix(1.,(vs('cast',.5,2.0,[1.5,1.1,1.8],.01,.85,.75,11),0,1.),(vs('grv2',.2,1.3,[1.4,1.9],.01,.7),0,.4)),      # うずまく
+ mh3c=lambda:mix(1.1,(vs('cast',.4,2.0,[2.0,1.0],.004,1.,.3,7),0,1.),(sg('whiff2',0,.19,.35,.005),0,.9),(sg('evup',.06,.6,1.1,.002,.4),0,.4)))      # 吹き抜ける
+for k_ in WD: W[k_]=lambda n,k=k_:out(n,room(WD[k](),.7,.2),.18 if k[1]=='r' else .24)
+for k_,r_ in (('0',.93),('1',1.08),('2',.9)): W['mr%sb'%k_]=lambda n,k=int(k_),r=r_:out(n,room(resp(MR[k](),r),.5,.14),.18); W['mh%sb'%k_]=lambda n,k=int(k_),r=r_:out(n,room(resp(MH[k](),r),.8,.18),.27)
+def resp(x,r): j=np.arange(0,len(x)-1,r); return np.stack([np.interp(j,np.arange(len(x)),x[:,c]) for c in (0,1)],1)
 if __name__=='__main__':
     for n in sys.argv[1:] or W: rg=np.random.default_rng(zlib.crc32(n.encode())); W[n](n)
     j=json.load(open(A+'manifest.json'))

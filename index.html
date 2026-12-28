@@ -249,6 +249,7 @@ input[type=range]{accent-color:var(--gold);width:200px;height:44px}label{display
 #c_form.rdy .ry{opacity:1;animation:hl 7s linear infinite}#c_form.pop .ry{animation:hl 7s linear infinite,ryb 0s}
 #c_form.rdy{animation:cfb 1s ease-in-out infinite alternate}@keyframes cfb{to{scale:1.08}}#c_form.pop{animation:cpp .7s cubic-bezier(.2,1.7,.4,1),cfb 1s .7s ease-in-out infinite alternate}
 .chip:not(.rdy) .ry,.chip:not(.rdy) .rb2{animation:none!important;opacity:0!important}#c_form.rdy::before{box-shadow:0 0 0 2px #fff3b0,0 0 34px 12px #ff9a2ae0!important}#c_form .ry{filter:brightness(1.35)}
+#ail{display:inline-flex;align-items:center;gap:5px;margin-left:12px;padding:2px 12px 2px 4px;font:900 17px/1 var(--got);color:#fff;border-radius:4px;vertical-align:middle;--k:#6fd0ff;background:linear-gradient(90deg,color-mix(in srgb,var(--k) 60%,#0a1036),#0a1036c0);box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--k) 50%,#fff),0 0 12px var(--k);text-shadow:0 1px 2px #000,0 0 4px #000}#ail[hidden]{display:none}#ail.paralysis{--k:#ffd000}#ail img{width:26px;height:26px}
 </style>
 <script type="importmap">{"imports":{"three":"./lib/three.js"}}</script></head><body>
 <canvas id="cv"></canvas><div id="fcut"><small>宿命</small><b></b></div><div id="ofl"></div><div id="web"></div><div id="wet"><b>ワールドエンド</b><span>WORLD END</span></div><div id="ocut"><i></i><small>奥義</small><b></b></div>
@@ -257,7 +258,7 @@ input[type=range]{accent-color:var(--gold);width:200px;height:44px}label{display
 <div id="hud" hidden>
  <div id="nums"></div><div id="hurt"></div>
  <div id="clock"></div>
- <div id="boss"><header><span id="bem"><svg><use href="#i_star"/></svg><b id="bfl"></b></span><span id="bn"></span><span id="bt"></span><span id="bx"></span></header><div id="bhp" class="bar"></div><div id="bpo" class="bar" style="--g:0"></div><div id="bpl">体幹</div><div id="brk" hidden></div></div>
+ <div id="boss"><header><span id="bem"><svg><use href="#i_star"/></svg><b id="bfl"></b></span><span id="bn"></span><span id="ail" hidden><img alt=""><b></b></span><span id="bt"></span><span id="bx"></span></header><div id="bhp" class="bar"></div><div id="bpo" class="bar" style="--g:0"></div><div id="bpl">体幹</div><div id="brk" hidden></div></div>
  <div id="banner"></div><div id="pop"></div><div id="cmbw"><span id="cmb"></span>連撃</div>
  <div id="tim" hidden><span id="timt"></span></div>
  <div id="allies"></div><div id="tags"></div><button id="rev" hidden><kbd>G</kbd><span>蘇生する</span></button><div id="revb" hidden><span></span><div><i></i></div></div>
