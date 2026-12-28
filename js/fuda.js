@@ -8,7 +8,7 @@ export const FUDA=[
  {k:'ren',n:'連なる刃',d:'12回当てるたびに、光の刃がとんで追いうちする',i:'spw4_r1'},
  {k:'kage',n:'影の反撃',d:'ジャストのあとの反撃が、もう一度当たる',i:'gravity'},
  {k:'hoshi',n:'流れ星',d:'空中の攻撃を当てると、星が落ちてくる',i:'spw4_a1'},
- {k:'tomoshi',n:'灯の爆発',d:'癒しの灯で、まわりの敵もふきとばす。使うMPもへる',i:'heal'},
+ {k:'tomoshi',n:'灯の光',d:'癒しの灯の光が広がって、まわりの敵にも当たる。使うMPもへる',i:'heal'},
  {k:'gake',n:'崖っぷち',d:'HPが30%以下の間、攻撃力が1.4倍になる',i:'attack'},
  {k:'fushi',n:'不死鳥',d:'倒れても1回だけ、HP30%で立ち上がる（1戦に1回）',i:'spw4_p2'},
  {k:'utage',n:'崩しの宴',d:'体幹を崩している間、すべての攻撃に追いうちがつく',i:'atkdown'},
@@ -54,7 +54,7 @@ export class Fuda{
     if(this.has('rai')&&kind==='d')this.late(.18,()=>{fx.bolt({x:b.pos.x,z:b.pos.z},{c:'#ffe14a',h:20,life:.5,w:.12});fx.flash(X.mid(),{r:2.6,c:'#ffe88a',life:.16});fx.burst(40,X.mid(),{c:'#ffe85b',v:13,up:3,life:.5});fx.ring(b.pos,{r:7,c:'#ffe14a',life:.45,w:.25});X.au.sfx('thunder',{v:.9});this.dmg(3,5,{big:true,snd:0})});
     if(this.has('kagami')&&kind==='g')this.late(.05,()=>{const q=V(p.pos.x,p.pos.y+1.1,p.pos.z),M=X.mid();for(let i=-1;i<2;i++)fx.line(q,V(M.x+i*.7,M.y+rnd(-.6,.6),M.z),{c:i?'#bfe0ff':'#ffffff',w:i?.14:.26,life:.3});fx.flash(M,{r:2.2,c:'#e0f0ff',life:.18});fx.burst(36,M,{c:'#d8ecff',v:12,up:2,life:.5});X.au.sfx('laser',{v:.55,rate:1.3});this.dmg(1.6,14,{big:true,snd:0})});
     if(this.has('michi')&&++this.j>=3){this.j=0;if(p.cdA>0||p.cdB>0){p.cdA=p.cdB=0;fx.ring(p.pos,{r:3.5,c:'#8ab8ff',life:.5,w:.2});fx.burst(24,V(p.pos.x,p.pos.y+.6,p.pos.z),{c:'#bcd6ff',v:3,up:4,g:0,life:.8})}}}
-  heal(){const {X}=this,{p,b,fx}=X;if(!this.has('tomoshi'))return;fx.ring(p.pos,{r:9,c:'#9affb4',life:.6,w:.35});fx.pillar(p.pos,{r:3,h:9,c:'#8affb0',life:.6});fx.burst(70,V(p.pos.x,.8,p.pos.z),{c:'#c8ffd4',v:15,up:3,life:.7,size:.5});X.au.sfx('burst',{v:.8});if(Math.hypot(b.pos.x-p.pos.x,b.pos.z-p.pos.z)<b.radius+8)this.dmg(5,12,{big:true,snd:0})}
+  heal(){const {X}=this,{p,b,fx}=X;if(!this.has('tomoshi'))return;fx.ring(p.pos,{r:9,c:'#9affb4',life:.6,w:.35});fx.pillar(p.pos,{r:3,h:9,c:'#8affb0',life:.6});fx.burst(70,V(p.pos.x,.8,p.pos.z),{c:'#c8ffd4',v:15,up:3,life:.7,size:.5});X.au.sfx('tomoshi',{v:.9});if(Math.hypot(b.pos.x-p.pos.x,b.pos.z-p.pos.z)<b.radius+8)this.dmg(5,12,{big:true,snd:0})}
   thorn(D){if(!this.has('toge'))return;const {X}=this,{p,fx}=X;this.late(.05,()=>{const q=V(p.pos.x,p.pos.y+1.1,p.pos.z),M=X.mid();for(let i=0;i<5;i++)fx.line(q,V(M.x+rnd(-1,1),M.y+rnd(-1,1),M.z+rnd(-1,1)),{c:'#ffc06a',w:.12,life:.26});fx.burst(26,M,{c:'#ffc880',v:10,up:2,life:.45});X.au.sfx('crit',{v:.8});this.dmg(2.6,6,{big:true,snd:0})})}
   // トリプルラッシュのあと
   *yon(A){const {p,b,fx}=A,m=A.mid();p.yaw=A.toB();A.pose('k3h',60);A.face('shout',.4);yield .1;for(const s of [-1,1]){fx.slash(m,p.yaw,{r:b.radius+4.2,tilt:s*.78,flip:s>0,c:'#ff8a3a',life:.5,ang:3.4,w:.8});fx.slash(m,p.yaw,{r:b.radius+3.4,tilt:s*.78,flip:s>0,c:'#fff2c8',life:.34,ang:3.1,w:.4})}fx.ring(b.pos,{r:9,c:'#ffb060',life:.5,w:.3});fx.burst(60,m,{c:'#ffc070',v:15,up:4,life:.6,size:.55});A.sfx('crit');A.shake(.8);A.stop(.12);this.dmg(5*(p.hp<=p.max*.5?1.5:1),8,{big:true,snd:0});yield .3}

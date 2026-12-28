@@ -329,6 +329,8 @@ for k_,v_ in dict(mh3=(.2,10,.09,620,0.),mh3b=(4.,10,.09,740,2.),mh3c=(6.3,10,.0
 W['mh4']=lambda n:out(n,room(mix(1.5,(uzu('wind',1.,1.3,120,820,.16,1.1,1.),0,1.),(uzu('blizz',2.,1.1,500,3400,.12,.9,3.,2.4,2.2),0,.45),(lp(sg('crit',0,.9,.62,.002,.5),700),.02,.75),(lp(sg('hurt',0,.4,.6,.002,.3),260),.02,.6)),1.2,.2),.31)
 # 技のカード: 原作の「カードをめくる音」に 小さな光の音
 W['card']=lambda n:out(n,mix(.6,(raw('/home/claude/boss/oto_genon/se_flp.mp3'),0,1.),(sg('evup',.05,.5,1.5,.01,.3),.05,.22)),.13)
+# 灯の光(札): 爆発ではなく 原作の回復の音を低くゆっくり + やわらかい風(12/28「爆発音になってない？」)
+W['tomoshi']=lambda n:out(n,room(mix(1.7,(gn('heal2',.8),0,.8),(gn('hpup2',1.),.04,.35),(uzu('blizz',2.,1.1,700,2600,.25,1.,0.,2.,2.),0,.3)),1.2,.25),.17)
 if __name__=='__main__':
     for n in sys.argv[1:] or W: rg=np.random.default_rng(zlib.crc32(n.encode())); W[n](n)
     j=json.load(open(A+'manifest.json'))
