@@ -86,9 +86,23 @@ function* o_ten(A){const W='#fff0c0',K='#a02cff';yield* open(A,'失楽園・天�
   // 3 天の大剣: 相手を追って落ち, 十字にさける
   for(let i=0;i<4;i++){const t=wait(A,1.5,1.25),x=A.p.pos.x*.9,z=A.p.pos.z*.9,b=A.rnd(PI);A.pose('raise',12);A.fx.fallsword(A.v(x,0,z),{c:i%2?W:'#ff3348',d:t-.34,T:.34,s:7,h0:34,k0:i%2?'#efe6d8':'#3a1a28',life:1.1});A.tele({shape:'circle',x,z,r:5.4,T:t,dmg:dm(A,50),raw:1,red:i===3,fire:()=>{A.burst(x,z,4,1);A.sfx('quake',{v:1});A.shake(1);for(let h=0;h<4;h++){const y=b+h*PI/2;A.tele({shape:'line',x,z,yaw:y,len:40,w:2.4,T:.8,dmg:dm(A,36),raw:1,quiet:h>0,fire:()=>{A.fx.line(A.v(x,1,z),A.v(x+sin(y)*40,1,z+cos(y)*40),{c:i%2?W:'#ff3348',w:.7,life:.4});if(!h)A.sfx('laser',{v:.7})}})}}});yield t*.86}yield .9;
   A.out({x:0,z:0,y:0,t:.8,end:1});yield .82;A.sfx('slam');A.fx.feathers(A.at(0,1),{n:40,c:'#ffffff',c2:'#1c0a26',v:14,r:1.5,life:2});A.shake(.9);A.fx.halo({x:0,z:0},{y:15,r:12,life:3.4,c:'#ffd890',n:16,spin:1.4});yield* finale(A,{kind:'orb',r:8,dmg:90,T:2.6,c:'#ffd0a0'});yield* rings(A,{n:3,gap:.6});yield* close(A,2)}
-// 魔王の影: 黒い星を次々に落とす
-function* o_rag(A){yield* open(A,'黒星・玉座の落日',{dark:'#0e0208'});for(let i=0;i<9;i++){const t=wait(A,1.5,1.2),o=i%2?A.rnd(4,9):0,q=A.rnd(TAU),[x,z]=clampR(A.p.pos.x+sin(q)*o,A.p.pos.z+cos(q)*o,18);A.pose(i%2?'both':'judge',12);A.fx.giant('fire',{x,z},{r:2.4,T:t-.4,D:.4,h0:20,c:A.c});A.tele({shape:'circle',x,z,r:5.6,T:t,dmg:dm(A,46),raw:1,red:i%3===2,quiet:i%2>0,fire:()=>{for(const [a,c] of sun(4,4))A.burst(x+a,z+c,2,1);A.sfx('quake',{v:.6});A.shake(.6)}});yield t*.42}yield 1;
-  yield* refuge(A,{n:4,T:1.6,dmg:60,r:3.2});yield* finale(A,{kind:'fire',r:10,dmg:92,T:2.8,c:'#ff4030'});yield* rings(A,{n:4,gap:.6});yield* finale(A,{dmg:60,T:1.9,n:10});yield* close(A,1.8)}
+// 魔王の影: 影の両手が場をはさみつぶし, 黒い星が落ちる。最後は 剣の玉座ごと 場を押しつぶす
+function* o_rag(A){const K='#a02cff',W='#fff0c0',F=A.form;yield* open(A,'黒星・玉座の落日',{dark:'#0a0210'});
+  // 1 影の両手: 左右から はさむ。手の無い 真ん中の帯だけ 助かる → 次は 真ん中
+  let a=A.dir();for(let i=0;i<4;i++){const t=wait(A,i?1.4:1.8,1.15),mid=i%2;A.pose(mid?'raiseW':'both',10);A.sfx('charge',{v:.7,rate:.6});
+    if(mid){for(const q of[-1,0,1])A.fx.hand({x:sin(a)*q*12,z:cos(a)*q*12},{T:t-.3,D:.3,s:3.2,yaw:a,c:A.c,flip:q<0});A.tele({shape:'line',x:-sin(a)*R,z:-cos(a)*R,yaw:a,len:R*2,w:12,T:t,dmg:dm(A,52),raw:1,red:1,fire:()=>{for(const q of[-14,-5,5,14])A.burst(sin(a)*q,cos(a)*q,2.6,1);A.sfx('quake',{v:.9});A.shake(1)}})}
+    else for(const s of[-1,1]){const x=cos(a)*s*13,z=-sin(a)*s*13;for(const q of[-1,1])A.fx.hand({x:x+sin(a)*q*7,z:z+cos(a)*q*7},{T:t-.3,D:.3,s:3.4,yaw:a+s*PI/2,c:A.c,flip:s>0});A.tele({shape:'line',x:x-sin(a)*R,z:z-cos(a)*R,yaw:a,len:R*2,w:17,T:t,dmg:dm(A,52),raw:1,red:1,quiet:s>0,fire:()=>{for(const q of[-10,0,10])A.burst(x+sin(a)*q,z+cos(a)*q,2.6,1);if(s<0){A.sfx('quake',{v:.9});A.shake(1.1)}}})}
+    yield t-.1;A.pose(mid?'raise':'cross',34);yield .3;if(mid)a=Math.atan2(A.p.pos.x,A.p.pos.z)+A.rnd(-.4,.4)}
+  // 2 黒い星: 落ちて 十字に さける
+  for(let i=0;i<7;i++){const t=wait(A,1.5,1.2),o=i%2?A.rnd(4,9):0,q=A.rnd(TAU),[x,z]=clampR(A.p.pos.x+sin(q)*o,A.p.pos.z+cos(q)*o,18),c=F&&i%2?W:K,y0=A.rnd(PI);A.pose(i%2?'both':'judge',12);A.fx.giant('orb',{x,z},{r:2.5,T:t-.4,D:.4,h0:20,c});A.tele({shape:'circle',x,z,r:4.6,T:t,dmg:dm(A,46),raw:1,red:i%3===2,quiet:i%2>0,fire:()=>{A.burst(x,z,3.4,1);A.fx.nova({x,z},{r:6,c});A.sfx('quake',{v:.6});A.shake(.6);for(let k=0;k<4;k++){const y=y0+k*PI/2;A.tele({shape:'line',x,z,yaw:y,len:15,w:1.7,T:.8,dmg:dm(A,30),raw:1,quiet:k>0,fire:()=>{A.fx.line(A.v(x,.8,z),A.v(x+sin(y)*15,.6,z+cos(y)*15),{c,w:.6,life:.35});if(!k)A.sfx('laser',{v:.45})}})}}});yield t*.5}yield 1.3;
+  yield* refuge(A,{n:3,T:1.6,dmg:60,r:3.2});
+  // 3 玉座: 影の剣が 輪になって立ち, 玉座が落ちる
+  A.pose('raise',10);for(let i=0;i<12;i++){const y=i*TAU/12;A.fx.fallsword(A.v(sin(y)*17,0,cos(y)*17),{c:F&&i%2?W:A.c,d:.1+i*.09,T:.3,s:4.6,h0:26,k0:F&&i%2?'#efe6d8':'#2a1030',life:4});if(i%3===0)A.sfx('slam',{v:.5,rate:.8});A.shake(.25);yield .09}
+  yield* finale(A,{kind:'orb',r:10,dmg:92,T:2.8,c:A.c});yield* rings(A,{n:4,gap:.6});yield* finale(A,{dmg:60,T:1.9,n:10});yield* close(A,1.8)}
+// 影の海: 床が影にしずむ。低い影の波は跳び, 海から出る手は 歩いてよける
+function* kage(A){A.fx.dome({c:'#08020e',life:20});for(let k=0;k<3;k++){A.pose('lowW',9);yield .3;const a=A.dir(),t=wait(A,1.3,1.05);A.hint('j');for(let j=0;j<5;j++){const d=-R+4+j*8.4,x=sin(a)*d-cos(a)*R,z=cos(a)*d+sin(a)*R;A.tele({shape:'line',x,z,yaw:a+PI/2,len:R*2,w:8.4,T:t+j*.16,dmg:dm(A,34),raw:1,low:1,quiet:j>0,fire:()=>{for(let i=-2;i<=2;i++){const X=sin(a)*d+cos(a)*i*8,Z=cos(a)*d-sin(a)*i*8;if(hypot(X,Z)<R)A.fx.burst(12,A.v(X,.2,Z),{c:i%2?A.c:'#3a1050',v:5,up:5,life:.7})}A.sfx('slam',{v:.5,rate:.7});A.shake(.3)}})}yield t-.1;A.pose('lowS',34);yield 1;
+    for(let i=0;i<3+k;i++){const T=wait(A,1.15,1),o=i%2?A.rnd(2.5,5):0,q=A.rnd(TAU),[x,z]=clampR(A.p.pos.x+sin(q)*o,A.p.pos.z+cos(q)*o,18);A.pose(i%2?'raise':'raiseW',14);A.fx.hand({x,z},{T:T-.3,D:.3,s:2.8,yaw:q,c:A.c,flip:i%2>0});A.tele({shape:'circle',x,z,r:3.6,T,dmg:dm(A,40),raw:1,red:i===2+k,quiet:i%2>0,fire:()=>{A.burst(x,z,2.8,1);A.sfx('quake',{v:.6});A.shake(.5)}});yield .34}yield 1.1}
+  yield* spiral(A,{arms:5,steps:9,dmg:36,gap:.1});yield .8;A.fx.dome({off:1})}
 // 最後のボス: ワールドエンド。暗転 → カメラが引く → ありえない大きさのメテオ → 全員のHPが必ず1になる
 function* o_last(A){yield* open(A,'',{dark:'#02000a',t:1.5});A.world();yield 9.4;A.track(true);A.pose('broken',6);yield 5.5;yield* close(A,.4)}
 // ---- 追加の大技 ----
@@ -101,6 +115,6 @@ export const SECOND={
  icequeen1:['氷の大華',function*(A){yield* spiral(A,{arms:6,steps:8,turn:.16,dmg:34});yield .45;yield* spiral(A,{arms:6,steps:8,turn:-.16,dmg:34});yield .5;yield* closing(A,{rows:4,dmg:36})}],
  raiju1:['雷檻・百雷',function*(A){yield* closing(A,{rows:4,dmg:36,gap:.36});yield* stripes(A,{rep:4,T:1.2,dmg:40,w:4})}],
  angel1:['黒白の羽時計',function*(A){yield* clock(A,{n:12,hands:2,gap:.15,dmg:40});yield* closing(A,{rows:4,dmg:36,gap:.36});yield* clock(A,{n:12,hands:3,gap:.2,dmg:40,dir:-1})}],
- maou1:['影の海',function*(A){yield* stripes(A,{rep:4,T:1.2,dmg:44});yield* spiral(A,{arms:5,steps:9,dmg:36,gap:.1})}],
+ maou1:['影の海',kage],
  morta:['糸の檻',function*(A){yield* closing(A,{rows:5,gap:.32,dmg:40,r:2.1});yield* cuts(A,{n:9,rep:2,dmg:42});yield* clock(A,{n:12,hands:2,gap:.15,dmg:42});yield* clock(A,{n:12,hands:3,gap:.2,dmg:42,dir:-1});yield* finale(A,{kind:'orb',r:7,dmg:80,T:2.4});yield* close(A,1.2)}]};
 export const OUGI={golem:o_golem,orc:o_orc,firedragon:o_fire,skelking:o_skel,dknight:o_dk,icequeen1:o_ice,raiju1:o_rai,angel1:o_ten,maou1:o_rag,morta:o_last};

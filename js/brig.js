@@ -321,6 +321,11 @@ export const AN2={...AN1,
 // ---- 魔王の影 第1: 黒い鎧。爪と影の魔法。床すれすれに浮く ----
 const MAC=[...CLK,CH4(['lcF',''],{k:50,g:5,d:5,w:.5,max:50,leg:1,end:[0,-.6,0]}),CH4(['lcB',''],{k:34,g:3.4,d:4.6,w:.8,max:42,leg:-1,ph:2,end:[0,-.9,-.1]}),...['R','L'].flatMap((s,i)=>[{b:['skA1'+s,'skA2'+s,'skA3'+s],k:46,g:4,d:5,w:.7,ph:i*2,max:44,leg:.7,end:[0,-.5,0]},{b:['rg1'+s,'rg2'+s],k:60,g:3,d:5,w:.6,ph:i,max:26,end:[0,-.4,0]}])];
 export const MA1={...AN2,hov:.16,hr:.5,deep:.24,br:1.5,bs:.8,dsp:10,chains:MAC,extra(rg,ad,q){ad('halo',sin(q.T*.9)*2.5,0,sin(q.T*.5)*4);ad('chest',0,sin(q.T*.45)*2*q.ca,0)}};
+// 魔王の影 第2: 白い鎧と 白黒の翼。高く浮き, 手と翼で打つ
+const M2S=['R','L'].map((s,i)=>({b:['st1'+s,'st2'+s,'st3'+s],k:52,g:4.4,d:5,w:.5,ph:1+i*2,max:34,end:[0,-.5,0]}));
+export const MA2={...AN2,hov:.62,hr:.5,deep:.24,br:1.3,bs:.8,dsp:12,chains:[...ANCH,...M2S],extra(rg,ad,q){ad('halo',sin(q.T*.8)*2,0,sin(q.T*.5)*3);ad('chest',0,sin(q.T*.45)*2*q.ca,0);WXA(rg,ad,q)},
+ // 王の構え: 片手を前へ, もう片手は低く
+ idle:[[.6,{H:[0,.0,0],hips:[-1,-5,0],belly:[-1,0,0],chest:[-4,-3,0],head:[3,8,0],...AA.open,fist:.12,FR:[-.02,0,.07,0,-4],FL:[.02,0,-.05,0,6]}],[1.4,{H:[0,.0,0],hips:[-1,-5,0],belly:[-1,0,0],chest:[-4,-3,0],head:[3,8,0],...AA.open,fist:.12,FR:[-.02,0,.07,0,-4],FL:[.02,0,-.05,0,6]}]]};
 // 第3: 大剣。振りはアストラルから
 const A3I={armR:[-6,0,-14],foreR:[-34,0,0],handR:[0,0,0],weapon:[58,0,0],armL:AA.open.armL,foreL:AA.open.foreL,handL:AA.open.handL,fistL:.2},A3i=[.6,{H:[0,-.02,0],hips:[1,-12,0],belly:[0,-4,0],chest:[-2,-6,0],head:[1,21,0],...A3I,FR:[-.02,0,-.06,0,-8],FL:[.03,0,.08,0,6]}];
 const L3=a=>({armL:a.armL,foreL:a.foreL,handL:a.handL}),sw=(K,x={})=>K.map(([t,o],i)=>[t,{...o,...A3I,...L3(o),fistL:o.fist??.2,...(Array.isArray(x)?x[i]:x)}]);

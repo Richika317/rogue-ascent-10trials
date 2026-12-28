@@ -20,7 +20,7 @@ for sd,s in ((-1,'R'),(1,'L')):
     tube('leg'+s,WH,ax,lr,sm4(888,838,900,942),lambda d:1002,4.5,lw,tone=st,trim=(1.3,0),tw_=2.6)
     F_=lambda d,off,yy,sd=sd:V((X+sd*(lxf(yy)+sin(radians(d))*(lr(yy)+off)),yy,lz(yy)+cos(radians(d))*(lr(yy)+off)))
     Q=[F_(d,3,I(d,[-110,-60,0,60,110],[862,850,812,782,766])) for d in np.linspace(-110,110,30)]; B.rod('leg'+s,GD,[tuple(p) for p in Q],[(3.4,2.4)]*30,.04,5,1); B.WT[len(B.P)-1]=lw(B.P[-1][2])
-    tube('shin'+s,WH,ax,lr,lambda d:I(min(d,360-d),[0,26,60,110,180],[1156,1128,1096,1082,1086]),lambda d:1344,4.5,lw,nv=14,tone=st,trim=(1.,0),tw_=2.6,bump=lambda d,v:3*max(0,1-abs(min(d,360-d))/26)*(1-v))
+    tube('shin'+s,WH,ax,lr,lambda d:I(min(d,360-d),[0,26,60,110,180],[1156,1128,1096,1082,1086]),lambda d:1326,4.5,lw,nv=14,tone=st,trim=(1.,0),tw_=2.6,bump=lambda d,v:3*max(0,1-abs(min(d,360-d))/26)*(1-v))
     fl=lambda x,y,k=0,sd=sd:V((x,y,lz(y)+(lr(y)+5+k)*max(0,1-min(1,abs(((x-X)*sd-lxf(y))/(lr(y)+7)))**2.2)**.5)); lx_=lambda P:P; Kl=dict(wt=lw,sd=sd)
     # ひざ: 金の星の板
     kf=lambda x,y,sd=sd:V((x,y,I(y,[940,1000,1040,1100,1130],[56,66,72,56,46])-(((x-X)*sd-86)/44)**2*34))
@@ -40,17 +40,17 @@ for sd,s in ((-1,'R'),(1,'L')):
     k=len(B.P)
     for g in (1,-1): star('shin'+s,(X+sd*112+g*34,1326,-16),(38,32,38,32),(g,0,0),d=14)
     fix(B,'shin'+s,k)
-    # くつ: とがった先・かかと
-    st_=[(-34,1382,1470,23,23),(-8,1392,1488,25,27),(18,1416,1500,25,31),(46,1442,1502,22,33),(76,1466,1502,15,26),(112,1494,1502,2,2)]; dirx=lambda z:112+(z+20)*.20; vs=[];fs=[];cs=[]; sec=lambda z,yt,yb,wt_,wb:[(0,yt),(wt_*.75,yt+9),(wb,yb-14),(wb*.94,yb),(-wb*.94,yb),(-wb,yb-14),(-wt_*.75,yt+9)]
-    R=[[V((X+sd*(dirx(z)+a),y,z)) for a,y in sec(z,yt,yb,a_,b_)] for z,yt,yb,a_,b_ in st_]; T=[]
-    for i in range(5):
-        for j in range(7): T.append((R[i][j],R[i][(j+1)%7],R[i+1][(j+1)%7],R[i+1][j]))
-    T+=[tuple(R[0]),tuple(R[5])]; cc=sum((p for r in R for p in r),V((0,0,0)))/42
+    # くつ: 前は 稜線の通った ひし形の先, うしろは かかと
+    dirx=lambda z:112+(z+20)*.17; st_=[(-26,1384,1442,1482,25),(4,1396,1454,1498,33),(34,1420,1464,1502,38),(62,1446,1474,1503,36),(88,1474,1486,1503,22),(112,1499,1500,1503,2)]
+    sec=lambda z,yt,ys,yb,w:[(X+sd*dirx(z),yt,z),(X+sd*(dirx(z)+w),ys,z-6),(X+sd*(dirx(z)-w),ys,z-6),(X+sd*(dirx(z)+w*.80),yb,z-4),(X+sd*(dirx(z)-w*.80),yb,z-4)]
+    vs=[];fs=[];cs=[]; Rg=[[V(p) for p in (lambda q:(q[0],q[1],q[3],q[4],q[2]))(sec(*a_))] for a_ in st_]; T=[(Rg[i][j],Rg[i][(j+1)%5],Rg[i+1][(j+1)%5],Rg[i+1][j]) for i in range(len(Rg)-1) for j in range(5)]+[tuple(Rg[0])]
     for t in T:
-        m_=sum(t,V((0,0,0)))/len(t); n_q=(t[1]-t[0]).cross(t[2]-t[0]); c2=V((X+sd*dirx(m_.z),(1440+m_.y)*.5 if m_.y<1480 else 1450,m_.z if len(t)==4 else 20)); t=t if n_q.dot(m_-c2)>0 else t[::-1]; k=len(vs); vs+=t; fs.append(tuple(range(k,k+len(t)))); cs+=[(1.,.50,.5)]*len(t)
+        m_=sum(t,V((0,0,0)))/len(t); n_q=(t[2]-t[0]).cross(t[-1]-t[1]) if len(t)==4 else V((0,0,-1)); c2=(lambda q:V((X+sd*dirx(m_.z),q,m_.z)))(I(m_.z,[-26,4,34,62,88,112],[1440,1454,1468,1480,1491,1500.6])); 
+        if len(t)==5: n_q=(t[1]-t[0]).cross(t[2]-t[0]); c2=m_+V((0,0,9))
+        t=t if n_q.dot(m_-c2)>0 else t[::-1]; k=len(vs); vs+=t; fs.append(tuple(range(k,k+len(t)))); cs+=[(1.,.52,.5)]*len(t)
     B.put('foot'+s,WH,vs,fs,cs,False,lw(vs)); B.keep.add(len(B.P)-1)
-    for i0,w in ((2,3.2),(3,3.6)):
-        z,yt,yb,a_,b_=st_[i0]; Q=[V((X+sd*(dirx(z)+a),y,z+(10 if abs(a)<1 else 0 if y<yt+12 else -10)))-V((0,1.2,0)) for a,y in (sec(z,yt,yb,a_,b_)[4:]+sec(z,yt,yb,a_,b_)[:4])[1:7]]; B.rod('foot'+s,GD,[tuple(q) for q in Q],[(w,w)]*len(Q),.04,5,1); B.WT[len(B.P)-1]=lw(B.P[-1][2])
+    for z,yt,ys,yb,w in ((14,1398,1455,1498,35.5),(47,1429,1467,1502,39)):
+        q0,q1,q2=[V(p) for p in ((X+sd*dirx(z),yt,z),(X+sd*(dirx(z)+w),ys,z-6),(X+sd*(dirx(z)-w),ys,z-6))]; o_=V((0,-1.5,1.5)); B.rod('foot'+s,GD,[tuple(q1+o_*.4),tuple(q1.lerp(q0,.5)+o_),tuple(q0+o_),tuple(q2.lerp(q0,.5)+o_),tuple(q2+o_*.4)],[(2.6,3.6)]*5,.04,5,1); B.WT[len(B.P)-1]=lw(B.P[-1][2])
     tri_flat('foot'+s,WH,[(X+sd*(108+a),y,z) for a,y,z in ((-17,1392,-30),(17,1392,-30),(-19,1420,-62),(19,1420,-62),(-12,1502,-60),(12,1502,-60),(-12,1502,-34),(12,1502,-34),(-20,1440,-24),(20,1440,-24))],-.03); 
     for g in (1,-1): spk('foot'+s,(X+sd*112+g*24,1420,-34),(X+sd*112+g*38,1384,-44),9,7,mat=WH,n=(g,0,0),mid=.4)
 print('脚まで',len(B.P))
@@ -67,26 +67,33 @@ for sd,s in ((-1,'R'),(1,'L')):
         for k,v in zip(tr,(0,1)):
             if k: Q=[f(i/40,v) for i in range(41)]; B.rod(bone,GD,[tuple(p+n*1.) for p,n in Q],[(w*k,w*k*1.3)]*41,.04,5,1); B.WT[len(B.P)-1]=ja(B.P[-1][2])
     wr=lambda a,t:2.6*sin(t*46+2.4*sin(a*2))+1.4*sin(t*83+a*3)
-    put(lim(A0,A1,lambda t:I(t,[0,.3,.6,1.05],[37,37,35,32]),lambda d:.30,lambda d:1.06,wr),'arm'+s,BK,34,40,lambda u,v:.10*sin(v*36+2.4*sin(u*12.6))-.02)
-    put(lim(A1,A2,lambda t:I(t,[0,.5,1],[31,28,20]),lambda d:-.08,lambda d:1.02,wr),'fore'+s,BK,30,26,lambda u,v:.08*sin(v*30+2*sin(u*12.6))-.03)
-    put(lim(A0,A1,lambda t:I(t,[0,.3,.62],[41,43,41]),lambda d:.02,lambda d:.50+.10*cos(radians(d-150))**2,lambda a,t:0),'arm'+s,WH,28,8,lambda u,v:.03*sin(u*19),(0,1.5))
+    put(lim(A0,A1,lambda t:I(t,[0,.3,.6,1.05],[29,29,28,26]),lambda d:.30,lambda d:1.06,wr),'arm'+s,BK,34,40,lambda u,v:.10*sin(v*36+2.4*sin(u*12.6))-.02)
+    put(lim(A1,A2,lambda t:I(t,[0,.5,1],[25,22,17]),lambda d:-.08,lambda d:1.02,wr),'fore'+s,BK,30,26,lambda u,v:.08*sin(v*30+2*sin(u*12.6))-.03)
+    put(lim(A0,A1,lambda t:I(t,[0,.3,.62],[35,36,35]),lambda d:.02,lambda d:.50+.10*cos(radians(d-150))**2,lambda a,t:0),'arm'+s,WH,28,8,lambda u,v:.03*sin(u*19),(0,1.5))
     # こて(白): 外がわは ひじの上まで
     ge=lambda d:(lambda c:-.34+.32*(1-c))(max(0,cos(radians(d)))**3)+.02*(1-cos(radians(d*2)))
-    fG=lim(A1,A2,lambda t:I(t,[-.34,-.05,.2,.5,.8,1.],[46,40,40,36,28,26]),ge,lambda d:.93,lambda a,t:2.5*max(0,cos(a))**6)
-    put(fG,'fore'+s,WH,34,14,lambda u,v:.05*sin(u*25)+.03+(.10 if u<.02 or u>.98 else 0),(1.7,1.3)); G=lambda d,t,k=2:(lambda q:q[0]+q[1]*k)(fG((d%360)/360,(t-ge(d%360))/(.93-ge(d%360))))
-    for P,w in (([(0,-.28),(30,-.10),(62,.0),(80,.12),(58,.24),(74,.40),(60,.52)],4.),([(0,-.28),(-30,-.10),(-62,.0),(-80,.12),(-58,.24),(-74,.40),(-60,.52)],4.),([(80,.12),(40,.20),(14,.36),(0,.56)],3.4),([(-80,.12),(-40,.20),(-14,.36),(0,.56)],3.4),([(100,.02),(120,.2),(104,.4),(130,.55),(110,.7)],3.2),([(-100,.02),(-120,.2),(-104,.4),(-130,.55),(-110,.7)],3.2),([(170,.05),(185,.3),(172,.6)],2.6)):
+    GA=122; tE=lambda d:.93-.10*max(0,abs(d)-80)/42
+    def lim2(R,rag):
+        axv=(A2-A1).normalized(); ou=V((1,0,0)); ou=(ou-axv*ou.dot(axv)).normalized(); zz=V((0,0,1)); zz=(zz-axv*zz.dot(axv)).normalized()
+        def f(u,v): d=-GA+2*GA*u; a=radians(d); q0,q1=ge(d),tE(d); t=q0+(q1-q0)*v; r=R(t)+rag(a,t); n=ou*cos(a)+zz*sin(a); return M_(A1.lerp(A2,t)+n*r+ou*I(t,[-.34,0,.3,.7,1.],[4,9,12,10,7])),V((sd*n.x,n.y,n.z))
+        return f
+    fG=lim2(lambda t:I(t,[-.34,-.05,.2,.5,.8,1.],[27,31,32,29,24,22]),lambda a,t:2.5*max(0,cos(a))**6)
+    B.sheet('fore'+s,WH,fG,34,14,2.4,0,0,lambda u,v:.05*sin(u*25)+.03,True); B.WT[len(B.P)-1]=ja(B.P[-1][2])
+    for Q in ([fG(0,v)[0] for v in np.linspace(1,0,12)]+[fG(u,0)[0] for u in np.linspace(0,1,30)][1:]+[fG(1,v)[0] for v in np.linspace(0,1,12)][1:],): B.rod('fore'+s,GD,[tuple(p) for p in Q],[(3.4,4.2)]*len(Q),.04,5,1); B.WT[len(B.P)-1]=ja(B.P[-1][2])
+    G=lambda d,t,k=2:(lambda d:(lambda q:q[0]+q[1]*k)(fG((d+GA)/(2*GA),min(1,max(0,(t-ge(d))/(tE(d)-ge(d)))))))(max(-GA,min(GA,(d+180)%360-180)))
+    for P,w in (([(0,-.28),(30,-.10),(62,.0),(80,.12),(58,.24),(74,.40),(60,.52)],4.),([(0,-.28),(-30,-.10),(-62,.0),(-80,.12),(-58,.24),(-74,.40),(-60,.52)],4.),([(80,.12),(40,.20),(14,.36),(0,.56)],3.4),([(-80,.12),(-40,.20),(-14,.36),(0,.56)],3.4),([(100,.02),(120,.2),(104,.4),(130,.55),(110,.7)],3.2),([(-100,.02),(-120,.2),(-104,.4),(-130,.55),(-110,.7)],3.2)):
         Q=[G(p.x,p.y,1.5) for p in cat([(a,b,0) for a,b in P],22)]; B.rod('fore'+s,GD,[tuple(q) for q in Q],[(w*I(i/22,[0,.2,.7,1],[.5,1,.8,.12]),)*2 for i in range(len(Q))],.05,5,1); fix(B,'fore'+s,len(B.P)-1)
-    k=len(B.P); e=G(0,-.30,0); spk('fore'+s,e+V((-sd*4,44,0)),e+V((sd*2,-34,-8)),17,9,n=(sd,0,0),mid=.4); 
+    k=len(B.P); e=G(0,-.30,0); spk('fore'+s,e+V((-sd*4,44,0)),e+V((sd*2,-34,-8)),13,8,n=(sd,0,0),mid=.4); 
     for d_ in (55,-55): e=G(d_,-.02,0); spk('fore'+s,e+V((0,20,0)),e+V((sd*3,-24,0)),9,7,n=(sd*.6,0,sin(radians(d_))),mid=.4)
-    for d_ in (0,60,120,180,240,300): e=G(d_,.86,0); c=M_(A1.lerp(A2,.86)); o=(e-c); o.y=0; o=o.normalized(); spk('fore'+s,c+o*24+V((0,16,0)),c+o*(50 if d_ in (0,60,300) else 38)+V((0,-14 if d_ in (0,60,300) else -4,0)),11,8,n=o.cross(V((0,1,0))),mid=.35)
+    for d_ in (0,60,120,180,240,300): e=G(d_,.86,0); c=M_(A1.lerp(A2,.86))+V((sd*5,0,0)); o=(e-c); o.y=0; o=o.normalized(); spk('fore'+s,c+o*19+V((0,16,0)),c+o*(43 if d_ in (0,60,300) else 32)+V((0,-14 if d_ in (0,60,300) else -4,0)),11,8,n=o.cross(V((0,1,0))),mid=.35)
     fix(B,'fore'+s,k)
-    cu=lim(A1,A2,lambda t:I(t,[.80,.9,1.0],[29,33,27]),lambda d:.82,lambda d:.98+.05*max(0,cos(radians(d))),lambda a,t:1.5*cos(a*6)); put(cu,'fore'+s,GD,30,5,lambda u,v:.03*sin(u*38))
+    cu=lim(A1,A2,lambda t:I(t,[.80,.9,1.0],[24,27,23]),lambda d:.82,lambda d:.98+.05*max(0,cos(radians(d))),lambda a,t:1.5*cos(a*6)); put(cu,'fore'+s,GD,30,5,lambda u,v:.03*sin(u*38))
     # 手: 黒紫の爪
     k=len(B.P); fingers(B,s,sd,HN,(246,816,-40),.86,7.); 
     for i,(z,l) in enumerate(((27,1.),(9,1.1),(-9,1.04),(-26,.88)),1):
         for yy,b in ((818,'a'),(850,'b')): spk(f'f{i}{b}{s}',(X+sd*(250 if b=='a' else 248),yy+16*l,z-40),(X+sd*(261 if b=='a' else 259),yy-8,z-40),7,6,mat=HN,n=(0,0,1),mid=.35,tone=.08)
     for i in range(3): tri_flat('hand'+s,HN if i else HN,[(X+sd*x,y+i*17,z) for x,y,z in ((250,776,-6-3*i),(250,776,-72+3*i),(262,790,-39),(248,806,-10),(248,806,-68),(238,782,-8),(238,782,-70))],.03*i)
-    bk=lambda z,y,sd=sd:V((X+sd*(I(y,[752,780,816],[250,262,264])-((z+39)/40)**2*12),y,z)); mpz=lambda x,y:(x-485-39+0,y)
+    bk=lambda z,y,sd=sd:V((X+sd*(I(y,[752,780,816],[243,252,254])-((z+39)/40)**2*12),y,z)); mpz=lambda x,y:(x-485-39+0,y)
     plt8(B,'hand'+s,WH,[(500,756),(548,756),(552,790),(541,812),(524,836),(508,812),(500,790)],bk,8,10,2,8,out=(sd,0,0),mp=mpz,wt=lambda P,s=s:rigid(B,'hand'+s,len(P))); Q=[bk(z-485-39,y) for z,y in ((499,756),(499,790),(508,813),(524,838),(541,813),(553,790),(549,756))]; B.rod('hand'+s,GD,[tuple(q+V((sd*2,0,0))) for q in Q],[(2.8,2.8)]*7,.04,5,1); fix(B,'hand'+s,len(B.P)-1)
 print('腕まで',len(B.P))
 # ==== 肩 ====
@@ -108,16 +115,18 @@ for sd,s in ((-1,'R'),(1,'L')):
     p=f2(.5,1.)[0]; spk('clav'+s,p+V((-sd*16,-12,0)),p+V((sd*26,6,0)),13,8,n=(0,-1,0)); p=f2(.5,1.)[0]
     # 立ち上がる 金の ひれ
     o=lambda a,y,z,sd=sd:V((X+sd*a,y,z))
-    tri_flat('clav'+s,GD,[o(111,309,-66),o(106,352,-42),o(102,386,-20),o(62,404,-6),o(58,430,-4),o(76,424,4),o(98,392,-74),o(66,404,-78),o(86,352,-62)]); tri_flat('clav'+s,GD,[o(62,404,-2),o(56,430,2),o(80,424,14),o(98,462,16),o(112,440,12),o(96,408,8),o(100,436,-10)],.02); spk('clav'+s,o(104,350,-54),o(118,320,-60),4,3); spk('clav'+s,o(108,336,-58),o(100,300,-72),4,3)
+    fz=lambda x,y,sd=sd:V((x,y,I(y,[305,350,400,440],[-34,-4,34,54])-(((x-X)*sd-88)/40)**2*10)); 
+    plt8(B,'clav'+s,GD,[(393,307),(412,330),(431,357),(440,384),(446,410),(449,432),(436,447),(424,436),(420,418),(408,404),(397,396),(404,380),(408,362),(404,336)],fz,9,9,0,8,sd=sd,wt=ws_)
+    tri_flat('clav'+s,GD,[o(116,318,-46),o(100,340,-22),o(76,378,2),o(70,428,24),o(104,398,16),o(98,408,-84),o(108,366,-66),o(72,408,-70)],.08)
     fix(B,'clav'+s,k)
     # 肩の前の 金の飾り(絵の線)
-    sf=lambda x,y,sd=sd:V((x,y,18-(((x-X)*sd-104)/84)**2*42-((y-430)/60)**2*6)); plt8(B,'clav'+s,GD,[(331,425),(352,426),(378,418),(386,404),(402,398),(426,402),(436,414),(441,426),(456,426),(440,433),(426,441),(414,460),(402,446),(397,433),(380,432),(356,438),(341,433)],sf,12,9,4,12,sd=sd,wt=ws_)
+    sf=lambda x,y,sd=sd:V((x,y,40-(((x-X)*sd-104)/84)**2*52-((y-430)/60)**2*6)); plt8(B,'clav'+s,GD,[(331,425),(352,426),(378,418),(386,404),(402,398),(426,402),(436,414),(441,426),(456,426),(440,433),(426,441),(414,460),(402,446),(397,433),(380,432),(356,438),(341,433)],sf,12,9,4,12,sd=sd,wt=ws_)
 # ==== かんむり ====
 k=len(B.P)
 spk('head',(X,250,46),(X,184,24),7.5,6,mid=.35)
 for sd in (-1,1):
     o=lambda x,y,z,sd=sd:V((X+sd*(512-x),y,z)); hz_=-26
-    tri_flat('head',GD,[o(484,176,hz_-2),o(470,215,hz_+7),o(474,222,hz_-8),o(452,264,hz_+9),o(468,262,hz_+9),o(454,266,hz_-11),o(470,262,hz_-9),o(458,222,hz_)])
+    tri_flat('head',GD,[o(484,176,hz_-1),o(474,215,hz_+4),o(476,222,hz_-4),o(456,264,hz_+6),o(469,262,hz_+6),o(457,266,hz_-7),o(470,262,hz_-6),o(464,222,hz_)])
     for a,b,w in (((458,258,hz_+4),(430,292,hz_+20),8),((464,258,hz_+4),(470,292,hz_+26),7),((458,258,hz_-4),(436,288,hz_-34),8),((466,258,hz_),(484,250,hz_+30),5)): spk('head',o(*a),o(*b),w,6,n=(sd,-.3,0),mid=.35)
     for y,g in ((200,1),(214,-1),(228,1),(240,-1),(250,1)): x=484-(y-176)*.33; spk('head',o(x,y+3,hz_),o(x+g*9,y-5,hz_),2.6,2.2)
     for y,g in ((202,1),(222,-1)): spk('head',V((X,y,30)),V((X+sd*8,y-5,28)),2.6,2.2)
