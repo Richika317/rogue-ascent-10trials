@@ -19,8 +19,8 @@ const base={...BIPED,
 // ---- アストラル: 大きな剣。低く構え、腰から振って、重さで流れる ----
 const A={...base,
  // 空中(脇をしめる): 腕を体にそわせ, 剣は後ろ下へ流す
- jump:{...base.jump,armR:[50,0,4],foreR:[-30,0,0],handR:[74,0,0],armL:[-20,0,-4],foreL:[-88,0,0]},
- fall:{...base.fall,armR:[34,0,0],foreR:[-34,0,0],handR:[68,0,0],armL:[-6,0,0],foreL:[-66,0,0]},
+ jump:{...base.jump,hips:[34,-12,0],chest:[26,-10,0],head:[-42,16,0],armR:[24,0,2],foreR:[-14,0,0],handR:[62,0,0],armL:[-14,0,-4],foreL:[-88,0,0],legL:[-112,0,2],shinL:[112,0,0],legR:[12,0,-3],shinR:[8,0,0]},
+ fall:{...base.fall,hips:[28,-8,0],chest:[24,-6,0],head:[-34,10,0],armR:[20,0,-2],foreR:[-16,0,0],handR:[62,0,0],armL:[22,0,2],foreL:[-62,0,0],legL:[-70,0,4],shinL:[80,0,0],legR:[4,0,-4],shinR:[26,0,0]},
  glide:{...base.glide,armR:[44,0,-22],foreR:[-24,0,0],armL:[36,0,22],foreL:[-30,0,0]},
  idle:{hips:[2,-20,0],chest:[7,-6,0],armR:[24,0,-24],foreR:[-24,0,0],handR:[44,0,0],armL:[-16,0,24],foreL:[-52,0,0],handL:[-8,0,0],legR:[14,0,-9],shinR:[20,0,0],legL:[-22,0,9],shinL:[24,0,0]},
  run:{spr:1,legR:[0,0,5],legL:[0,0,-5],shinR:[0,0,0],shinL:[0,0,0],hips:[53,0,0],chest:[8,0,0],up:[16,0,0],head:[-46,0,0],armR:[15.2,40.7,-37.9],foreR:[0.2,-38.3,-27.5],handR:[85.3,7.2,59.1],armL:[14,0,14],foreL:[-92,0,0]},
