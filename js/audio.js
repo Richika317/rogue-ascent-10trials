@@ -1,6 +1,6 @@
 // 音: audio/manifest.json にある音源(ElevenLabs)を使う。作り方は boss/oto.py(録音の重ね + 物の鳴り方の計算)
 let C,master,sfxBus,musBus,buf={},man={},mus={},mbuf={},noise;
-const VAR={hit:['hit1','hit2','hit3','hit4'],swing:['sw1','sw2','sw5'],heavy:['sw4'],spin:['sw3'],st:['st1','st2'],sth:['sth1','sth2'],step:['step1','step2','step3','step4'],guard:['guard','guard2'],dodge:['dodge','dodge2'],bswing:['bswing','bswing2'],slam:['slam','slam2'],quake:['quake','quake2'],fire:['fire','fire2'],ice:['ice','ice2'],thunder:['thunder','thunder2']},vi={};
+const VAR={fth:['fth1','fth2','fth3'],fta:['fta1','fta2','fta3'],ftp:['ftp1','ftp2','ftp3'],hit:['hit1','hit2','hit3','hit4'],swing:['sw1','sw2','sw5'],heavy:['sw4'],spin:['sw3'],st:['st1','st2'],sth:['sth1','sth2'],step:['step1','step2','step3','step4'],guard:['guard','guard2'],dodge:['dodge','dodge2'],bswing:['bswing','bswing2'],slam:['slam','slam2'],quake:['quake','quake2'],fire:['fire','fire2'],ice:['ice','ice2'],thunder:['thunder','thunder2']},vi={};
 export const vol={sfx:.8,bgm:.6};
 export async function init(){
   if(C){C.resume();return}
@@ -24,9 +24,9 @@ const S={swing:[['n',1800,500,.16,.35]],heavy:[['n',1200,200,.32,.5],['s',300,90
 const T={s:'sine',t:'triangle',q:'square',w:'sawtooth'},alt={heavy:['dash',.8],jguard:null,bswing:null,jump:['dodge',1.3]};
 const last={},run={},live={};
 // 同じ音が すばやく続く時(氷の柱が並んで出る など): 1発目だけ はっきり、あとは間をあけて やわらかく小さく。「かかかか」を防ぐ
-const GAP={ice:.17,thunder:.17,fire:.17,slam:.16,quake:.18,shot:.1,laser:.2,warn:.32,warnred:.32,warnlow:.32,warnwide:.4,guard:.09,jguard:.09,hit:.06,crit:.09,triple:.07,sth:.08,stb:.12,shatter:.25,frost:.4,lightning:.16,burst:.2,charge:.25,bswing:.12,dash:.1,warp:.12,crack:.1};
+const GAP={step:.17,fth:.2,fta:.18,ftp:.15,ice:.17,thunder:.17,fire:.17,slam:.16,quake:.18,shot:.1,laser:.2,warn:.32,warnred:.32,warnlow:.32,warnwide:.4,guard:.09,jguard:.09,hit:.06,crit:.09,triple:.07,sth:.08,stb:.12,shatter:.25,frost:.4,lightning:.16,burst:.2,charge:.25,bswing:.12,dash:.1,warp:.12,crack:.1};
 export function sfx(n,{v=1,rate=1}={}){window.__sl?.(n,v,rate);
-  if(!C||C.state!=='running')return;const now=C.currentTime,k0=n,gap=now-(last[n]??-9),mn=GAP[n]||.035;if(gap<mn)return;last[n]=now;const rep=run[n]=gap<mn*3.2&&mn>.05?(run[n]||0)+1:0;rate*=.95+Math.random()*.1;if(VAR[n]&&buf[VAR[n][0]]){vi[n]=((vi[n]||0)+1)%VAR[n].length;n=VAR[n][vi[n]]}
+  if(!C||C.state!=='running')return;const now=C.currentTime,k0=n,gap=now-(last[n]??-9),mn=GAP[n]||.035;if(gap<mn)return;last[n]=now;const rep=run[n]=!/^(step|ft)/.test(n)&&gap<mn*3.2&&mn>.05?(run[n]||0)+1:0;rate*=.95+Math.random()*.1;if(VAR[n]&&buf[VAR[n][0]]){vi[n]=((vi[n]||0)+1)%VAR[n].length;n=VAR[n][vi[n]]}
   if(buf[n]){const s=C.createBufferSource(),g=C.createGain();s.buffer=buf[n];s.playbackRate.value=rate;g.gain.value=v;let q=s;if(rep&&(mn>=.1)){const f=C.createBiquadFilter(),u=v*Math.max(.34,.62-rep*.05);f.type='lowpass';f.frequency.value=2600-Math.min(rep,5)*260;g.gain.setValueAtTime(0,now);g.gain.linearRampToValueAtTime(u,now+.035);s.connect(f);q=f}q.connect(g).connect(sfxBus);const l=live[k0]||(live[k0]=[]);l.push(g);if(l.length>4){const o=l.shift();o.gain.cancelScheduledValues(now);o.gain.setTargetAtTime(0,now,.05)}s.onended=()=>{const i=l.indexOf(g);if(i>=0)l.splice(i,1)};s.start();return}
   if(man[n])return; // 録音がある音は 読みこみ前に 機械の音で代わりをしない
   for(const [k,a,b,l,q] of S[n]||S.hit){const g=C.createGain();g.gain.setValueAtTime(q*v*.6,now);g.gain.exponentialRampToValueAtTime(.001,now+l);g.connect(sfxBus);

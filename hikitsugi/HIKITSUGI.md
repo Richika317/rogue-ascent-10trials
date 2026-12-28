@@ -204,3 +204,5 @@
 - 「原作」＝ローグアセント(Richika317/rogue-ascent、/home/claude/richika317/rogue-ascent)。キングダムハーツの事ではない。原作にある場面の音は原作の音(boss/oto_genon)、ゲージの砕け方も原作の stage/gauges.js と同じ。
 - 音: `boss/oto.py`。計算で作った金属音(metal)は「最悪すぎる」と言われたので使わない。つづけて鳴る音は audio.js の GAP でおさえる(「かかかか」対策)。
 - エルフィンの火力はアストラルより少し低いくらい(12/28)。フロストバインドは原作どおりダメージなし。測る: /tmp/dps.py → hikitsugi/dps.py
+- 12/28 11時: フロストバインドにダメージ(10倍率、凍らない時も入る)、エルフィンは hero.pw=.9(攻撃力1割減)。上の「ダメージなし」は古い。
+- 足音: main.js の feet()/footsteps()。足の骨が地面についた瞬間に鳴る。fth=重い fta=鎧 ftp=獣 step=自分。浮くボス(hov)は鳴らない。

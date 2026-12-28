@@ -247,6 +247,14 @@ W['warn']=lambda n:out(n,L('warn'),'warn')
 W['fatehit']=lambda n:out(n,room(mix(1.8,(L('crit'),0,.7),(gn('patk'),0,.5),(L('impact',.12,1.6),.02,.7)),1.1,.2),'crit',1.15)
 W['ready']=lambda n:out(n,gn('bup',2.),.12)
 W['ult']=lambda n:out(n,room(mix(2.4,(gn('bup',1.3),0,.7),(L('impact',.12,1.8),.42,.8),(gn('fire',1.3),.42,.45)),1.2,.2),.27)
+# ==== 足音: 録音の足音(oto_moto/step1,2)を 重さに合わせて ゆっくり・低くして 重ねる ====
+def sp_(i,r): return L('step%d'%(i%2+1),rate=r*[1,1.05,.95,1.1][i%4])
+for i_ in range(4):
+    W['step%d'%(i_+1)]=lambda n,i=i_:out(n,room(mix(.3,(sp_(i,1.),0,.9),(lp(sp_(i+1,.8),700),0,.5)),.3,.08),'step1',1.)      # 自分: 石の床
+for i_ in range(3):
+    W['fth%d'%(i_+1)]=lambda n,i=i_:out(n,room(mix(1.1,(sp_(i,.55),0,1.),(hp(lp(sp_(i+1,.36),900),70),0,.7),(hp(lp(L('slam',0,.6,.9),900),70),0,.45),(debris(.7,16,(200,1500)),.04,.22)),.9,.2),.22)      # 岩・竜・オーク: ズシン
+    W['fta%d'%(i_+1)]=lambda n,i=i_:out(n,room(mix(.7,(sp_(i,.68),0,.8),(lp(sp_(i+1,.45),600),0,.8),(gn('rustle',1.2+.12*i,.24),.02,.28)),.6,.16),.17)      # 鎧の人: ザッ(布と革)
+    W['ftp%d'%(i_+1)]=lambda n,i=i_:out(n,room(mix(.45,(lp(sp_(i,.72),1500),0,.9),(lp(sp_(i+1,.5),400),0,.7)),.4,.1),.13)      # 獣の足: やわらかい
 if __name__=='__main__':
     for n in sys.argv[1:] or W: rg=np.random.default_rng(zlib.crc32(n.encode())); W[n](n)
     j=json.load(open(A+'manifest.json'))

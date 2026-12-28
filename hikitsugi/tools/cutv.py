@@ -14,7 +14,7 @@ from scipy.signal import butter,sosfilt
 for i,(s,n,v,r) in enumerate(ev):
     mn=GAP.get(n,.035); gp=s-last.get(n,-9)
     if gp<mn-1e-6: continue
-    last[n]=s; rep=run[n]=run.get(n,0)+1 if gp<mn*3.2 and mn>.05 else 0; n=VAR[n][i%len(VAR[n])] if n in VAR else n
+    last[n]=s; rep=run[n]=run.get(n,0)+1 if gp<mn*3.2 and mn>.05 and not re.match('step|ft',n) else 0; n=VAR[n][i%len(VAR[n])] if n in VAR else n
     if n not in man['sfx']: continue
     w=dec(A+man['sfx'][n]); 
     if abs(r-1)>.02: x=np.arange(0,len(w)-1,r); i0=x.astype(int); w=w[i0]+(w[i0+1]-w[i0])*(x-i0)[:,None]
