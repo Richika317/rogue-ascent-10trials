@@ -1,6 +1,6 @@
 # 魔王の影 第2形態の 頭・髪・翼: 堕天使長(第2)の作りを使い, 線は魔王の絵から読む → /tmp/w/hd2.pkl
 import os,pickle; os.environ['AN']='2'; os.environ['STEP']='2'
-KS_=.76; EYM=316; EYA=216      # 絵の顔は 堕天使長の .76倍
+KS_=.85; EYM=316; EYA=216      # 絵の顔は 堕天使長の .76倍
 src=open('/home/claude/boss/an1.py').read(); src=src[:src.index("B.finish_ao(44)")]
 src=src.replace("EX(f'f{AN}')","HOOK()").replace("if STEP>2: EX('tsubasa')","").replace("if STEP>2 and AN==3: EX('ken')","")
 fy=lambda y:EYA+(y-EYM)/KS_

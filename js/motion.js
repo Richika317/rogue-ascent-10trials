@@ -123,6 +123,13 @@ throwd:[[0.05,{hips:[-14,-26,0.9],chest:[-13.4,-8.6,-3.0],up:[-18.6,-9.4,-3.0],h
 for(const n in ST){S[n]={K:ST[n]};if(n==='raise')S.raise2=S.raise;if(n[0]==='e'){const L=ST[n].slice(1),t0=L[0][0]-.03;S[n+'h']={K:L.map(([t,o])=>[t-t0,o])}}}
 // 杖ここまで
 export const SETS={astral:A,elfin:S,iya:I};
+// ガード: 武器を両手で持ち 体の前で まっすぐ縦に立てる (剣=柄を両手 / 杖=上下を両手。gtoku.py で手と刃の向きから計算)。素手(bare)は 腕を交差。空中は同じ腕のまま ひざを引く
+{const tr={hips:[4,-10,0],chest:[4,4,0],up:[4,4,0],head:[2,4,0]},GS={legR:[20,0,-5],shinR:[30,0,0],legL:[-30,0,5],shinL:[42,0,0]},GA={legR:[-66,0,-4],shinR:[88,0,0],legL:[-22,0,5],shinL:[58,0,0]};
+ const AG={armR:[-46.6,5.3,30.7],foreR:[-47.3,-3.3,5.4],handR:[3,28.3,86.2],armL:[-56.9,-23.7,-16.6],foreL:[-.9,4.3,-20.6],handL:[-47.8,-10.3,7.3]},SG={armR:[-67.7,-1.2,3.6],foreR:[-58.7,8.6,40.2],handR:[25.7,-18.3,72.8],armL:[-45.3,-30.7,-17.6],foreL:[-14.4,28.6,-28.3],handL:[-36,-29.3,16.2]},
+  XG={A:{armR:[-76.4,30.9,33.9],foreR:[-76,15,32.9],handR:[0,0,0],armL:[-79.8,-18.5,-32.3],foreL:[-83.2,-19.5,-35.5],handL:[0,0,0]},S:{armR:[-88.8,24.3,22.4],foreR:[-68.4,14,40.8],handR:[0,0,0],armL:[-81.4,-44.1,-15.3],foreL:[-88.7,-2.4,-26],handL:[0,0,0]}};
+ for(const P of [A,S,I]){const w=P===A?AG:SG,x=P===A?XG.A:XG.S;P.guard={...tr,...w,...GS};P.guardA={...tr,...w,...GA};P.guardX={...tr,...x,...GS};P.guardXA={...tr,...x,...GA};P.parryA={...P.parry,...{legR:GA.legR,shinR:GA.shinR,legL:GA.legL,shinL:GA.shinL},N:{n:'guardA',t:.2,r:14}};
+  // 空中ダッシュ: 体を前へたおし, 武器は後ろへ流す
+  P.adash={hips:[58,0,0],chest:[10,0,0],up:[8,0,0],head:[-48,0,0],armR:[44,0,-24],foreR:[-14,0,0],handR:[80,0,0],armL:[52,0,30],foreL:[-20,0,0],legR:[-34,0,-3],shinR:[70,0,0],legL:[14,0,4],shinL:[22,0,0]}}}
 // 背中を丸める: 剣や杖を両手で支えない姿勢は、胸の曲げを背骨2か所に分ける
 for(const s of [A,S])for(const n in s){const q=s[n];if(!/^(dash|jump|fall|land|stop|dodge|roll|hurt|down)/.test(n)||!q.chest||q.up||q.K)continue;const [x,y=0,z=0]=q.chest;s[n]={...q,chest:[x*.45,y*.55,z*.55],up:[x*.75,y*.45,z*.45]}}
 // 連撃: w ため, s 当たり, a 当たる時刻, T 次へ移れる時刻, turn その場で一回転
