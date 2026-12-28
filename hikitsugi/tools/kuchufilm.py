@@ -9,7 +9,7 @@ with P() as p:
         g.evaluate('''async()=>{const t=__t;t.hold(true);await t.begin(8);t.hold(true);t.skip();for(let k=0;k<600&&t.s.mode!=="fight";k++)t.step(1/60);t.form(1);const cap=document.createElement('div');cap.id='cap';document.body.append(cap);window.SL=[];window.FT=0;window.F=()=>{const b=t.b;b.wait=99;b.gen=null;b.axw=99;b.ax=[];b.pos.set(0,0,-9);t.step(1/60)};let cx=0,cy=1.6,cz=5;window.__cv=(cam,p)=>{if(Math.abs(p.pos.z-cz)>9)cz=p.pos.z;cx+=(p.pos.x-cx)*.08;cy+=(p.pos.y*.7+1.1-cy)*.1;cz+=(p.pos.z-cz)*.08;cam.position.set(cx+5.2,cy+.7,cz+3.4);cam.fov=40;cam.updateProjectionMatrix();cam.lookAt(cx,cy,cz);return true};t.p.pos.set(0,0,12);t.p.yaw=Math.PI;for(let k=0;k<60;k++)F();window.__sl=(n,v,r)=>SL.push([FT,n,v,r])}''')
         KD={0:'KeyW',18:'-KeyW',204:'KeyW',222:'-KeyW'}; EV={6:"t.press('jump');CAP('ガードを押すと すぐストン → 着地してすぐ攻撃')",14:"t.press('jump')",22:"t.press('guard')",25:"HIT()",
           **{k:"if(!t.p.air&&!window.LC){window.LC=1;t.press('atk')}" for k in range(28,57)},
-          58:"RST();t.press('jump')",66:"t.press('jump')",76:"t.press('dodge');CAP('ダッシュ → ガード（勢いを残す）')",82:"t.press('guard')",
+          58:"RST();t.press('jump');CAP('ジャンプ → 2段ジャンプ（足を入れかえる）')",66:"t.press('jump')",76:"t.press('dodge');CAP('ダッシュ → ガード（勢いを残す）')",82:"t.press('guard')",
           116:"RST();t.press('jump')",124:"t.press('jump')",134:"t.press('dodge');CAP('ダッシュ → ジャンプキャンセル（勢いを残す）')",139:"t.press('jump')",
           200:"RST();CAP('ジャンプのすぐあとに攻撃（飛び上がらない）')",206:"t.press('jump')",207:"t.press('atk')",215:"t.press('atk')",223:"t.press('atk')"}; N=250
         g.evaluate("window.CAP=x=>document.getElementById('cap').textContent=x;window.RST=()=>{__t.p.pos.set(0,0,9);__t.p.v.set(0,0,0);__t.p.yaw=Math.PI};window.HIT=()=>{__t.p.inv=0;__t.hurt(15)}")
