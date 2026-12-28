@@ -323,7 +323,7 @@ const MAC=[...CLK,CH4(['lcF',''],{k:50,g:5,d:5,w:.5,max:50,leg:1,end:[0,-.6,0]})
 export const MA1={...AN2,hov:.16,hr:.5,deep:.24,br:1.5,bs:.8,dsp:10,chains:MAC,extra(rg,ad,q){ad('halo',sin(q.T*.9)*2.5,0,sin(q.T*.5)*4);ad('chest',0,sin(q.T*.45)*2*q.ca,0)}};
 // 魔王の影 第2: 白い鎧と 白黒の翼。高く浮き, 手と翼で打つ
 const M2S=['R','L'].map((s,i)=>({b:['st1'+s,'st2'+s,'st3'+s],k:52,g:4.4,d:5,w:.5,ph:1+i*2,max:34,end:[0,-.5,0]}));
-export const MA2={...AN2,hov:.62,hr:.5,deep:.24,br:1.3,bs:.8,dsp:12,chains:[...ANCH,...M2S],extra(rg,ad,q){ad('halo',sin(q.T*.8)*2,0,sin(q.T*.5)*3);ad('chest',0,sin(q.T*.45)*2*q.ca,0);WXA(rg,ad,q)},
+export const MA2={...AN2,hov:.46,hr:.5,deep:.24,br:1.3,bs:.8,dsp:12,chains:[...ANCH,...M2S],extra(rg,ad,q){ad('halo',sin(q.T*.8)*2,0,sin(q.T*.5)*3);ad('chest',0,sin(q.T*.45)*2*q.ca,0);WXA(rg,ad,q)},
  // 王の構え: 片手を前へ, もう片手は低く
  idle:[[.6,{H:[0,.0,0],hips:[-1,-5,0],belly:[-1,0,0],chest:[-4,-3,0],head:[3,8,0],...AA.open,fist:.12,FR:[-.02,0,.07,0,-4],FL:[.02,0,-.05,0,6]}],[1.4,{H:[0,.0,0],hips:[-1,-5,0],belly:[-1,0,0],chest:[-4,-3,0],head:[3,8,0],...AA.open,fist:.12,FR:[-.02,0,.07,0,-4],FL:[.02,0,-.05,0,6]}]]};
 // 第3: 大剣。振りはアストラルから
