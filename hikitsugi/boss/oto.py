@@ -255,6 +255,14 @@ for i_ in range(3):
     W['fth%d'%(i_+1)]=lambda n,i=i_:out(n,room(mix(1.1,(sp_(i,.55),0,1.),(hp(lp(sp_(i+1,.36),900),70),0,.7),(hp(lp(L('slam',0,.6,.9),900),70),0,.45),(debris(.7,16,(200,1500)),.04,.22)),.9,.2),.22)      # 岩・竜・オーク: ズシン
     W['fta%d'%(i_+1)]=lambda n,i=i_:out(n,room(mix(.7,(sp_(i,.68),0,.8),(lp(sp_(i+1,.45),600),0,.8),(gn('rustle',1.2+.12*i,.24),.02,.28)),.6,.16),.17)      # 鎧の人: ザッ(布と革)
     W['ftp%d'%(i_+1)]=lambda n,i=i_:out(n,room(mix(.45,(lp(sp_(i,.72),1500),0,.9),(lp(sp_(i+1,.5),400),0,.7)),.4,.1),.13)      # 獣の足: やわらかい
+# ==== 振り・ジャンプ: 「聞こえない」と言われたので 大きくして 振り始めに鳴らす(12/28)。元のゲームの slash / whiff2 / rustle ====
+for n_,(r_,g_) in dict(sw1=(1.,.24),sw2=(1.05,.24),sw5=(.96,.24),sw3=(.92,.26),sw4=(.85,.30)).items():
+    W[n_]=lambda n,r=r_,g=g_:out(n,mix(.75,(gn('whiff2',1.45*r),0,.55),(gn('slash',r),.0,.8)),g)
+for i_ in (0,1): W['st%d'%(i_+1)]=lambda n,i=i_:out(n,mix(.6,(gn('whiff2',1.25+.12*i),0,.8),(L('st%d'%(i+1)),.02,.5)),.23)
+for i_ in (0,1): W['bswing'+('2' if i_ else '')]=lambda n,i=i_:out(n,room(mix(1.2,(gn('whiff2',.62+.06*i),0,.9),(L('bswing'),0,.7),(lp(gn('slash',.6),2500),.05,.35)),.8,.18),.30)
+W['jump']=lambda n:out(n,mix(.45,(gn('rustle',1.35,.3),0,.6),(L('jump'),0,.8),(gn('whiff2',1.7),.02,.45)),.20)
+W['land']=lambda n:out(n,room(mix(.5,(L('land'),0,.9),(sp_(0,.7),0,.7),(gn('rustle',1.2,.22),.01,.35)),.4,.1),.19)
+for i_ in range(4): W['step%d'%(i_+1)]=lambda n,i=i_:out(n,room(mix(.3,(sp_(i,1.),0,.9),(hp(sp_(i+1,1.5),500),0,.4)),.3,.08),.10)
 if __name__=='__main__':
     for n in sys.argv[1:] or W: rg=np.random.default_rng(zlib.crc32(n.encode())); W[n](n)
     j=json.load(open(A+'manifest.json'))
