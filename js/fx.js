@@ -179,7 +179,7 @@ export class Trail{
   // 刃の通り道を細かく記録し, 時間で薄くする
   push(on,A,B,dt){for(const q of this.p)q[7]+=dt;const z=this.p[0];if(on)on=z?Math.min(1,Math.max(0,(Math.hypot(B.x-z[3],B.y-z[4],B.z-z[5])/Math.max(dt,1e-4)-5)/14)):0; // 速く動く間だけ光る
     if(z&&z[6]>0)on=z[6]+(on-z[6])*Math.min(1,dt*110);
-    this.p.unshift([A.x,A.y,A.z,B.x,B.y,B.z,+on,0]);while(this.p.length>this.n)this.p.pop()}
+    this.p.unshift([A.x,A.y,A.z,B.x,B.y,B.z,+on||0,0]);while(this.p.length>this.n)this.p.pop()}
   update(on,A,B,dt=1/60){if(A)this.push(on,A,B,dt);const L=this.p.length-1;let z=0;
     for(let i=0;i<this.n;i++){const q=this.p[Math.min(i,L)];for(let e=0;e<6;e++)this.a[i*6+e]=q[e];const f=i>L?0:Math.max(0,1-q[7]/.15)**1.5*q[6];this.o[i*2]=this.o[i*2+1]=Math.min(1,f);if(f>.002)z=1}
     this.m.visible=!!z;

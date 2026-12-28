@@ -28,6 +28,9 @@ export function draw3(cards,hero){const L=FUDA.map((f,i)=>i).filter(i=>(!FUDA[i]
   const own=L.findIndex(i=>FUDA[i].h);if(own>2)[L[0],L[own]]=[L[own],L[0]];return L.slice(0,3).map(i=>BASE+i)}
 export const cardOf=i=>FUDA[i-BASE];
 export const cardHTML=(f)=>`<img src="img/fn_${f.i}.webp" alt=""><b${f.i.startsWith('spw4')?' class="sp"':''}>${f.n}</b><span>${f.d}</span>`;
+// 光だけ(仲間の画面でも使う)
+export const honooFx=(fx,b)=>{for(let i=0;i<7;i++){const m=fx.fireball(),a=i/7*6.283,R=b.radius*rnd(.5,1.1),L=rnd(.4,.65);fx.add(m,L,k=>{m.position.set(b.pos.x+cos(a+k)*R,.3+k*b.h*.9,b.pos.z+sin(a+k)*R);m.scale.setScalar(Math.max(.01,(1-k*k)*.75));m.material.uniforms.t.value=k*L+i})}};
+export const starFx=(fx,a,z,hit)=>{const m=fx.fireball('#ffd84a');m.scale.setScalar(.42);let e=0;fx.add(m,.34,k=>{const g=Math.min(1,k/.8);m.position.lerpVectors(a,z,g);fx.burst(2,m.position,{c:'#fff0a8',v:1,up:0,g:0,life:.35,size:.4});if(g>=1&&!e){e=1;m.visible=false;fx.burst(22,z,{c:'#ffe27a',v:9,up:3,life:.5,size:.5});fx.flash(z,{r:1.6,c:'#ffe9a0',life:.16});hit?.()}})};
 export class Fuda{
   constructor(X){this.X=X;this.reset()}
   reset(){this.q=[];this.n=0;this.j=0;this.used=0;this.burn=0;this.bt=0}
@@ -43,10 +46,9 @@ export class Fuda{
     if(this.has('utage')&&b.broken>0)this.late(.16,()=>{const M=X.mid();M.x+=rnd(-1,1);M.y+=rnd(-1,1);fx.slash(M,rnd(6),{r:1.8,tilt:rnd(-1,1),c:'#ffd36a',life:.2,w:.3});this.dmg(m*.3,0,{snd:0})});
     if(this.has('kage')&&c==='ctr'&&p.st==='ctr')this.late(.3,()=>{const M=X.mid();for(const s of [-1,1])fx.slash(M,p.yaw,{r:b.radius+2.8,tilt:s*.9,flip:s>0,c:'#b48aff',life:.4,ang:3.2,w:.5});fx.burst(34,M,{c:'#9a6aff',v:11,up:2,life:.6,size:.45});X.au.sfx('triple',{v:.9,rate:.85});this.dmg(3,6,{big:true,snd:0})});
     if(this.has('hoshi')&&p.st==='atk'&&p.pos.y>.4&&X.T-(this.ht||-9)>.7){this.ht=X.T;for(let i=0;i<3;i++)this.star(i*.09)}
-    if(this.has('honoo')&&big&&p.st==='atk')this.late(.12,()=>{fx.pillar(b.pos,{r:b.radius+.4,h:7,c:'#ff7a2a',life:.55});for(let i=0;i<7;i++){const m=fx.fireball(),a=i/7*6.283,R=b.radius*rnd(.5,1.1),L=rnd(.4,.65);fx.add(m,L,k=>{m.position.set(b.pos.x+cos(a+k)*R,.3+k*b.h*.9,b.pos.z+sin(a+k)*R);m.scale.setScalar(Math.max(.01,(1-k*k)*.75));m.material.uniforms.t.value=k*L+i})}fx.burst(40,V(b.pos.x,.4,b.pos.z),{c:'#ff9a3a',v:7,up:9,life:.7,size:.55});X.au.sfx('fire',{v:.8});this.dmg(1.5,2,{big:true,snd:0})});
+    if(this.has('honoo')&&big&&p.st==='atk')this.late(.12,()=>{X.tell?.('honoo');fx.pillar(b.pos,{r:b.radius+.4,h:7,c:'#ff7a2a',life:.55});honooFx(fx,b);fx.burst(40,V(b.pos.x,.4,b.pos.z),{c:'#ff9a3a',v:7,up:9,life:.7,size:.55});X.au.sfx('fire',{v:.8});this.dmg(1.5,2,{big:true,snd:0})});
     if(this.has('kudaki')&&big&&b.frz>0&&b.frz<4.7&&!this.kd){this.kd=1;this.late(.02,()=>{this.kd=0;fx.flash(X.mid(),{r:b.radius+2,c:'#dff6ff',life:.25});X.thaw();this.dmg(9,10,{big:true,c:'ctr',snd:0})})}}
-  star(d){const {X}=this;this.late(.05+d,()=>{const {b,fx}=X,z=V(b.pos.x+rnd(-1,1)*b.radius*.7,b.pos.y+b.h*.5,b.pos.z+rnd(-1,1)*b.radius*.7),a=V(z.x+rnd(-4,4),z.y+11,z.z+rnd(-4,4)),m=fx.fireball('#ffd84a');m.scale.setScalar(.42);let e=0;
-    fx.add(m,.34,k=>{const g=Math.min(1,k/.8);m.position.lerpVectors(a,z,g);fx.burst(2,m.position,{c:'#fff0a8',v:1,up:0,g:0,life:.35,size:.4});if(g>=1&&!e){e=1;m.visible=false;fx.burst(22,z,{c:'#ffe27a',v:9,up:3,life:.5,size:.5});fx.flash(z,{r:1.6,c:'#ffe9a0',life:.16});X.au.sfx('shot',{v:.7,rate:1.2});this.dmg(.75,2,{snd:0})}})})}
+  star(d){const {X}=this;this.late(.05+d,()=>{const {b,fx}=X,z=V(b.pos.x+rnd(-1,1)*b.radius*.7,b.pos.y+b.h*.5,b.pos.z+rnd(-1,1)*b.radius*.7),a=V(z.x+rnd(-4,4),z.y+11,z.z+rnd(-4,4));X.tell?.('star',a,z);starFx(fx,a,z,()=>{X.au.sfx('shot',{v:.7,rate:1.2});this.dmg(.75,2,{snd:0})})})}
   // エルフィンの魔法が当たった: 0火 3竜巻
   el(k,i,n){const {X}=this,{b,fx}=X;if(k===0&&this.has('hinoko')){this.burn=3;this.bt=Math.min(this.bt||.5,.5)}
     if(k===3&&i===n-1&&this.has('oi'))this.late(.25,()=>{const a=rnd(6.28),s=V(b.pos.x+cos(a)*6,.6,b.pos.z+sin(a)*6);fx.spell(3,s,V(b.pos.x,1,b.pos.z),{T:.5,s:.8,at:()=>V(b.pos.x,b.pos.y+1,b.pos.z),hit:(i,n)=>{if(!i)X.au.sfx('mh3',{v:.7});this.dmg(.17,.4,{snd:0})}})})}
