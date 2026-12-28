@@ -84,7 +84,7 @@ export class FX{
         fragmentShader:n+`uniform float t,a,i;varying vec2 w;varying float h,f;void main(){float q=h*6.5+t*(15.+i*4.);vec2 r=vec2(w.x*cos(q)-w.y*sin(q),w.x*sin(q)+w.y*cos(q));float k=ns(vec3(r*1.9,h*2.2-t*1.5+i*5.))*.65+ns(vec3(r*4.6,h*5.-t*3.))*.35,e=smoothstep(.36,.58,k);vec3 c=mix(vec3(.10,.30,.27),vec3(.30,.62,.50),e);c=mix(c,vec3(.72,.92,.80),smoothstep(.60,.70,k));float o=(.10+.62*e)*smoothstep(0.,.05,h)*(1.-smoothstep(.76,1.,h+(k-.5)*.35))*(.5+.5*smoothstep(.05,.5,f));gl_FragColor=vec4(c,o*a);}`}));m.renderOrder=3+i;m.frustumCulled=false;G.add(m)}
       const A=new V(a.x,0,a.z);this.add(G,L,(u,dt)=>{const t=u*L,c=Z(),g=Math.min(1,t/T);G.position.set(A.x+(c.x-A.x)*g,0,A.z+(c.z-A.z)*g);const q=.35+.65*Math.min(1,t/(T+.12)),o=Math.min(1,(L-t)/.25);G.scale.set(R*q*(2-o),Ht*q,R*q*(2-o));for(const m of G.children){m.material.uniforms.t.value=t;m.material.uniforms.a.value=Math.min(1,t*14)*o}
         for(let i=0;i<4;i++){const y=Math.random(),r=R*q*(.2+.9*y),b=rnd(6.283);this.burst(1,{x:G.position.x+Math.cos(b)*r,y:.1+y*Ht*q*.9,z:G.position.z+Math.sin(b)*r},{c:i?'#d6ffe6':'#8fd9b0',v:.6,up:1.6,g:0,life:.4,size:.34,spread:.05,dir:{x:-Math.sin(b)*8,y:0,z:Math.cos(b)*8}})}
-        if(t>=T&&!done.r){done.r=1;this.ring({x:c.x,y:0,z:c.z},{r:4*s,c:'#c8ffe0',life:.45,w:.14})}for(let i=0;i<4;i++)if(t>=T+i*.2)H(i,4)})}}
+        if(t>=T&&!done.r){done.r=1;this.ring({x:c.x,y:0,z:c.z},{r:4*s,c:'#c8ffe0',life:.45,w:.14})}for(let i=0;i<10;i++)if(t>=T+i*.09)H(i,10)})}}
   // 空から落ちてささる剣 / 飛ぶ三日月の斬撃 (闇の騎士)
   // つらら: 上から落ちてきて床にささり, くだける
   icicle(p,{c='#8fdcff',T=.3,s=1,life=.8,d=0}={}){const M=this.iM(1),m=new THREE.Mesh(iceGeo().ic,M),x=p.x+0,z=p.z+0;m.userData.own=0;let e=0;m.rotation.set(rnd(-.12,.12),rnd(6),rnd(-.12,.12));m.visible=false;

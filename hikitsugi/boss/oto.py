@@ -311,6 +311,22 @@ WD=dict(mr3=lambda:mix(.62,(gust('wind',.3,.55,2.2,3.4,.35,120,2500),0,.9),(_ai(
  mh3c=lambda:mix(1.2,(gust('wind',6.3,1.1,1.3,2.9,.16,60,1800),0,1.),(gust('blizz',6.,1.0,1.8,3.8,.15,200,4500),0,.65),(lp(sg('hurt',0,.3,.6,.002,.28),300),0,.45)))
 for i_ in (0,1): W['st%d'%(i_+1)]=lambda n,i=i_:out(n,room(WD[['mr3','mr3b'][i]](),.6,.14),.18)
 W['parend']=lambda n:out(n,room(mix(1.1,(sg('bolt',.0,1.6,2.1,.001,.55),0,1.),(sg('bolt',.3,1.4,1.4,.002,.8),.03,.5),(sg('evup',.06,.7,1.3,.002,.4),0,.6),(lp(sg('crit',0,.45,.8,.001,.35),1000),0,.6)),.9,.2),.30)
+# ==== 竜巻(12/28「もう少し気持ちよく」): 本物の風の 音の中心を 低→高→低と動かして「ゴォッ」と巻き上げ、左右に回す。当たりは重く、消え方はやわらかく ====
+def uzu(k,a,T,f0,f1,pk,w,pan,fall=1.9,rt=1.7):
+    x=raw('/home/claude/boss/oto_genon/hv_'+k+'.mp3')[int(a*R):]; n=int(T*R); x=np.interp(np.arange(n)*rt,np.arange(len(x)),x.mean(1)); N=2048; H=512; win=np.hanning(N); fr=np.fft.rfftfreq(N,1/R); y=np.zeros(n+N); g=np.zeros(n+N); p=np.concatenate([x,np.zeros(N)])
+    for i in range(0,n,H):
+        u=i/n; e=(u/pk)**.7 if u<pk else 1-((u-pk)/(1-pk))**.8; c=f0*(f1/f0)**e; S=np.fft.rfft(p[i:i+N]*win); m=np.exp(-(np.log2(np.maximum(fr,20)/c)/w)**2)+.12*np.exp(-(np.log2(np.maximum(fr,20)/(c*4))/1.3)**2); y[i:i+N]+=np.fft.irfft(S*m)*win; g[i:i+N]+=win**2
+    y=y[:n]/np.maximum(g[:n],.3); u=np.linspace(0,1,n); e=np.where(u<pk,np.sin(u/pk*np.pi/2)**2,np.maximum(0,1-(u-pk)/(1-pk))**fall); q=np.sin(u*T*2*np.pi*1.9+pan)*.55*np.pi/4+np.pi/4; y=y*e; return nrm(np.stack([y*np.cos(q),y*np.sin(q)],1))
+def tatsu(a,f1,pk,pan,T=1.35): return mix(T+.1,(uzu('wind',a,T,130,f1,pk,1.1,pan),0,1.),(uzu('blizz',a+.4,T*.9,500,f1*4.2,pk*.9,.9,pan+2.4,2.3,2.2),0,.42),(lp(sg('hurt',0,.4,.62,.002,.3),260),.03,.55),(lp(sg('crit',0,.6,.6,.003,.4),420),.05,.3))
+for k_,v_ in dict(mh3=(.2,620,.24,0.),mh3b=(4.,760,.2,2.),mh3c=(6.3,540,.28,4.,1.6)).items(): W[k_]=lambda n,v=v_:out(n,room(tatsu(*v),1.2,.2),.25)
+# ==== 竜巻を多段に(12/28「ザザザザって」): 風の「ザッ」を .09秒ごとに 左右交互に 吹かせ、下で うずの「ゴォ」を鳴らし続ける。粒が「カカカ」にならないよう 立ち上がりは丸く ====
+def zaza(a,N=10,st=.09,f1=620,pan=0.):
+    P=[(uzu('wind',a,N*st+.45,140,f1,.45,1.1,pan,1.6),0,.62)]
+    for i in range(N):
+        x=raw('/home/claude/boss/oto_genon/hv_blizz.mp3')[int((a*.3+.5+i*.61)*R):]; n=int(.17*R); rt=2.1+.9*i/N; x=np.interp(np.arange(n)*rt,np.arange(len(x)),x.mean(1)); t=np.arange(n)/R; e=np.minimum(1,t/.014)**1.2*np.exp(-np.maximum(0,t-.02)/.042); x=lp(hp(np.stack([x,x],1),420),5200)[:,0]*e; x=x/(np.abs(x).max()+1e-9); q=np.pi/4+(.42 if i%2 else -.42); P.append((np.stack([x*np.cos(q),x*np.sin(q)],1),i*st,.62+.28*i/N))
+    P.append((lp(sg('crit',0,.6,.6,.003,.35),380),0,.4)); return mix(N*st+.6,*P)
+for k_,v_ in dict(mh3=(.2,10,.09,620,0.),mh3b=(4.,10,.09,740,2.),mh3c=(6.3,10,.09,540,4.)).items(): W[k_]=lambda n,v=v_:out(n,room(zaza(*v),1.,.16),.25)
+W['mh4']=lambda n:out(n,room(mix(1.5,(uzu('wind',1.,1.3,120,820,.16,1.1,1.),0,1.),(uzu('blizz',2.,1.1,500,3400,.12,.9,3.,2.4,2.2),0,.45),(lp(sg('crit',0,.9,.62,.002,.5),700),.02,.75),(lp(sg('hurt',0,.4,.6,.002,.3),260),.02,.6)),1.2,.2),.31)
 if __name__=='__main__':
     for n in sys.argv[1:] or W: rg=np.random.default_rng(zlib.crc32(n.encode())); W[n](n)
     j=json.load(open(A+'manifest.json'))
