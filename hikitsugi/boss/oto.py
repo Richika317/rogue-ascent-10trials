@@ -263,6 +263,24 @@ for i_ in (0,1): W['bswing'+('2' if i_ else '')]=lambda n,i=i_:out(n,room(mix(1.
 W['jump']=lambda n:out(n,mix(.45,(gn('rustle',1.35,.3),0,.6),(L('jump'),0,.8),(gn('whiff2',1.7),.02,.45)),.20)
 W['land']=lambda n:out(n,room(mix(.5,(L('land'),0,.9),(sp_(0,.7),0,.7),(gn('rustle',1.2,.22),.01,.35)),.4,.1),.19)
 for i_ in range(4): W['step%d'%(i_+1)]=lambda n,i=i_:out(n,room(mix(.3,(sp_(i,1.),0,.9),(hp(sp_(i+1,1.5),500),0,.4)),.3,.08),.10)
+# ==== エルフィンの魔法: 元のゲームの魔法の録音だけ(12/28 「直接杖で攻撃しないので魔法の音がいい」)。mr=杖から出る mh=当たる  0炎 1氷 2雷 3風 ====
+def sg(k,a,b,r=1.,at=.008,dc=None):      # 録音の a〜b秒を 切り出し、速さ r、出だし at、消え方 dc
+    x=raw('/home/claude/boss/oto_genon/'+k+'.mp3')[int(a*R):int(b*R)]
+    if r!=1: x=lp(x,20000/r) if r>1 else x; j=np.arange(0,len(x)-1,r); x=np.stack([np.interp(j,np.arange(len(x)),x[:,c]) for c in (0,1)],1)
+    u=T_(len(x)); x=x*np.clip(u/at,0,1)[:,None]; return nrm(fo(x,dc or len(x)/R))
+MR={0:lambda:mix(.6,(sg('fire',.15,1.2,1.7,.012,.42),0,1.),(sg('evup',.05,.5,1.5,.004,.25),0,.45)),
+    1:lambda:mix(.6,(sg('icem',.15,.75,1.35,.03,.42),0,1.),(hp(sg('ice',.0,.3,1.2,.004,.22),1500),.02,.35)),
+    2:lambda:mix(.45,(sg('bolt',.0,.8,2.2,.002,.28),0,1.),(sg('evup',.05,.4,2.,.004,.16),0,.3)),
+    3:lambda:mix(.8,(sg('cast',.35,1.4,1.5,.07,.65),0,1.),(sg('whiff2',0,.19,.6,.02),.05,.6))}
+MH={0:lambda:mix(1.1,(sg('fire',.2,1.7,1.35,.004,.95),0,1.),(sg('evup',.06,.7,1.05,.002,.45),0,.8),(lp(sg('crit',0,.4,.8,.001,.35),1200),0,.7)),
+    1:lambda:mix(1.1,(sg('ice',.31,1.5,1.,.001,1.),0,1.),(sg('icem',.78,1.6,1.15,.004,.6),0,.55)),
+    2:lambda:mix(.9,(sg('bolt',.0,1.6,1.8,.001,.7),0,1.),(sg('evup',.06,.6,1.2,.002,.35),0,.55),(hp(sg('crit',0,.3,1.6,.001,.12),2500),0,.4)),
+    3:lambda:mix(1.,(sg('cast',.3,1.7,1.3,.02,.95),0,1.),(sg('whiff2',0,.19,.45,.01),0,.8),(sg('drn',0,.5,.9,.01,.45),0,.35)),
+    4:lambda:mix(1.5,(sg('cast',.4,2.0,1.1,.004,1.3),0,.8),(sg('evup',.06,.75,.8,.002,.6),0,1.),(sg('fire',.2,1.8,1.2,.004,1.),0,.5),(lp(sg('crit',0,.45,.6,.001,.6),1000),0,.8))}
+for k_ in MR: W['mr%d'%k_]=lambda n,k=k_:out(n,room(MR[k](),.5,.14),.18)
+for k_ in MH: W['mh%d'%k_]=lambda n,k=k_:out(n,room(MH[k](),.8,.18),[.27,.27,.27,.24,.33][k])
+for i_ in (0,1): W['st%d'%(i_+1)]=lambda n,i=i_:out(n,room(MR[3](),.5,.14),.18); W['sth%d'%(i_+1)]=lambda n,i=i_:out(n,room(mix(.7,(sg('evup',.06,.6,1.2+.1*i,.002,.4),0,1.),(sg('icem',.8,1.4,1.3,.004,.4),0,.4)),.6,.16),.26)
+W['stb']=lambda n:out(n,room(MH[4](),.9,.2),.33)
 if __name__=='__main__':
     for n in sys.argv[1:] or W: rg=np.random.default_rng(zlib.crc32(n.encode())); W[n](n)
     j=json.load(open(A+'manifest.json'))
