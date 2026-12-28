@@ -327,6 +327,8 @@ def zaza(a,N=10,st=.09,f1=620,pan=0.):
     P.append((lp(sg('crit',0,.6,.6,.003,.35),380),0,.4)); return mix(N*st+.6,*P)
 for k_,v_ in dict(mh3=(.2,10,.09,620,0.),mh3b=(4.,10,.09,740,2.),mh3c=(6.3,10,.09,540,4.)).items(): W[k_]=lambda n,v=v_:out(n,room(zaza(*v),1.,.16),.25)
 W['mh4']=lambda n:out(n,room(mix(1.5,(uzu('wind',1.,1.3,120,820,.16,1.1,1.),0,1.),(uzu('blizz',2.,1.1,500,3400,.12,.9,3.,2.4,2.2),0,.45),(lp(sg('crit',0,.9,.62,.002,.5),700),.02,.75),(lp(sg('hurt',0,.4,.6,.002,.3),260),.02,.6)),1.2,.2),.31)
+# 技のカード: 原作の「カードをめくる音」に 小さな光の音
+W['card']=lambda n:out(n,mix(.6,(raw('/home/claude/boss/oto_genon/se_flp.mp3'),0,1.),(sg('evup',.05,.5,1.5,.01,.3),.05,.22)),.13)
 if __name__=='__main__':
     for n in sys.argv[1:] or W: rg=np.random.default_rng(zlib.crc32(n.encode())); W[n](n)
     j=json.load(open(A+'manifest.json'))
