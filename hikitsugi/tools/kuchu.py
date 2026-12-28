@@ -17,8 +17,9 @@ with P() as p:
         ok('短く押しても, 着地してすぐの攻撃を受け止める','S(60);J(1);t.press("guard");while(p.air)S(1);p.inv=0;const c=t.s.cnt.jg,h=p.hp,x=p.st;t.hurt(20);return [x==="guard"&&h-p.hp<5,x,"20の攻撃で減ったHP",+(h-p.hp).toFixed(1)]')
         ok('何も押さなければ ガードは自分で終わる','S(60);J(1);t.press("guard");while(p.air)S(1);S(20);return [p.st==="move",p.st]')
         R='const h=()=>p.rig.k.root.rotation;let m=0;const f=()=>{m=Math.max(m,Math.abs(h().x),Math.abs(h().y),Math.abs(h().z))};'
-        ok('ジャンプ・2段ジャンプで 回らない','S(60);'+R+'t.press("jump");S(16,f);t.press("jump");S(1,f);const n=p.rig.name,j=p.jumps;S(30,f);return [m<.01&&n==="jump2"&&j===2,"回った角度",m,n]')
-        ok('ジャンプキャンセルで 回らない','S(60);J(1);t.press("dodge");S(10);'+R+'t.press("jump");S(1,f);const v=p.v.y;S(30,f);return [m<.01&&v>5,"回った角度",m]')
+        ok('1回目のジャンプは 回らない','S(60);'+R+'t.press("jump");S(16,f);return [m<.01&&p.rig.name==="jump",m]')
+        ok('2回目は くるんと1回転, 足は同じ, 終わったら正面','t.press("jump");let a=0,up=1;for(let k=0;k<24;k++){S(1);const y=p.rig.k.root.rotation.y;if(y<a-.01&&y!==0)up=0;a=Math.max(a,y)}const n=p.rig.name;S(4);const e=p.rig.k.root.rotation.y;return [a>5.8&&a<6.3&&up&&n==="jump"&&e===0,"回った角度",+(a*57.3).toFixed(0),n]')
+        ok('回っている途中のガード・攻撃は 正面を向く','S(60);J();t.press("jump");S(6);t.press("guard");S(3);const x=p.rig.k.root.rotation.y,s1=p.st;S(60);J();t.press("jump");S(6);t.press("dodge");S(3);return [x===0&&s1==="guard"&&p.rig.k.root.rotation.y===0,s1,p.st]')
         ok('着地キャンセル → すぐ攻撃','S(60);J(1);t.press("guard");S(4);const a=p.st;let n=0;while(p.air&&n<200){S(1);n++}const c=p.st;t.press("atk");S(3);return [a==="guard"&&p.st==="atk",a,c,p.st]')
         ok('着地キャンセル → すぐジャンプ','S(60);J(1);t.press("guard");S(4);const a=p.st;let n=0;while(p.air&&n<200){S(1);n++}const c=p.st;t.press("jump");S(3);return [a==="guard"&&p.air&&p.v.y>5,p.st,+p.v.y.toFixed(1)]')
         ok('着地キャンセル → すぐ回避','S(60);J(1);t.press("guard");S(4);const a=p.st;let n=0;while(p.air&&n<200){S(1);n++}const c=p.st;t.press("dodge");S(2);return [a==="guard"&&p.st==="dodge",p.st]')
