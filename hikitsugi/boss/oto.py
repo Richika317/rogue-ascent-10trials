@@ -245,7 +245,7 @@ W['break']=lambda n:out(n,room(mix(2.4,(L('break'),0,.8),(gn('hurt',.7),0,.6),(d
 W['jj']=lambda n:out(n,room(mix(.7,(L('jj'),0,.8),(gn('evup',2.),0,.35)),.6,.18),'jj')
 W['warn']=lambda n:out(n,L('warn'),'warn')
 W['fatehit']=lambda n:out(n,room(mix(1.8,(L('crit'),0,.7),(gn('patk'),0,.5),(L('impact',.12,1.6),.02,.7)),1.1,.2),'crit',1.15)
-W['ready']=lambda n:out(n,gn('bup',2.),.12)
+W['ready']=lambda n:out(n,gn('bup',2.),.07)
 W['ult']=lambda n:out(n,room(mix(2.4,(gn('bup',1.3),0,.7),(L('impact',.12,1.8),.42,.8),(gn('fire',1.3),.42,.45)),1.2,.2),.27)
 # ==== 足音: 録音の足音(oto_moto/step1,2)を 重さに合わせて ゆっくり・低くして 重ねる ====
 def sp_(i,r): return L('step%d'%(i%2+1),rate=r*[1,1.05,.95,1.1][i%4])
@@ -298,6 +298,19 @@ WD=dict(mr3=lambda:mix(.8,(vs('cast',.3,1.5,[1.1,1.9],.06,.65),0,1.),(sg('whiff2
 for k_ in WD: W[k_]=lambda n,k=k_:out(n,room(WD[k](),.7,.2),.18 if k[1]=='r' else .24)
 for k_,r_ in (('0',.93),('1',1.08),('2',.9)): W['mr%sb'%k_]=lambda n,k=int(k_),r=r_:out(n,room(resp(MR[k](),r),.5,.14),.18); W['mh%sb'%k_]=lambda n,k=int(k_),r=r_:out(n,room(resp(MH[k](),r),.8,.18),.27)
 def resp(x,r): j=np.arange(0,len(x)-1,r); return np.stack([np.interp(j,np.arange(len(x)),x[:,c]) for c in (0,1)],1)
+# ==== 風: 元のゲームの 本物の風(hv_wind, hv_blizz)を ふくらませて「ゴオッ」と吹かせる。cast で作った風は「変」と言われた(12/28) ====
+def gust(k,a,T,r0,r1,pk,lo,hi,fall=1.6):
+    x=raw('/home/claude/boss/oto_genon/hv_'+k+'.mp3')[int(a*R):]; n=int(T*R); u=np.linspace(0,1,n); rt=np.where(u<pk,r0+(r1-r0)*(u/pk)**.8,r1+(r0-r1)*((u-pk)/(1-pk))**.8); pos=np.cumsum(rt); pos=pos[pos<len(x)-1]; u=u[:len(pos)]; y=np.stack([np.interp(pos,np.arange(len(x)),x[:,c]) for c in (0,1)],1); e=np.where(u<pk,(u/pk)**1.5,np.maximum(0,1-(u-pk)/(1-pk))**fall)
+    B=.5+.5*np.clip(e,0,1); return nrm((lp(hp(y,lo),hi)*B[:,None]+hp(y,hi)*(e**2)[:,None]*1.6)*e[:,None])
+_ai=lambda T,pk:gust('blizz',1.,T,2.6,4.2,pk,250,5000,1.8)      # 風の「シュー」という高い所
+WD=dict(mr3=lambda:mix(.62,(gust('wind',.3,.55,2.2,3.4,.35,120,2500),0,.9),(_ai(.5,.35),0,.6)),
+ mr3b=lambda:mix(.62,(gust('wind',2.8,.55,2.6,3.0,.45,120,2800),0,.9),(_ai(.5,.45),0,.55)),
+ mr3c=lambda:mix(.62,(gust('wind',6.3,.58,2.0,3.8,.3,120,2500),0,.9),(_ai(.52,.3),0,.6)),
+ mh3=lambda:mix(1.,(gust('wind',.2,.9,1.5,2.6,.22,70,1800),0,1.),(gust('blizz',.5,.85,2.,3.4,.2,200,4500),0,.6),(lp(sg('hurt',0,.3,.7,.002,.25),300),0,.35)),
+ mh3b=lambda:mix(1.,(gust('wind',4.,.9,1.8,2.3,.3,70,1900),0,1.),(gust('blizz',3.,.85,2.6,3.0,.3,200,5000),0,.6),(lp(sg('hurt',0,.3,.75,.002,.25),300),0,.3)),
+ mh3c=lambda:mix(1.2,(gust('wind',6.3,1.1,1.3,2.9,.16,60,1800),0,1.),(gust('blizz',6.,1.0,1.8,3.8,.15,200,4500),0,.65),(lp(sg('hurt',0,.3,.6,.002,.28),300),0,.45)))
+for i_ in (0,1): W['st%d'%(i_+1)]=lambda n,i=i_:out(n,room(WD[['mr3','mr3b'][i]](),.6,.14),.18)
+W['parend']=lambda n:out(n,room(mix(1.1,(sg('bolt',.0,1.6,2.1,.001,.55),0,1.),(sg('bolt',.3,1.4,1.4,.002,.8),.03,.5),(sg('evup',.06,.7,1.3,.002,.4),0,.6),(lp(sg('crit',0,.45,.8,.001,.35),1000),0,.6)),.9,.2),.30)
 if __name__=='__main__':
     for n in sys.argv[1:] or W: rg=np.random.default_rng(zlib.crc32(n.encode())); W[n](n)
     j=json.load(open(A+'manifest.json'))

@@ -250,6 +250,13 @@ input[type=range]{accent-color:var(--gold);width:200px;height:44px}label{display
 #c_form.rdy{animation:cfb 1s ease-in-out infinite alternate}@keyframes cfb{to{scale:1.08}}#c_form.pop{animation:cpp .7s cubic-bezier(.2,1.7,.4,1),cfb 1s .7s ease-in-out infinite alternate}
 .chip:not(.rdy) .ry,.chip:not(.rdy) .rb2{animation:none!important;opacity:0!important}#c_form.rdy::before{box-shadow:0 0 0 2px #fff3b0,0 0 34px 12px #ff9a2ae0!important}#c_form .ry{filter:brightness(1.35)}
 #ail{display:inline-flex;align-items:center;gap:5px;margin-left:12px;padding:2px 12px 2px 4px;font:900 17px/1 var(--got);color:#fff;border-radius:4px;vertical-align:middle;--k:#6fd0ff;background:linear-gradient(90deg,color-mix(in srgb,var(--k) 60%,#0a1036),#0a1036c0);box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--k) 50%,#fff),0 0 12px var(--k);text-shadow:0 1px 2px #000,0 0 4px #000}#ail[hidden]{display:none}#ail.paralysis{--k:#ffd000}#ail img{width:26px;height:26px}
+/* --- スキル欄を静かに(12/28「主張強すぎてやかましい」): 小さく、回る光・点滅なし。たまった瞬間だけ短く光る --- */
+@media(pointer:fine) and (min-width:761px){#sk{gap:36px 44px!important;left:28px;bottom:34px}#sk .chip{width:54px;height:54px}#sk #c_form{width:64px;height:64px;margin:-5px}#sk::before{left:27px;right:27px;top:27px;bottom:27px;opacity:.35;box-shadow:none}.chip b,#c_form b{font-size:11px!important;opacity:.8;top:calc(100% + 10px)!important}.chip kbd,#c_form kbd{min-width:19px;height:17px;font-size:10.5px;bottom:-8px}.chip i,#c_form i{font-size:22px}#c_heal i{font-size:12px}#c_form.act i{font-size:13px}}
+.chip .ry,.chip .rb2,.chip.rdy .rb2{display:none}.chip.rdy .ry,#c_form.rdy .ry{display:none}
+#c_form.rdy,#c_form.rdy .ic,#c_form.rdy::before,.chip.rdy .ry{animation:none}
+.chip::before{box-shadow:0 2px 8px #000a!important}.chip.rdy::before{box-shadow:0 2px 8px #000a,0 0 7px color-mix(in srgb,var(--c) 45%,#0000)!important}#c_form.rdy::before{box-shadow:0 2px 8px #000a,0 0 12px 2px #ffb04a99!important}
+.chip.rdy .ic{filter:none}
+.chip.pop{animation:cpq .32s ease-out!important}@keyframes cpq{0%{scale:1}35%{scale:1.13}100%{scale:1}}.chip.pop .ic{animation:cpr .4s ease-out!important}@keyframes cpr{0%{filter:brightness(1.9)}100%{filter:none}}.chip.pop .fr,.chip.pop::before,.chip.pop::after{animation:none}
 </style>
 <script type="importmap">{"imports":{"three":"./lib/three.js"}}</script></head><body>
 <canvas id="cv"></canvas><div id="fcut"><small>宿命</small><b></b></div><div id="ofl"></div><div id="web"></div><div id="wet"><b>ワールドエンド</b><span>WORLD END</span></div><div id="ocut"><i></i><small>奥義</small><b></b></div>
