@@ -2,9 +2,9 @@
 // x: + で前へ倒れる / 腕と脚は - で前へ上がる, fore は - で曲がる, shin は + で曲がる, z は横へ開く。N: 次に続くポーズ, T: 武器を回す速さ
 import {BIPED,mir} from './rig.js';
 const base={...BIPED,
- jump:{chest:[-4,0,0],armR:[24,0,-44],foreR:[-34,0,0],handR:[60,0,0],armL:[-60,0,52],foreL:[-40,0,0],legR:[-62,0,0],shinR:[86,0,0],legL:[16,0,0],shinL:[26,0,0]},
- jump2:{chest:[-9,10,0],head:[-4,-6,0],armR:[44,0,-64],foreR:[-24,0,0],handR:[58,0,0],armL:[-30,0,74],foreL:[-30,0,0],legL:[-70,0,3],shinL:[94,0,0],legR:[24,0,-3],shinR:[46,0,0]},   // 2段目: 足を入れかえ, 腕を横へ開く(回転なし)
- fall:{chest:[12,0,0],armR:[-10,0,-74],foreR:[-28,0,0],handR:[50,0,0],armL:[-14,0,80],foreL:[-28,0,0],legR:[-34,0,-4],shinR:[42,0,0],legL:[-6,0,4],shinL:[30,0,0]},
+ jump:{hips:[8,-14,0],chest:[8,-12,0],head:[-14,18,0],armR:[54,0,-26],foreR:[-22,0,0],handR:[72,0,0],armL:[-22,0,18],foreL:[-84,0,0],legR:[16,0,-3],shinR:[22,0,0],legL:[-78,0,2],shinL:[92,0,0]},
+ jump2:{hips:[14,12,0],chest:[12,12,0],head:[-18,-18,0],armR:[58,0,-26],foreR:[-18,0,0],handR:[74,0,0],armL:[34,0,22],foreL:[-34,0,0],legR:[-72,0,-2],shinR:[98,0,0],legL:[6,0,2],shinL:[52,0,0]},   // 2段目: 足を入れかえ, 両腕を後ろへ引く(回転なし)
+ fall:{hips:[4,-8,0],chest:[8,-6,0],head:[6,10,0],armR:[34,0,-38],foreR:[-28,0,0],handR:[66,0,0],armL:[-10,0,36],foreL:[-56,0,0],legR:[2,0,-4],shinR:[34,0,0],legL:[-46,0,4],shinL:[66,0,0]},
  land:{hips:[6,0,0],chest:[24,0,0],armR:[24,0,-40],foreR:[-30,0,0],handR:[50,0,0],armL:[10,0,48],foreL:[-30,0,0],legR:[-52,0,-7],shinR:[88,0,0],legL:[-38,0,7],shinL:[78,0,0],N:{n:'idle',t:.13,r:9}},
  stop:{hips:[-9,-16,0],chest:[-6,-8,0],armR:[10,0,-40],foreR:[-24,0,0],handR:[46,0,0],armL:[-34,0,44],foreL:[-34,0,0],legR:[8,0,-4],shinR:[34,0,0],legL:[-34,0,6],shinL:[14,0,0],N:{n:'idle',t:.17,r:8}},
  dodgeF:{hips:[24,0,0],chest:[26,0,0],armR:[58,0,-30],foreR:[-16,0,0],handR:[78,0,0],armL:[46,0,34],foreL:[-22,0,0],legR:[-78,0,0],shinR:[84,0,0],legL:[34,0,0],shinL:[34,0,0]},
