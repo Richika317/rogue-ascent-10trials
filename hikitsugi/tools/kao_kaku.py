@@ -86,7 +86,7 @@ def face(im,k):
 def kami():# 髪の細い筋: 横=束の幅, たて=根もとから毛先
     w,h=2048,1024;L=np.ones((h,w,3),'f4')*.955;yy=np.linspace(0,1,h)[:,None];xx=np.arange(w)[None,:]
     for i in range(150):
-        x0=rng.uniform(0,w);ww=rng.choice([2.2,3.5,6,13],p=[.35,.35,.2,.1]);a=rng.uniform(.10,.34)*(1 if ww<10 else .55);s0=rng.uniform(-.2,.6);s1=s0+rng.uniform(.35,.9);sw=rng.uniform(-14,14);cx=x0+sw*np.sin(yy*3+i)
+        x0=rng.uniform(0,w);ww=rng.choice([2.2,3.5,6,13],p=[.35,.35,.2,.1]);a=rng.uniform(.04,.15)*(1 if ww<10 else .55);s0=rng.uniform(-.2,.6);s1=s0+rng.uniform(.35,.9);sw=rng.uniform(-14,14);cx=x0+sw*np.sin(yy*3+i)
         dx=(xx-cx+w/2)%w-w/2;env=np.clip((yy-s0)/.12,0,1)*np.clip((s1-yy)/.2,0,1);k=np.exp(-(dx/ww)**2)*env*a
         col=np.array([.80,.60,.50]) if i%3 else np.array([1.05,1.05,1.05]);L=L*(1-k[...,None])+k[...,None]*(col if i%3 else col*1.0)
     return Image.fromarray((L.clip(0,1)*255).astype('u1'))
