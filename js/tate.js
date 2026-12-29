@@ -1,4 +1,4 @@
-// シールドバッシュの盾: 光のガラスの盾。ふち・彫り模様・六角の文様・紋章は 全部シェーダーで描く。集まって組み上がる → 突進で羽が開く → 砕けて前へ飛ぶ
+// シールドバッシュの盾: 光のガラスの盾。ふち・彫り模様・六角の文様・紋章は 全部シェーダーで描く。集まって組み上がる → 突進で残像を引く → 砕けて前へ飛ぶ
 import * as THREE from 'three';
 const {sin,cos,PI,min,max}=Math,V=(x,y,z)=>new THREE.Vector3(x,y,z),rnd=(a=1,b)=>b===undefined?Math.random()*a:a+Math.random()*(b-a);
 const LOW=typeof matchMedia==='function'&&matchMedia('(pointer:coarse)').matches,ez=x=>{x=min(1,max(0,x));return 1-(1-x)**3},ss=x=>{x=min(1,max(0,x));return x*x*(3-2*x)};
@@ -47,12 +47,8 @@ void main(){float d=sdS(q),i=-d;vec2 p=q-vec2(0.,.10);float r=length(p),an=atan(
  col=mix(col,(c*.9+.1)*(fr+bn*fl*.6+em*.5+in_*.10),gh);al=mix(al,0.,gh);
  float en=smoothstep(1.24,1.0,max(abs(q.x)*1.12,abs(q.y)));col*=en;gl_FragColor=vec4(col*a,clamp(al,0.,1.)*a*.94);}`;
 const blend=m=>{m.transparent=true;m.depthWrite=false;m.side=2;m.blending=THREE.CustomBlending;m.blendSrc=THREE.OneFactor;m.blendDst=THREE.OneMinusSrcAlphaFactor;return m};
-let PG=null,FG=null,WG=null;const own=m=>{m.userData.own=1;m.frustumCulled=false;return m};
+let PG=null,WG=null;const own=m=>{m.userData.own=1;m.frustumCulled=false;return m};
 const mat=(c,c2,gh=0)=>blend(new THREE.ShaderMaterial({uniforms:{t:{value:0},g:{value:0},h:{value:0},a:{value:1},cr:{value:0},gh:{value:gh},c:{value:new THREE.Color(c)},c2:{value:new THREE.Color(c2)}},vertexShader:VS,fragmentShader:FS}));
-// 光の羽 1枚: 根もと(0,0)から上へのびる
-const FE=NS+`varying vec2 u;uniform float t,a,s;uniform vec3 c,c2;void main(){float y=u.y,x=(u.x-.5)*2.,w=pow(y,.35)*pow(1.-y,.55)*1.45;float d=abs(x)-w;if(d>.35||a<.01)discard;float in_=smoothstep(.03,-.03,d),v=fract((y-abs(x)*.22)*11.),br=smoothstep(.0,.25,v)*smoothstep(1.,.6,v);float sp=1.-smoothstep(.02,.07,abs(x)),e=1.-smoothstep(.02,.12,abs(d+.05));float sh=exp(-pow((y-fract(t*1.3+s)*1.6+.3)*6.,2.));
-vec3 col=c*(.22+.35*br)*in_+c2*(sp*.8+e*1.1)*in_+vec3(1.)*sh*in_*.6+c*exp(-max(d,0.)*9.)*.25*(1.-in_);gl_FragColor=vec4(col*a,in_*.35*a);}`;
-const featM=(c,c2,s)=>blend(new THREE.ShaderMaterial({uniforms:{t:{value:0},a:{value:0},s:{value:s},c:{value:new THREE.Color(c)},c2:{value:new THREE.Color(c2)}},vertexShader:'varying vec2 u;void main(){u=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',fragmentShader:FE}));
 // 前へ広がる衝撃の輪(立てた輪)
 const WV=NS+`varying vec2 u;uniform float k,s,w;uniform vec3 c,c2;void main(){vec2 p=(u-.5)*2.;float r=length(p),an=atan(p.y,p.x),R=.93-.05*ns(vec2(an*5.+s,k*4.));float x=(r-R)/w;float b=exp(-x*x*9.)+step(x,0.)*exp(x*2.4)*(.35+.65*ns(vec2(an*16.+s,r*5.-k*7.)));float tk=step(.5,fract(an/6.2832*48.+s))*exp(-pow((r-.72)*42.,2.)),o=smoothstep(1.,.97,r)*pow(1.-k,1.3);vec3 col=mix(c,vec3(1.),exp(-x*x*40.)*.8)*b+c2*tk*.8;gl_FragColor=vec4(col*o*.62,0.);}`;
 const waveM=(c,c2,w)=>blend(new THREE.ShaderMaterial({uniforms:{k:{value:0},s:{value:rnd(9)},w:{value:w},c:{value:new THREE.Color(c)},c2:{value:new THREE.Color(c2)}},vertexShader:'varying vec2 u;void main(){u=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',fragmentShader:WV}));
@@ -63,9 +59,8 @@ function shards(n,c,c2){const g=new THREE.InstancedBufferGeometry(),P=[0,.6,0,-.
   const m=own(new THREE.InstancedMesh(g,blend(new THREE.ShaderMaterial({uniforms:{a:{value:1},c:{value:new THREE.Color(c)},c2:{value:new THREE.Color(c2)}},vertexShader:KV,fragmentShader:KF})),n));m.renderOrder=6;return m}
 // 盾を出す。返り値: hit()=受けた, go(強さ)=突進を始める, smash(強さ)=当たって砕ける
 export function tate(fx,p,{c='#38b6ff',c2='#b4ecff',life=1.5}={}){
-  PG=PG||new THREE.PlaneGeometry(2.4,2.4,24,24);FG=FG||new THREE.PlaneGeometry(.34,1).translate(0,.5,0);WG=WG||new THREE.PlaneGeometry(2,2);
+  PG=PG||new THREE.PlaneGeometry(2.4,2.4,24,24);WG=WG||new THREE.PlaneGeometry(2,2);
   const G=new THREE.Group(),M=mat(c,c2),S=own(new THREE.Mesh(PG,M));S.renderOrder=5;G.add(S);const s={t0:0,h:0,go:-1,pw:1,sm:-1,T:0};
-  const F=[];for(const e of [-1,1])for(let i=0;i<(LOW?3:5);i++){const m=own(new THREE.Mesh(FG,featM(c,c2,rnd())));m.userData={own:1,e,i};m.renderOrder=4;m.position.set(e*(.50-.03*i),.28-.17*i,-.16);F.push(m);G.add(m)}
   // 集まってくる光のかけら
   const n=LOW?22:46,K=shards(n,c,c2),D=[],Q=new THREE.Object3D();for(let i=0;i<n;i++){const a=rnd(PI*2),r=rnd(1.3,2.9);D.push({a:V(cos(a)*r,sin(a)*r*.9+.1,rnd(-.9,1.6)),b:V(rnd(-.55,.55),rnd(-.7,.75),0),d:rnd(.10),s:rnd(.07,.20),w:V(rnd(9),rnd(9),rnd(9))})}G.add(K);
   const place=(o,d,sc)=>{const y=p.yaw;o.position.set(p.pos.x+sin(y)*d,p.pos.y+.98,p.pos.z+cos(y)*d);o.rotation.y=y;o.scale.setScalar(sc)};
@@ -73,7 +68,6 @@ export function tate(fx,p,{c='#38b6ff',c2='#b4ecff',life=1.5}={}){
   fx.add(G,life,k=>{const t=k*life;s.T=t;const go=s.go<0?0:t-s.go,sm=s.sm<0?0:t-s.sm,U=M.uniforms;s.h=max(0,s.h-(t-s.t0)*3.2);s.t0=t;
     U.t.value=t+2;U.g.value=ss(t/.20)*1.06;U.h.value=s.h;U.cr.value=s.sm<0?0:1;U.a.value=s.sm<0?1:max(0,1-sm/.09);
     const r=s.go<0?0:ez(go/.09),pop=1+.10*Math.exp(-max(0,t-.16)*16)*(t>.16?1:0);place(G,.66+.42*r,(1.02+.30*r*s.pw)*pop*(s.sm<0?1:1+.5*ez(sm/.1)));G.rotation.x=0;
-    for(const m of F){const {e,i}=m.userData,o=ez((t-.12-i*.018)/.16),w=s.go<0?0:ez((go-i*.008)/.11);m.rotation.z=-e*((.55+i*.27)*(.55+.45*o)+.42*w-.05*sin(t*9+i));m.rotation.y=e*(.5-.25*w);m.scale.set(1+.35*w,(.62-.07*i)*(.35+.65*o)*(1+.95*w*s.pw),1);const u=m.material.uniforms;u.t.value=t;u.a.value=o*(.72+.28*w)*(s.sm<0?1:max(0,1-sm/.22))}
     K.visible=t<.34;if(K.visible){for(let i=0;i<n;i++){const d=D[i],q=ss((t-d.d)/.17);Q.position.lerpVectors(d.a,d.b,q*q);Q.rotation.set(d.w.x+t*14,d.w.y+t*11,d.w.z);Q.scale.setScalar(d.s*(1-.75*q)*min(1,t/.03));Q.updateMatrix();K.setMatrixAt(i,Q.matrix)}K.instanceMatrix.needsUpdate=true;K.material.uniforms.a.value=max(0,1-max(0,t-.22)/.12)}});
   const fwd=(d,y=.98)=>V(p.pos.x+sin(p.yaw)*d,p.pos.y+y,p.pos.z+cos(p.yaw)*d);
   return{
@@ -90,4 +84,4 @@ export function tate(fx,p,{c='#38b6ff',c2='#b4ecff',life=1.5}={}){
       fx.flash(o,{r:pw>1?1.25:.85,c,life:.12});fx.burst(LOW?16:34*pw|0,o,{c,v:14,up:3,size:.26,life:.55});fx.burst(LOW?6:14,o,{c:c2,v:6,up:5,g:-3,size:.34,life:.8});
       const g=V(o.x,0,o.z);fx.ring(g,{r:pw>1?8.5:6,c,life:.5,w:.24});fx.ring(g,{r:pw>1?5.5:4,c:c2,life:.36,w:.12});fx.sigil(g,{r:pw>1?4.2:3,c:'#1f86d8',life:.7,inn:.08,spin:3,n:8});fx.crackle(g,{r:pw>1?3.4:2.4,life:1.2,c:'#0c2236'});
       for(let i=0;i<(LOW?4:8);i++){const a=(i/(LOW?4:8))*PI*2+rnd(.4),r=rnd(2.6,4.6)*pw,u=sd.clone().multiplyScalar(cos(a)).add(V(0,sin(a),0));fx.line(o.clone().addScaledVector(u,.5),o.clone().addScaledVector(u,r).addScaledVector(f,rnd(.6,2.4)),{c:i%2?c2:c,w:rnd(.03,.07),life:rnd(.16,.26)})}
-      if(pw>1){fx.nova({x:g.x,z:g.z},{r:7,c,life:.7});fx.feathers?.(o,{n:LOW?8:18,c:'#8fe0ff',c2:'#e8fbff',v:5,r:1,life:1.3,s:.6})}}}}
+      if(pw>1){fx.nova({x:g.x,z:g.z},{r:7,c,life:.7})}}}}
