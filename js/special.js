@@ -25,7 +25,7 @@ function* triple(A){const {p,b,fx}=A,K=p.hp<=p.max*.5?1.5:1;A.pose('rush0',34);A
     yield i===2?.10:.17;p.yaw=A.toB()}
   fx.ring(p.pos,{r:5,c:'#ffb27a',life:.4});yield .34}
 function* bash(A){const {p,b,fx}=A,lowhp=p.hp<=p.max*.5;p.yaw=A.toB();A.pose('shield',44);A.sfx('shield');p.gp=.5;p.gpHit=0;const S=tate(fx,p);   // 盾は tate.js
-  p.sh=max(p.sh||0,p.max*(lowhp?.38:.25));A.pop('盾 +'+Math.round(p.sh),'g');for(let i=0;i<26&&!p.gpHit;i++)yield 1/60;const hit=p.gpHit;p.gp=0;p.yaw=A.toB();if(hit)S.hit();const a=A.toB()+PI,R=b.radius+.85;A.pose('bash',72);A.face('shout',.4);A.move(b.pos.x+sin(a)*R,0,b.pos.z+cos(a)*R,.1);S.go(hit?1.4:1);yield .085;
+  p.sh=max(p.sh||0,p.max*(lowhp?.38:.25));A.pop('盾 +'+Math.round(p.sh),'g');for(let i=0;i<26&&!p.gpHit;i++)yield 1/60;const hit=p.gpHit;p.gp=0;p.yaw=A.toB();if(hit){S.hit();A.stop(.12);A.shake(.5)}const a=A.toB()+PI,R=b.radius+.85;A.pose('bash',72);A.face('shout',.4);A.move(b.pos.x+sin(a)*R,0,b.pos.z+cos(a)*R,.1);S.go(hit?1.4:1);yield .085;
   A.sfx('bash');S.smash(hit?1.4:1);A.dmg((hit?13:7.5)*A.st.skB,hit?20:13,{big:true,c:hit?'ctr':''});A.shake(hit?.9:.6);A.stop(hit?.15:.09);A.push(hit?2.4:1.2);if(hit){A.stun(1.1);A.pop('受けて返す！','g')}yield .46}
 // 光の大剣: 刃は手もとから上(+Y)へのびる。L=刃の長さ, 太さはどこから見ても剣に見える厚み
 export function lightSword(L=17){const G=new THREE.Group(),V3=(...a)=>a,W=1.25,D=.36,P=[],N=[],q=(a,b,c)=>{P.push(...a,...b,...c)};

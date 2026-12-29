@@ -9,6 +9,7 @@ SC=[('ジャンプ',0,[(0,'jump')],64,(1,4,8,16,28,38,44,47,50,58)),('2段ジャ
 ('ガード',0,[(0,'+guard'),(30,'-guard')],46,(1,3,5,8,12,20,29,32,36,44)),('空中ガード',0,[(0,'jump'),(14,'+guard'),(48,'-guard')],62,(13,15,17,20,24,28,33,40,50,60)),('止まる',1,[(0,'stop')],46,(0,3,5,8,11,14,18,22,28,38))]
 SC+=[('連続攻撃1-2',0,[(0,'atk'),(14,'atk')],54,(2,6,10,12,15,20,26,32,36,44)),('連続攻撃3-4',0,[(0,'atk'),(14,'atk'),(40,'atk'),(62,'atk')],150,(50,56,60,64,72,80,88,94,102,120)),
 ('剣1から4',0,[(0,'atk'),(14,'atk'),(40,'atk'),(62,'atk')],124,(2,6,9,11,13,18,22,25,27,29,33,38,42,45,48,50,52,56,60,64,68,74,78,80,82,86,92,100,110,120)),
+('盾でジャストガード',0,[(0,'skB'),(14,'hurt')],84,(8,13,15,17,20,24,28,32,36,42)),
 ('シールドバッシュ',0,[(0,'skB')],72,(3,8,14,20,26,30,33,36,42,52)),
 ('空中攻撃',0,[(0,'jump'),(12,'atk'),(24,'atk'),(46,'atk')],100,(14,18,22,28,34,40,48,56,62,76))]
 if len(sys.argv)>4: SC=[s for s in SC if s[0] in sys.argv[4].split(',')]
@@ -25,7 +26,7 @@ with P() as p:
     if os.environ.get('GC'): g.evaluate('()=>{window.__cv=undefined}')
     if os.environ.get('CA'): g.evaluate('(a)=>{window.CA=a*Math.PI/180}',float(os.environ['CA']))
     for nm,run,ev,N,show in SC:
-        g.evaluate('(z)=>{window.BZ=z}',1 if nm in('シールドバッシュ',) else 0)
+        g.evaluate('(z)=>{window.BZ=z}',1 if nm in('シールドバッシュ','盾でジャストガード') else 0)
         g.keyboard.up('KeyW');g.evaluate('()=>{const p=__t.p;for(let i=0;i<90;i++)F();p.pos.set(0,0,-16);p.v.set(0,0,0);p.yaw=0;for(let i=0;i<10;i++)F()}')
         if run: g.keyboard.down('KeyW');g.evaluate('()=>{for(let i=0;i<50;i++)F()}')
         if os.environ.get('GC'): g.evaluate('()=>{for(let i=0;i<150;i++){F();__t.cam(1/60)}}')
@@ -34,6 +35,7 @@ with P() as p:
             for at,a in ev:
                 if at==f:
                     if a=='stop': g.keyboard.up('KeyW')
+                    elif a=='hurt': g.evaluate('()=>{__t.p.inv=0;__t.hurt(20)}')
                     elif a[0]=='+': g.keyboard.down(K)
                     elif a[0]=='-': g.keyboard.up(K)
                     else: g.evaluate('(a)=>__t.press(a)',a)
