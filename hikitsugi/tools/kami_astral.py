@@ -27,8 +27,8 @@ def taba(Le,Ri,off=.004,thk=.0055,k=20,c=9,col=1.,flick=0.,root=.0,tipoff=0.,suj
 def tab3(Le,Ri,thk=.006,k=30,c=13,col=1.,suji=3,flick=0.,arch=.10,dk_=0.):      # 左右の線を 立体の点(x,y,z)で決める束
     def r3(L):L=np.array(L,float);s=np.r_[0,np.cumsum(np.linalg.norm(np.diff(L,axis=0),axis=1))];s/=s[-1];t=np.linspace(0,1,160);q=np.stack([PchipInterpolator(s,L[:,i])(t) for i in range(3)],-1);l=np.r_[0,np.cumsum(np.linalg.norm(np.diff(q,axis=0),axis=1))];u=np.linspace(0,l[-1],k);return np.stack([np.interp(u,l,q[:,i]) for i in range(3)],-1)
     a,b=r3(Le),r3(Ri);t=np.linspace(0,1,k)[:,None];s=np.linspace(-1,1,c)[None,:];B0=a[:,None]*(1-s[...,None])/2+b[:,None]*(1+s[...,None])/2;w=np.linalg.norm(a-b,axis=1)[:,None];T=nz(np.gradient((a+b)/2,axis=0));X=nz(b-a+1e-9);X[-1]=X[-2];o=np.cross(T,X);mid=(a+b)/2;rf=mid-np.array((0,1.43,-.01));o=np.where((o*rf).sum(1,keepdims=True)<0,-o,o);o=nz(gf1(o,2,axis=0,mode='nearest'))
-    bul=1-s**2;rt_=ss(0,.12,t);th_=np.minimum(thk,w*.42+.0003);gr=sum(np.exp(-((s-q)/.09)**2) for q in(np.linspace(-1,1,suji+2)[1:-1]+.08*np.sin(len(hair_)*1.7)))*ss(.12,.5,t)*(1-ss(.80,1.,t));h=w*arch*bul+th_*np.sqrt(bul)*rt_-.0011*gr*np.minimum(1,w/.02)+flick*t**4;P=B0+o[:,None]*h[...,None];G=n.gn(P);O=np.broadcast_to(o[:,None],P.shape);G=np.where((G*O).sum(-1,keepdims=True)<0,-G,G);G=nz(G*.75+O*.45)
-    sh=(1-.30*np.abs(s)**5*ss(.05,.3,t))*(1-.07*gr)*(1.03-.16*t**1.6)*(1-dk_*(1-ss(0,.17,t)));m_=col*sh[...,None];co=HC*np.concatenate([m_**.85,m_**1.12,m_**1.32],-1);co=co*(1-ss(.35,1.,t)[...,None]*np.array((.05,.15,.22)));F=n.grid(k,c);uv=np.stack([np.broadcast_to(s*.12+rngk.uniform(.15,.85),(k,c)),np.broadcast_to(t*.96+.02,(k,c))],-1);hair_.append((P,G,co,F,uv));hair_.append((P-O*(th_*(.35+1.2*np.sqrt(bul))*rt_+.0006)[...,None],-G,co*np.array((.68,.54,.45)),F,uv))
+    bul=1-s**2;rt_=ss(0,.12,t);th_=np.minimum(thk,w*.42+.0003);gr=sum(np.exp(-((s-q)/.09)**2) for q in(np.linspace(-1,1,suji+2)[1:-1]+.08*np.sin(len(hair_)*1.7)))*ss(.12,.5,t)*(1-ss(.80,1.,t));h=w*arch*bul+th_*np.sqrt(bul)*rt_-.0011*gr*np.minimum(1,w/.02)+flick*t**4;P=B0+o[:,None]*h[...,None];G=n.gn(P);O=np.broadcast_to(o[:,None],P.shape);G=np.where((G*O).sum(-1,keepdims=True)<0,-G,G);G=nz(G*.90+O*.28)
+    sh=(1-.40*np.abs(s)**7*ss(.05,.3,t))*(1-.13*gr)*(1.03-.16*t**1.6)*(1-dk_*(1-ss(0,.17,t)));m_=col*sh[...,None];co=HC*np.concatenate([m_**.85,m_**1.12,m_**1.32],-1);co=co*(1-ss(.35,1.,t)[...,None]*np.array((.05,.15,.22)));F=n.grid(k,c);uv=np.stack([np.broadcast_to(s*.12+rngk.uniform(.15,.85),(k,c)),np.broadcast_to(t*.96+.02,(k,c))],-1);hair_.append((P,G,co,F,uv));hair_.append((P-O*(th_*(.35+1.2*np.sqrt(bul))*rt_+.0006)[...,None],-G,co*np.array((.68,.54,.45)),F,uv))
 def tr(path,w,**k):   # 真ん中の線と幅(度) → 束
     p=cc(path,24);q=np.interp(np.linspace(0,1,24),np.linspace(0,1,len(w)),w);taba(np.c_[p[:,0]-q/2,p[:,1]],np.c_[p[:,0]+q/2,p[:,1]],**k)
 def ito(Q,r,col=1.,k=26):     # 1本の流れ毛 (立体の点)
@@ -67,21 +67,44 @@ def fz(p,o):       # 前髪の面: まん中は横顔の線, はしは横の髪�
 for l,r_,o_,sj,dk1 in MAE:tab3([fz(p,o_-.003) for p in l],[fz(p,o_-.003) for p in r_],thk=.0042,k=34,c=13,suji=sj,arch=.04,dk_=dk1)
 def kage_(L,w,o=.0062,col=(150,96,64)):      # 髪の重なりの かげの線
     lw=lambda p:.0105*float(ss(1.485,1.525,1.60-p[1]*.51e-3))+.012*float(ss(1.525,1.540,1.60-p[1]*.51e-3));Q=np.array([fz(p,o+lw(p)*.5) for p in L]);t=np.linspace(0,1,len(Q));u=np.linspace(0,1,22);Q=np.stack([PchipInterpolator(t,Q[:,i])(u) for i in range(3)],-1);o_=nz(Q-np.array((0,1.43,-.01)));n.rt(Q,o_,w,.0006,col,np.tile(W_H,(22,1)),mat='line',sides=5,taper=np.clip(u*14+.1,0,1)*(1-u)**.75,caps=False)
+HB=(np.array([1.480,1.500,1.520,1.535,1.545,1.5535,1.560]),np.array([1.,.975,.930,.875,.790,.62,.60]))      # 高さ→横幅の倍率 (手本の正面の輪かくから)
+hair_[:]=[(np.stack([np.asarray(h[0],float)[...,0]*np.interp(np.asarray(h[0])[...,1],*HB),np.asarray(h[0])[...,1],np.asarray(h[0])[...,2]],-1),)+tuple(h[1:]) for h in hair_]
 def kusabi(L,w,g=.0012,col=(150,100,68)):      # 分け目の かげ: 髪の面に 前から当てて はりつける。まん中が太い くさび形
     V_=[];F_=[];o_=0
     for h in hair_:q=np.asarray(h[0]).reshape(-1,3);V_.append(q);F_.append(np.asarray(h[3])+o_);o_+=len(q)
-    T_=BVHTree.FromPolygons(np.concatenate(V_).tolist(),np.concatenate(F_).tolist(),all_triangles=True);Q=np.array([fz(fA(*p),0.) for p in L]);t=np.linspace(0,1,len(Q));u=np.linspace(0,1,30);Q=np.stack([PchipInterpolator(t,Q[:,i])(u) for i in range(3)],-1);D=nz(Q-np.array((0,1.40,-.03)))
-    for i,(q,d) in enumerate(zip(Q,D)):
-        r=T_.ray_cast(Vector(q+d*.08),Vector(-d),.16)
-        if r[0] is not None:Q[i]=np.array(r[0])+d*g
-    Q=gf1(Q,1.2,axis=0,mode='nearest');n.rt(Q,D,w,.0006,col,np.tile(W_H,(30,1)),mat='line',sides=5,taper=np.clip(np.sin(np.pi*u**.62),.02,1),caps=False)
+    T_=BVHTree.FromPolygons(np.concatenate(V_).tolist(),np.concatenate(F_).tolist(),all_triangles=True);Q=np.array([fz(fA(*p),0.) for p in L]);t=np.linspace(0,1,len(Q));u=np.linspace(0,1,30);Q=np.stack([PchipInterpolator(t,Q[:,i])(u) for i in range(3)],-1);D=np.tile((0.,0,1.),(30,1))
+    for i,q in enumerate(Q):
+        r=T_.ray_cast(Vector((q[0],q[1],.2)),Vector((0,0,-1)),.3)
+        ok_=r[0] is not None and (i==0 or r[0][2]>Q[i-1][2]-.006)
+        if not ok_:
+            if i<6:return
+            Q,D=Q[:i],D[:i];break
+        Q[i]=np.array(r[0])+np.array((0,.0004,g));D[i]=nz(np.array(r[1])*np.sign(r[1][2]+1e-9))
+    m_=len(Q);u=np.linspace(0,1,m_);Q=gf1(Q,1.2,axis=0,mode='nearest');n.rt(Q,D,w,.0006,col,np.tile(W_H,(m_,1)),mat='line',sides=5,taper=np.clip(np.sin(np.pi*u**.62),.02,1),caps=False)
 kusabi([(494,536),(432,508),(366,556),(312,632),(262,716)],.0026);kusabi([(536,532),(602,518),(696,574),(768,660),(828,748)],.0026)
+for L_,w_ in(([(462,700),(430,800),(432,930),(468,1060)],.0008),([(596,1090),(660,1180),(712,1290)],.0008),([(596,1010),(606,1120),(604,1230)],.0007),([(842,960),(896,1050),(950,1130)],.0008),([(786,990),(862,1090),(930,1168)],.0007),([(718,720),(792,840),(842,960)],.0006),([(246,690),(158,880),(118,1070),(130,1230)],.0008),([(140,690),(66,850),(30,1030)],.0007),([(842,570),(960,740),(1030,900),(1062,1070)],.0008),([(984,1130),(990,1280),(972,1420)],.0007),([(100,1220),(150,1390),(230,1540)],.0008)):kusabi(L_,w_,.0008,(190,140,104))      # 束の中の 細い筋(手本の線)
 # --- 三つ編み(左上) ---
-for i in range(5):
-    u=i/4;th0=50+24*u;y0=1.533-.047*u
-    for sg in(-1,1):tr([(th0+sg*5.5-3,y0+.0135),(th0+sg*5.2,y0+.0010),(th0-sg*.6+4,y0-.0115)],[4.6,8.5,0],off=.0078+.0006*(i%2),thk=.0034,k=9,c=7,col=.98,suji=1,root=.6)
+def kabe():
+    V_=[];F_=[];o_=0
+    for h in hair_:q=np.asarray(h[0]).reshape(-1,3);V_.append(q);F_.append(np.asarray(h[3])+o_);o_+=len(q)
+    return BVHTree.FromPolygons(np.concatenate(V_).tolist(),np.concatenate(F_).tolist(),all_triangles=True)
+def haru(T_,path,w,thk,off=.0004,k=16,c=9,col=1.):      # 髪の面に ぴったり はりつく 葉の形の束: path=(向き,高さ), w=幅(度)
+    p=cc(path,k);t=np.linspace(0,1,k)[:,None];wd=np.interp(t[:,0],np.linspace(0,1,len(w)),w)[:,None]/2;x=np.linspace(-1,1,c)[None,:];TH=np.radians(p[:,:1]+wd*x);Y=p[:,1:]*np.ones_like(x);P=np.zeros((k,c,3));N=P.copy()
+    for a in np.ndindex(k,c):
+        d=np.array((np.sin(TH[a]),0,np.cos(TH[a])));r=T_.ray_cast(Vector(d*.22+[0,Y[a],-.01]),Vector(-d),.25);P[a]=np.array(r[0]) if r[0] is not None else d*.1+[0,Y[a],0];N[a]=d
+    P=np.stack([gf1(gf1(P[...,q],1.2,axis=0,mode='nearest'),1.2,axis=1,mode='nearest') for q in range(3)],-1);h=off+thk*np.sqrt(np.clip(1-x**2,0,1))*np.clip(np.sin(np.pi*np.clip(t*.92+.06,0,1)),0,1)**.5;P=P+N*h[...,None];G=n.gn(P);G=np.where((G*N).sum(-1,keepdims=True)<0,-G,G);G=nz(G*.7+N*.3);m=(1-.34*np.abs(x)**5)*np.ones_like(t)*(1-.16*t);co=HC*col*np.stack([m**.85,m**1.12,m**1.32],-1);hair_.append((P,G,co,n.grid(k,c),np.stack([np.broadcast_to(.5+x*.05,Y.shape),np.broadcast_to(t,Y.shape)],-1)))
+KB=kabe();d45=np.array((.7071,0,.7071));r45=np.array((.7071,0,-.7071))
+def amisen(L,w,col=(176,124,90),dx=24):      # L=45度の絵の (横mm, 高さmm)
+    L=np.array(L,float);u=np.linspace(0,1,24);t=np.r_[0,np.cumsum(np.linalg.norm(np.diff(L,axis=0),axis=1))];t/=t[-1];q=np.stack([PchipInterpolator(t,L[:,i])(u) for i in(0,1)],-1);Q=[];D=[]
+    for x,y in q:
+        r=KB.ray_cast(Vector(r45*(x+dx)*1e-3+d45*.25+np.array((0,y*1e-3,0))),Vector(-d45),.4)
+        if r[0] is None:continue
+        N_=np.array(r[1]);N_=N_*np.sign(N_@d45+1e-9);Q.append(np.array(r[0])+N_*.0009);D.append(N_)
+    if len(Q)<6:return
+    Q,D=gf1(np.array(Q),1.2,axis=0,mode='nearest'),nz(gf1(np.array(D),2,axis=0,mode='nearest'));m=len(Q);n.rt(Q,D,w,.0006,col,np.tile(W_H,(m,1)),mat='line',sides=5,taper=np.clip(np.sin(np.pi*np.linspace(0,1,m)**.7),.03,1),caps=False)
+for L_,w_ in(([(-60,1538),(-46,1529),(-34,1514),(-24,1494),(-14,1470),(-5,1440)],.0011),([(-44,1541),(-24,1536),(-10,1526),(-3,1512),(-1,1503)],.0009),([(-45,1528),(-33,1525),(-20,1518),(-6,1505)],.0012),([(-32,1511),(-18,1509),(-2,1503)],.0012),([(-26,1498),(-14,1495),(1,1487)],.0011),([(-20,1484),(-9,1481),(4,1473)],.0011),([(-15,1470),(-5,1467),(6,1460)],.0010)):amisen(L_,w_)
 # --- 流れ毛 ---
-ito([(-.092,1.512,.004),(-.122,1.462,.004),(-.151,1.420,.0),(-.158,1.394,-.004),(-.147,1.372,-.006)],.0032);ito([(-.112,1.400,-.030),(-.126,1.352,-.036),(-.148,1.336,-.040),(-.176,1.340,-.040)],.0042,.95)
+ito([(-.090,1.512,-.004),(-.121,1.462,-.026),(-.150,1.420,-.036),(-.157,1.394,-.030),(-.146,1.372,-.014)],.0032);ito([(-.112,1.400,-.030),(-.126,1.352,-.036),(-.148,1.336,-.040),(-.176,1.340,-.040)],.0042,.95)
 # --- アホ毛 ---
 ito([(-.004,1.540,.022),(-.010,1.562,.030),(-.036,1.5735,.036),(-.066,1.570,.040),(-.092,1.556,.042),(-.112,1.534,.040),(-.123,1.504,.036)],.0040,k=40)
 # ---- 顔と耳など 頭の部品を 手本の高さへ ----
@@ -96,21 +119,23 @@ nose=np.exp(-(x/.011)**2)*np.exp(-((y-1.341)/.011)**2);P[:,1]-=(nose*.0055).asty
 br=np.exp(-(x/.016)**2)*np.exp(-((y-1.364)/.013)**2);P[:,2]-=(br*.0065).astype('f4')
 P[:,0]*=np.interp(P[:,1],[1.302,1.312,1.330,1.350,1.368],[1.13,1.13,1.075,1.03,1.]).astype('f4')
 U_=fc['a']['TEXCOORD_0'];uf=U_[:,0]/65535.;x0_=P[:,0]/np.interp(P[:,1],[1.302,1.312,1.330,1.350,1.368],[1.13,1.13,1.075,1.03,1.]);mk=(np.abs(uf-(.5+6*x0_))<.035)&(P[:,2]>-.002)      # 顔の横で 絵が のびないように: 表面の長さに 近づける
-ax_=np.abs(P[:,0]);dep=np.maximum(0,np.interp(np.minimum(ax_,.05),[0,.05],[.098,.081])-P[:,2]);ex=.30*np.maximum(0,np.hypot(np.maximum(0,ax_-.050),dep*(ax_>.050))-np.maximum(0,ax_-.050));un=.5+np.sign(P[:,0])*6*(ax_+ex);U_[mk,0]=np.round(np.clip(un[mk],.012,.988)*65535).astype('u2');print('絵の のびを直した点',int(mk.sum()))
+ax_=np.abs(P[:,0]);dep=np.maximum(0,np.interp(np.minimum(ax_,.05),[0,.05],[.098,.081])-P[:,2]);ex=.42*np.maximum(0,np.hypot(np.maximum(0,ax_-.050),dep*(ax_>.050))-np.maximum(0,ax_-.050));un=.5+np.sign(P[:,0])*6*(ax_+ex);U_[mk,0]=np.round(np.clip(un[mk],.012,.988)*65535).astype('u2');print('絵の のびを直した点',int(mk.sum()))
 for g_ in fc['tg']:g_['POSITION'][:]=0
 for P,N,C,F,uv in hair_:
     P_=np.asarray(P);x_,y_,z_=P_[...,0],P_[...,1],P_[...,2];nm1=.0035*np.sin(x_*330)+.002*np.sin(x_*760+1)
-    g_=ss(.05,.075,z_)*np.exp(-np.abs((y_-1.4600-nm1)/.0115)**3)*(np.exp(-((x_+.012)/.026)**4)+.45*np.exp(-((x_+.062)/.012)**2)+.40*np.exp(-((x_-.045)/.014)**2));g_=g_+ss(-.03,-.06,z_)*np.exp(-np.abs((y_-1.503-nm1)/.012)**3)*np.exp(-((x_+.004)/.034)**4)
+    g_=ss(.05,.075,z_)*np.exp(-np.abs((y_-1.4600-nm1)/.0115)**3)*(np.exp(-((x_+.012)/.031)**4)+.45*np.exp(-((x_+.062)/.012)**2)+.40*np.exp(-((x_-.045)/.014)**2));g_=g_+ss(-.03,-.06,z_)*np.exp(-np.abs((y_-1.503-nm1)/.012)**3)*np.exp(-((x_+.004)/.034)**4)
     C=np.asarray(C,float);C=C+(np.array((255.,236.,208.))-C)*(.85*g_.clip(0,1))[...,None]*(C.mean(-1,keepdims=True)>150)
     k=int(np.prod(P.shape[:2]));n.add('hair',P,N,np.asarray(C).reshape(-1,3),np.tile(W_H,(k,1)),F);n.new['hair'][-1]=n.new['hair'][-1]+(np.asarray(uv,float).reshape(-1,2)%1.,)
+exec(open('mimi.py').read())
 # ---- イヤリング: 赤い しずく ----
 for sg in(-1,1):
     for m_ in('Arm_L','Boot_L_Bow'):
         for k_ in('body','metal','line'):n.drop(m_,k_,box=(.070 if sg>0 else -.125,1.27,-.03,.125 if sg>0 else -.070,1.375,.05))
-    e_=np.array((sg*.0925,1.3380,.0130));a_=np.linspace(0,1,12);r_=.0041*np.sin(np.pi*a_**1.7)**.9+.0002;t_=np.arange(12)/12*2*np.pi;P=np.stack([e_[0]+np.cos(t_)[None]*r_[:,None],(e_[1]+.0085-.0165*a_)[:,None]*np.ones((1,12)),e_[2]+np.sin(t_)[None]*r_[:,None]],-1);n.sheet(P,(150,4,12),None,np.tile(W_H,(144,1)),P-e_,0.,cl=True);n.rt(e_+np.array([(0,.0075+.0025*i,0) for i in range(6)]),(sg,0,0),.0007,.0007,KIN,np.tile(W_H,(6,1)),sides=5)
+    q0=MT[sg];e_=q0+np.array((sg*.0010,-.0135,0));a_=np.linspace(0,1,14);r_=.0043*np.sin(np.pi*a_**1.7)**.9+.0002;t_=np.arange(14)/14*2*np.pi;P=np.stack([e_[0]+np.cos(t_)[None]*r_[:,None],(e_[1]+.0085-.0165*a_)[:,None]*np.ones((1,14)),e_[2]+np.sin(t_)[None]*r_[:,None]],-1);n.sheet(P,(150,4,12),None,np.tile(W_H,(196,1)),P-e_,0.,cl=True);n.tama(e_+np.array((sg*.0022,.0005,.0030)),.0009,(255,190,190),W_H,'line',6)
+    h_=np.linspace(0,1,12);n.rt(np.array([q0+(sg*(.0012+.0016*np.sin(np.pi*x)),.0010-.0062*x,.0004) for x in h_]),(0,0,1),.00055,.00055,KIN2,np.tile(W_H,(12,1)),sides=6);n.tama(q0+np.array((sg*.0014,.0012,.0003)),.0013,KIN2,W_H,'metal',8)
 # ---- リボン ----
 n.drop('Boot_L_Bow','body',box=(.085,1.20,-.21,.26,1.56,.03))
-W1=W_H;c=np.array((.1525,1.460,.0155));nr=nz((.76,.04,.65));up=np.array((0,1.,0));rg=np.cross(up,nr);BK=np.array((13,10.5,12.5))
+W1=W_H;c=np.array((.1385,1.468,.0325));nr=nz((.848,.04,.530));up=np.array((0,1.,0));rg=np.cross(up,nr);BK=np.array((13,10.5,12.5))
 PX=.4607e-3
 def pete(up_,out,low,puff,z0,col,fold=((.0,.25,.12,.5),),ura=.80,R=17,K=25,lip=.16):      # 手本の輪かくを なぞった 布の輪: 上の線・外の線・下の線 (結び目からの px, 下が+)
     def cv(L,m):L=np.array(L,float);s=np.r_[0,np.cumsum(np.linalg.norm(np.diff(L,axis=0),axis=1))];t=np.linspace(0,s[-1],m);return np.stack([PchipInterpolator(s,L[:,i])(t) for i in(0,1)],-1)
@@ -123,7 +148,7 @@ pete([(20,110),(110,112),(158,104)],[(158,104),(164,132),(152,162)],[(20,130),(1
 pete([(26,18),(110,34),(165,44),(186,62)],[(186,62),(188,84),(152,112),(138,148),(112,172)],[(22,40),(56,106),(112,172)],.013,-.015,BR*.92,fold=((-.05,.1,.10,.5),(.22,.0,.07,.35)))
 pete([(-4,110),(20,118),(44,128)],[(44,128),(48,150),(34,174)],[(-10,130),(8,150),(34,174)],.004,-.019,BR*.35,lip=0)
 pete([(-14,18),(-52,76),(-92,143)],[(-92,143),(-74,150),(-46,132),(-8,138),(34,172)],[(20,20),(30,92),(34,172)],.012,-.009,RD,fold=((-.02,.05,.10,.55),(.28,.02,.06,.25)),lip=.0)
-pete([(-9,-13),(-36,-70),(-62,-122)],[(-62,-122),(-72,-122),(-90,-84),(-101,-20),(-102,32),(-92,49)],[(-9,13),(-46,40),(-92,49)],.020,-.002,BR,fold=((-.12,-.25,.10,.55),(.18,.15,.08,.40)))
-pete([(9,-13),(56,-52),(100,-74),(134,-82)],[(134,-82),(141,-74),(134,-34),(126,16),(114,62),(98,80)],[(9,13),(56,50),(98,80)],.020,-.002,BR,fold=((-.12,.10,.10,.60),(.20,-.1,.07,.35)))
+pete([(-9,-13),(-17,-48),(-31,-90),(-46,-116),(-57,-124)],[(-57,-124),(-68,-119),(-86,-84),(-100,-20),(-102,30),(-92,49)],[(-9,13),(-46,40),(-92,49)],.020,-.002,BR,fold=((-.12,-.25,.10,.55),(.18,.15,.08,.40)))
+pete([(9,-13),(42,-55),(92,-80),(134,-83)],[(134,-82),(141,-74),(134,-34),(126,16),(114,62),(98,80)],[(9,13),(56,50),(98,80)],.020,-.002,BR,fold=((-.12,.10,.10,.60),(.20,-.1,.07,.35)))
 n.tama(c+nr*.0045,.0082,BR*.62,W1,'body',14,(.95,1.10,.80))
 s_=np.linspace(0,1,34);pt=CubicSpline(np.linspace(0,1,6),np.array([(.036,-.060,-.022),(.050,-.095,-.016),(.060,-.128,-.008),(.070,-.160,.000),(.080,-.196,.002),(.088,-.236,.008)]))(s_);Q=c+pt[:,:1]*rg+pt[:,1:2]*up+pt[:,2:]*nr;tw=.70*np.sin(s_*9.5);T=nz(np.gradient(Q,axis=0));B_=nz(np.cross(T,nr));wd=np.interp(s_,[0,.12,.35,.7,1],[.017,.023,.021,.016,.0145]);U=np.linspace(-1,1,11);V_=B_*np.cos(tw)[:,None]+np.cross(T,B_)*np.sin(tw)[:,None];X=Q[:,None]+V_[:,None]*(U[None,:]*wd[:,None])[...,None]+nr*(.004*np.sin(U*3+s_[:,None]*11))[...,None];X[-1]+=T[-1]*(.016*(U*.5+.5))[:,None];n.sheet(X,AKA,AKA*.55,np.tile(W1,(34*11,1)),nr,.0024,sh=np.broadcast_to((1.02+.22*np.cos(tw*1.3)-.25)[:,None],(34,11)))

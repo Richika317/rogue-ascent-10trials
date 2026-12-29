@@ -58,7 +58,7 @@ for sd in('R','L'):
     ys=[.335,.313,.291,.269,.247,.225,.200,.180,.160,.138,.118,.100]
     for p0,p1 in zip(ys[:-1],ys[1:]):
         for sg in(-1,1):
-            q=[mae(sg*.0145*(1-2*e),p0+(p1-p0)*e) for e in np.linspace(0,1,7)];Q=np.array([x[0] for x in q]);Nq=np.array([x[1] for x in q]);n.rt(Q,Nq,.0012,.0011,(40,33,35),wk(Q[:,1]),mat='line',sides=5)
+            q=[mae(sg*.0145*(1-2*e),p0+(p1-p0)*e) for e in np.linspace(0,1,7)];Q=np.array([x[0] for x in q]);Nq=np.array([x[1] for x in q]);n.rt(Q,Nq,.0016,.0013,(5.,3.8,4.2),wk(Q[:,1]),mat='line',sides=5)
     for sg in(-1,1):
         q=[mae(sg*.0180,y) for y in np.linspace(.345,.165,24)];n.rt(np.array([x[0] for x in q]),np.array([x[1] for x in q]),.0012,.0010,(5,4,4.3),wk([x[0][1] for x in q]),mat='line',sides=5)
     # 毛皮: 前が あいた 巻き
@@ -67,7 +67,11 @@ for sd in('R','L'):
     for g in(1,-1):
         th=np.linspace(.42,1.25,14)*g;P0=shaft(np.full(14,.371),th,.0022);n.rt(P0,nz(np.c_[np.sin(th),0*th,np.cos(th)]),.0038,.0016,KIN,wk(np.full(14,.37)),sides=8)
     p,m=mae(0,.366);n.hoshi(p+m*.0015,m,(0,-1,0),.036,KIN,wk([.36])[0],(1,.42,.70,.36,.70,.42),.40,.16,.03);n.hoshi(p+m*.0050+[0,-.004,0],m,(0,-1,0),.021,KIN2,wk([.36])[0],(1,.35,.75,.5,.75,.35),.26,.2,.03)
-    c=shaft(.222,0.,.010);musubi(c,(1,0,0),(0,1,0),(0,.05,1),.062,.052,AKA*.92,wk([.222])[0],(.088,.0150,.42))
+    c=shaft(.222,0.,.010);FRb=(np.array(c),np.array((1.,0,0)),np.array((0,1.,0)),nz(np.array((0,.05,1))),wk([.222])[0])
+    for mr in(1,-1):
+        peteF(FRb,[(7,-8),(30,-40),(57,-74)],[(57,-74),(49,-86),(35,-103)],[(5,-12),(17,-52),(35,-103)],.0040,-.006,AKA*.80,fold=((.0,.0,.10,.45),),mir=mr,lip=0.)
+        peteF(FRb,[(4,12),(28,15),(52,6),(66,-8)],[(66,-8),(60,-26),(45,-49)],[(4,-7),(19,-11),(33,-28),(45,-49)],.0135,.0005,AKA*.95,fold=((-.10,-.10,.09,.60),(.16,.10,.08,.45)),mir=mr,lip=.10)
+    q,x=np.meshgrid(np.linspace(-1,1,7),np.linspace(-1,1,7),indexing='ij');Pk=np.array(c)+np.stack([x*.0062*(1-.12*q*q),q*.0105+.0025,.0060*np.sqrt(np.clip(1.12-x*x,0,None))*(1-.3*q*q)+.0015],-1);n.sheet(Pk,AKA*.98,None,np.tile(wk([.222])[0],(49,1)),(0,0,1),0.,sh=np.clip(1.05-.25*np.abs(x)*np.ones_like(q),.5,1.2))
 
-    for x_,z_,w_,h_ in((-.012,.128,.0050,.0022),(.004,.133,.0022,.0014)):       # つま先の つや
+    for x_,z_,w_,h_ in((-.006,.1445,.0070,.0016),(.007,.1460,.0026,.0010)):       # つま先の つや
         a_=np.arange(12)/12*2*np.pi;d_=np.array([(np.cos(q)*w_+x_,np.sin(q)*h_*2.2+z_) for q in a_]+[(x_,z_)]);P0=np.array([[ax(.115)[0]+out_+x,float(yt(z))-.10*abs(x)**1.3+.0016,z0+z] for x,z in d_]);n.add('line',P0,np.tile((0,.8,.6),(13,1)),(215,205,210),wk(np.full(13,.06)),[(i,(i+1)%12,12) for i in range(12)])
