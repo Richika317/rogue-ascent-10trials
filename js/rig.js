@@ -91,7 +91,7 @@ Object.assign(BEAST,{w1:BEAST.clawW,s1:BEAST.clawS,w1m:BEAST.clawWm,s1m:BEAST.cl
 
 // 指: [曲げ 0=伸ばす 1=にぎる, 開き(度), 親指の曲げ, 人さし指だけの曲げ(省くと曲げと同じ)]
 export const GRIP={relax:[.34,2,.25],soft:[.5,1,.4],open:[.03,9,-.25],claw:[.42,13,.1],fist:[1.12,0,1],hold:[1,0,1],loose:[.6,3,.3],point:[1.05,1,.9,.04],push:[-.06,5,-.1],pray:[.12,0,.1]};
-const LEFT=[[/^(guardX|k[24])/,'fist'],[/^guard/,'push'],[/^(shield|bash|raiseS|rush0?|run)/,'fist'],[/^(w3|s3)/,'fist'],[/^(hurt|down)/,'claw'],[/^(cast|raise2?|throwd|circ|parry)/,'open'],[/^(jump|fall|dodge|land|stop)/,'loose'],[/^heal/,'pray'],[/^win/,'relax'],[/^a\d/,'soft']];
+const LEFT=[[/^(guardX|k[24])/,'fist'],[/^guard/,'push'],[/^(shield|bash|raiseS|rush0?|run)/,'fist'],[/^(w3|s3)/,'fist'],[/^(hurt|down)/,'claw'],[/^(cast|raise2?|throwd|circ|parry)/,'open'],[/^(jump|fall|dodge|land|stop)/,'loose'],[/^heal/,'pray'],[/^win/,'soft'],[/^a\d/,'soft']];
 const LEFTE=[[/^(e\d|raise2?$|throwd|run|jump|fall|land|stop|glide|adash)/,'hold'],[/^guardX/,'fist'],[/^guard/,'push'],[/^shield/,'push'],[/^(a\ds|cast|raise2?|throwd|circ|parry|s3|w3)/,'open'],[/^a\df/,'loose'],[/^a\dw/,'soft'],[/^(hurt|down)/,'claw'],[/^run/,'loose'],[/^(jump|fall|dodge|land|stop|twirl)/,'loose'],[/^heal/,'pray'],[/^win/,'hold']];
 const X=(a,b)=>new THREE.Vector3().crossVectors(a,b).normalize();
 function hands(r,k){if(!k.nodes.fgR11)return null;const H={},P=n=>k.nodes[n].getWorldPosition(new THREE.Vector3());
@@ -188,7 +188,7 @@ function fumi(R,gr,dt){
   const hopy=R.k.root.position.y>.02;if(gr&&!hopy&&cp&&P.K){const K=P.K.filter(k=>k[1].F2),t=cp.t;if(K.length){let i=0;while(i<K.length&&K[i][0]<t)i++;const last=K[K.length-1];if(i>=K.length){f=last[1].F2;a=1-sm((t-last[0])/Math.max(.01,cp.end-last[0]))}else if(i===0)f=K[0][1].F2;else if(K[i][0]-K[i-1][0]>.09&&P.K.some(k=>!k[1].F2&&k[0]>K[i-1][0]&&k[0]<K[i][0])){f=t-K[i-1][0]<K[i][0]-t?K[i-1][1].F2:K[i][1].F2}else{const u=sm((t-K[i-1][0])/(K[i][0]-K[i-1][0]));f=K[i][1].F2.map((v,e)=>K[i-1][1].F2[e]+(v-K[i-1][1].F2[e])*u)}}}
   else if(gr&&P.F2)f=P.F2;
   const Z=R._fu||(R._fu={w:0,f:null,H:new THREE.Vector3(),K:new THREE.Vector3(),A:new THREE.Vector3(),T:new THREE.Vector3(),a:new THREE.Vector3(),b:new THREE.Vector3(),q:new THREE.Quaternion(),w4:new THREE.Quaternion(),r:new THREE.Quaternion(),g:new THREE.Quaternion(),i:new THREE.Matrix4()});
-  const to=f?a:0;if(cp&&f)Z.w=Math.min(to,Z.w+dt*14);else Z.w+=(to-Z.w)*(1-Math.exp(-dt*(f?26:16)));
+  const to=f?a:0;if(cp&&f)Z.w=Math.min(to,Z.w+dt*(P.BL?1/P.BL:14));else Z.w+=(to-Z.w)*(1-Math.exp(-dt*(f?26:16)));
   if(f){if(!Z.f||Z.w<.05)Z.f=f.slice();else{const e=cp?1:1-Math.exp(-dt*26);for(let i=0;i<7;i++)Z.f[i]+=(f[i]-Z.f[i])*e}}
   const w=Z.w;if(w<.01||!Z.f||!gr)return;const v=Z.f,G=R.k.root.parent,h=R.n.hips;
   G.updateMatrixWorld(true);Z.i.copy(G.matrixWorld).invert();G.getWorldQuaternion(Z.g);Z.g.invert();
@@ -196,7 +196,7 @@ function fumi(R,gr,dt){
   pos('legR',Z.H);pos('legL',Z.K);h.position.y+=(v[0]-(Z.H.y+Z.K.y)/2)*w;G.updateMatrixWorld(true);
   for(const S of ['L','R']){const k=S==='L'?1:4,L=R.n['leg'+S],N=R.n['shin'+S],F=R.n['foot'+S],pt=v[k+2]*D,c=Math.cos(Math.max(0,pt)),z=Math.sin(Math.max(0,pt));
     pos('leg'+S,Z.H);pos('shin'+S,Z.K);pos('foot'+S,Z.A);
-    Z.T.set((S==='L'?1:-1)*v[k+1],SOLE*c+BALL*z,v[k]+BALL*(1-c)+SOLE*z);const ry=R.k.root.rotation.y;if(ry)Z.T.applyAxisAngle(Z.up||(Z.up=new THREE.Vector3(0,1,0)),ry);Z.T.lerp(Z.A,1-w);
+    Z.T.set((S==='L'?1:-1)*v[k+1],SOLE*c+BALL*z+(v[S==='L'?7:8]||0),v[k]+BALL*(1-c)+SOLE*z);const ry=R.k.root.rotation.y;if(ry)Z.T.applyAxisAngle(Z.up||(Z.up=new THREE.Vector3(0,1,0)),ry);Z.T.lerp(Z.A,1-w);
     const l1=Z.a.copy(Z.K).sub(Z.H).length(),l2=Z.b.copy(Z.A).sub(Z.K).length(),lim=(l1+l2)*.985;Z.a.copy(Z.T).sub(Z.H);let d=Z.a.length();if(d>lim){Z.T.copy(Z.H).addScaledVector(Z.a,lim/d);d=lim}
     const d0=Z.b.copy(Z.A).sub(Z.H).length(),fn=x=>Math.acos(cl((l1*l1+l2*l2-x*x)/(2*l1*l2),-1,1));
     Z.a.copy(Z.K).sub(Z.H);Z.b.copy(Z.A).sub(Z.K);Z.a.cross(Z.b);if(Z.a.length()<1e-4||Z.a.x<0)Z.a.set(1,0,0);turn(N,Z.r.setFromAxisAngle(Z.a.normalize(),fn(d0)-fn(d)));L.updateMatrixWorld(true);
@@ -256,7 +256,7 @@ export class Rig{
     if(p.K&&this.girl){const K=p.K,jn=new Set();for(const [,o] of K)for(const n in o)if(this.j[n])jn.add(n);const q4=v=>new THREE.Quaternion().setFromEuler(new THREE.Euler((v[0]||0)*D,(v[1]||0)*D,(v[2]||0)*D)),T=[0,...K.map(k=>k[0])],J={};
       for(const n of jn){const L=[q4(this.j[n].c)];for(const [,o] of K){const e=q4(o[n]||q[n]||[0,0,0]);if(o.B)e.slerp(q4(q[n]||[0,0,0]),o.B);L.push(e)}for(let i=1;i<L.length;i++)if(L[i].dot(L[i-1])<0)L[i].set(-L[i].x,-L[i].y,-L[i].z,-L[i].w);J[n]=L.map(e=>e.toArray())}
       const S={mx:[this.mo?.[0]||0],mz:[this.mo?.[1]||0],G:[this.gs||0],R:[this.rs||0],F:[this.fl||0]};for(const [,o] of K){const B1=1-(o.B||0);S.mx.push((o.M?.[0]||0)*B1);S.mz.push((o.M?.[1]||0)*B1);S.G.push((o.G||0)*B1+(q.G||0)*(1-B1));let r=(o.R||0)*D;const l=S.R[S.R.length-1];while(r-l>Math.PI/2)r-=Math.PI;while(r-l<-Math.PI/2)r+=Math.PI;S.R.push(r);S.F.push((o.F||0)*D)}
-      this.clip={T,J,S,t:0,end:T[T.length-1]}}
+      this.clip={T,J,S,t:0,end:T[T.length-1],BL:p.BL||0};if(p.BL)for(const n in J)J[n][0]=J[n][0].slice()}
     for(const n in this.j){const v=p[n]||(name!=='idle'&&q[n])||0;const t=this.j[n].t;t[0]=v?v[0]:0;t[1]=v?v[1]||0:0;t[2]=v?v[2]||0:0;if(rate>=99){const j=this.j[n];for(let i=0;i<3;i++){j.c[i]=t[i];j.v[i]=0}}}
     this.yt=p.Y||0;this.twt=p.T||0;this.gt=p.G||0;this.rt=(p.R||0)*D;this.mt=p.M||[0,0];this.cl=p.C?p.C.slice():null;this.ct=0;this.nx=p.N?{...p.N}:null}
   update(dt,{speed=0,air=0,free=true,look=null,vel=null,turn=0,ground=false}={}){
@@ -292,11 +292,12 @@ export class Rig{
     if(this.set===BIRD){const f=Math.sin(T*(this.flap||5.5));const m=this.name==='broken'?0:this.name==='dash'?.15:1;add.armRz=f*-26*m;add.armLz=f*26*m;add.foreRz=Math.sin(T*5.5-.8)*-22*m;add.foreLz=Math.sin(T*5.5-.8)*22*m;add.Y=-f*.05*m}
     const br=Math.sin(T*2)*1.6;
     if(this.bi&&this.name==='idle'&&speed<.5){const w=Math.sin(T*.9);add.hipsz=w*1.6;add.chestz=-w*2.2;add.legRz=-w*1.6;add.legLz=-w*1.6;add.armR=Math.sin(T*2-.7)*2;add.armL=Math.sin(T*2-.9)*3;add.foreL=Math.sin(T*2-1.4)*3;add.chesty=Math.sin(T*.6)*3;if(G){add.head=Math.sin(T*1.1+1)*1.6;add.headz=Math.sin(T*.7)*2;const pl=this.gt?.15:.6;add.armR*=pl;add.handR=Math.sin(T*2-1.2)*3*pl;add.handL=Math.sin(T*1.7)*5;add.shinR=Math.max(0,w)*3;add.shinL=Math.max(0,-w)*3}}
+    if(G&&this.name==='win'){this.wn=this.clip&&this.clip.t<this.clip.end-.25?0:Math.min(1,(this.wn||0)+dt*.9);const k=sm(this.wn),b=Math.sin(T*2),w=Math.sin(T*.9);add.chest=b*.9*k;add.up=Math.sin(T*2-.35)*1.1*k;add.head=(-Math.sin(T*2-.6)*1.2+Math.sin(T*.7+1)*1.4)*k;add.headz=Math.sin(T*.8)*1.6*k;add.heady=Math.sin(T*.5)*2.4*k;add.hipsz=w*.7*k;add.chestz=-w*.9*k;add.legRz=add.legLz=-w*.7*k;add.armL=Math.sin(T*2-.8)*1.8*k;add.armLz=Math.sin(T*2-.5)*1.2*k;add.foreL=Math.sin(T*2-1.2)*2.4*k;add.handL=Math.sin(T*2-1.6)*3*k}
     if(G){this.lv+=(cl(speed-(this.ls||0),-1,1)*18-this.lv)*Math.min(1,dt*7);this.ls=speed;this.roll+=(cl(-turn*2.6,-16,16)-this.roll)*Math.min(1,dt*9);add.hips=(add.hips||0)+this.lv;add.hipsz=(add.hipsz||0)+this.roll}
     const cp=this.clip;if(cp){cp.t=Math.min(cp.end,cp.t+dt*(this.cs||1));const T=cp.T;let i=0;while(i<T.length-2&&cp.t>T[i+1])i++;const h=T[i+1]-T[i],u=h>0?(cp.t-T[i])/h:1,u2=u*u,u3=u2*u,a=2*u3-3*u2+1,b=u3-2*u2+u,c=-2*u3+3*u2,d=u3-u2;
       const at=L=>{const f=k=>{if(k<=0||k>=T.length-1)return L[0].length?L[0].map(()=>0):0;const w=T[k+1]-T[k-1];return L[0].length?L[k].map((_,e)=>(L[k+1][e]-L[k-1][e])/w):(L[k+1]-L[k-1])/w},m0=f(i),m1=f(i+1);return L[0].length?L[i].map((v,e)=>a*v+b*h*m0[e]+c*L[i+1][e]+d*h*m1[e]):a*L[i]+b*h*m0+c*L[i+1]+d*h*m1};
-      for(const n in cp.J){const q=at(cp.J[n]);this.tq.set(...q).normalize();this.te.setFromQuaternion(this.tq);const j=this.j[n];j.c[0]=this.te.x/D;j.c[1]=this.te.y/D;j.c[2]=this.te.z/D;j.v[0]=j.v[1]=j.v[2]=0}
-      this.mo[0]=at(cp.S.mx);this.mo[1]=at(cp.S.mz);this.gs=this.gt=at(cp.S.G);this.rs=this.rt=at(cp.S.R);this.fl=at(cp.S.F);this.mt=[...this.mo]}
+      const bw=cp.BL?sm(cp.t/cp.BL):1;for(const n in cp.J){const L=cp.J[n];if(bw<1){const s0=L[0];L[0]=L[1];const q=at(L);L[0]=s0;this.tq.set(...q).normalize();(this.tq2||(this.tq2=new THREE.Quaternion())).set(...s0).normalize();this.tq.copy(this.tq2.slerp(this.tq,bw))}else this.tq.set(...at(L)).normalize();this.te.setFromQuaternion(this.tq);const j=this.j[n];j.c[0]=this.te.x/D;j.c[1]=this.te.y/D;j.c[2]=this.te.z/D;j.v[0]=j.v[1]=j.v[2]=0}
+      const as=L=>{if(bw>=1)return at(L);const z=L[0];L[0]=L[1];const v=at(L);L[0]=z;return z+(v-z)*bw};this.mo[0]=as(cp.S.mx);this.mo[1]=as(cp.S.mz);this.gs=this.gt=as(cp.S.G);this.rs=this.rt=as(cp.S.R);this.fl=as(cp.S.F);this.mt=[...this.mo]}
     if(G&&cp&&HIT[this.name]){const t=cp.t-HIT[this.name];if(t>0){const e=Math.exp(-6.5*t),q=Math.sin(15*t)*e,r=Math.sin(12*t-.5)*e,b=/4/.test(this.name)?1.5:1;add.hips=(add.hips||0)+q*3*b;add.chest=(add.chest||0)+q*4*b;add.up=(add.up||0)+r*4*b;add.head=(add.head||0)-(q*5+r*3)*b;if(this.set.run.spr===1&&!/k4/.test(this.name)){add.armL=(add.armL||0)+r*13;add.foreL=(add.foreL||0)-Math.max(0,r)*14}}}   // 当てた反動: 体がゆれて 止まる
     const N=3,h=dt/N,spr=Math.min(72,this.rate*1.45);
     for(const n in this.j){const o=this.n[n],j=this.j[n],c=j.c,t=j.t,v=j.v;
