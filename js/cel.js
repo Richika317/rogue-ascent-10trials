@@ -28,7 +28,8 @@ const SKN=`vec3 nn=normal;
 nn=(bindMatrixInverse*(skinWeight.x*boneMatX+skinWeight.y*boneMatY+skinWeight.z*boneMatZ+skinWeight.w*boneMatW)*bindMatrix*vec4(nn,0.)).xyz;
 #endif
 vN=normalMatrix*nn;`;
-export const ink=(w,c,zb=.35,mn=0,vc=0)=>new THREE.ShaderMaterial({side:THREE.BackSide,defines:vc?{VC:1}:{},uniforms:{w:{value:w},zb:{value:zb},mn:{value:mn},c:{value:new THREE.Color(c)}},vertexShader:`attribute vec3 sn;uniform float w,zb,mn;
+export const gamen={value:420};   // 画面の高さの半分(本当の画素)。線が1画素より細くなる所は 線を消す(黒い点々にならないように)
+export const ink=(w,c,zb=.35,mn=0,vc=0)=>new THREE.ShaderMaterial({side:THREE.BackSide,defines:vc?{VC:1}:{},uniforms:{hp:gamen,w:{value:w},zb:{value:zb},mn:{value:mn},c:{value:new THREE.Color(c)}},vertexShader:`attribute vec3 sn;uniform float w,zb,mn,hp;
 #ifdef VC
 attribute vec4 color;varying vec3 vC;
 #endif
@@ -49,11 +50,11 @@ vC=color.rgb;
 #include <begin_vertex>
 #include <morphtarget_vertex>
 #include <skinning_vertex>
-vec4 p=modelViewMatrix*vec4(transformed,1.);vec3 n=normalize(normalMatrix*objectNormal);float px=-p.z/(projectionMatrix[1][1]*420.),W=w<mn?w*smoothstep(px*.75,px*1.15,w)*max(1.,min(1.35,px/w)):w;p.xyz+=n*W*(1.-hn);p.z-=hn*.004+w*zb+(w<mn?(1.-smoothstep(px*.75,px*1.15,w))*.05:0.);gl_Position=projectionMatrix*p;}`,fragmentShader:'uniform vec3 c;\n#ifdef VC\nvarying vec3 vC;\n#endif\nvoid main(){vec3 k=c;\n#ifdef VC\nk=mix(c,vC*vec3(.22,.19,.24),.78);\n#endif\ngl_FragColor=vec4(k,1.);\n#include <tonemapping_fragment>\n#include <colorspace_fragment>\n}'});
+vec4 p=modelViewMatrix*vec4(transformed,1.);vec3 n=normalize(normalMatrix*objectNormal);float px=-p.z/(projectionMatrix[1][1]*hp),W=w<mn?w*smoothstep(px*.75,px*1.15,w)*max(1.,min(1.35,px/w)):w;p.xyz+=n*W*(1.-hn);p.z-=hn*.004+w*zb+(w<mn?(1.-smoothstep(px*.75,px*1.15,w))*.05:0.);gl_Position=projectionMatrix*p;}`,fragmentShader:'uniform vec3 c;\n#ifdef VC\nvarying vec3 vC;\n#endif\nvoid main(){vec3 k=c;\n#ifdef VC\nk=mix(c,vC*vec3(.22,.19,.24),.78);\n#endif\ngl_FragColor=vec4(k,1.);\n#include <tonemapping_fragment>\n#include <colorspace_fragment>\n}'});
 const hana=(m,hy)=>{if(Math.abs(hy-1.39)<.06)m.defines.HN=1;return m};      // 鼻すじには 線を出さない
 export function smoothN(g){const p=g.attributes.position,n=g.attributes.normal,M=new Map(),K=i=>Math.round(p.getX(i)*2e4)+','+Math.round(p.getY(i)*2e4)+','+Math.round(p.getZ(i)*2e4);for(let i=0;i<p.count;i++){const k=K(i),v=M.get(k)||[0,0,0];v[0]+=n.getX(i);v[1]+=n.getY(i);v[2]+=n.getZ(i);M.set(k,v)}const a=new Float32Array(p.count*3);for(let i=0;i<p.count;i++){const v=M.get(K(i)),l=Math.hypot(...v)||1;a.set([v[0]/l,v[1]/l,v[2]/l],i*3)}g.setAttribute('sn',new THREE.BufferAttribute(a,3))}
 export function celDress(src,W=.0011){const sh={flash:{value:0},flashC:{value:new THREE.Color('#fff')}},root=src.clone(true),A=[],cx={};root.traverse(o=>{if(!o.isMesh)return;const n=o.material.name.replace(/\W.*/,'');o.material=cx[n]||(cx[n]=cel(n,sh,o.material.map));if(!o.geometry.attributes.sn)smoothN(o.geometry);A.push([o,n])});
-  const L={hair:ink(W*.52,'#a8755c'),hairw:ink(W*.6,'#8a7274'),hairb:ink(W*.62,'#474c8c'),face:ink(W,'#8c4f48',5.),skin:ink(W,'#8c4f48'),body:ink(W*1.1,'#3a2228'),metal:ink(W,'#5a3a20')};for(const [o,n] of A){byAngle(o);if(n==='glow'||n==='line')continue;const e=new THREE.Mesh(o.geometry,L[n]||L.body);e.userData.line=1;e.morphTargetDictionary=o.morphTargetDictionary;byAngle(e);o.add(e)}return{root,shared:sh}}
+  const L={hair:ink(W*.52,'#a8755c',.35,1),hairw:ink(W*.6,'#8a7274',.35,1),hairb:ink(W*.62,'#474c8c',.35,1),face:ink(W,'#8c4f48',5.,1),skin:ink(W,'#8c4f48',.35,1),body:ink(W*1.1,'#3a2228',.35,1),metal:ink(W,'#5a3a20',.35,1)};for(const [o,n] of A){byAngle(o);if(n==='glow'||n==='line')continue;const e=new THREE.Mesh(o.geometry,L[n]||L.body);e.userData.line=1;e.morphTargetDictionary=o.morphTargetDictionary;byAngle(e);o.add(e)}return{root,shared:sh}}
 
 // 前髪が顔に落とす影: 髪を光と反対へずらした写しを, 顔の画素だけに1回かける
 const kage=k=>{const m=new THREE.MeshBasicMaterial({color:k?'#f9e6df':'#e6bdb4',blending:THREE.MultiplyBlending,premultipliedAlpha:true,transparent:true,depthWrite:false,side:THREE.DoubleSide,toneMapped:false,fog:false,stencilWrite:true,stencilRef:1,stencilFunc:THREE.EqualStencilFunc,stencilZPass:THREE.IncrementStencilOp});m.onBeforeCompile=s=>{s.uniforms.uL=light.dir;s.vertexShader='uniform vec3 uL;\n'+s.vertexShader.replace('#include <project_vertex>','#include <project_vertex>\nmvPosition.xyz+=vec3(-uL.x*.012,-uL.y*.021,.004);gl_Position=projectionMatrix*mvPosition;')};m.customProgramCacheKey=()=>'kage1';return m};
