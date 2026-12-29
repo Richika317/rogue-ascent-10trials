@@ -55,7 +55,7 @@ tab3([(-.012,1.5525,.014),(-.048,1.5365,.044),(-.073,1.5035,.0560),(-.091,1.4550
 fA=lambda X,Y:(375+(300+X/10-358.5)*3.529,434.1+(30+Y/10-164.5)*3.529)
 fB=lambda X,Y:fA(X-100,Y+1000)
 def ab(a,b):return [fA(*p) for p in a]+[fB(*p) for p in b]
-MAE=[(ab([(470,528),(395,545),(290,630),(195,760),(140,900),(125,1060)],[(262,210),(328,318)]),ab([(486,548),(430,640),(392,740),(370,850),(356,960),(334,1040)],[(398,110),(366,190),(328,318)]),.0036,2,.32),
+MAE=[(ab([(470,528),(395,545),(290,630),(195,760),(140,900),(125,1060)],[(262,196),(300,286)]),ab([(486,548),(430,640),(392,740),(370,850),(356,960),(334,1040)],[(398,110),(362,180),(300,286)]),.0036,2,.32),
  (ab([(488,545),(432,640),(388,745),(352,880),(316,1000)],[(396,110),(388,190),(406,268)]),ab([(492,545),(440,640),(396,745),(364,880),(336,1000)],[(416,110),(408,190),(406,268)]),.0044,1,.32),
  (ab([(490,540),(430,640),(386,745),(364,855),(362,960)],[(472,80),(502,165),(542,255),(592,338)]),ab([(500,540),(452,645),(426,755),(424,865),(436,970)],[(546,80),(574,165),(606,255),(592,338)]),.0052,1,.32),
  (ab([(496,540),(446,645),(418,755),(416,865),(430,970)],[(540,80),(570,165),(608,255),(650,350)]),ab([(512,540),(498,645),(496,760),(508,880),(530,990)],[(650,100),(672,190),(684,270),(650,350)]),.0066,2,.32),
@@ -115,10 +115,41 @@ for t in n.T:
     if w.max()<.05:continue
     y=P[:,1];dy=np.interp(y,YM[:,0],YM[:,1]);nk=(np.hypot(P[:,0],P[:,2])<.062)&(y<1.33)&(t['mn']=='Arm_L');dy=np.where(nk,np.interp(y,[1.25,1.32],[0,.0165]),dy);a['POSITION'][:,1]+=(dy*w).astype('f4')
 fc=n.prim('face','face');P=fc['a']['POSITION'];y=P[:,1]-.0165;x=P[:,0]           # 鼻: 少し下げて やわらかく
+# 絵の位置: ところどころ ずれた点がある → 正面の点は みな 高さだけの式に そろえる
+_U=fc['a']['TEXCOORD_0'];_v=_U[:,1]/65535.;_y=P[:,1].astype(float);_f=(P[:,2]>.0)&(np.abs(P[:,0])<.074)&(_y>1.302)&(_y<1.449)
+_b=np.arange(1.300,1.4521,.004);_m=np.array([np.median(_v[_f&(np.abs(_y-q)<.0035)]-(-7.2849*(_y[_f&(np.abs(_y-q)<.0035)]-q))) if (_f&(np.abs(_y-q)<.0035)).any() else np.nan for q in _b]);_ok=~np.isnan(_m);_vv=np.interp(_y,_b[_ok],_m[_ok]);_d=np.abs(_vv-_v)[_f];print('絵の位置のずれ: 直した点',int((_d>.002).sum()),'最大mm',round(float(_d.max()/7.2849*1000),2));_U[_f,1]=np.round(_vv[_f]*65535).astype('u2')
 nose=np.exp(-(x/.011)**2)*np.exp(-((y-1.341)/.011)**2);P[:,1]-=(nose*.0055).astype('f4');P[:,2]-=(nose*.0038).astype('f4')
 br=np.exp(-(x/.016)**2)*np.exp(-((y-1.364)/.013)**2);P[:,2]-=(br*.0065).astype('f4')
 P[:,0]*=np.interp(P[:,1],[1.302,1.312,1.330,1.350,1.368],[1.13,1.13,1.075,1.03,1.]).astype('f4')
-U_=fc['a']['TEXCOORD_0'];uf=U_[:,0]/65535.;x0_=P[:,0]/np.interp(P[:,1],[1.302,1.312,1.330,1.350,1.368],[1.13,1.13,1.075,1.03,1.]);mk=(np.abs(uf-(.5+6*x0_))<.035)&(P[:,2]>-.002)      # 顔の横で 絵が のびないように: 表面の長さに 近づける
+U_=fc['a']['TEXCOORD_0'];uf=U_[:,0]/65535.;x0_=P[:,0]/np.interp(P[:,1],[1.302,1.312,1.330,1.350,1.368],[1.13,1.13,1.075,1.03,1.]);mk=((np.abs(uf-(.5+6*x0_))<.035)&(P[:,2]>-.002))|((P[:,2]>.0)&(np.abs(P[:,0])<.074)&(P[:,1]>1.302)&(P[:,1]<1.449))      # 顔の横で 絵が のびないように: 表面の長さに 近づける
+# 細かい顔の面の上に 元のモデルの あらい面(大きい三角)が 残っていて 口・まゆ・まつ毛を切っていた → 重なっている物を 奥へ 引っこめる
+def _hikkome(fc,P,mk):
+    _I=fc['I'];_T=P[_I].astype(float);_e=np.stack([np.linalg.norm(_T[:,i]-_T[:,(i+1)%3],axis=1) for i in range(3)],1).max(1);_s=len(_e)
+    while _s>0 and _e[max(0,_s-6):_s].max()>.018:_s-=1
+    _n0=len(P);_js=[]
+    for j in range(_s,len(_I)):
+        c=_T[j].mean(0)
+        if c[2]<.02:continue
+        q=np.r_[_T[:_s]];A,B,C_=q[:,0],q[:,1],q[:,2];d=(B[:,1]-C_[:,1])*(A[:,0]-C_[:,0])+(C_[:,0]-B[:,0])*(A[:,1]-C_[:,1]);d=np.where(abs(d)<1e-15,np.nan,d);u=((B[:,1]-C_[:,1])*(c[0]-C_[:,0])+(C_[:,0]-B[:,0])*(c[1]-C_[:,1]))/d;v=((C_[:,1]-A[:,1])*(c[0]-C_[:,0])+(A[:,0]-C_[:,0])*(c[1]-C_[:,1]))/d;w=1-u-v;h=(u>=0)&(v>=0)&(w>=0);z=(u*A[:,2]+v*B[:,2]+w*C_[:,2])[h]
+        if len(z) and np.abs(z-c[2]).min()<.012:_js.append(j)
+    _ids=np.unique(_I[_js]);_mp={int(o):_n0+i for i,o in enumerate(_ids)}
+    for kk in list(fc['a']):fc['a'][kk]=np.concatenate([fc['a'][kk],fc['a'][kk][_ids]])
+    for g_ in fc['tg']:
+        for kk in g_:g_[kk]=np.concatenate([g_[kk],g_[kk][_ids]])
+    fc['L']=np.concatenate([fc['L'],fc['L'][_ids]]);fc['keep']=np.concatenate([fc['keep'],fc['keep'][_ids]]);_I2=_I.copy()
+    for j in _js:_I2[j]=[_mp[int(o)] for o in _I[j]]
+    fc['I']=_I2;P=fc['a']['POSITION'];_c=np.array([0,1.41,0]);P[_n0:]=(_c+(P[_n0:]-_c)*np.array([.90,.93,.90])).astype('f4');U_=fc['a']['TEXCOORD_0'];U_[_n0:]=np.array([1000,int(.65*65535)],'u2');uf=U_[:,0]/65535.;mk=np.concatenate([mk,np.zeros(len(_ids),bool)]);print('あらい面: 始まり',_s,'引っこめた',len(_js))
+    return P,U_,uf,mk
+_NF=len(P);P,U_,uf,mk=_hikkome(fc,P,mk)
+# 横顔の線: 手本の285°から読んだ 鼻すじ・鼻先・口・あごの前後(m)に 合わせる
+def _yokogao(P):
+    y=P[:,1].astype(float);x=P[:,0].astype(float);q=np.where((np.abs(x[:_NF])<.0009)&(P[:_NF,2]>.078)&(y[:_NF]>1.2985)&(y[:_NF]<1.44))[0];yr=np.round(y[q]*2500);u=np.unique(yr);b=np.array([y[q][yr==t].mean() for t in u]);z=np.array([P[q,2][yr==t].max() for t in u]);r=np.interp(b,b,np.array([np.median(z[max(0,i-3):i+4]) for i in range(len(z))]));ok=np.abs(z-r)<.006;b,z=b[ok],z[ok];z0=PchipInterpolator(b,z)(np.clip(y,b[0],b[-1]))
+    ln=lambda t:.1140-.50*(1.3485-t)     # 鼻先からあごまで ほぼ まっすぐ
+    Y=[1.2985,1.3015,1.306,1.316,1.324,1.3275,1.331,1.340,1.3455,1.3485,1.3515,1.356,1.361,1.367,1.375,1.385,1.400,1.44];Z=[ln(1.2985)-.0022,ln(1.3015)-.0006,ln(1.306),ln(1.316),ln(1.324)+.0002,ln(1.3275)-.0002,ln(1.331)+.0002,ln(1.340),ln(1.3455),ln(1.3485)-.0003,.1118,.1062,.1016,.0990,.0986,.0994,float(np.interp(1.400,b,z)),float(np.interp(1.439,b,z))];zt=PchipInterpolator(Y,Z)(np.clip(y,Y[0],1.44))
+    w=np.interp(y,[1.30,1.312,1.332,1.342,1.348,1.356,1.366,1.385],[.024,.026,.022,.0125,.0100,.0105,.015,.026]);d=(zt-z0)*np.exp(-(x/w)**2)*(1-ss(1.392,1.412,y))*ss(.045,.072,P[:,2]);P[:,2]+=d.astype('f4');print('横顔: 動かした最大mm',round(float(np.abs(d).max()*1000),1))
+_yokogao(P)
+# 顔の明るさ: 面の向きを まるい形の向きに(鼻や ほおに ぎざぎざの影を出さない)
+fc['a']['NORMAL'][:]=nz(.28*nz((P.astype(float)-np.array([0,1.392,-.030]))*np.array([1.,.62,1.]))+np.array([0,.10,1.])*ss(-.02,.05,P[:,2])[:,None]).astype(fc['a']['NORMAL'].dtype) if fc['a']['NORMAL'].dtype.kind=='f' else np.round(nz(.28*nz((P.astype(float)-np.array([0,1.392,-.030]))*np.array([1.,.62,1.]))+np.array([0,.10,1.])*ss(-.02,.05,P[:,2])[:,None])*(127 if fc['a']['NORMAL'].dtype==np.int8 else 32767)).astype(fc['a']['NORMAL'].dtype)
 ax_=np.abs(P[:,0]);dep=np.maximum(0,np.interp(np.minimum(ax_,.05),[0,.05],[.098,.081])-P[:,2]);ex=.42*np.maximum(0,np.hypot(np.maximum(0,ax_-.050),dep*(ax_>.050))-np.maximum(0,ax_-.050));un=.5+np.sign(P[:,0])*6*(ax_+ex);U_[mk,0]=np.round(np.clip(un[mk],.012,.988)*65535).astype('u2');print('絵の のびを直した点',int(mk.sum()))
 for g_ in fc['tg']:g_['POSITION'][:]=0
 for P,N,C,F,uv in hair_:
