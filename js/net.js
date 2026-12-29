@@ -26,20 +26,20 @@ export class Net{
     {const n=this.list().length;if(n!==this.cn){this.cn=n;this.ad()}}
     this.G.changed()}
   read(p){if(!this.on)return;const q=p.presence||{},host=p.peer===this.hostPeer;
-    if(Array.isArray(q.E)){let l=this.last.get(p.peer);const fr=l===undefined;if(fr)l=0;let m=l;for(const e of q.E){if(!Array.isArray(e))continue;const i=num(e[0]);if(i<=l)continue;m=Math.max(m,i);if(!fr||this.lb.s&&num(e[3])===this.lb.s)try{if(num(e[3])===this.lb.s)this.G.event(p.peer,host,e[1],Array.isArray(e[2])?e[2]:[])}catch(x){console.warn(x)}}this.last.set(p.peer,m)}
+    if(Array.isArray(q.E)){let S=this.last.get(p.peer);if(!S)this.last.set(p.peer,S=new Set());for(const e of q.E){if(!Array.isArray(e))continue;const i=num(e[0]);if(S.has(i))continue;S.add(i);if(S.size>600)S.delete(S.values().next().value);if(this.lb.s&&num(e[3])===this.lb.s)try{this.G.event(p.peer,host,e[1],Array.isArray(e[2])?e[2]:[])}catch(x){console.warn(x)}}}
     if(this.host&&Array.isArray(q.D)&&num(q.D[2])===this.lb.s&&this.lb.s){const o=this.dl.get(p.peer)||[0,0],a=Math.max(0,num(q.D[0])-o[0]),b=Math.max(0,num(q.D[1])-o[1]);if(a||b){this.dl.set(p.peer,[num(q.D[0]),num(q.D[1])]);this.G.damage(a,b)}}
     if(host&&q.B&&num(q.B.s)===this.lb.s)this.G.boss(q.B);
     if(q.P&&num(q.P.s)===this.lb.s)this.G.ally(p.peer,q.P,{n:str(q.n)||'名無し',c:q.c==='elfin'?'elfin':'astral'})}
-  emit(n,...a){this.ev.push([this.id++,n,pack(a),this.lb.s]);if(this.ev.length>90)this.ev.shift()}
+  emit(n,...a){this.ev.push([this.id++,n,pack(a),this.lb.s]);if(this.ev.length>240)this.ev.shift()}
   hit(d,p){this.d[0]+=d;this.d[1]+=p}
   begin(){this.d=[0,0];this.dl.clear();this.ev=[];this.t=0}
   // 毎フレーム: 1秒に20回まで、今の状態を送る
   tick(dt,P,B){this.t-=dt;if(this.t>0)return;this.t=.05;const o={P:pack(P),D:[R2(this.d[0]),R2(this.d[1]),this.lb.s]};if(B)o.B=pack(B);
-    // 新しい出来事から詰める。あふれるときは光の演出から落とす
-    const enc=s=>new Blob([s]).size,now=performance.now();for(const e of this.ev)e.t=e.t||now;this.ev=this.ev.filter(e=>now-e.t<1500);
+    // 大事な出来事 → まだ送っていない光(古い順) → 念のための送り直し の順に詰める。入りきらない光は次の回へ
+    const enc=s=>new Blob([s]).size,now=performance.now();for(const e of this.ev)e.t=e.t||now;this.ev=this.ev.filter(e=>now-e.t<(!e.s?3000:['fx','bfx','sfx','shake','n'].includes(e[1])?800:1500));
     const lim=3700-enc(JSON.stringify(o))-enc(JSON.stringify([this.me,this.lb]))-60,pick=new Set();let n=0;
-    for(const pass of [0,1])for(let i=this.ev.length-1;i>=0;i--){const e=this.ev[i],lo=e[1]==='fx'||e[1]==='bfx'||e[1]==='sfx'||e[1]==='shake';if((pass===1)!==lo)continue;const k=e.k||(e.k=enc(JSON.stringify([...e]))+1);if(n+k<lim){n+=k;pick.add(e)}}
-    o.E=this.ev.filter(e=>pick.has(e)).map(e=>[...e]);this.room.presence(o).catch(()=>{})}
+    const N=this.ev.length;for(const pass of [0,1,2])for(let j=0;j<N;j++){const e=this.ev[pass===1?j:N-1-j],lo=e[1]==='fx'||e[1]==='bfx'||e[1]==='sfx'||e[1]==='shake';if(pass!==(lo?e.s?2:1:0))continue;const k=e.k||(e.k=enc(JSON.stringify([...e]))+1);if(n+k<lim){n+=k;pick.add(e)}}
+    o.E=this.ev.filter(e=>pick.has(e)).map(e=>[...e]);for(const e of pick)if(!e.s){e.s=1;this.sent=(this.sent||0)+1}this.room.presence(o).catch(()=>{})}
   setLb(q){Object.assign(this.lb,q);this.room.presence({lb:{...this.lb}}).catch(()=>{});this.ad()}
   setMe(q){Object.assign(this.me,q);this.room.presence({n:this.me.n,c:this.me.c}).catch(()=>{});this.ad()}
   idle(){this.room.presence({P:null,B:null,E:null,D:null,rd:null}).catch(()=>{})}
