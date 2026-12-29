@@ -121,7 +121,7 @@ const cl=(v,a,b)=>v<a?a:v>b?b:v;
 export const SPRINT=[[0,44,32.3],[1,34,55.9],[2,22,53.5],[3,7,41.9],[4,-14,25],[5,-28,3],[6.3,-60,14],[7.6,-68,44],[9,-56,88],[10.5,-28,122],[12,14,126],[14,72,104],[15.6,72,58],[16.8,60,28]],DAR=[[25.7,33.9,-26.5,-0.0,-60.1,-39.4,80,21.8,59.9],[15.2,40.7,-37.9,0.2,-38.3,-27.5,85.3,7.2,59.1],[5.7,55,-43.7,0.2,-30.6,-14.1,85.7,-7.3,50.3]];   // 参考動画(1歩9コマ): 0着地 1沈む 3すれ違い 5蹴る 7空中 9かかとが高く上がる 14ひざを突き出す
 const dash=(u,DASH=SPRINT,DP=18)=>{const n=DASH.length,t=((u%1)+1)%1*DP;let i=n-1;while(i>0&&DASH[i][0]>t)i--;const g=q=>{const m=((q%n)+n)%n,w=Math.floor(q/n);return[DASH[m][0]+w*DP,DASH[m][1],DASH[m][2]]},a=g(i-1),b=g(i),c=g(i+1),d=g(i+2),h=c[0]-b[0],x=(t-b[0])/h,x2=x*x,x3=x2*x;return[1,2].map(e=>{const m0=(c[e]-a[e])/(c[0]-a[0]),m1=(d[e]-b[e])/(d[0]-b[0]);return(2*x3-3*x2+1)*b[e]+(x3-2*x2+x)*h*m0+(3*x2-2*x3)*c[e]+(x3-x2)*h*m1})};
 // 軽い走り(エルフィン): 参考動画から測った [コマ, もも(前+), ひざの曲げ]。上体は立て, 足を後ろへ軽く跳ね上げる
-const JOG=[[0,36,20],[2,28,36],[4,14,48],[6,-10,34],[8,-32,20],[9.5,-39,40],[11,-24,80],[12.5,12,106],[14.5,48,104],[16.2,56,56]];
+const JOG=[[0,36,28],[2,28,36],[4,14,48],[6,-10,34],[8,-32,20],[9.5,-39,40],[11,-24,80],[12.5,12,106],[14.5,48,104],[15.9,56,60]];   // 着地の直前: ひざが1コマで30度のびて カクついていたので, のび始めを少し早く・着地のひざを20→28度に(ugoki_check.py)
 // 両手で持った杖ごと左右へ振る腕の角度: 右寄り / 中央 / 左寄り (ikstaff.py)
 const SR={"a":[-29.9,21.7,-25.4,-85,33.6,-11.9,28.9,19.8,39.3,-72.6,26.9,-33.5,-93.9,31,4.1,40.1,56.5,7.4],"b":[-34.4,25.1,-21,-69.7,45.1,-11.6,14.3,5.8,25.7,-76.5,30.1,-39.3,-106.6,14.1,8.7,44.5,52.3,16.1],"c":[-41.1,33.4,-33.5,-75.6,8.1,16.4,23.1,18.8,13.3,-72.1,32.7,-26.9,-104.3,19.6,0.7,49.8,59.6,-8]};
 // ダッシュの足首 [コマ, 床に合わせる割合, つま先を伸ばす角度]
@@ -189,7 +189,7 @@ export class Rig{
       if(n==='chest')x+=br;
       if(G&&this.name!=='win'){if(add.LW){}else if(n==='legR')y+=8;else if(n==='legL')y-=8;else if(n==='footR')y+=6;else if(n==='footL')y-=6}   // 少し内また
       if(n==='head'&&look!==null&&this.name!=='down'&&this.name!=='kneel'){y=cl(look/D-this.j.hips.c[1]-(add.hipsy||0)-this.j.chest.c[1]-(add.chesty||0)-(this.j.up?this.j.up.c[1]+(add.upy||0):0)-(this.spin?(this.spinA||0)/D:0),-62,62);j.hy=(j.hy||0)+(y-(j.hy||0))*Math.min(1,dt*12);y=j.hy;x-=(this.j.chest.c[0]+(this.j.up?this.j.up.c[0]:0))*.55}
-      if(G&&(n==='footR'||n==='footL')){const S=n[4],hx=this.j.hips.c[0]+(add.hips||0)+this.j['leg'+S].c[0]+(add['leg'+S]||0)+this.j['shin'+S].c[0]+(add['shin'+S]||0);const SQ=free&&speed>.5&&this.name==='run'&&this.set.run.spr===1;if(SQ){const q=toe(this.ph/(Math.PI*2)+(S==='R'?0:.5));x=cl(-hx,-42,42)*q[0]+q[1]}else x=ground?(free&&speed>.5?cl(-hx*.55+(add['shin'+S]>40?26:0),-26,44):cl(-hx,-42,42)):26}
+      if(G&&(n==='footR'||n==='footL')){const S=n[4],hx=this.j.hips.c[0]+(add.hips||0)+this.j['leg'+S].c[0]+(add['leg'+S]||0)+this.j['shin'+S].c[0]+(add['shin'+S]||0);const SQ=free&&speed>.5&&this.name==='run'&&this.set.run.spr===1;if(SQ){const q=toe(this.ph/(Math.PI*2)+(S==='R'?0:.5));x=cl(-hx,-42,42)*q[0]+q[1]}else x=ground?(free&&speed>.5?cl(-hx*.55+26*cl((add['shin'+S]-28)/24,0,1),-26,44):cl(-hx,-42,42)):26}
       const ch=j.ch;
       if(ch&&G&&vel){ // 髪と裾: 速度と向きの変化を受けて、止まると揺り戻す
         const i=+ch[2],H=ch[1]==='hair',f1=i===1?3.6:2.1;let tx=cl(vel.f,-5,13)*f1*(H?1:.95)+cl(-vel.u,-6,14)*(i===1?4.2:2.4)+Math.min(9,Math.abs(turn))*2.2,tz=cl(-vel.s,-11,11)*f1*.95;tx=cl(tx,i===1?-9:-14,58);
