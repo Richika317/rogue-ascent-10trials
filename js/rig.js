@@ -92,7 +92,7 @@ Object.assign(BEAST,{w1:BEAST.clawW,s1:BEAST.clawS,w1m:BEAST.clawWm,s1m:BEAST.cl
 // 指: [曲げ 0=伸ばす 1=にぎる, 開き(度), 親指の曲げ, 人さし指だけの曲げ(省くと曲げと同じ)]
 export const GRIP={relax:[.34,2,.25],soft:[.5,1,.4],open:[.03,9,-.25],claw:[.42,13,.1],fist:[1.12,0,1],hold:[1,0,1],loose:[.6,3,.3],point:[1.05,1,.9,.04],push:[-.06,5,-.1],pray:[.12,0,.1]};
 const LEFT=[[/^guardX/,'fist'],[/^guard/,'push'],[/^(shield|bash|raiseS|rush0?|run)/,'fist'],[/^(w3|s3)/,'fist'],[/^(hurt|down)/,'claw'],[/^(cast|raise2?|throwd|circ|parry)/,'open'],[/^(jump|fall|dodge|land|stop)/,'loose'],[/^heal/,'pray'],[/^win/,'relax'],[/^a\d/,'soft']];
-const LEFTE=[[/^(e\d|raise2?$|throwd|run)/,'hold'],[/^guardX/,'fist'],[/^guard/,'push'],[/^shield/,'push'],[/^(a\ds|cast|raise2?|throwd|circ|parry|s3|w3)/,'open'],[/^a\df/,'loose'],[/^a\dw/,'soft'],[/^(hurt|down)/,'claw'],[/^run/,'loose'],[/^(jump|fall|dodge|land|stop|twirl)/,'loose'],[/^heal/,'pray'],[/^win/,'hold']];
+const LEFTE=[[/^(e\d|raise2?$|throwd|run|jump|fall|land|stop|glide|adash)/,'hold'],[/^guardX/,'fist'],[/^guard/,'push'],[/^shield/,'push'],[/^(a\ds|cast|raise2?|throwd|circ|parry|s3|w3)/,'open'],[/^a\df/,'loose'],[/^a\dw/,'soft'],[/^(hurt|down)/,'claw'],[/^run/,'loose'],[/^(jump|fall|dodge|land|stop|twirl)/,'loose'],[/^heal/,'pray'],[/^win/,'hold']];
 const X=(a,b)=>new THREE.Vector3().crossVectors(a,b).normalize();
 function hands(r,k){if(!k.nodes.fgR11)return null;const H={},P=n=>k.nodes[n].getWorldPosition(new THREE.Vector3());
   for(const S of 'RL'){const w=P('palm'+S),b=[1,2,3,4].map(i=>P('fg'+S+i+1)),m=b[1].clone().add(b[2]).multiplyScalar(.5),d=m.clone().sub(w).normalize(),ts=b[0].clone().sub(b[3]);ts.addScaledVector(d,-ts.dot(d)).normalize();
@@ -150,6 +150,16 @@ function omoi(R,k,dt){
   Z.a.copy(Z.K).sub(Z.H);Z.b.copy(Z.A).sub(Z.K);Z.a.cross(Z.b);if(Z.a.length()>1e-5){turn(N,Z.r.setFromAxisAngle(Z.a.normalize(),f(d0)-f(d)));L.updateMatrixWorld(true)}
   pos(F,Z.A);turn(L,Z.r.setFromUnitVectors(Z.a.copy(Z.A).sub(Z.H).normalize(),Z.b.copy(T).sub(Z.H).normalize()));L.updateMatrixWorld(true);
   F.parent.getWorldQuaternion(Z.w).premultiply(Z.g).invert();F.quaternion.copy(Z.w.multiply(TQ));F.updateMatrixWorld(true)}
+// 動きの変わり目: 形が変わった瞬間に 前の形とのずれを覚えて, 約0.13秒で消す(慣性でつなぐ)。手足が1コマでとばない
+const KT=.13;
+function kansei(R,gr,dt){
+  const c=R._ks||(R._ks={o:Object.keys(R.j).filter(n=>R.n[n]&&n!=='weaponR'&&!n.startsWith('fg')).map(n=>({b:R.n[n],p:new THREE.Quaternion(),d:new THREE.Quaternion()})),hp:new THREE.Vector3(),hd:new THREE.Vector3(),t:9,q:new THREE.Quaternion(),I:new THREE.Quaternion()}),cp=R.clip||null,h=R.n.hips;
+  const ev=c.on&&(c.n!==R.name||c.g!==gr||c.c!==cp)&&(R.rate<99||R.name==='land'||R.name==='idle'||R.name==='run');c.n=R.name;c.g=gr;c.c=cp;
+  if(ev){c.t=0;for(const o of c.o)o.d.copy(o.p).multiply(c.q.copy(o.b.quaternion).invert());c.hd.copy(c.hp).sub(h.position)}
+  c.t+=dt;const w=c.t<KT?(1-c.t/KT)**2:0;
+  if(w>0){for(const o of c.o)o.b.quaternion.premultiply(c.q.copy(c.I).slerp(o.d,w));h.position.addScaledVector(c.hd,w)}
+  if(c.on&&/^(land|idle|run|fall|jump|stop)$/.test(R.name)&&!cp)for(const o of c.o){const m=.52,a=o.p.angleTo(o.b.quaternion);if(a>m&&a<2.9)o.b.quaternion.copy(c.q.copy(o.p).slerp(o.b.quaternion,m/a))}
+  for(const o of c.o)o.p.copy(o.b.quaternion);c.hp.copy(h.position);c.on=1}
 function ashi(R,add,k){   // 腰の位置が決まったあとで, 足首の目標へ 脚を2本の骨の計算(IK)で合わせる
   const m=ASHI(),J=R.set.run.spr===2,G=R.k.root.parent,Z=R._ik||(R._ik={H:new THREE.Vector3(),K:new THREE.Vector3(),A:new THREE.Vector3(),T:new THREE.Vector3(),a:new THREE.Vector3(),b:new THREE.Vector3(),q:new THREE.Quaternion(),w:new THREE.Quaternion(),f:new THREE.Quaternion(),g:new THREE.Quaternion(),i:new THREE.Matrix4()});
   const D1=Math.PI*2/1.42,P=(globalThis.ASP||ASPD)[m===1?0:1][J?1:0],W=P[0]/D1,IN=P[1],OUT=P[2],zs=P[3],kz=P[4],PT=P[5],SO=P[6];   // D1: 1周期で進む長さ, W: 接地の長さ(1周期の割合)
@@ -196,7 +206,7 @@ export class Rig{
     this.mo=this.mo||[0,0];for(const i of [0,1])this.mo[i]+=((this.mt?.[i]||0)-this.mo[i])*Math.min(1,dt*this.rate*.8);
     this.t+=dt;const T=this.t,a=1-Math.exp(-this.rate*dt),add={},G=this.girl;
     if(free&&speed>.5){
-      const SP=this.name==='run'&&this.set.run?.spr||0;this.ph=(this.ph||0)+dt*Math.min(speed,14)*(SP?1.42:this.bi?1.3:1.1);const s=Math.sin(this.ph),c=Math.cos(this.ph),k=Math.min(1,speed/6);
+      const SP=this.name==='run'&&this.set.run?.spr||0;this.ph=(this.ph||0)+dt*Math.min(speed,14)*(SP?1.42:this.bi?1.3:1.1);const s=Math.sin(this.ph),c=Math.cos(this.ph),k=Math.min(1,speed/6)*(G&&this.name==='land'?0:1);
       if(this.bi){ // 前へ振り出す脚で膝を畳み、着地で伸ばす。腰と肩は逆にひねる
         const f0=Math.floor(this.ph/Math.PI-(SP?0:.62));if(f0!==this.fs){this.fs=f0;this.step=1}
         const kn=x=>{if(SP){x=x-Math.PI*2*Math.floor((x+Math.PI)/(Math.PI*2));return 12+116*Math.pow(Math.max(0,Math.cos((x-.5)*.8)),1.2)}return 17+Math.pow(Math.max(0,Math.cos(x+.45)),1.3)*88+Math.max(0,Math.sin(x-2.4))*10};
@@ -267,6 +277,7 @@ export class Rig{
     if(G&&this.wb){if(this.twt)this.tw+=this.twt*dt;else{const q=Math.round(this.tw/(2*Math.PI))*2*Math.PI;this.tw+=(q-this.tw)*Math.min(1,dt*16)}this.n.weaponR.quaternion.copy(this.wb).multiply(this.tq.setFromEuler(this.te.set(this.tw+(this.fl=cp?this.fl||0:(this.fl||0)+((this.set[this.name]?.F||0)*D-(this.fl||0))*(this.rate>=99?1:Math.min(1,dt*14))),0,0)))}
     for(let i=0;i<6;i++){const o=this.n['book'+i];if(!o)break;const q=T*.6+i*Math.PI/3,r=this.bookR||.8;o.position.set(Math.cos(q)*r,1.05+Math.sin(T*1.5+i*1.7)*.2,Math.sin(q)*r);o.rotation.set(.3,-q+1.57,0)}
     if(this.spin){this.spinA=(this.spinA||0)+this.spin*(Math.abs(this.spin)>99?D:1)*dt;if(hp&&!G)hp.rotation.y+=this.spinA}else this.spinA=0;
+    if(G&&globalThis.KANSEI!==0)kansei(this,ground,dt);
     if(this.k.cape)this.k.cape.step(dt,vel,turn);if(this.k.tassel)this.k.tassel(dt);
   }
 }

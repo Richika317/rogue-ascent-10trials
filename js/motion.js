@@ -4,7 +4,7 @@ import {BIPED,mir} from './rig.js';
 const base={...BIPED,
  jump:{hips:[8,-14,0],chest:[8,-12,0],head:[-14,18,0],armR:[54,0,-26],foreR:[-22,0,0],handR:[72,0,0],armL:[-22,0,18],foreL:[-84,0,0],legR:[10,0,-3],shinR:[7,0,0],legL:[-104,0,2],shinL:[112,0,0]},
  jumpS:{hips:[8,-14,0],chest:[8,-12,0],head:[-14,18,0],armR:[54,0,-26],foreR:[-22,0,0],handR:[72,0,0],armL:[-22,0,18],foreL:[-84,0,0],legR:[10,0,-3],shinR:[7,0,0],legL:[-104,0,2],shinL:[112,0,0]},   // 回転中(エルフィンは jump と同じ形)
- fall:{hips:[4,-8,0],chest:[8,-6,0],head:[6,10,0],armR:[34,0,-38],foreR:[-28,0,0],handR:[66,0,0],armL:[-10,0,36],foreL:[-56,0,0],legR:[2,0,-4],shinR:[34,0,0],legL:[-46,0,4],shinL:[66,0,0]},
+ fall:{hips:[4,-8,0],chest:[8,-6,0],head:[6,10,0],armR:[34,0,-38],foreR:[-28,0,0],handR:[66,0,0],armL:[-10,0,36],foreL:[-56,0,0],legR:[-8,0,-4],shinR:[26,0,0],legL:[-34,0,4],shinL:[38,0,0]},
  land:{hips:[6,0,0],chest:[24,0,0],armR:[24,0,-40],foreR:[-30,0,0],handR:[50,0,0],armL:[10,0,48],foreL:[-30,0,0],legR:[-52,0,-7],shinR:[88,0,0],legL:[-38,0,7],shinL:[78,0,0],N:{n:'idle',t:.13,r:9}},
  stop:{hips:[-9,-16,0],chest:[-6,-8,0],armR:[10,0,-40],foreR:[-24,0,0],handR:[46,0,0],armL:[-34,0,44],foreL:[-34,0,0],legR:[8,0,-4],shinR:[34,0,0],legL:[-34,0,6],shinL:[14,0,0],N:{n:'idle',t:.17,r:8}},
  dodgeF:{hips:[24,0,0],chest:[26,0,0],armR:[58,0,-30],foreR:[-16,0,0],handR:[78,0,0],armL:[46,0,34],foreL:[-22,0,0],legR:[-78,0,0],shinR:[84,0,0],legL:[34,0,0],shinL:[34,0,0]},
@@ -22,7 +22,7 @@ const A={...base,
  // 空中(脇をしめる): 腕を体にそわせ, 剣は後ろ下へ流す
  jump:{...base.jump,hips:[34,-12,0],chest:[26,-10,0],head:[-42,16,0],armR:[-8,0,2],foreR:[-14,0,0],handR:[104,0,0],armL:[-14,0,-4],foreL:[-88,0,0],legL:[-112,0,2],shinL:[112,0,0],legR:[12,0,-3],shinR:[8,0,0]},
  jumpS:{...base.jump,hips:[4,0,0],chest:[4,0,0],head:[-4,0,0],armR:[14,0,8],foreR:[-20,0,0],handR:[92,0,0],armL:[-34,0,-14],foreL:[-100,0,0],legL:[-84,0,2],shinL:[104,0,0],legR:[2,0,-1],shinR:[6,0,0]},   // 2回目の回転中だけ: 体を起こして軸を細く
- fall:{...base.fall,hips:[28,-8,0],chest:[24,-6,0],head:[-34,10,0],armR:[-8,0,-2],foreR:[-16,0,0],handR:[104,0,0],armL:[22,0,2],foreL:[-62,0,0],legL:[-70,0,4],shinL:[80,0,0],legR:[4,0,-4],shinR:[26,0,0]},
+ fall:{...base.fall,hips:[28,-8,0],chest:[24,-6,0],head:[-34,10,0],armR:[-8,0,-2],foreR:[-16,0,0],handR:[104,0,0],armL:[22,0,2],foreL:[-62,0,0],legL:[-52,0,4],shinL:[46,0,0],legR:[-14,0,-4],shinR:[24,0,0]},
  glide:{...base.glide,armR:[44,0,-22],foreR:[-24,0,0],armL:[36,0,22],foreL:[-30,0,0]},
  idle:{hips:[2,-20,0],chest:[7,-6,0],armR:[24,0,-24],foreR:[-24,0,0],handR:[44,0,0],armL:[-16,0,24],foreL:[-52,0,0],handL:[-8,0,0],legR:[14,0,-9],shinR:[20,0,0],legL:[-22,0,9],shinL:[24,0,0]},
  run:{spr:1,legR:[0,0,5],legL:[0,0,-5],shinR:[0,0,0],shinL:[0,0,0],hips:[53,0,0],chest:[8,0,0],up:[16,0,0],head:[-46,0,0],armR:[15.2,40.7,-37.9],foreR:[0.2,-38.3,-27.5],handR:[85.3,7.2,59.1],armL:[14,0,14],foreL:[-92,0,0]},
@@ -137,6 +137,8 @@ export const SETS={astral:A,elfin:S,iya:I};
   // 空中ダッシュ: 体を前へたおし, 武器は後ろへ流す
   P.adash={hips:[58,0,0],chest:[10,0,0],up:[8,0,0],head:[-48,0,0],armR:[44,0,-24],foreR:[-14,0,0],handR:[80,0,0],armL:[52,0,30],foreL:[-20,0,0],legR:[-34,0,-3],shinR:[70,0,0],legL:[14,0,4],shinL:[22,0,0]}}}
 // 背中を丸める: 剣や杖を両手で支えない姿勢は、胸の曲げを背骨2か所に分ける
+// 杖(エルフィン): 走り・ジャンプ・落ちる・着地・止まる・空中ダッシュは, 走りと同じ両手持ち
+{const {armR,foreR,handR,armL,foreL,handL}=S.run;for(const n of ['jump','jumpS','fall','land','stop','glide','adash'])if(S[n])S[n]={...S[n],armR,foreR,handR,armL,foreL,handL}}
 for(const s of [A,S])for(const n in s){const q=s[n];if(!/^(dash|jump|fall|land|stop|dodge|roll|hurt|down)/.test(n)||!q.chest||q.up||q.K)continue;const [x,y=0,z=0]=q.chest;s[n]={...q,chest:[x*.45,y*.55,z*.55],up:[x*.75,y*.45,z*.45]}}
 // 連撃: w ため, s 当たり, a 当たる時刻, T 次へ移れる時刻, turn その場で一回転
 // 光の面: 剣先の通り道から測った向き (slashdir.py)
