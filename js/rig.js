@@ -150,6 +150,27 @@ function omoi(R,k,dt){
   Z.a.copy(Z.K).sub(Z.H);Z.b.copy(Z.A).sub(Z.K);Z.a.cross(Z.b);if(Z.a.length()>1e-5){turn(N,Z.r.setFromAxisAngle(Z.a.normalize(),f(d0)-f(d)));L.updateMatrixWorld(true)}
   pos(F,Z.A);turn(L,Z.r.setFromUnitVectors(Z.a.copy(Z.A).sub(Z.H).normalize(),Z.b.copy(T).sub(Z.H).normalize()));L.updateMatrixWorld(true);
   F.parent.getWorldQuaternion(Z.w).premultiply(Z.g).invert();F.quaternion.copy(Z.w.multiply(TQ));F.updateMatrixWorld(true)}
+// 攻撃で踏みこんだ足: 床に着いて止まりかけた足を その場所に止める(体が前へ進んでも すべらない)。遠くなりすぎたら 小さく踏みかえる
+function tome(R,gr,dt){
+  const Z=R._tm||(R._tm={R:{o:new THREE.Vector3(),l:new THREE.Vector3(),p:new THREE.Vector3(),on:0},L:{o:new THREE.Vector3(),l:new THREE.Vector3(),p:new THREE.Vector3(),on:0},H:new THREE.Vector3(),K:new THREE.Vector3(),A:new THREE.Vector3(),T:new THREE.Vector3(),a:new THREE.Vector3(),b:new THREE.Vector3(),q:new THREE.Quaternion(),w:new THREE.Quaternion(),r:new THREE.Quaternion()});
+  const ok=gr&&R.clip&&/^[ke]\d$/.test(R.name),G=R.k.root.parent;if(!ok&&Z.R.o.lengthSq()+Z.L.o.lengthSq()<1e-5&&(Z.R.h||0)+(Z.L.h||0)-(Z.R.d||0)-(Z.L.d||0)<.004){Z.R.on=Z.L.on=0;Z.live=0;return}
+  G.updateMatrixWorld(true);const pos=(n,o)=>R.n[n].getWorldPosition(o),turn=(o,q)=>{o.parent.getWorldQuaternion(Z.w);o.quaternion.premultiply(Z.w).premultiply(q).premultiply(Z.w.invert())};
+  const hold=ok&&R.clip.t>HIT[R.name]-.03&&R.clip.t<R.clip.end-.12;   // 当てたあとの構え: 浮いている足も 床へ
+  for(const S of ['L','R']){const f=Z[S];pos('foot'+S,Z.A);const dn=hold&&Z.A.y>.165?.165-Z.A.y:0;f.d=(f.d||0)+(dn-(f.d||0))*(1-Math.exp(-dt*(dn<(f.d||0)?34:18)));if(Math.abs(f.d)<.002)f.d=0;const v=Z.live?Math.hypot(Z.A.x-f.p.x,Z.A.z-f.p.z):9;f.p.copy(Z.A);
+    if(ok){if(!f.on&&(Z.A.y<.17||hold)&&v<.05){f.on=1;f.l.copy(Z.A).add(f.o)}else if(f.on&&(Z.A.y>.2&&!hold||v>.11||Math.hypot(f.l.x-Z.A.x,f.l.z-Z.A.z)>.30))f.on=0}else f.on=0;
+    if(f.on){f.o.set(f.l.x-Z.A.x,0,f.l.z-Z.A.z)}else f.o.multiplyScalar(Math.exp(-dt*15));
+    const up=ok&&!f.on&&v<5&&v>.05&&Z.A.y<.24?Math.min(.10,(v-.05)*1.1):0;f.h=(f.h||0)+(up-(f.h||0))*(1-Math.exp(-dt*(up>(f.h||0)?60:22)));   // 速く動く足は 持ち上げて踏みかえる
+    const m=f.o.length();if(m<.002&&f.h<.003&&!f.d)continue;
+    pos('leg'+S,Z.H);pos('shin'+S,Z.K);Z.T.copy(Z.A).add(f.o);if(!f.on)Z.T.y+=Math.max(f.h,Math.min(.07,m*.35));else Z.T.y+=f.h;Z.T.y+=f.d;
+    const L=R.n['leg'+S],N=R.n['shin'+S],F=R.n['foot'+S];F.getWorldQuaternion(Z.q);
+    const l1=Z.a.copy(Z.K).sub(Z.H).length(),l2=Z.b.copy(Z.A).sub(Z.K).length(),so=(l1+l2)*.95,lim=(l1+l2)*.995;Z.a.copy(Z.T).sub(Z.H);let d=Z.a.length();if(d>so){const q=so+(lim-so)*(1-Math.exp(-(d-so)/(lim-so)));Z.T.copy(Z.H).addScaledVector(Z.a,q/d);d=q}
+    const d0=Z.b.copy(Z.A).sub(Z.H).length(),fn=x=>Math.acos(cl((l1*l1+l2*l2-x*x)/(2*l1*l2),-1,1));
+    Z.a.copy(Z.K).sub(Z.H);Z.b.copy(Z.A).sub(Z.K);Z.a.cross(Z.b);if(Z.a.length()<1e-4)continue;turn(N,Z.r.setFromAxisAngle(Z.a.normalize(),fn(d0)-fn(d)));L.updateMatrixWorld(true);
+    pos('foot'+S,Z.A);turn(L,Z.r.setFromUnitVectors(Z.a.copy(Z.A).sub(Z.H).normalize(),Z.b.copy(Z.T).sub(Z.H).normalize()));L.updateMatrixWorld(true);
+    F.parent.getWorldQuaternion(Z.w).invert();F.quaternion.copy(Z.w.multiply(Z.q));F.updateMatrixWorld(true)}
+  Z.live=1}
+// 当てたあとの反動が始まる時刻(秒)
+const HIT={k1:.206,k2:.182,k3:.196,k4:.345,k4h:.15,e1:.226,e2:.30,e3:.195,e4:.37,e1h:.12,e2h:.18,e4h:.2};
 // 踏んばり: ポーズの F2=[腰の高さ, 左足の前後, 左足の横, 左かかと, 右足の前後, 右足の横, 右かかと] の場所に 両足を必ず置く(IK)。型(K)の中では時刻で つなぐ
 function fumi(R,gr,dt){
   const P=R.set[R.name]||{},cp=R.clip;let f=null,a=1;
@@ -180,11 +201,12 @@ function flat(R,S){const q=new THREE.Quaternion();let c=R.n['foot'+S];const L=[]
 const KT=.13;
 function kansei(R,gr,dt){
   const c=R._ks||(R._ks={o:Object.keys(R.j).filter(n=>R.n[n]&&n!=='weaponR'&&!n.startsWith('fg')).map(n=>({b:R.n[n],p:new THREE.Quaternion(),d:new THREE.Quaternion()})),hp:new THREE.Vector3(),hd:new THREE.Vector3(),t:9,q:new THREE.Quaternion(),I:new THREE.Quaternion()}),cp=R.clip||null,h=R.n.hips;
-  const ev=c.on&&(c.n!==R.name||c.g!==gr||c.c!==cp)&&(R.rate<99||R.name==='land'||R.name==='idle'||R.name==='run');c.n=R.name;c.g=gr;c.c=cp;
+  c.m||(c.m=Object.fromEntries(Object.keys(R.j).filter(n=>/^(leg|shin|foot)/.test(n)).map(n=>[n,c.o.find(o=>o.b===R.n[n])])));const ev=c.on&&(c.n!==R.name||c.g!==gr||c.c!==cp)&&(R.rate<99||R.name==='land'||R.name==='idle'||R.name==='run');c.n=R.name;c.g=gr;c.c=cp;
   if(ev){c.t=0;for(const o of c.o)o.d.copy(o.p).multiply(c.q.copy(o.b.quaternion).invert());c.hd.copy(c.hp).sub(h.position)}
   c.t+=dt;const w=c.t<KT?(1-c.t/KT)**2:0;
   if(w>0){for(const o of c.o)o.b.quaternion.premultiply(c.q.copy(c.I).slerp(o.d,w));h.position.addScaledVector(c.hd,w)}
   if(c.on&&/^(land|idle|run|fall|jump|stop)$/.test(R.name)&&!cp)for(const o of c.o){const m=.52,a=o.p.angleTo(o.b.quaternion);if(a>m&&a<2.9)o.b.quaternion.copy(c.q.copy(o.p).slerp(o.b.quaternion,m/a))}
+  if(c.on&&cp)for(const n of ['legR','legL','shinR','shinL','footR','footL']){const o=c.m[n];if(!o)continue;const a=o.p.angleTo(o.b.quaternion);if(a>.79)o.b.quaternion.copy(c.q.copy(o.p).slerp(o.b.quaternion,.79/a))}   // 型の脚: 1コマ45度まで
   for(const o of c.o)o.p.copy(o.b.quaternion);c.hp.copy(h.position);c.on=1}
 function ashi(R,add,k){   // 腰の位置が決まったあとで, 足首の目標へ 脚を2本の骨の計算(IK)で合わせる
   const m=ASHI(),J=R.set.run.spr===2,G=R.k.root.parent,Z=R._ik||(R._ik={H:new THREE.Vector3(),K:new THREE.Vector3(),A:new THREE.Vector3(),T:new THREE.Vector3(),a:new THREE.Vector3(),b:new THREE.Vector3(),q:new THREE.Quaternion(),w:new THREE.Quaternion(),f:new THREE.Quaternion(),g:new THREE.Quaternion(),i:new THREE.Matrix4()});
@@ -264,6 +286,7 @@ export class Rig{
       const at=L=>{const f=k=>{if(k<=0||k>=T.length-1)return L[0].length?L[0].map(()=>0):0;const w=T[k+1]-T[k-1];return L[0].length?L[k].map((_,e)=>(L[k+1][e]-L[k-1][e])/w):(L[k+1]-L[k-1])/w},m0=f(i),m1=f(i+1);return L[0].length?L[i].map((v,e)=>a*v+b*h*m0[e]+c*L[i+1][e]+d*h*m1[e]):a*L[i]+b*h*m0+c*L[i+1]+d*h*m1};
       for(const n in cp.J){const q=at(cp.J[n]);this.tq.set(...q).normalize();this.te.setFromQuaternion(this.tq);const j=this.j[n];j.c[0]=this.te.x/D;j.c[1]=this.te.y/D;j.c[2]=this.te.z/D;j.v[0]=j.v[1]=j.v[2]=0}
       this.mo[0]=at(cp.S.mx);this.mo[1]=at(cp.S.mz);this.gs=this.gt=at(cp.S.G);this.rs=this.rt=at(cp.S.R);this.fl=at(cp.S.F);this.mt=[...this.mo]}
+    if(G&&cp&&HIT[this.name]){const t=cp.t-HIT[this.name];if(t>0){const e=Math.exp(-6.5*t),q=Math.sin(15*t)*e,r=Math.sin(12*t-.5)*e,b=/4/.test(this.name)?1.5:1;add.hips=(add.hips||0)+q*3*b;add.chest=(add.chest||0)+q*4*b;add.up=(add.up||0)+r*4*b;add.head=(add.head||0)-(q*5+r*3)*b;if(this.set.run.spr===1&&!/k4/.test(this.name)){add.armL=(add.armL||0)+r*13;add.foreL=(add.foreL||0)-Math.max(0,r)*14}}}   // 当てた反動: 体がゆれて 止まる
     const N=3,h=dt/N,spr=Math.min(72,this.rate*1.45);
     for(const n in this.j){const o=this.n[n],j=this.j[n],c=j.c,t=j.t,v=j.v;
       if(this.rate<99&&!(cp&&cp.J[n])){const w=spr*j.w,z=this.rate>30?1.5:1.62;for(let i=0;i<3;i++)for(let q=0;q<N;q++){v[i]+=(w*w*(t[i]-c[i])-z*w*v[i])*h;c[i]+=v[i]*h}}
@@ -303,7 +326,7 @@ export class Rig{
     if(G&&this.wb){if(this.twt)this.tw+=this.twt*dt;else{const q=Math.round(this.tw/(2*Math.PI))*2*Math.PI;this.tw+=(q-this.tw)*Math.min(1,dt*16)}this.n.weaponR.quaternion.copy(this.wb).multiply(this.tq.setFromEuler(this.te.set(this.tw+(this.fl=cp?this.fl||0:(this.fl||0)+((this.set[this.name]?.F||0)*D-(this.fl||0))*(this.rate>=99?1:Math.min(1,dt*14))),0,0)))}
     for(let i=0;i<6;i++){const o=this.n['book'+i];if(!o)break;const q=T*.6+i*Math.PI/3,r=this.bookR||.8;o.position.set(Math.cos(q)*r,1.05+Math.sin(T*1.5+i*1.7)*.2,Math.sin(q)*r);o.rotation.set(.3,-q+1.57,0)}
     if(this.spin){this.spinA=(this.spinA||0)+this.spin*(Math.abs(this.spin)>99?D:1)*dt;if(hp&&!G)hp.rotation.y+=this.spinA}else this.spinA=0;
-    if(G&&this.k.root.parent)fumi(this,ground,dt);
+    if(G&&this.k.root.parent){fumi(this,ground,dt);tome(this,ground,dt)}
     if(G&&globalThis.KANSEI!==0)kansei(this,ground,dt);
     if(this.k.cape)this.k.cape.step(dt,vel,turn);if(this.k.tassel)this.k.tassel(dt);
   }

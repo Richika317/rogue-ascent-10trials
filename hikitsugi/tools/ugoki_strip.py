@@ -7,6 +7,8 @@ CH,OUT=sys.argv[1],sys.argv[2];PORT=sys.argv[3] if len(sys.argv)>3 else '8123'
 SC=[('ジャンプ',0,[(0,'jump')],64,(1,4,8,16,28,38,44,47,50,58)),('2段ジャンプ',0,[(0,'jump'),(16,'jump')],66,(12,17,20,24,28,34,42,50,56,62)),
 ('走りジャンプ',1,[(0,'jump')],52,(0,3,7,13,20,28,34,37,42,50)),('回避(前転)',0,[(0,'dodge')],40,(1,4,7,10,13,17,21,25,30,37)),('エアダッシュ',0,[(0,'jump'),(14,'dodge')],58,(13,15,17,20,24,29,34,39,45,54)),
 ('ガード',0,[(0,'+guard'),(30,'-guard')],46,(1,3,5,8,12,20,29,32,36,44)),('空中ガード',0,[(0,'jump'),(14,'+guard'),(48,'-guard')],62,(13,15,17,20,24,28,33,40,50,60)),('止まる',1,[(0,'stop')],46,(0,3,5,8,11,14,18,22,28,38))]
+SC+=[('連続攻撃1-2',0,[(0,'atk'),(14,'atk')],54,(2,6,10,12,15,20,26,32,36,44)),('連続攻撃3-4',0,[(0,'atk'),(14,'atk'),(40,'atk'),(62,'atk')],150,(50,56,60,64,72,80,88,94,102,120)),
+('空中攻撃',0,[(0,'jump'),(12,'atk'),(24,'atk'),(46,'atk')],100,(14,18,22,28,34,40,48,56,62,76))]
 if len(sys.argv)>4: SC=[s for s in SC if s[0] in sys.argv[4].split(',')]
 VID=os.environ.get('VID');K='KeyK';RES={};S=320 if VID else 190
 with P() as p:
@@ -15,7 +17,7 @@ with P() as p:
     g.add_init_script("localStorage.setItem('tounotou1',JSON.stringify({floor:9,best:[],cards:[],diff:1,char:'%s',vs:0,vb:0,tut:1}))"%CH)
     g.goto(f'http://localhost:{PORT}/index.html');g.wait_for_function('window.__t&&__t.s.mode==="title"',timeout=90000);g.add_style_tag(content='#hud,#res,#banner,#pop{display:none!important}')
     g.evaluate('''async()=>{const THREE=await import('three');const t=__t;t.hold(true);await t.begin(0);t.hold(true);t.skip();for(let k=0;k<900&&t.s.mode!=="fight";k++)t.step(1/60);
-    window.F=()=>{const b=t.b;b.wait=99;b.gen=null;b.axw=99;b.ax=[];b.pos.set(0,0,60);t.step(1/60);const R=t.p.rig,o={n:R.name,L:{},f:{},y:t.p.pos.y,air:t.p.air};t.p.rig.k.root.parent.updateMatrixWorld(true);for(const n of ['hips','chest','up','head','armR','foreR','handR','armL','foreL','handL','legR','shinR','footR','legL','shinL','footL'])o.L[n]=R.n[n].quaternion.toArray();for(const n of ['footR','footL']){const v=new THREE.Vector3();R.n[n].getWorldPosition(v);o.f[n]=v.toArray()}return o};
+    window.F=()=>{const b=t.b;b.wait=99;b.gen=null;b.axw=99;b.ax=[];b.pos.set(0,0,60);t.step(1/60);const R=t.p.rig,o={n:R.name,st:t.p.st,L:{},f:{},px:t.p.pos.toArray(),y:t.p.pos.y,air:t.p.air};t.p.rig.k.root.parent.updateMatrixWorld(true);for(const n of ['hips','chest','up','head','armR','foreR','handR','armL','foreL','handL','legR','shinR','footR','legL','shinL','footL'])o.L[n]=R.n[n].quaternion.toArray();for(const n of ['footR','footL']){const v=new THREE.Vector3();R.n[n].getWorldPosition(v);o.f[n]=v.toArray()}return o};
     window.C=null;window.__cv=(cam,p)=>{const x=p.pos.x,z=p.pos.z;cam.position.set(x+4.6,1.35+p.pos.y*.75,z+1.6);cam.fov=33;cam.updateProjectionMatrix();cam.lookAt(x,.85+p.pos.y*.8,z);if(window.CA!==undefined){cam.position.set(x+Math.sin(CA)*3.6,1.1+p.pos.y,z+Math.cos(CA)*3.6);cam.lookAt(x,.72+p.pos.y,z)}return true}}''')
     RW=[]
     if os.environ.get('CA'): g.evaluate('(a)=>{window.CA=a*Math.PI/180}',float(os.environ['CA']))
@@ -35,6 +37,13 @@ with P() as p:
         J=[]
         for n in D[0]['L']:
             q=np.array([d['L'][n] for d in D]);w=np.degrees(2*np.arccos(np.abs((q[1:]*q[:-1]).sum(1)).clip(0,1)));a=np.abs(np.diff(w));i=int(a.argmax());J.append((round(float(a.max())),n,i+1,round(float(w.max()))))
+        SL=[]
+        for q in('footR','footL'):
+            a=np.array([d['f'][q] for d in D]);on=np.array([not d['air'] for d in D])&(a[:,1]<.15);m=on[1:]&on[:-1];v=np.linalg.norm(np.diff(a[:,[0,2]],axis=0),axis=1);SL.append((q,round(float((v*m).sum()*100)),'最大/コマ',round(float((v*m).max()*100)) if m.any() else 0,'両足浮き',int(sum((not d['air']) and d['f']['footR'][1]>.2 and d['f']['footL'][1]>.2 for d in D))))
+        T=[];p0=None
+        for i,d in enumerate(D):
+            if d['n']!=p0:T.append(f"{i}:{d['n']}");p0=d['n']
+        print('  時刻',' '.join(T),'| 床の足のすべりcm',SL)
         J.sort(reverse=True);print(nm,'| カクつき',J[:5],'| 形',' '.join(dict.fromkeys(d['n'] for d in D)),flush=True);RW.append((nm,im));RES[nm]=J[:6]
     b.close()
 ft=ImageFont.truetype('/usr/share/fonts/opentype/noto/NotoSansCJK-Bold.ttc',18)
