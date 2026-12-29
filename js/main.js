@@ -30,7 +30,7 @@ const hemi=new THREE.HemisphereLight('#fff','#554',1.35),sun=new THREE.Direction
 sun.shadow.mapSize.set(TOUCH?1024:2048,TOUCH?1024:2048);Object.assign(sun.shadow.camera,{left:-24,right:24,top:24,bottom:-24,near:1,far:80});sun.shadow.bias=-.0006;sun.shadow.normalBias=.04;S.add(hemi,sun);
 const sky=new THREE.Mesh(new THREE.SphereGeometry(300,32,24),new THREE.ShaderMaterial({side:1,depthWrite:false,fog:false,uniforms:{m:{value:null},t:{value:0},D:{value:1}},vertexShader:'varying vec3 d;void main(){d=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
  fragmentShader:'varying vec3 d;uniform sampler2D m;uniform float D;void main(){vec3 q=normalize(d);gl_FragColor=vec4(texture2D(m,vec2(atan(q.x,q.z)/6.2831853+.5,asin(clamp(q.y,-1.,1.))/3.1415927+.5)).rgb*D,1.);}'}));sky.renderOrder=1;S.add(sky);   // 空は最後に描く(隠れる所は計算しない)
-const comp=new EffectComposer(R,new THREE.WebGLRenderTarget(4,4,{type:THREE.HalfFloatType,samples:TOUCH?0:4}));comp.addPass(new RenderPass(S,cam));
+const comp=new EffectComposer(R,new THREE.WebGLRenderTarget(4,4,{type:THREE.HalfFloatType,samples:TOUCH?0:4,stencilBuffer:true}));comp.addPass(new RenderPass(S,cam));
 const bloom=new UnrealBloomPass(new THREE.Vector2(256,256),.55,.55,.82);comp.addPass(bloom);comp.addPass(new OutputPass());
 // 画質を下げた時(MSAAなし)だけ: ふちのギザギザをならす軽い処理
 const aa=new ShaderPass({uniforms:{tDiffuse:{value:null},px:{value:new THREE.Vector2()}},vertexShader:'varying vec2 u;void main(){u=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',fragmentShader:`varying vec2 u;uniform sampler2D tDiffuse;uniform vec2 px;float L(vec3 c){return dot(c,vec3(.3,.59,.11));}
