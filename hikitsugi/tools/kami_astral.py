@@ -13,7 +13,7 @@ def fv(p):          # 手本の正面の絵の点(px) → (向き, 高さ)
         if rs(m*np.sign(x) if x else 0.,y)*np.sin(np.radians(m))<abs(x):lo=m
         else:hi=m
     return (np.sign(x)*lo,y)
-HC=np.array((240.,196.,152.));W_H=n.W({'head':1},1)[0]
+HC=np.array((251.,207.,170.));W_H=n.W({'head':1},1)[0]
 hair_=[]
 def cc(L,k):         # 折れ線 → なめらかな k 点 (長さで等間隔)
     L=np.array(L,float);s=np.r_[0,np.cumsum(np.hypot(np.diff(L[:,0])*.0021,np.diff(L[:,1])))];s/=s[-1];t=np.linspace(0,1,160);q=np.stack([PchipInterpolator(s,L[:,i])(t) for i in(0,1)],-1);P_=on(q[:,0],q[:,1],np.zeros(160))[0];l=np.r_[0,np.cumsum(np.linalg.norm(np.diff(P_,axis=0),axis=1))];u=np.interp(np.linspace(0,l[-1],k),l,t);return np.stack([np.interp(u,t,q[:,i]) for i in(0,1)],-1)
@@ -44,10 +44,10 @@ th=np.arange(0,361,5.);lim=np.interp(th,[0,40,62,75,90,110,135,180,225,250,270,2
 P2,N2=on(th[None],Y,-.0055);hair_.append((P2,-N2,HC*.5*np.ones(P2.shape),n.grid(26,73),np.full(Y.shape+(2,),.5)))
 # --- 下の段: すその束 ---
 for lay in(0,1):
-    a=100.+lay*4
-    while a<262:
-        q=rngk.uniform(-1,1,5);w_=17+8*rngk.uniform();b=np.interp(a,[96,110,130,180,230,250,264],[1.284,1.272,1.264,1.258,1.264,1.270,1.280])+.013*abs(q[0])+(.010 if lay else 0);cu=7*q[1]+(5 if a>180 else -5);tr([(a,1.435),(a+cu*.1,1.39),(a+cu*.3,1.345),(a+cu*.7,1.305),(a+cu*1.5,b)],[w_*1.1,w_*1.2,w_*1.2,w_*.95,0],off=-.0075+.0045*lay,thk=.0085,k=22,c=11,col=.88+.07*lay,flick=.004*q[2],tipoff=-.016,suji=3);a+=w_*(.80 if not lay else 1.25)
-for i,a in enumerate(np.arange(104,262,9.5)):      # もっと内がわ(すき間から 服が見えないように)
+    a=110.+lay*4
+    while a<247:
+        q=rngk.uniform(-1,1,5);w_=17+8*rngk.uniform();b=np.interp(a,[96,110,130,180,230,250,264],[1.284,1.272,1.264,1.258,1.264,1.270,1.280])+.022*abs(q[0])+(.010 if lay else 0);cu=7*q[1]+(5 if a>180 else -5);tr([(a,1.435),(a+cu*.1,1.39),(a+cu*.3,1.345),(a+cu*.7,1.305),(a+cu*1.5,b)],[w_*1.1,w_*1.2,w_*1.2,w_*.95,0],off=-.0075+.0045*lay,thk=.0085,k=22,c=11,col=.88+.07*lay,flick=.004*q[2],tipoff=-.016,suji=3);a+=w_*(.80 if not lay else 1.25)
+for i,a in enumerate(np.arange(108,255,9.5)):      # もっと内がわ(すき間から 服が見えないように)
     tr([(a,1.43),(a,1.38),(a,1.32),(a+3,1.262)],[14,15,14,0],off=-.018,thk=.005,k=11,c=5,col=.72,tipoff=-.008,suji=1)
 # --- 上の段: 後ろの大きな束 (頂点から) ---
 CR=1.5533
@@ -92,7 +92,7 @@ for x,y,l,w_ in((.002,1.490,.018,.0010),(.0065,1.494,.030,.0017),(.0115,1.488,.0
 for th,y,l,w_ in((163,1.512,.022,.0012),(167.5,1.514,.036,.0020),(172,1.511,.026,.0013),(176.5,1.515,.042,.0023),(181,1.512,.028,.0014),(185,1.513,.034,.0018),(189,1.510,.020,.0011)):
     a=on(th,y,np.array(.0095))[0];b=on(th+(th-176)*.10,y-l,np.array(.0095))[0];tsuya(a,b,w_)
 def kage_(L,w,o=.0062,col=(150,96,64)):      # 髪の重なりの かげの線
-    lw=lambda p:.0105*float(ss(1.485,1.525,1.60-p[1]*.51e-3))+.012*float(ss(1.525,1.540,1.60-p[1]*.51e-3));Q=np.array([fz(p,o+lw(p)*1.0+.0035) for p in L]);t=np.linspace(0,1,len(Q));u=np.linspace(0,1,22);Q=np.stack([PchipInterpolator(t,Q[:,i])(u) for i in range(3)],-1);o_=nz(Q-np.array((0,1.43,-.01)));n.rt(Q,o_,w,.0006,col,np.tile(W_H,(22,1)),mat='line',sides=5,taper=np.clip(u*14+.1,0,1)*(1-u)**.75,caps=False)
+    lw=lambda p:.0105*float(ss(1.485,1.525,1.60-p[1]*.51e-3))+.012*float(ss(1.525,1.540,1.60-p[1]*.51e-3));Q=np.array([fz(p,o+lw(p)*.5) for p in L]);t=np.linspace(0,1,len(Q));u=np.linspace(0,1,22);Q=np.stack([PchipInterpolator(t,Q[:,i])(u) for i in range(3)],-1);o_=nz(Q-np.array((0,1.43,-.01)));n.rt(Q,o_,w,.0006,col,np.tile(W_H,(22,1)),mat='line',sides=5,taper=np.clip(u*14+.1,0,1)*(1-u)**.75,caps=False)
 kage_([(368,121),(352,127),(326,147),(296,181),(268,226)],.0031);kage_([(368,121),(384,128),(410,149),(438,186),(464,236)],.0031);kage_([(368,121),(361,140),(352,166)],.0016);kage_([(368,121),(376,141),(384,166)],.0016)
 # --- 三つ編み(左上) ---
 for i in range(5):

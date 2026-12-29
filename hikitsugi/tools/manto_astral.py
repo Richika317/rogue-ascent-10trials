@@ -1,7 +1,7 @@
 
 # マント: 首もとに集まり すそへ広がる布。前の角は とがって下がる
 YT,YH=1.264,.315;NR,NC=48,136
-Zp=PchipInterpolator([.2,.315,.6,.8,1.0,1.1,1.2,1.264],[-.292,-.285,-.243,-.196,-.148,-.133,-.120,-.082]);Wd=PchipInterpolator([.2,.315,.8,1.1,1.21,1.264],[.340,.334,.286,.234,.194,.128])
+Zp=PchipInterpolator([.2,.315,.6,.8,1.0,1.1,1.2,1.264],[-.292,-.285,-.243,-.196,-.148,-.133,-.120,-.082]);Wd=PchipInterpolator([.2,.315,.8,1.1,1.21,1.264],[.366,.360,.302,.238,.194,.128])
 HD=[(-.88,.075,.6,.10),(-.63,.125,1.,.00),(-.36,.085,.75,.00),(-.10,.13,1.,.00),(.21,.09,.8,.00),(.49,.13,1.,.00),(.80,.085,.65,.06)]
 def hida(u,v):
     r=0
@@ -11,7 +11,7 @@ def eri(u,v):return sum(a*np.exp(-((v-(c-.8*c*u*u))/w)**2) for c,w,a in((.050,.0
 def vf(u,v):return 0*u*v+0*sum(q*np.exp(-((v-(a+b*np.clip(1-np.abs(u),0,1)**1.2))/w)**2) for a,b,w,q in((.000,.075,.020,1.),(.010,.150,.028,.8)))      # 首の うしろの ゆるい たるみ
 def hem_(u):return YH-.012*np.cos(u*9.5+.4)*(1-np.abs(u)**6)-.062*ss(.80,.985,np.abs(u))
 def msurf(u,v,off=0.):
-    u,v=np.broadcast_arrays(np.asarray(u,float),np.asarray(v,float));yt=YT-.052*np.abs(u)**2.4;y=yt+(hem_(u)-yt)*v;yy=YT+(YH-YT)*v;w=Wd(yy);x=u*w;z=Zp(yy)+.125*np.abs(u)**2.3*(.10+.90*ss(.1,.9,v))-.0125*hida(u,v)*(.40+.60*v)-.005*vf(u,v);return np.stack([x,y,z+off],-1)
+    u,v=np.broadcast_arrays(np.asarray(u,float),np.asarray(v,float));yt=YT-.052*np.abs(u)**2.4;y=yt+(hem_(u)-yt)*v;yy=YT+(YH-YT)*v;w=Wd(yy);x=u*w;z=Zp(yy)+.180*np.abs(u)**2.6*(.08+.92*ss(.12,.85,v))-.0125*hida(u,v)*(.40+.60*v)-.005*vf(u,v);return np.stack([x,y,z+off],-1)
 def mnrm(u,v):e=2e-3;a=msurf(np.asarray(u)+e,v)-msurf(np.asarray(u)-e,v);b=msurf(u,np.asarray(v)+e)-msurf(u,np.asarray(v)-e);q=nz(np.cross(b,a));return np.where(q[...,2:3]<0,q,-q)
 def mw(y):
     y=np.asarray(y).ravel();K_=[(1.31,{'chest':.8,'cape1':.2}),(1.262,{'chest':.6,'cape1':.4}),(1.1,{'cape1':1}),(.85,{'cape2':1}),(.6,{'cape3':1}),(.1,{'cape3':1})];r=np.zeros((len(y),len(n.nm)))
@@ -26,7 +26,7 @@ def ori(u,v,m=1):      # くっきりした 折り目の影(首もとから 斜�
         d=(u-(a+(b-a)*v**.7))*sg*m;r=r+w*np.where(d>0,np.exp(-d/.075),np.exp(d/.010))*ss(v0,v0+.10,v)*(1-ss(v1-.30,v1,v))*m**0
     return r
 u=np.linspace(-1,1,NC+1)[None,:];v=np.linspace(0,1,NR+1)[:,None];P=msurf(u,v);N=mnrm(u,v);W=mw(P[...,1]);hh=hida(u,v)*(.62+.38*v)+0
-F=n.grid(NR+1,NC+1);sh=np.where(hh>0,1+.46*hh,1+.70*hh).clip(.42,1.45)*(1.06-.14*v)*(1.08-.34*ori(u,v).clip(0,1));n.add('body',P,N,np.array((14.5,10.8,11.6))*sh[...,None],W,F);sh=np.where(hh<0,1-.34*hh,1-.60*hh).clip(.40,1.4)*(1.05-.30*ori(u,v,-1).clip(0,1))*(1.05-.25*(1-v)**2);n.add('body',P-N*.004,-N,(np.array((74,2.5,8))*ss(.02,.07,v)[...,None]+np.array((9.,6,7))*(1-ss(.02,.07,v))[...,None])*sh[...,None],W,F)
+F=n.grid(NR+1,NC+1);sh=np.where(hh>0,1+.46*hh,1+.70*hh).clip(.42,1.45)*(1.06-.14*v)*(1.08-.34*ori(u,v).clip(0,1));n.add('body',P,N,np.array((14.5,10.8,11.6))*sh[...,None],W,F);sh=np.where(hh<0,1-.34*hh,1-.60*hh).clip(.40,1.4)*(1.05-.30*ori(u,v,-1).clip(0,1))*(1.05-.25*(1-v)**2);n.add('body',P-N*.004,-N,(np.array((60,2.,7.))*(1.05-.28*np.exp(-(u/.45)**2))[...,None]*ss(.02,.07,v)[...,None]+np.array((9.,6,7))*(1-ss(.02,.07,v))[...,None])*sh[...,None],W,F)
 def mobi(L,wd,h=.0016,col=KIN,k=1,off=.0022):
     L=np.array(L,float);t=np.linspace(0,1,k*(len(L)-1)+1);t0=np.linspace(0,1,len(L));a=np.interp(t,t0,L[:,0]);b=np.interp(t,t0,L[:,1]);Q=msurf(a,b);m=mnrm(a,b);n.rt(Q+m*off,m,wd,h,col,mw(Q[:,1]),sides=6)
 us=np.linspace(-.99,.99,130);mobi([(q,.992) for q in us],.0048,.0024,off=.0);vs=np.linspace(.10,.99,60)

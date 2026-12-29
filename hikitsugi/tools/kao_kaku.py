@@ -83,7 +83,10 @@ def face(im,k):
         l=lay();ImageDraw.Draw(l).ellipse([.474*SW,(y+.007)*SH,.500*SW,(y+.012)*SH],fill=255);put(im,l,(255,246,244),.55,4)
         l=lay();ImageDraw.Draw(l).ellipse([.462*SW,(y+.034)*SH,.512*SW,(y+.044)*SH],fill=255);im=mul(im,l,(240,186,176),.35,8)
         l=lay();d=ImageDraw.Draw(l);yy=.770 if k!='battle' else .751;sasa(d,(.452,yy-(.004 if k!='battle' else -.004)),(.487,yy+(.006 if k!='battle' else -.006)),(.522,yy-(.004 if k!='battle' else -.004)),.0055,tip0=True);put(im,l,(150,62,68),.75,.8)
-    return im.resize((W,H),Image.LANCZOS)
+    A=np.asarray(im.resize((W,H),Image.LANCZOS),'f4').copy()       # 絵の左右のはしは 肌の色だけに(横顔に 線が のびないように)
+    for sd in(0,1):
+        B_=A[:,::-1] if sd else A;c=np.median(B_[int(H*.62):int(H*.68),2:30].reshape(-1,3),0);e0,e1=((.040,.060) if sd else (.066,.090));m=int(e1*W);t=np.clip((np.arange(m)/W-e0)/(e1-e0),0,1)[None,:,None];B_[:,:m]=B_[:,:m]*t+c*(1-t)
+    return Image.fromarray(A.clip(0,255).astype('u1'))
 def kami():# 髪の細い筋: 横=束の幅, たて=根もとから毛先
     w,h=2048,1024;L=np.ones((h,w,3),'f4')*.955;yy=np.linspace(0,1,h)[:,None];xx=np.arange(w)[None,:]
     for i in range(150):
