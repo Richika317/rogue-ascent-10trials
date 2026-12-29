@@ -1,0 +1,13 @@
+<!doctype html><meta charset=utf-8><body style="margin:0;background:#fff"><script type="importmap">{"imports":{"three":"./lib/three.js"}}</script><script type=module>
+// かげ絵だけを撮る(回す確認用): viewt.html?m=models/astral&a=角度[&j=JSON 骨の回転 {"名前":[x,y,z度]}]  title=ready で bbox を window.BB に
+import * as THREE from 'three';import {GLTFLoader} from './lib/GLTFLoader.js';
+const q=new URLSearchParams(location.search),r=new THREE.WebGLRenderer({antialias:true,preserveDrawingBuffer:true});r.setSize(innerWidth,innerHeight);document.body.appendChild(r.domElement);
+const s=new THREE.Scene();s.background=new THREE.Color('#ffffff');const g=await new GLTFLoader().loadAsync(q.get('m')+'.glb');s.add(g.scene);const M=new THREE.MeshBasicMaterial({color:q.get('c')||'#303040'});const names=[];
+g.scene.traverse(o=>{if(o.isMesh){if(!q.get('t'))o.material=M;o.frustumCulled=false}if(o.isBone)names.push(o.name)});window.BONES=names;
+const J=JSON.parse(q.get('j')||'{}');g.scene.traverse(o=>{if(J[o.name]){const [x,y,z]=J[o.name];o.rotation.x+=x/57.3;o.rotation.y+=y/57.3;o.rotation.z+=z/57.3}});g.scene.updateMatrixWorld(true);
+// w={"骨":度}: 世界の前後の軸(Z)まわりに回す(腕を横へ上げて Tポーズに近づける)
+const Wd=JSON.parse(q.get('w')||'{}');g.scene.traverse(o=>{if(Wd[o.name]!=null){const pq=new THREE.Quaternion();o.parent.getWorldQuaternion(pq);const wq=new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0,0,1),Wd[o.name]/57.3);o.quaternion.premultiply(pq).premultiply(wq).premultiply(pq.clone().invert())}});g.scene.updateMatrixWorld(true);
+const b=new THREE.Box3();g.scene.traverse(o=>{if(o.isSkinnedMesh){o.computeBoundingBox();const bb=o.boundingBox.clone().applyMatrix4(o.matrixWorld);b.union(bb)}else if(o.isMesh)b.expandByObject(o)});
+window.BB=[b.min.toArray(),b.max.toArray()];const H=(+q.get('h')||(b.max.y-b.min.y)*1.12),cy=(b.max.y+b.min.y)/2,a=(+q.get('a')||0)/57.3,hh=H/2,as=innerWidth/innerHeight,c=new THREE.OrthographicCamera(-hh*as,hh*as,hh,-hh,.1,100);
+c.position.set(Math.sin(a)*30,cy,Math.cos(a)*30);c.lookAt(0,cy,0);s.add(new THREE.AmbientLight(0xffffff,3));r.render(s,c);document.title='ready';
+</script>
