@@ -134,10 +134,10 @@ const ASHI=()=>globalThis.ASHI??1;
 const sm=x=>{x=cl(x,0,1);return x*x*(3-2*x)};
 const BALL=.10,SOLE=.115;   // 足首から 指のつけ根まで: 前へ / 下へ
 const warp=u=>{const c=(globalThis.ASP||ASPD)[ASHI()===1?0:1][1][7]||0;return u+c*Math.sin(u*Math.PI*2)/(Math.PI*2)};   // 接地の間を速く, ふりもどしをゆっくり
-const ASPD=[[[.531,.074,.42,.26,1,38.4,.906],[.57,.359,.577,.16,1,42.4,.84,1,.73,.045,.533]],[[.5,.194,.399,.264,.524,31.3,.905],[.28,.316,.483,.151,.592,34.3,.952,.782,.8,.039,.543]]];   // [ア,イ][ダッシュ,軽い走り]=[接地の長さm, 入り, 出, 始めの前後, 床と同じ速さの割合, かかとの上がり, のびきりの手前]
+const ASPD=[[[.531,.074,.42,.26,1,38.4,.906],[.531,.074,.42,.26,1,38.4,.906]],[[.5,.194,.399,.264,.524,31.3,.905],[.5,.194,.399,.264,.524,31.3,.905]]];   // [ア,イ][ダッシュ,軽い走り]=[接地の長さm, 入り, 出, 始めの前後, 床と同じ速さの割合, かかとの上がり, のびきりの手前]
 function ashi(R,add,k){   // 腰の位置が決まったあとで, 足首の目標へ 脚を2本の骨の計算(IK)で合わせる
   const m=ASHI(),J=R.set.run.spr===2,G=R.k.root.parent,Z=R._ik||(R._ik={H:new THREE.Vector3(),K:new THREE.Vector3(),A:new THREE.Vector3(),T:new THREE.Vector3(),a:new THREE.Vector3(),b:new THREE.Vector3(),q:new THREE.Quaternion(),w:new THREE.Quaternion(),f:new THREE.Quaternion(),g:new THREE.Quaternion(),i:new THREE.Matrix4()});
-  const D1=Math.PI*2/(J?1.3:1.42),P=(globalThis.ASP||ASPD)[m===1?0:1][J?1:0],W=P[0]/D1,IN=P[1],OUT=P[2],zs=P[3],kz=P[4],PT=P[5],SO=P[6];   // D1: 1周期で進む長さ, W: 接地の長さ(1周期の割合)
+  const D1=Math.PI*2/1.42,P=(globalThis.ASP||ASPD)[m===1?0:1][J?1:0],W=P[0]/D1,IN=P[1],OUT=P[2],zs=P[3],kz=P[4],PT=P[5],SO=P[6];   // D1: 1周期で進む長さ, W: 接地の長さ(1周期の割合)
   G.updateMatrixWorld(true);Z.i.copy(G.matrixWorld).invert();G.getWorldQuaternion(Z.g);
   const pos=(n,v)=>R.n[n].getWorldPosition(v).applyMatrix4(Z.i);
   const turn=(o,q)=>{o.parent.getWorldQuaternion(Z.w);Z.w.premultiply(Z.q.copy(Z.g).invert());o.quaternion.premultiply(Z.w).premultiply(q).premultiply(Z.w.invert())};   // 体の座標で q だけ回す
@@ -181,16 +181,16 @@ export class Rig{
     this.mo=this.mo||[0,0];for(const i of [0,1])this.mo[i]+=((this.mt?.[i]||0)-this.mo[i])*Math.min(1,dt*this.rate*.8);
     this.t+=dt;const T=this.t,a=1-Math.exp(-this.rate*dt),add={},G=this.girl;
     if(free&&speed>.5){
-      const SP=this.name==='run'&&this.set.run?.spr||0;this.ph=(this.ph||0)+dt*Math.min(speed,14)*(SP===2?1.3:SP?1.42:this.bi?1.3:1.1);const s=Math.sin(this.ph),c=Math.cos(this.ph),k=Math.min(1,speed/6);
+      const SP=this.name==='run'&&this.set.run?.spr||0;this.ph=(this.ph||0)+dt*Math.min(speed,14)*(SP?1.42:this.bi?1.3:1.1);const s=Math.sin(this.ph),c=Math.cos(this.ph),k=Math.min(1,speed/6);
       if(this.bi){ // 前へ振り出す脚で膝を畳み、着地で伸ばす。腰と肩は逆にひねる
         const f0=Math.floor(this.ph/Math.PI-(SP?0:.62));if(f0!==this.fs){this.fs=f0;this.step=1}
         const kn=x=>{if(SP){x=x-Math.PI*2*Math.floor((x+Math.PI)/(Math.PI*2));return 12+116*Math.pow(Math.max(0,Math.cos((x-.5)*.8)),1.2)}return 17+Math.pow(Math.max(0,Math.cos(x+.45)),1.3)*88+Math.max(0,Math.sin(x-2.4))*10};
         const la=SP?63:G?39:46;add.legR=(-s*la-11)*k;add.legL=(s*la-11)*k;   // SP: 短距離走のフォーム
         add.shinR=kn(this.ph)*k;add.shinL=kn(this.ph+Math.PI)*k;const sb=this.set.stub;if(sb){for(const n of ['legR','legL','shinR','shinL'])add[n]*=sb}
         if(SP===2){
-          const u=this.ph/(Math.PI*2),H=this.j.hips.c[0],leg=(S,o)=>{const q=dash(ASHI()?warp(u+o):u+o,JOG,17);add['leg'+S]=(-q[0]-H)*k;(add.LW||(add.LW={}))['leg'+S]=-q[0]*k;add['shin'+S]=q[1]*k};leg('R',0);leg('L',.5);
+          const u=this.ph/(Math.PI*2),H=this.j.hips.c[0],leg=(S,o)=>{const q=dash(u+o);if(q[0]<0)q[0]*=.8;add['leg'+S]=(-q[0]-H)*k;(add.LW||(add.LW={}))['leg'+S]=-q[0]*k;add['shin'+S]=q[1]*k};leg('R',0);leg('L',.5);
           const w=p=>Math.cos((u-p)*Math.PI*2),A=w(.92),h=((u*2)%1+1)%1,b=Math.cos((h-.28)*Math.PI*2),fly=h>.74?Math.sin((h-.74)/.26*Math.PI):0;   // A: 右ひざが前(+1)。肩は腰と逆へ, 少し遅れてひねる
-          const B=w(.96);add.hipsy=A*13*k;add.hipsz=(-A*4)*k;add.chesty=-B*21*k;add.upy=-B*25*k;add.heady=B*30*k;add.chestz=B*3*k;add.upz=B*4*k;add.chest=b*3*k;add.up=b*5*k;add.head=-b*5*k;add.Y=fly*.10*k;if(ASHI()){add.Y=0;const q=(globalThis.ASP||ASPD)[ASHI()===1?0:1][1];add.hip=(q[8]||.79)+(q[9]||.04)*Math.cos((h-(q[10]||.66))*Math.PI*2)}
+          const B=w(.96);add.hipsy=A*10*k;add.hipsz=(-A*4)*k;add.chesty=-B*11*k;add.upy=-B*10*k;add.heady=B*11*k;add.chestz=B*3*k;add.upz=B*4*k;add.chest=b*3*k;add.up=b*5*k;add.head=-b*5*k;add.Y=fly*.10*k;add.Y=0;add.hip=.775+RUNH[1]*Math.cos((h-.80)*Math.PI*2);
           const q=-w(1.0),x=[SR.a,SR.b,SR.c],N=['armR','foreR','handR','armL','foreL','handL'];for(let i=0;i<6;i++)for(let e=0;e<3;e++){const [l,m,r]=x.map(v=>v[i*3+e]);add[N[i]+['','y','z'][e]]=((r-l)/2*q+((r+l)/2-m)*q*q)*k}
           add.sp=1}
         else if(SP){ // 参考動画から測った1周: 着地→沈む→蹴る→浮く→足を下ろす
