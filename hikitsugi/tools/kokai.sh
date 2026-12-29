@@ -5,4 +5,5 @@ cp ../game/js/*.js js/; cp ../game/index.html .
 cp ../game/models/{skelking,skelking2,dknight,dknight2,icequeen1,icequeen2,raiju1,raiju2,angel1,angel2,angel3,maou1,maou2,astral,astral_lite,elfin,elfin_lite}.glb models/
 mkdir -p lib/pp lib/shaders; cp ../game/lib/pp/*.js lib/pp/; cp ../game/lib/shaders/*.js lib/shaders/
 mkdir -p audio img; cp ../game/audio/*.mp3 ../game/audio/manifest.json audio/; cp ../game/img/sk_*.webp ../game/img/fc_*.webp ../game/img/fc2_*.webp ../game/img/fcj_*.webp ../game/img/st_*.webp ../game/img/fu_*.webp ../game/img/fn_*.webp img/
+cp ../game/img/icon-*.png img/; cp ../game/app.webmanifest .
 for f in js/*.js; do node --check --input-type=module < $f || echo こわれている $f; done; git status --short

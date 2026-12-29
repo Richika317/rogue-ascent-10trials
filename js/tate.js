@@ -47,16 +47,11 @@ void main(){float d=sdS(q),i=-d;vec2 p=q-vec2(0.,.10);float r=length(p),an=atan(
  col=mix(col,(c*.9+.1)*(fr+bn*fl*.6+em*.5+in_*.10),gh);al=mix(al,0.,gh);
  float en=smoothstep(1.24,1.0,max(abs(q.x)*1.12,abs(q.y)));col*=en;gl_FragColor=vec4(col*a,clamp(al,0.,1.)*a*.94);}`;
 const blend=m=>{m.transparent=true;m.depthWrite=false;m.side=2;m.blending=THREE.CustomBlending;m.blendSrc=THREE.OneFactor;m.blendDst=THREE.OneMinusSrcAlphaFactor;return m};
-let PG=null,WG=null,DG=null;const own=m=>{m.userData.own=1;m.frustumCulled=false;return m};
+let PG=null,WG=null;const own=m=>{m.userData.own=1;m.frustumCulled=false;return m};
 const mat=(c,c2,gh=0)=>blend(new THREE.ShaderMaterial({uniforms:{t:{value:0},g:{value:0},h:{value:0},a:{value:1},cr:{value:0},gh:{value:gh},c:{value:new THREE.Color(c)},c2:{value:new THREE.Color(c2)}},vertexShader:VS,fragmentShader:FS}));
 // 前へ広がる衝撃の輪(立てた輪)
 const WV=NS+`varying vec2 u;uniform float k,s,w;uniform vec3 c,c2;void main(){vec2 p=(u-.5)*2.;float r=length(p),an=atan(p.y,p.x),R=.93-.05*ns(vec2(an*5.+s,k*4.));float x=(r-R)/w;float b=exp(-x*x*9.)+step(x,0.)*exp(x*2.4)*(.35+.65*ns(vec2(an*16.+s,r*5.-k*7.)));float tk=step(.5,fract(an/6.2832*48.+s))*exp(-pow((r-.72)*42.,2.)),o=smoothstep(1.,.97,r)*pow(1.-k,1.3);vec3 col=mix(c,vec3(1.),exp(-x*x*40.)*.8)*b+c2*tk*.8;gl_FragColor=vec4(col*o*.62,0.);}`;
 const waveM=(c,c2,w)=>blend(new THREE.ShaderMaterial({uniforms:{k:{value:0},s:{value:rnd(9)},w:{value:w},c:{value:new THREE.Color(c)},c2:{value:new THREE.Color(c2)}},vertexShader:'varying vec2 u;void main(){u=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',fragmentShader:WV}));
-// 透明な波のドーム: 六角の文様と 光る波の先が 外へ走る
-const DV='varying vec3 n,v,o;void main(){o=position;n=normalize(normalMatrix*normal);vec4 m=modelViewMatrix*vec4(position,1.);v=normalize(-m.xyz);gl_Position=projectionMatrix*m;}',
-DF=NS+`varying vec3 n,v,o;uniform float k;uniform vec3 c,c2;void main(){float f=pow(1.-abs(dot(normalize(n),normalize(v))),2.6),lat=o.y;vec2 u=vec2(atan(o.z,o.x)*3.8197,asin(clamp(o.y,-1.,1.))*4.2)*1.35;vec2 r=vec2(1.,1.732),h=r*.5,A=mod(u,r)-h,B=mod(u-h,r)-h,G=dot(A,A)<dot(B,B)?A:B,z=abs(G);float e=.5-max(dot(z,vec2(.5,.866)),z.x);vec2 id=u-G;float w=fwidth(e),l=1.-smoothstep(.02,.02+w*1.5+.02,e),rn=h1(id);
-float bd=exp(-pow((lat-(1.1-k*1.5))*4.,2.)),o1=pow(1.-k,1.4);vec3 col=c*f*.85+c2*pow(f,3.)*.7+mix(c,c2,step(.6,rn))*l*(.10+.75*bd)+c*step(.80,rn)*bd*.35;col*=smoothstep(-.12,.02,lat);gl_FragColor=vec4(col*o1,0.);}`;
-const domeM=(c,c2)=>{const m=blend(new THREE.ShaderMaterial({uniforms:{k:{value:0},c:{value:new THREE.Color(c)},c2:{value:new THREE.Color(c2)}},vertexShader:DV,fragmentShader:DF}));m.side=1;return m};
 // かけら
 const KV=`attribute float r;varying float vr;varying vec3 vn;varying vec3 vb;attribute vec3 bc;void main(){vr=r;vb=bc;mat3 m=mat3(instanceMatrix);vn=normalize(normalMatrix*m*vec3(0.,0.,1.));gl_Position=projectionMatrix*modelViewMatrix*instanceMatrix*vec4(position,1.);}`,
 KF=`varying float vr;varying vec3 vn;varying vec3 vb;uniform float a;uniform vec3 c,c2;void main(){float e=min(vb.x,min(vb.y,vb.z)),l=1.-smoothstep(.03,.09,e),f=pow(abs(vn.z),6.);vec3 col=c*(.25+.3*vr)+c2*l*1.1+vec3(1.)*f*.75;gl_FragColor=vec4(col*a,.35*a);}`;
@@ -76,14 +71,10 @@ export function tate(fx,p,{c='#38b6ff',c2='#b4ecff',life=1.5}={}){
     K.visible=t<.34;if(K.visible){for(let i=0;i<n;i++){const d=D[i],q=ss((t-d.d)/.17);Q.position.lerpVectors(d.a,d.b,q*q);Q.rotation.set(d.w.x+t*14,d.w.y+t*11,d.w.z);Q.scale.setScalar(d.s*(1-.75*q)*min(1,t/.03));Q.updateMatrix();K.setMatrixAt(i,Q.matrix)}K.instanceMatrix.needsUpdate=true;K.material.uniforms.a.value=max(0,1-max(0,t-.22)/.12)}});
   const fwd=(d,y=.98)=>V(p.pos.x+sin(p.yaw)*d,p.pos.y+y,p.pos.z+cos(p.yaw)*d);
   return{
-    hit(){s.h=1;const q=fwd(1.0),g=V(p.pos.x,0,p.pos.z),f=V(sin(p.yaw),0,cos(p.yaw)),go='#ffd766',y0=p.yaw;   // ジャストガードの波動: 盾から前へ立てた輪, 体のまわりへ球と地面の大波。金色をまぜて ふつうの突進と見分けがつく
-      fx.flash(q,{r:.8,c:go,life:.12});
-      const B=own(new THREE.Mesh(DG=DG||new THREE.SphereGeometry(1,LOW?32:56,LOW?16:28),domeM(c,go)));B.renderOrder=6;fx.add(B,.80,k=>{const e=ez(k);B.position.set(g.x,p.pos.y+.6,g.z);B.scale.setScalar(.4+9*e);B.material.uniforms.k.value=k});
-      fx.ring(g,{r:15,c,life:.75,w:.20});fx.ring(g,{r:11,c:go,life:.55,w:.09});fx.later(.07,()=>fx.ring(g,{r:17,c:c2,life:.8,w:.08}));fx.sigil(g,{r:5.2,c:go,life:.85,inn:.10,spin:4,n:8});
-      const W=LOW?2:4;for(let i=0;i<W;i++)fx.later(.045*i,()=>{const m=own(new THREE.Mesh(WG,waveM(i%2?go:c,i%2?'#fff4cc':c2,.16)));m.renderOrder=6;m.rotation.y=y0;fx.add(m,.55,k=>{m.position.copy(q).addScaledVector(f,.1+.5*i*ez(k));m.scale.setScalar(.3+(4.6+.8*i)*ez(k));m.material.uniforms.k.value=k})});
-      const n=LOW?16:36,K=shards(n,go,'#fff6d8'),D=[],Q=new THREE.Object3D();for(let i=0;i<n;i++){const a=i/n*PI*2+rnd(.2),v=rnd(7,15);D.push({v:V(cos(a)*v,rnd(-.6,3),sin(a)*v),s:rnd(.08,.2),w:V(rnd(6),rnd(6),rnd(6))})}
-      fx.add(K,.6,k=>{const t=k*.6,d=(1-Math.exp(-t*4))/4;for(let i=0;i<n;i++){const e=D[i];Q.position.set(g.x+e.v.x*d,p.pos.y+1+e.v.y*d,g.z+e.v.z*d);Q.rotation.set(e.w.x+t*9,e.w.y+t*12,e.w.z);Q.scale.setScalar(e.s*(1-k*k));Q.updateMatrix();K.setMatrixAt(i,Q.matrix)}K.instanceMatrix.needsUpdate=true;K.material.uniforms.a.value=1-k*k});
-      fx.burst(LOW?12:28,q,{c:go,v:11,up:2,life:.5,size:.24})},
+    hit(){s.h=1;const q=fwd(1.0),g=V(p.pos.x,0,p.pos.z),f=V(sin(p.yaw),0,cos(p.yaw)),go='#ffd766',y0=p.yaw;   // ジャストガードの波動: 盾から前へ立てた輪2つと, 地面の波2つ。金色をまぜて ふつうの突進と見分けがつく(控えめに)
+      fx.flash(q,{r:.6,c:go,life:.10});fx.ring(g,{r:9,c,life:.60,w:.16});fx.later(.06,()=>fx.ring(g,{r:6.5,c:go,life:.50,w:.08}));
+      for(let i=0;i<2;i++)fx.later(.06*i,()=>{const m=own(new THREE.Mesh(WG,waveM(i?c:go,i?c2:'#fff4cc',.13)));m.renderOrder=6;m.rotation.y=y0;fx.add(m,.48,k=>{m.position.copy(q).addScaledVector(f,(.4+1.6*i)*ez(k));m.scale.setScalar(.3+(2.5+.5*i)*ez(k));m.material.uniforms.k.value=k})});
+      fx.burst(LOW?8:16,q,{c:go,v:8,up:1.5,life:.42,size:.2})},
     go(pw=1){s.go=s.T;s.pw=pw;s.from=p.pos.clone();s.h=.6;   // 突進: 盾の残像
       const n=LOW?2:4;for(let i=0;i<n;i++)fx.later(.018*(i+1),()=>{const m=own(new THREE.Mesh(PG,mat(c,c2,1)));m.renderOrder=3;place(m,.95,1.22);m.material.uniforms.g.value=1.1;const x=m.position.clone();fx.add(m,.30,k=>{m.position.copy(x);m.material.uniforms.t.value=k;m.material.uniforms.a.value=(1-k)**1.6*.62;m.scale.setScalar(1.22+.25*k)})});
       fx.burst(LOW?8:18,V(p.pos.x,p.pos.y+.3,p.pos.z),{c,v:3,up:1.6,g:-2,life:.45,size:.34})},
