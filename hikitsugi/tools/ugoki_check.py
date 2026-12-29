@@ -1,6 +1,6 @@
 # 動きの自動チェック(走り): python3 ugoki_check.py PORT キャラ(astral/elfin/iya) [出力.json]
 # 測る物: 歩数(ケイデンス)・歩はば・前傾 / 足のすべり / 関節のカクつき / ループのつながり / 頭のゆれ / 骨盤と胸の逆回転
-import json,sys,math
+import json,sys,math,os
 import numpy as np
 from playwright.sync_api import sync_playwright as P
 PORT=sys.argv[1]; CH=sys.argv[2]; OUT=sys.argv[3] if len(sys.argv)>3 else f'/tmp/ugoki_{CH}.json'
@@ -16,6 +16,7 @@ window.__snap=()=>{const b=t.b;b.wait=99;b.gen=null;b.axw=99;b.ax=[];b.pos.set(0
 with P() as pw:
     b=pw.chromium.launch(executable_path='/usr/bin/google-chrome',args=['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist'])
     g=b.new_page(viewport=dict(width=400,height=225)); g.on('console',lambda m:print('LOG',m.text[:300]) if m.text.startswith('[[') else None); g.on('pageerror',lambda e:print('ERR',str(e)[:300]))
+    g.add_init_script('globalThis.ASHI=%s'%os.environ.get('ASHI','1'))
     g.add_init_script("localStorage.setItem('tounotou1',JSON.stringify({floor:9,best:[],cards:[],diff:1,char:'%s',vs:0,vb:0,tut:1}))"%CH)
     g.goto(f'http://localhost:{PORT}/index.html'); g.wait_for_function('window.__t&&__t.s.mode==="title"',timeout=90000)
     g.evaluate(JS); g.evaluate('()=>{__t.p.pos.set(0,0,0);for(let i=0;i<40;i++)__snap()}')
