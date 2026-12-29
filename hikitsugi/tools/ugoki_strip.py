@@ -8,6 +8,7 @@ SC=[('ジャンプ',0,[(0,'jump')],64,(1,4,8,16,28,38,44,47,50,58)),('2段ジャ
 ('走りジャンプ',1,[(0,'jump')],52,(0,3,7,13,20,28,34,37,42,50)),('回避(前転)',0,[(0,'dodge')],40,(1,4,7,10,13,17,21,25,30,37)),('エアダッシュ',0,[(0,'jump'),(14,'dodge')],58,(13,15,17,20,24,29,34,39,45,54)),
 ('ガード',0,[(0,'+guard'),(30,'-guard')],46,(1,3,5,8,12,20,29,32,36,44)),('空中ガード',0,[(0,'jump'),(14,'+guard'),(48,'-guard')],62,(13,15,17,20,24,28,33,40,50,60)),('止まる',1,[(0,'stop')],46,(0,3,5,8,11,14,18,22,28,38))]
 SC+=[('連続攻撃1-2',0,[(0,'atk'),(14,'atk')],54,(2,6,10,12,15,20,26,32,36,44)),('連続攻撃3-4',0,[(0,'atk'),(14,'atk'),(40,'atk'),(62,'atk')],150,(50,56,60,64,72,80,88,94,102,120)),
+('剣1から4',0,[(0,'atk'),(14,'atk'),(40,'atk'),(62,'atk')],124,(2,6,9,11,13,18,22,25,27,29,33,38,42,45,48,50,52,56,60,64,68,74,78,80,82,86,92,100,110,120)),
 ('空中攻撃',0,[(0,'jump'),(12,'atk'),(24,'atk'),(46,'atk')],100,(14,18,22,28,34,40,48,56,62,76))]
 if len(sys.argv)>4: SC=[s for s in SC if s[0] in sys.argv[4].split(',')]
 VID=os.environ.get('VID');K='KeyK';RES={};S=320 if VID else 190
@@ -50,7 +51,9 @@ ft=ImageFont.truetype('/usr/share/fonts/opentype/noto/NotoSansCJK-Bold.ttc',18)
 if VID:
     import pickle;pickle.dump([(n,[i.tobytes() for _,i in im]) for n,im in RW],open(OUT,'wb'))
 else:
-    W=Image.new('RGB',(S*10,S*len(RW)));d=ImageDraw.Draw(W)
+    W=Image.new('RGB',(S*10,S*sum(-(-len(x[1])//10) for x in RW)));d=ImageDraw.Draw(W)
+    j0=0
     for j,(nm,im) in enumerate(RW):
-        for i,(f,x) in enumerate(im): W.paste(x,(S*i,S*j));d.text((S*i+4,S*j+2),(nm+' ' if i==0 else '')+str(f),font=ft,fill='white',stroke_width=2,stroke_fill='black')
+        for i,(f,x) in enumerate(im): W.paste(x,(S*(i%10),S*(j0+i//10)));d.text((S*(i%10)+4,S*(j0+i//10)+2),(nm+' ' if i==0 else '')+str(f),font=ft,fill='white',stroke_width=2,stroke_fill='black')
+        j0+=-(-len(im)//10)
     W.save(OUT)
