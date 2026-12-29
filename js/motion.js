@@ -137,8 +137,19 @@ export const SETS={astral:A,elfin:S,iya:I};
   // 空中ダッシュ: 体を前へたおし, 武器は後ろへ流す
   P.adash={hips:[58,0,0],chest:[10,0,0],up:[8,0,0],head:[-48,0,0],armR:[44,0,-24],foreR:[-14,0,0],handR:[80,0,0],armL:[52,0,30],foreL:[-20,0,0],legR:[-34,0,-3],shinR:[70,0,0],legL:[14,0,4],shinL:[22,0,0]}}}
 // 背中を丸める: 剣や杖を両手で支えない姿勢は、胸の曲げを背骨2か所に分ける
+// 地上のガード: 腰を落とし, 前後に大きく開いて踏んばる(両足は F2 の場所に置く)。腰は横へひねり, 胸でもどす。受けた時も低いまま
+const LOW={legL:[-58,0,8],shinL:[64,0,0],legR:[24,0,-10],shinR:[48,0,0],F2:[.52,.29,.15,0,-.33,.17,22]};
+for(const P of [A,S]){Object.assign(P.guard,{hips:[11,-24,0],chest:[-1,18,0],up:[1,0,0]},LOW);Object.assign(P.guardX,{hips:[11,-28,0],chest:[-1,22,0],up:[2,4,0]},LOW);Object.assign(P.parry,LOW,{F2:[.49,.30,.15,0,-.36,.17,26]})}
+// 走りから止まる: 0.08 前の足を突き出して体を後ろへ → 0.19 沈んで, 勢いで上体と腕と武器が前へ流れる → 0.33 起き上がりの戻し → 0.5 立つ
+{const mk=(a,b,c)=>({hips:[0,0,0],K:[
+ [.08,{hips:[-16,-16,0],chest:[-6,-6,0],up:[-4,-4,0],head:[16,14,0],legL:[-56,0,6],shinL:[22,0,0],legR:[12,0,-6],shinR:[70,0,0],F2:[.60,.40,.11,-14,-.14,.12,40],...a}],
+ [.19,{hips:[22,-26,0],chest:[12,-6,0],up:[10,-4,0],head:[-28,18,0],legL:[-88,0,8],shinL:[78,0,0],legR:[6,0,-8],shinR:[66,0,0],F2:[.46,.33,.13,0,-.27,.14,38],...b}],
+ [.33,{hips:[4,-20,0],chest:[0,-6,0],up:[-3,0,0],head:[2,12,0],legL:[-46,0,8],shinL:[50,0,0],legR:[14,0,-8],shinR:[36,0,0],F2:[.60,.21,.11,0,-.16,.12,12],...c}],
+ [.5,{}]],N:{n:'idle',t:.5,r:9}});
+A.stop=mk({armR:[40,0,-30],foreR:[-14,0,0],handR:[66,0,0],armL:[-30,0,46],foreL:[-36,0,0]},{armR:[-22,8,-26],foreR:[-12,0,0],handR:[52,0,0],armL:[44,0,40],foreL:[-34,0,0]},{armR:[18,0,-28],foreR:[-22,0,0],handR:[48,0,0],armL:[-4,0,34],foreL:[-46,0,0]});
+const {armR,foreR,handR,armL,foreL,handL}=S.run,h={armR,foreR,handR,armL,foreL,handL,R:-27};S.stop=mk(h,h,h)}
 // 杖(エルフィン): 走り・ジャンプ・落ちる・着地・止まる・空中ダッシュは, 走りと同じ両手持ち
-{const {armR,foreR,handR,armL,foreL,handL}=S.run;for(const n of ['jump','jumpS','fall','land','stop','glide','adash'])if(S[n])S[n]={...S[n],armR,foreR,handR,armL,foreL,handL}}
+{const {armR,foreR,handR,armL,foreL,handL}=S.run;for(const n of ['jump','jumpS','fall','land','glide','adash'])if(S[n])S[n]={...S[n],armR,foreR,handR,armL,foreL,handL}}
 for(const s of [A,S])for(const n in s){const q=s[n];if(!/^(dash|jump|fall|land|stop|dodge|roll|hurt|down)/.test(n)||!q.chest||q.up||q.K)continue;const [x,y=0,z=0]=q.chest;s[n]={...q,chest:[x*.45,y*.55,z*.55],up:[x*.75,y*.45,z*.45]}}
 // 連撃: w ため, s 当たり, a 当たる時刻, T 次へ移れる時刻, turn その場で一回転
 // 光の面: 剣先の通り道から測った向き (slashdir.py)

@@ -150,6 +150,32 @@ function omoi(R,k,dt){
   Z.a.copy(Z.K).sub(Z.H);Z.b.copy(Z.A).sub(Z.K);Z.a.cross(Z.b);if(Z.a.length()>1e-5){turn(N,Z.r.setFromAxisAngle(Z.a.normalize(),f(d0)-f(d)));L.updateMatrixWorld(true)}
   pos(F,Z.A);turn(L,Z.r.setFromUnitVectors(Z.a.copy(Z.A).sub(Z.H).normalize(),Z.b.copy(T).sub(Z.H).normalize()));L.updateMatrixWorld(true);
   F.parent.getWorldQuaternion(Z.w).premultiply(Z.g).invert();F.quaternion.copy(Z.w.multiply(TQ));F.updateMatrixWorld(true)}
+// 踏んばり: ポーズの F2=[腰の高さ, 左足の前後, 左足の横, 左かかと, 右足の前後, 右足の横, 右かかと] の場所に 両足を必ず置く(IK)。型(K)の中では時刻で つなぐ
+function fumi(R,gr,dt){
+  const P=R.set[R.name]||{},cp=R.clip;let f=null,a=1;
+  if(gr&&cp&&P.K){const K=P.K.filter(k=>k[1].F2),t=cp.t;if(K.length){let i=0;while(i<K.length&&K[i][0]<t)i++;const last=K[K.length-1];if(i>=K.length){f=last[1].F2;a=1-sm((t-last[0])/Math.max(.01,cp.end-last[0]))}else if(i===0)f=K[0][1].F2;else{const u=sm((t-K[i-1][0])/(K[i][0]-K[i-1][0]));f=K[i][1].F2.map((v,e)=>K[i-1][1].F2[e]+(v-K[i-1][1].F2[e])*u)}}}
+  else if(gr&&P.F2)f=P.F2;
+  const Z=R._fu||(R._fu={w:0,f:null,H:new THREE.Vector3(),K:new THREE.Vector3(),A:new THREE.Vector3(),T:new THREE.Vector3(),a:new THREE.Vector3(),b:new THREE.Vector3(),q:new THREE.Quaternion(),w4:new THREE.Quaternion(),r:new THREE.Quaternion(),g:new THREE.Quaternion(),i:new THREE.Matrix4()});
+  const to=f?a:0;if(cp&&f)Z.w=Math.min(to,Z.w+dt*14);else Z.w+=(to-Z.w)*(1-Math.exp(-dt*(f?26:16)));
+  if(f){if(!Z.f||Z.w<.05)Z.f=f.slice();else{const e=cp?1:1-Math.exp(-dt*26);for(let i=0;i<7;i++)Z.f[i]+=(f[i]-Z.f[i])*e}}
+  const w=Z.w;if(w<.01||!Z.f||!gr)return;const v=Z.f,G=R.k.root.parent,h=R.n.hips;
+  G.updateMatrixWorld(true);Z.i.copy(G.matrixWorld).invert();G.getWorldQuaternion(Z.g);Z.g.invert();
+  const pos=(n,o)=>R.n[n].getWorldPosition(o).applyMatrix4(Z.i),turn=(o,q)=>{o.parent.getWorldQuaternion(Z.w4).premultiply(Z.g);o.quaternion.premultiply(Z.w4).premultiply(q).premultiply(Z.w4.invert())};
+  pos('legR',Z.H);pos('legL',Z.K);h.position.y+=(v[0]-(Z.H.y+Z.K.y)/2)*w;G.updateMatrixWorld(true);
+  for(const S of ['L','R']){const k=S==='L'?1:4,L=R.n['leg'+S],N=R.n['shin'+S],F=R.n['foot'+S],pt=v[k+2]*D,c=Math.cos(Math.max(0,pt)),z=Math.sin(Math.max(0,pt));
+    pos('leg'+S,Z.H);pos('shin'+S,Z.K);pos('foot'+S,Z.A);
+    Z.T.set((S==='L'?1:-1)*v[k+1],SOLE*c+BALL*z,v[k]+BALL*(1-c)+SOLE*z);Z.T.lerp(Z.A,1-w);
+    const l1=Z.a.copy(Z.K).sub(Z.H).length(),l2=Z.b.copy(Z.A).sub(Z.K).length(),lim=(l1+l2)*.985;Z.a.copy(Z.T).sub(Z.H);let d=Z.a.length();if(d>lim){Z.T.copy(Z.H).addScaledVector(Z.a,lim/d);d=lim}
+    const d0=Z.b.copy(Z.A).sub(Z.H).length(),fn=x=>Math.acos(cl((l1*l1+l2*l2-x*x)/(2*l1*l2),-1,1));
+    Z.a.copy(Z.K).sub(Z.H);Z.b.copy(Z.A).sub(Z.K);Z.a.cross(Z.b);if(Z.a.length()<1e-4||Z.a.x<0)Z.a.set(1,0,0);turn(N,Z.r.setFromAxisAngle(Z.a.normalize(),fn(d0)-fn(d)));L.updateMatrixWorld(true);
+    pos('foot'+S,Z.A);turn(L,Z.r.setFromUnitVectors(Z.a.copy(Z.A).sub(Z.H).normalize(),Z.b.copy(Z.T).sub(Z.H).normalize()));L.updateMatrixWorld(true);
+    // 足の裏: 床に平ら + かかとの上がり。つま先は 少し外
+    const q0=Z.f0||(Z.f0={});F.getWorldQuaternion(Z.q).premultiply(Z.g);const e=new THREE.Euler(pt,(S==='L'?1:-1)*.16+(S==='R'?-.35:0)*(v[4]<-.2?1:0),0,'YXZ');
+    Z.r.setFromEuler(e).multiply(R.k.fq?.[S]||(R.k.fq||(R.k.fq={}),R.k.fq[S]=flat(R,S)));Z.q.slerp(Z.r,w);F.parent.getWorldQuaternion(Z.w4).premultiply(Z.g).invert();F.quaternion.copy(Z.w4.multiply(Z.q));L.updateMatrixWorld(true)}
+}
+// 立ち姿の足の向き(床に平ら)を 骨の初めの形から取る
+function flat(R,S){const q=new THREE.Quaternion();let c=R.n['foot'+S];const L=[];while(c&&c!==R.k.root.parent){L.unshift(c);c=c.parent}
+  for(const o of L){const n=Object.keys(R.n).find(k=>R.n[k]===o),Q=n&&R.k.q&&R.k.q[n];q.multiply(Q&&R.j[n]?Q.p.clone().multiply(Q.q):o===R.k.root?new THREE.Quaternion():o.quaternion)}return q}
 // 動きの変わり目: 形が変わった瞬間に 前の形とのずれを覚えて, 約0.13秒で消す(慣性でつなぐ)。手足が1コマでとばない
 const KT=.13;
 function kansei(R,gr,dt){
@@ -277,6 +303,7 @@ export class Rig{
     if(G&&this.wb){if(this.twt)this.tw+=this.twt*dt;else{const q=Math.round(this.tw/(2*Math.PI))*2*Math.PI;this.tw+=(q-this.tw)*Math.min(1,dt*16)}this.n.weaponR.quaternion.copy(this.wb).multiply(this.tq.setFromEuler(this.te.set(this.tw+(this.fl=cp?this.fl||0:(this.fl||0)+((this.set[this.name]?.F||0)*D-(this.fl||0))*(this.rate>=99?1:Math.min(1,dt*14))),0,0)))}
     for(let i=0;i<6;i++){const o=this.n['book'+i];if(!o)break;const q=T*.6+i*Math.PI/3,r=this.bookR||.8;o.position.set(Math.cos(q)*r,1.05+Math.sin(T*1.5+i*1.7)*.2,Math.sin(q)*r);o.rotation.set(.3,-q+1.57,0)}
     if(this.spin){this.spinA=(this.spinA||0)+this.spin*(Math.abs(this.spin)>99?D:1)*dt;if(hp&&!G)hp.rotation.y+=this.spinA}else this.spinA=0;
+    if(G&&this.k.root.parent)fumi(this,ground,dt);
     if(G&&globalThis.KANSEI!==0)kansei(this,ground,dt);
     if(this.k.cape)this.k.cape.step(dt,vel,turn);if(this.k.tassel)this.k.tassel(dt);
   }

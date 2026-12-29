@@ -2,7 +2,7 @@
 import sys,os,subprocess,pickle,shutil
 from PIL import Image,ImageDraw,ImageFont
 CH,OUT=sys.argv[1:3];o='/tmp/dk_'+CH;shutil.rmtree(o,ignore_errors=True);os.makedirs(o)
-ps=[subprocess.Popen(['python3','ugoki_strip.py',CH,f'/tmp/dk_{CH}_{p}.pkl',p],env={**os.environ,'VID':'1'},stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL) for p in('8130','8123')];[x.wait() for x in ps]
+ps=[subprocess.Popen(['python3','ugoki_strip.py',CH,f'/tmp/dk_{CH}_{p}.pkl',p]+sys.argv[3:4],env={**os.environ,'VID':'1'},stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL) for p in('8130','8123')];[x.wait() for x in ps]
 A,B=[pickle.load(open(f'/tmp/dk_{CH}_{p}.pkl','rb')) for p in('8130','8123')]
 ft=ImageFont.truetype('/usr/share/fonts/opentype/noto/NotoSansCJK-Bold.ttc',24);n=0
 for (nm,a),(_,b) in zip(A,B):
