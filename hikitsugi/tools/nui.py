@@ -144,6 +144,7 @@ class Nui:
             if t['mn']==mesh and t['mat'] in s.new and t['mat'] not in used:
                 used.add(t['mat']);o=len(a['POSITION']);X=[a];II=[I]
                 for P,N,C,W,F,*uv_ in s.new[t['mat']]:
+                    assert np.isfinite(W).all() and np.isfinite(P).all() and (W.sum(1)>.5).all(),'NaN か 重み0 の点がある'
                     q=np.argsort(-W,1)[:,:4];w=np.take_along_axis(W,q,1);w/=w.sum(1,keepdims=True);w8=np.round(w*255).astype(int);w8[:,0]+=255-w8.sum(1)
                     X.append({'POSITION':P.astype('f4'),'NORMAL':np.round(N*32767).astype('i2'),'TEXCOORD_0':(np.round(uv_[0]*65535).astype('u2') if uv_ else np.full((len(P),2),64,'u2')),'COLOR_0':np.c_[np.round(C.clip(0,255)),np.full(len(P),255)].astype('u1'),'JOINTS_0':q.astype('u1'),'WEIGHTS_0':w8.astype('u1')});II.append(F+o);o+=len(P)
                 a={n:np.concatenate([x[n] for x in X]) for n in a};I=np.concatenate(II)

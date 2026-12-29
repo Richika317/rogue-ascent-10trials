@@ -53,7 +53,7 @@ class Cloth{
     let far=0;for(const s of this.B){s.A1.copy(s.A);s.B1.copy(s.B);if(this.new||s.A0.distanceTo(s.A1)>.8){s.A0.copy(s.A1);s.B0.copy(s.B1)}if(s.arm)far=Math.max(far,s.A0.distanceTo(s.A1),s.B0.distanceTo(s.B1))}
     this.pp.forEach((p,i)=>p.copy(this.pin[i]));this.pin.forEach((p,i)=>p.copy(this.R[i]).applyMatrix4(this.U));
     if(this.new||this.pp[3].distanceTo(this.pin[3])>.9){this.new=0;this.p.forEach((p,i)=>{p.copy(this.pin[i]);this.v[i].set(0,0,0);this.pp[i].copy(p)})}
-    if(!this.q){this.q=1;for(const s of this.B)s.q=this.p.map(p=>Math.min(s.r,Math.max(.02,this.near(s,p,V()).distanceTo(p)-.004)))}   // 初めから体に近い所は押し出しすぎない
+    if(!this.q){this.q=1;for(const s of this.B){const leg=this.d.box&&/^(leg|shin)/.test(s.a.name),R=s.r*(leg?1.25:1);s.q=this.p.map(p=>Math.min(R,Math.max(leg?.08:.02,this.near(s,p,V()).distanceTo(p)-.004)))}}   // 初めから体に近い所は押し出しすぎない
     // 体の向き: 速い回転には布も7割ついていく (顔の前や頭の上まで飛ばさない)
     const e0=this.U.elements,yw=Math.atan2(-e0[2],e0[0]);let dy=this.yw===undefined?0:Math.atan2(Math.sin(yw-this.yw),Math.cos(yw-this.yw));this.yw=yw;const fw=V(Math.sin(yw),0,Math.cos(yw)),SP=this.B[0],cx=SP.B.x,cz=SP.B.z;this.zr=this.zr||this.R.map(p=>p.z-this.R[3].z);
     const n=Math.min(12,Math.max(1,Math.ceil(dt*100),Math.ceil(far/.045))),h=Math.min(dt,.05)/n,va=V(),q=V(),nx=V(),ny=V(),nn=V(),vf=vel||{f:0,s:0,u:0},sp=Math.hypot(vf.f,vf.s,vf.u),ca=Math.cos(-turn*h*.55),sa=Math.sin(-turn*h*.55),cy=Math.cos(dy/n*.72),sy=Math.sin(dy/n*.72);

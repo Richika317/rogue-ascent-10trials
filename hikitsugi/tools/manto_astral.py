@@ -13,7 +13,7 @@ def msurf(u,v,off=0.):
     u,v=np.broadcast_arrays(np.asarray(u,float),np.asarray(v,float));y=YT+(hem_(u)-YT)*v;yy=YT+(YH-YT)*v;w=Wd(yy);x=u*w;z=Zp(yy)+.125*np.abs(u)**2.3*(.10+.90*ss(.1,.9,v))-.013*hida(u,v)*(.35+.65*v)-.015*eri(u,v);return np.stack([x,y,z+off],-1)
 def mnrm(u,v):e=2e-3;a=msurf(np.asarray(u)+e,v)-msurf(np.asarray(u)-e,v);b=msurf(u,np.asarray(v)+e)-msurf(u,np.asarray(v)-e);q=nz(np.cross(b,a));return np.where(q[...,2:3]<0,q,-q)
 def mw(y):
-    y=np.asarray(y).ravel();K_=[(1.27,{'chest':.6,'cape1':.4}),(1.1,{'cape1':1}),(.85,{'cape2':1}),(.6,{'cape3':1}),(.1,{'cape3':1})];r=np.zeros((len(y),len(n.nm)))
+    y=np.asarray(y).ravel();K_=[(1.31,{'chest':.8,'cape1':.2}),(1.262,{'chest':.6,'cape1':.4}),(1.1,{'cape1':1}),(.85,{'cape2':1}),(.6,{'cape3':1}),(.1,{'cape3':1})];r=np.zeros((len(y),len(n.nm)))
     for (y1,a),(y0,b) in zip(K_[:-1],K_[1:]):
         q=(y<=y1)&(y>y0);t=(y[q]-y0)/(y1-y0)
         for k_,x in a.items():r[q,n.nm.index(k_)]+=x*t
