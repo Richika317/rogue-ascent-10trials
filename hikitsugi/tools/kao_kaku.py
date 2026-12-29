@@ -83,14 +83,16 @@ def face(im,k):
         l=lay();ImageDraw.Draw(l).ellipse([.474*SW,(y+.007)*SH,.500*SW,(y+.012)*SH],fill=255);put(im,l,(255,246,244),.55,4)
         l=lay();ImageDraw.Draw(l).ellipse([.462*SW,(y+.034)*SH,.512*SW,(y+.044)*SH],fill=255);im=mul(im,l,(240,186,176),.35,8)
         l=lay();d=ImageDraw.Draw(l);yy=.770 if k!='battle' else .751;sasa(d,(.452,yy-(.004 if k!='battle' else -.004)),(.487,yy+(.006 if k!='battle' else -.006)),(.522,yy-(.004 if k!='battle' else -.004)),.0055,tip0=True);put(im,l,(150,62,68),.75,.8)
-    A=np.asarray(im.resize((W,H),Image.LANCZOS),'f4').copy()       # 絵の左右のはしは 肌の色だけに(横顔に 線が のびないように)
+    return hashi(im.resize((W,H),Image.LANCZOS))
+def hashi(im):
+    A=np.asarray(im,'f4').copy()       # 絵の左右のはしは 肌の色だけに(横顔に 線が のびないように)
     for sd in(0,1):
-        B_=A[:,::-1] if sd else A;c=np.median(B_[int(H*.62):int(H*.68),2:30].reshape(-1,3),0);e0,e1=((.040,.060) if sd else (.066,.090));m=int(e1*W);t=np.clip((np.arange(m)/W-e0)/(e1-e0),0,1)[None,:,None];B_[:,:m]=B_[:,:m]*t+c*(1-t)
+        B_=A[:,::-1] if sd else A;c=np.median(B_[int(H*.62):int(H*.68),2:30].reshape(-1,3),0);e0,e1=(.040,.062);m=int(e1*W);t=np.clip((np.arange(m)/W-e0)/(e1-e0),0,1)[None,:,None];B_[:,:m]=B_[:,:m]*t+c*(1-t)
     return Image.fromarray(A.clip(0,255).astype('u1'))
 def kami():# 髪の細い筋: 横=束の幅, たて=根もとから毛先
     w,h=2048,1024;L=np.ones((h,w,3),'f4')*.955;yy=np.linspace(0,1,h)[:,None];xx=np.arange(w)[None,:]
-    for i in range(150):
-        x0=rng.uniform(0,w);ww=rng.choice([2.2,3.5,6,13],p=[.35,.35,.2,.1]);a=rng.uniform(.04,.15)*(1 if ww<10 else .55);s0=rng.uniform(-.2,.6);s1=s0+rng.uniform(.35,.9);sw=rng.uniform(-14,14);cx=x0+sw*np.sin(yy*3+i)
+    for i in range(90):
+        x0=rng.uniform(0,w);ww=rng.choice([2.2,3.5,6,13],p=[.35,.35,.2,.1]);a=rng.uniform(.015,.055)*(1 if ww<10 else .55);s0=rng.uniform(-.2,.6);s1=s0+rng.uniform(.35,.9);sw=rng.uniform(-14,14);cx=x0+sw*np.sin(yy*3+i)
         dx=(xx-cx+w/2)%w-w/2;env=np.clip((yy-s0)/.12,0,1)*np.clip((s1-yy)/.2,0,1);k=np.exp(-(dx/ww)**2)*env*a
         col=np.array([.80,.60,.50]) if i%3 else np.array([1.05,1.05,1.05]);L=L*(1-k[...,None])+k[...,None]*(col if i%3 else col*1.0)
     return Image.fromarray((L.clip(0,1)*255).astype('u1'))
@@ -101,7 +103,9 @@ def glb(src,dst,imgs):
     out+=b'\0'*(-len(out)%4);j['buffers'][0]['byteLength']=len(out);js=json.dumps(j,separators=(',',':'),ensure_ascii=False).encode();js+=b' '*(-len(js)%4);open(dst,'wb').write(struct.pack('<4sII',b'glTF',2,28+len(js)+len(out))+struct.pack('<I4s',len(js),b'JSON')+js+struct.pack('<I4s',len(out),b'BIN\0')+out)
 def png(im):b=io.BytesIO();im.save(b,'PNG',optimize=True);return b.getvalue()
 if __name__=='__main__':
-    F={k:face(Image.open(f'kao_mae/{k}.png' if k=='calm' else f'kao_mae/astral_{k}.png'),k) for k in('calm','battle','blink','shout','hurt')}
+    from kao2 import face2
+    F={k:hashi(face2(k,Image.open(f'kao_mae/{k}.png' if k=='calm' else f'kao_mae/astral_{k}.png'))) for k in('calm','battle','blink','shout','hurt')}
+    0 and {k:face(Image.open(f'kao_mae/{k}.png' if k=='calm' else f'kao_mae/astral_{k}.png'),k) for k in('calm','battle','blink','shout','hurt')}
     for k in('battle','blink','shout','hurt'):F[k].save(f'game/models/astral_{k}.png',optimize=True)
     glb('kao_mae/astral_ao.glb','game/models/astral.glb',{0:png(kami()),1:png(F['calm'])})
     V=Image.new('RGB',(2000,1640))
