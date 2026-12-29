@@ -23,6 +23,7 @@ def eyes(im):
     for e in EYE:
         cx,cy=e['c'];s=e['s'];dx=(X-cx)/e['rx'];dy=(Y-cy)/e['ry'];rr=np.hypot(dx,dy)
         iris=(rr<1.02)&~((r>235)&(g>205))&~((r<112)&(g<42)&(abs(b-g)<16)&(dy<-.45));m=Image.fromarray((iris*255).astype('u1')).filter(ImageFilter.MedianFilter(5)).filter(ImageFilter.GaussianBlur(1.5*S))
+        iro_=1;im=mul(im,m,(238,196,212),1.)
         def I(l):return ImageChops.multiply(l,m)
         # 放射の線(暗い/明るい)
         for col,num,a0,wd in(((120,20,70),34,.42,.0042),((255,214,226),26,.50,.0034)):

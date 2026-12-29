@@ -90,6 +90,34 @@ class Nui:
         for g in t['tg']:
             for q in g:g[q]=np.concatenate([g[q],g[q][src]])
         t['I']=np.concatenate([t['I'],F+o]);t['keep']=np.r_[t['keep'],np.ones(k,bool)];t['L']=np.r_[t['L'],np.full(k,t['L'].max()+1)]
+    def kiru(s,t,f,q):      # f=0 の線で 面を きれいに切る(q=対象の頂点)。f<=0 側の面の番号を返す
+        f=f.astype(float).copy();f[np.abs(f)<2e-4]=0;a=t['a'];I=t['I'];hit=q[I].all(1)&((f[I]>0).any(1)&(f[I]<0).any(1));add={};src=[];lam=[];o=len(f);F=[]
+        def m(i,j):
+            k=(min(i,j),max(i,j))
+            if k not in add:add[k]=o+len(src);src.append(k);lam.append(f[k[0]]/(f[k[0]]-f[k[1]]))
+            return add[k]
+        for tri in I[hit]:
+            i=[k for k in range(3) if f[tri[k]]!=0];sg=np.sign(f[tri])
+            if (sg==0).any():
+                z=int(np.where(sg==0)[0][0]);x,y,w=tri[z],tri[(z+1)%3],tri[(z+2)%3];p=m(y,w);F+=[(x,y,p),(x,p,w)]
+            else:
+                z=int(np.where(sg==-np.sign(sg.sum()))[0][0]);x,y,w=tri[z],tri[(z+1)%3],tri[(z+2)%3];p,r=m(x,y),m(x,w);F+=[(x,p,r),(p,y,w),(p,w,r)]
+        if src:
+            S=np.array(src);l=np.array(lam)[:,None];nr=np.where(l[:,0]<.5,S[:,0],S[:,1])
+            for k in a:
+                if k in('JOINTS_0','WEIGHTS_0'):v=a[k][nr]
+                else:v=a[k][S[:,0]]*(1-l)+a[k][S[:,1]]*l;v=(v if a[k].dtype.kind=='f' else np.round(v)).astype(a[k].dtype)
+                a[k]=np.concatenate([a[k],v])
+            for g in t['tg']:
+                for k in g:g[k]=np.concatenate([g[k],(g[k][S[:,0]]*(1-l)+g[k][S[:,1]]*l).astype(g[k].dtype)])
+            t['keep']=np.r_[t['keep'],t['keep'][S[:,0]]];t['L']=np.r_[t['L'],t['L'][S[:,0]]];f=np.r_[f,np.zeros(len(S))];q=np.r_[q,np.ones(len(S),bool)]
+        t['I']=np.concatenate([I[~hit],np.array(F,int).reshape(-1,3)]);return np.where(q[t['I']].all(1)&(f[t['I']]<=0).all(1))[0]
+    def wakeru(s,t,fi):      # 面 fi の頂点を 別に分ける → 新しい番号
+        a=t['a'];v,inv=np.unique(t['I'][fi],return_inverse=True);o=len(a['POSITION'])
+        for k in a:a[k]=np.concatenate([a[k],a[k][v]])
+        for g in t['tg']:
+            for k in g:g[k]=np.concatenate([g[k],g[k][v]])
+        t['keep']=np.r_[t['keep'],t['keep'][v]];t['L']=np.r_[t['L'],t['L'][v]];t['I'][fi]=inv.reshape(-1,3)+o;return np.arange(o,o+len(v))
     def grid(s,R,C_,cl=False):
         a=np.arange(R*C_).reshape(R,C_);a=np.c_[a,a[:,:1]] if cl else a;A=a[:-1,:-1].ravel();B=a[:-1,1:].ravel();D=a[1:,:-1].ravel();E=a[1:,1:].ravel();return np.r_[np.c_[A,D,B],np.c_[B,D,E]]
     def gn(s,P,cl=False):      # 格子の法線

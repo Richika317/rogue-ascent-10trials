@@ -16,7 +16,7 @@ export function cel(kind,sh,map,cen=[0,.12,-.01]){const k=KIND[kind]||KIND.body,
     s.fragmentShader='varying vec3 vN,vH,vE;uniform vec3 uL,uA,uT,uFlashC;uniform float uTh,uFlash;\n'+RIM+(hr?NS:'')+s.fragmentShader.replace('#include <opaque_fragment>',`float l=dot(normalize(vN),uL);float a=smoothstep(uTh-.02,uTh+.02,l);outgoingLight*=mix(uT,vec3(1.),a)*uA;${pl?'':`vec3 vn=normalize(vN);
       ${kind==='face'?'':`{float ao=vColor.a;outgoingLight*=mix(vec3(${kind==='hair'?'.70,.50,.42':kind==='skin'?'.80,.58,.54':'.52,.42,.50'}),vec3(1.),smoothstep(${hr?'.02,.62':'.05,.72'},ao));}outgoingLight*=mix(vec3(${kind==='body'||kind==='metal'?'.80,.78,.88':'.93,.89,.92'}),vec3(1.),smoothstep(uTh-.52,uTh-.44,l));float te=smoothstep(uTh-.10,uTh,l)*(1.-smoothstep(uTh,uTh+.10,l));outgoingLight*=1.+te*vec3(.10,.0,-.01);`}
       ${kind==='metal'?'{float rf=vn.y+vn.x*.25;outgoingLight*=1.+.34*smoothstep(.18,.24,rf)*(1.-smoothstep(.44,.52,rf))-.18*smoothstep(-.02,-.10,rf);outgoingLight+=outgoingLight*smoothstep(.84,.90,l)*.55;}':''}
-      ${hr?'{float an=atan(vH.x,vH.z),q=ns(vec3(an*9.,vH.y*1.5,2.))*.6+ns(vec3(an*26.,vH.y*2.,5.))*.4,hb=vH.y*7.+q*1.1-.55+vn.y*.35;float ring=exp(-(hb-.66)*(hb-.66)*15.)*smoothstep(.42,.60,q)*a*smoothstep(.15,.6,abs(vn.z));outgoingLight+=outgoingLight*ring*.42;outgoingLight*=1.-.03*smoothstep(.56,.40,q);}':''}
+      ${hr?'{float an=atan(vH.x,vH.z),q=ns(vec3(an*9.,vH.y*1.5,2.))*.6+ns(vec3(an*26.,vH.y*2.,5.))*.4,hb=vH.y*7.+q*1.1-.55+vn.y*.35;float ring=exp(-(hb-.66)*(hb-.66)*15.)*smoothstep(.42,.60,q)*a*smoothstep(.15,.6,abs(vn.z));outgoingLight+=outgoingLight*ring*.20;outgoingLight*=1.-.03*smoothstep(.56,.40,q);}':''}
       ${kind==='body'?'outgoingLight+=outgoingLight*smoothstep(.93,.97,l)*.10;':''}
       ${kind==='hair'?'{float sd=smoothstep(.34,-.30,l);outgoingLight*=mix(vec3(1.),vec3(.80,.63,.56),sd*.75);float tp=smoothstep(.02,-.17,vH.y);outgoingLight*=mix(vec3(1.),vec3(.93,.80,.73),tp*.55);outgoingLight*=mix(vec3(.72,.55,.50),vec3(1.),smoothstep(.05,.42,abs(vn.z)));outgoingLight*=vec3(1.11,1.05,1.005);}':''}${kind==='skin'?'{float nk=smoothstep(-.075,-.098,vH.y)*0.+smoothstep(-.19,-.10,vH.y)*step(abs(vH.x),.07);outgoingLight*=mix(vec3(1.),vec3(.86,.66,.62),nk*.8);outgoingLight*=vec3(1.09,1.03,1.);}':''}${kind==='face'?'{outgoingLight*=vec3(1.10,1.035,1.005);float ck=smoothstep(.20,.55,abs(vn.x))*smoothstep(-.02,-.10,vH.y);outgoingLight*=mix(vec3(1.),vec3(1.,.90,.88),ck*.6);outgoingLight*=mix(vec3(1.),vec3(.97,.84,.81),smoothstep(-.085,-.103,vH.y)*.6);}':''}
       float cu=length(fwidth(vn))/max(length(fwidth(vE)),1e-5);outgoingLight+=smoothstep(${hr||kind==='face'?'.5,3.':'2.5,8.'},cu)*rimL(vn,${kind==='face'||kind==='skin'?'.34':hr?'.42':'.46'})*${kind==='face'?'.10':kind==='skin'?'.22':hr?'.26':'.34'};`}{float sg_=dot(outgoingLight,vec3(.3,.59,.11));outgoingLight=uFlash<0.?mix(outgoingLight,mix(vec3(sg_),outgoingLight,.30)*uFlashC*.72+uFlashC*(sg_*.55+.07),-uFlash):mix(outgoingLight,uFlashC,uFlash);};\n#include <opaque_fragment>`)};
@@ -28,17 +28,29 @@ const SKN=`vec3 nn=normal;
 nn=(bindMatrixInverse*(skinWeight.x*boneMatX+skinWeight.y*boneMatY+skinWeight.z*boneMatZ+skinWeight.w*boneMatW)*bindMatrix*vec4(nn,0.)).xyz;
 #endif
 vN=normalMatrix*nn;`;
-export const ink=(w,c,zb=.35,mn=0)=>new THREE.ShaderMaterial({side:THREE.BackSide,uniforms:{w:{value:w},zb:{value:zb},mn:{value:mn},c:{value:new THREE.Color(c)}},vertexShader:`attribute vec3 sn;uniform float w,zb,mn;
+export const ink=(w,c,zb=.35,mn=0,vc=0)=>new THREE.ShaderMaterial({side:THREE.BackSide,defines:vc?{VC:1}:{},uniforms:{w:{value:w},zb:{value:zb},mn:{value:mn},c:{value:new THREE.Color(c)}},vertexShader:`attribute vec3 sn;uniform float w,zb,mn;
+#ifdef VC
+attribute vec4 color;varying vec3 vC;
+#endif
 #include <common>
 #include <morphtarget_pars_vertex>
 #include <skinning_pars_vertex>
 void main(){vec3 objectNormal=sn;
+#ifdef HN
+float hn=smoothstep(.030,.012,abs(position.x))*smoothstep(1.335,1.350,position.y)*smoothstep(1.425,1.400,position.y)*smoothstep(.03,.06,position.z);
+#else
+float hn=0.;
+#endif
+#ifdef VC
+vC=color.rgb;
+#endif
 #include <skinbase_vertex>
 #include <skinnormal_vertex>
 #include <begin_vertex>
 #include <morphtarget_vertex>
 #include <skinning_vertex>
-vec4 p=modelViewMatrix*vec4(transformed,1.);vec3 n=normalize(normalMatrix*objectNormal);float px=-p.z/(projectionMatrix[1][1]*420.),W=w<mn?w*smoothstep(px*.75,px*1.15,w)*max(1.,min(1.35,px/w)):w;p.xyz+=n*W;p.z-=w*zb+(w<mn?(1.-smoothstep(px*.75,px*1.15,w))*.05:0.);gl_Position=projectionMatrix*p;}`,fragmentShader:'uniform vec3 c;void main(){gl_FragColor=vec4(c,1.);\n#include <tonemapping_fragment>\n#include <colorspace_fragment>\n}'});
+vec4 p=modelViewMatrix*vec4(transformed,1.);vec3 n=normalize(normalMatrix*objectNormal);float px=-p.z/(projectionMatrix[1][1]*420.),W=w<mn?w*smoothstep(px*.75,px*1.15,w)*max(1.,min(1.35,px/w)):w;p.xyz+=n*W*(1.-hn);p.z-=hn*.004+w*zb+(w<mn?(1.-smoothstep(px*.75,px*1.15,w))*.05:0.);gl_Position=projectionMatrix*p;}`,fragmentShader:'uniform vec3 c;\n#ifdef VC\nvarying vec3 vC;\n#endif\nvoid main(){vec3 k=c;\n#ifdef VC\nk=mix(c,vC*vec3(.22,.19,.24),.78);\n#endif\ngl_FragColor=vec4(k,1.);\n#include <tonemapping_fragment>\n#include <colorspace_fragment>\n}'});
+const hana=(m,hy)=>{if(Math.abs(hy-1.39)<.06)m.defines.HN=1;return m};      // 鼻すじには 線を出さない
 export function smoothN(g){const p=g.attributes.position,n=g.attributes.normal,M=new Map(),K=i=>Math.round(p.getX(i)*2e4)+','+Math.round(p.getY(i)*2e4)+','+Math.round(p.getZ(i)*2e4);for(let i=0;i<p.count;i++){const k=K(i),v=M.get(k)||[0,0,0];v[0]+=n.getX(i);v[1]+=n.getY(i);v[2]+=n.getZ(i);M.set(k,v)}const a=new Float32Array(p.count*3);for(let i=0;i<p.count;i++){const v=M.get(K(i)),l=Math.hypot(...v)||1;a.set([v[0]/l,v[1]/l,v[2]/l],i*3)}g.setAttribute('sn',new THREE.BufferAttribute(a,3))}
 export function celDress(src,W=.0011){const sh={flash:{value:0},flashC:{value:new THREE.Color('#fff')}},root=src.clone(true),A=[],cx={};root.traverse(o=>{if(!o.isMesh)return;const n=o.material.name.replace(/\W.*/,'');o.material=cx[n]||(cx[n]=cel(n,sh,o.material.map));if(!o.geometry.attributes.sn)smoothN(o.geometry);A.push([o,n])});
   const L={hair:ink(W*.52,'#a8755c'),hairw:ink(W*.6,'#8a7274'),hairb:ink(W*.62,'#474c8c'),face:ink(W,'#8c4f48',5.),skin:ink(W,'#8c4f48'),body:ink(W*1.1,'#3a2228'),metal:ink(W,'#5a3a20')};for(const [o,n] of A){byAngle(o);if(n==='glow'||n==='line')continue;const e=new THREE.Mesh(o.geometry,L[n]||L.body);e.userData.line=1;e.morphTargetDictionary=o.morphTargetDictionary;byAngle(e);o.add(e)}return{root,shared:sh}}
@@ -46,7 +58,7 @@ export function celDress(src,W=.0011){const sh={flash:{value:0},flashC:{value:ne
 // 前髪が顔に落とす影: 髪を光と反対へずらした写しを, 顔の画素だけに1回かける
 const kage=k=>{const m=new THREE.MeshBasicMaterial({color:k?'#d9a49a':'#e6bdb4',blending:THREE.MultiplyBlending,premultipliedAlpha:true,transparent:true,depthWrite:false,side:THREE.DoubleSide,toneMapped:false,fog:false,stencilWrite:true,stencilRef:1,stencilFunc:THREE.EqualStencilFunc,stencilZPass:THREE.IncrementStencilOp});m.onBeforeCompile=s=>{s.uniforms.uL=light.dir;s.vertexShader='uniform vec3 uL;\n'+s.vertexShader.replace('#include <project_vertex>','#include <project_vertex>\nmvPosition.xyz+=vec3(-uL.x*.012,-uL.y*.021,.004);gl_Position=projectionMatrix*mvPosition;')};m.customProgramCacheKey=()=>'kage1';return m};
 // 骨つきモデルにそのまま塗る(ゲーム用)
-export function celSkin(root,sh,W=.0016,hy=1.39,lite=false){const A=[],cx={};root.traverse(o=>{if(o.isMesh)A.push(o)});const KG=lite?null:kage(A.some(o=>/^hair(\W|$)/.test(o.material.name)));const L={hair:ink(W*.5,'#a8755c'),hairw:ink(W*.55,'#8a7274'),hairb:ink(W*.58,'#474c8c'),face:ink(W*.8,'#8c4f48',5.),skin:ink(W*.8,'#8c4f48'),body:ink(W,'#3a2228'),metal:ink(W*.8,'#5a3a20')};
+export function celSkin(root,sh,W=.0016,hy=1.39,lite=false){const A=[],cx={};root.traverse(o=>{if(o.isMesh)A.push(o)});const KG=lite?null:kage(A.some(o=>/^hair(\W|$)/.test(o.material.name)));const L={hair:ink(W*.5,'#a8755c'),hairw:ink(W*.55,'#8a7274'),hairb:ink(W*.58,'#474c8c'),face:hana(ink(W*.8,'#8c4f48',5.),hy),skin:hana(ink(W*.8,'#8c4f48'),hy),body:ink(W,'#2a181d',.35,0,1),metal:ink(W*.8,'#5a3a20',.35,0,1)};
   for(const o of A){const n=o.material.name.replace(/\W.*/,'');o.material=cx[n]||(cx[n]=cel(n,sh,o.material.map,[0,hy,-.01]));o.castShadow=true;o.frustumCulled=false;byAngle(o,[0,hy+.02,.03]);if(n==='line'){o.castShadow=false;continue}if(!o.geometry.attributes.sn)smoothN(o.geometry);const e=new THREE.SkinnedMesh(o.geometry,L[n]||L.body);e.frustumCulled=false;o.parent.add(e);e.position.copy(o.position);e.quaternion.copy(o.quaternion);e.scale.copy(o.scale);e.bind(o.skeleton,o.bindMatrix);e.morphTargetDictionary=o.morphTargetDictionary;byAngle(e,[0,hy+.02,.03]);if(KG&&n==='face'){o.material.stencilWrite=true;o.material.stencilRef=1;o.material.stencilZPass=THREE.ReplaceStencilOp}if(KG&&n.startsWith('hair')){const c=new THREE.SkinnedMesh(o.geometry,KG);c.frustumCulled=false;c.castShadow=false;c.renderOrder=1;o.parent.add(c);c.position.copy(o.position);c.quaternion.copy(o.quaternion);c.scale.copy(o.scale);c.bind(o.skeleton,o.bindMatrix);c.morphTargetDictionary=o.morphTargetDictionary;byAngle(c,[0,hy+.02,.03])}}}
 
 // 見る角度に合わせて顔や帽子の形を切り替える(正面の絵と横の絵の両方に合わせる)
