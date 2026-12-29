@@ -19,16 +19,22 @@ M['k2']=dict(hit=.130,k=[   # 踏みこんだまま 腰のひねりで 左下→
  (.36, (-.40,1.24,.05),(-.88,.40,-.26),-48,-26,-6,-8,[.58,-.38,.15,38,.43,.15,0],0,(.32,.90,-.28)),
  (.52, (-.40,1.24,.05),(-.88,.40,-.26),-48,-26,-6,-8,[.58,-.38,.15,38,.43,.15,0],0,(.32,.90,-.28))])
 A=lambda a,r,y:(r*np.sin(np.radians(a)),y,r*np.cos(np.radians(a))); B=lambda a,y:(np.cos(np.arcsin(y))*np.sin(np.radians(a)),y,np.cos(np.arcsin(y))*np.cos(np.radians(a)))
-M['k3']=dict(hit=.162,spin=(0,.205),k=[   # 回転斬り: 右上の剣ごと右回りに360度, 剣は遅れてついてきて 上から前へ斬り落とし, 右下の後ろへ抜ける
- (.035,A(-94,.40,1.20),B(-116,.38),-52,-28,-2,-8,[.56,-.28,.14,38,.28,.15,0],0,(.36,.92,-.26)),
- (.085,A(-60,.42,1.26),B(-72,.46),-30,-20,4,-6,[.60,-.08,.13,28,.10,.13,18],0,(.44,.98,-.14)),
- (.13, A(-20,.46,1.18),B(-20,.32),-12,-6,16,0,[.56,.18,.13,12,-.16,.14,30],0,(.47,.95,-.20)),
- (.162,A(-26,.52,.88),B(-34,-.12),-16,-10,34,4,[.46,.40,.15,0,-.38,.17,36],0,(.46,.92,-.24)),
- (.185,A(-50,.50,.66),B(-82,-.34),-32,-22,42,6,[.41,.43,.15,0,-.41,.18,38],0,(.42,.90,-.30)),
- (.22, A(-78,.45,.55),B(-126,-.32),-46,-30,41,6,[.40,.44,.15,0,-.41,.19,36],0,(.38,.84,.02)),
- (.29, A(-84,.43,.55),B(-142,-.22),-50,-32,37,6,[.415,.44,.15,0,-.41,.19,34],0,(.34,.80,.16)),
- (.40, A(-82,.43,.56),B(-138,-.24),-47,-30,34,6,[.43,.43,.15,0,-.41,.19,32],0,(.34,.80,.16)),
- (.60, A(-82,.43,.56),B(-138,-.24),-47,-30,34,6,[.43,.43,.15,0,-.41,.19,32],0,(.34,.80,.16))])
+# 回転の進み方(腰の世界での向き): ため → 一気に → 振りぬく前に腰が止まる。ゲームの main.js も同じ表(SPC)を読む
+SPT=[0,.045,.08,.11,.14,.165,.19,.215,.235];SPV=[0,.035,.155,.375,.625,.815,.945,.992,1.];SPF=PI_(SPT,SPV)
+M['k3']=dict(hit=.212,spin=(0,.235),k=[   # 回転斬り: 腰が先に回り, 胸・腕・剣は その場に残って おくれる(ため)。腰が止まる所で 上半身が追いこし, 上から右下へ 一気に叩き切る
+ (.030,A(-90,.40,1.18),B(-112,.36),-54,-10,8,-8,[.50,-.28,.14,36,.28,.16,0],0,(.40,.92,-.20)),
+ (.080,A(-40,.39,1.22),B(-44,.40),-44,30,10,-4,[.47,-.12,.14,30,.14,.16,12],0,(.46,.96,-.06)),
+ (.110,A(18,.35,1.28),B(42,.42),-26,52,4,2,[.52,.06,.14,18,-.02,.15,24],0,(.40,1.00,-.24)),
+ (.140,A(56,.32,1.35),B(96,.46),-14,60,-4,4,[.58,.20,.14,8,-.16,.15,32],0,(.26,.98,-.36)),
+ (.165,A(70,.33,1.38),B(112,.50),-14,52,-6,5,[.60,.31,.15,2,-.27,.16,36],0,(.22,.96,-.38)),
+ (.190,A(42,.43,1.18),B(78,.36),-18,20,14,5,[.53,.39,.15,0,-.35,.17,38],0,(.40,.96,-.30)),
+ (.203,A(6,.51,.98),B(24,.08),-22,-2,27,5,[.485,.41,.15,0,-.37,.175,38],0,(.44,.93,-.28)),
+ (.215,A(-24,.53,.84),B(-30,-.12),-28,-16,36,5,[.45,.42,.15,0,-.39,.18,38],0,(.44,.90,-.28)),
+ (.236,A(-60,.50,.64),B(-88,-.32),-40,-30,44,6,[.40,.44,.15,0,-.41,.19,36],0,(.41,.88,-.22)),
+ (.265,A(-82,.45,.54),B(-126,-.33),-50,-38,44,7,[.38,.445,.15,0,-.41,.19,34],0,(.37,.82,.06)),
+ (.320,A(-88,.43,.53),B(-144,-.24),-54,-38,40,7,[.395,.445,.15,0,-.41,.19,33],0,(.34,.80,.16)),
+ (.430,A(-83,.43,.56),B(-138,-.24),-49,-32,35,6,[.425,.435,.15,0,-.41,.19,32],0,(.34,.80,.16)),
+ (.640,A(-82,.43,.56),B(-138,-.24),-47,-30,34,6,[.43,.43,.15,0,-.41,.19,32],0,(.34,.80,.16))])
 def arm(S,H,pole,Lup):
     d=H-S;D=np.linalg.norm(d);mx=(LU+LF)*.985;over=max(0,D-mx);D=min(D,mx);u=N(d);c=(LU*LU+D*D-LF*LF)/(2*LU*D);a=np.arccos(np.clip(c,-1,1))
     p=pole-pole@u*u;p=N(p);el=S+u*np.cos(a)*LU+p*np.sin(a)*LU;h=S+u*D;U=N(el-S);F=N(h-el);z=F-F@U*U;z=N(z) if np.linalg.norm(z)>1e-4 else N(np.cross([1,0,0],-U));y=-U;x=np.cross(y,z)
@@ -43,7 +49,7 @@ for nm,m in M.items():
     K=m['k'];T=np.array([k[0] for k in K]);col=lambda f:PI_(T,np.array([f(k) for k in K],float),axis=0)
     g,b=col(lambda k:k[1]),col(lambda k:N(k[2]));bd=col(lambda k:k[3:7]);tw=col(lambda k:k[8]);F=[k for k in K if k[7]];f2=PI_([k[0] for k in F],np.array([k[7] for k in F],float),axis=0)
     la=[k for k in K if k[9]];lp=PI_([k[0] for k in la],np.array([k[9] for k in la],float),axis=0) if len(la)>1 else None
-    s0,s1=m.get('spin',(0,0));th=lambda t:0 if not s1 else -360*(lambda u:u*u*(3-2*u))(np.clip((t-s0)/(s1-s0),0,1)); Y=lambda t:R.from_euler('Y',th(t),degrees=True)
+    s0,s1=m.get('spin',(0,0));th=lambda t:0 if not s1 else -360*float(SPF(np.clip(t,s0,s1))); Y=lambda t:R.from_euler('Y',th(t),degrees=True)
     tip=lambda t:Y(t).apply(g(t)+N(b(t))*.6)
     ts=sorted(set([round(x,3) for x in T]+[round(x,3) for x in np.arange(m['hit']-.06,m['hit']+.05,.014)])); ts=[t for i,t in enumerate(ts) if t in [round(x,3) for x in T] or min(abs(t-x) for x in T)>.006]
     vel=lambda t:Y(t).inv().apply((tip(min(t+.002,T[-1]))-tip(max(t-.002,T[0])))/.004); ed=None;prev=None;rows=[];warn=0
@@ -98,6 +104,9 @@ for nm,m in M.items():
         if not air: ob['F2']=[round(float(x),3) for x in fv]
         rows.append([round(float(t),3),ob])
     rows[-1][1]['B']=.7 if nm=='k4' else .5
+    if nm=='k3':
+        q=np.arange(0,.33,.004);hw=np.array([th(t)+bd(np.clip(t,T[0],T[-1]))[0] for t in q]);cw=hw+np.array([bd(np.clip(t,T[0],T[-1]))[1] for t in q]);gw=np.unwrap(np.radians([th(t)+np.degrees(np.arctan2(g(np.clip(t,T[0],1))[0],g(np.clip(t,T[0],1))[2])) for t in q]));tp=[Y(t).apply(g(np.clip(t,T[0],1))+N(b(np.clip(t,T[0],1)))*1.0) for t in q];ts_=np.linalg.norm(np.diff(tp,axis=0),axis=1)/.004
+        for nn,v in(('腰',-np.diff(hw)/.004),('胸',-np.diff(cw)/.004),('手',-np.diff(np.degrees(gw))/.004),('剣先m/s',ts_)):k_=int(np.argmax(v));print(nn,'一番速い時刻',round(float(q[k_]),3),'速さ',round(float(v[k_])),'| .02ごと',v[::5].round().astype(int).tolist())
     OUT[nm]=rows;print(nm,'キー',len(rows),'光の面',SLN[nm],'手がとどかない所',pf)
 MAE=json.load(open(__import__('os').path.join(__import__('os').path.dirname(__import__('os').path.abspath(__file__)),'ken_mae.json')))   # 前の型
 OUT={'k1':MAE['k1'],'k2':OUT['k2'],'k3':OUT['k3'],'k4':MAE['k4'][1:]}   # 4段目: 最初のキーを外し, 回転斬りの勢いから そのまま振りかぶる
@@ -106,4 +115,4 @@ src=open('/home/claude/game/js/motion.js').read();i=src.index('const CUT={');j=s
 fmt=lambda ob:'{'+','.join(f"{k}:{json.dumps(v,separators=(',',':'))}" for k,v in ob.items())+'}'
 new='const CUT={'+',\n'.join(nm+':['+','.join(f'[{t},{fmt(o)}]' for t,o in OUT[nm])+']' for nm in OUT)+'}'
 src=src[:i]+new+src[j:]
-sl=json.loads(re.search(r'export const SL=(\{.*?\});',src).group(1));sl.update(SLN);src=re.sub(r'export const SL=\{.*?\};',lambda _:'export const SL='+json.dumps(sl,separators=(',',':'))+';',src);open('/home/claude/game/js/motion.js','w').write(src)
+sl=json.loads(re.search(r'export const SL=(\{.*?\});',src).group(1));sl.update(SLN);spc=[round(float(SPF(x)),4) for x in np.linspace(0,SPT[-1],25)];src=re.sub(r'export const KSP=\[.*?\];\n','',src);src=re.sub(r'export const SL=\{.*?\};',lambda _:'export const SL='+json.dumps(sl,separators=(',',':'))+';\nexport const KSP='+json.dumps(spc)+';\n',src);open('/home/claude/game/js/motion.js','w').write(src)

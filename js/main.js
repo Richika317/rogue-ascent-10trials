@@ -11,7 +11,7 @@ import {dressB,light as celL} from './cel.js';import {ShaderPass} from '../lib/p
 import {FX,Trail,rnd} from './fx.js';
 import {Net,connect,lobby,code,find,MAX} from './net.js';
 import {makeGirl,GIRLS,loadGirl} from './girl.js';
-import {SL,SETS,SWORD,STAFF} from './motion.js';import {iceBlock,iceGeo} from './ice.js';
+import {SL,KSP,SETS,SWORD,STAFF} from './motion.js';import {iceBlock,iceGeo} from './ice.js';
 import {buildStage,stageOf} from './stage.js';
 import {FATE,fateName,bigPause} from './fate.js';
 import {SP,circle} from './special.js';FX.prototype.mcircle=function(p,o){circle(this,p,o)};
@@ -232,7 +232,7 @@ function updPlayer0(dt){if(we&&we.t<WH+2.1){p.t+=dt;p.v.set(0,0,0);p.sp=0;for(co
         else if(p.jumps<2){const j2=p.jumps>0;p.v.y=j2?9.5:10.5;p.jumps++;p.air=true;p.jt=0;au.sfx('jump',{v:.95,rate:j2?1.18:1});p.rig.pose(j2&&hero.girl?'jumpS':'jump',j2?26:22);if(j2&&hero.girl)p.tj=.42;fx.ring(p.pos,{r:1.8,c:'#fff',life:.3,y:.03})}}}}
   if(p.st==='sp'){grav=0;p.v.set(0,0,0);sw=true;p.gp=max(0,(p.gp||0)-dt);if(p.mv){const q=p.mv;q.t+=dt;const k=min(1,q.t/q.T),e=k*k*(3-2*k);p.pos.set(lerp(q.x0,q.x,e),lerp(q.y0,q.y,e),lerp(q.z0,q.z,e));if(k>=1)p.mv=null}else if(p.pos.y>0&&p.sp1!=='C'&&p.sp1!=='F')p.pos.y=max(0,p.pos.y-dt*14);p.air=p.pos.y>.05;
     p.wt-=dt;let g=0;while(p.sg&&p.wt<=0&&g++<30){const r=quiet(()=>p.sg.next());if(r.done){p.sg=null;p.fp=null;if(p.sp1==='F'&&b.stun>.6)b.stun=.6;p.fkT=0;p.inv=max(p.inv,.35);p.ci=0;p.jumps=p.air?1:0;setSt('move',p.air?'fall':'idle',10)}else p.wt+=max(.001,r.value||0)}}
-  else if(p.st==='atk'){const q=p.atk.q,k=F;p.rig.cs=k;if(hero.girl){if(q.turn){const e=q.sp?clamp((p.t*k-q.sp[0])/(q.sp[1]-q.sp[0]),0,1):clamp(p.t*k/(q.T*.72),0,1);hero.k.root.rotation.y=-2*PI*e*e*(3-2*e)}if(q.hop&&!p.air&&p.t*k<q.a-.072)hero.k.root.position.y=sin(clamp(p.t*k/(q.a-.072),0,1)*PI)*.5}const l0=q.clip?max(0,q.a-.11):0,ln=q.clip&&!p.air?max(p.lunge,5):p.lunge;if(hero.mv.ranged)p.v.x=p.v.z=0;else if(p.t*k>=l0&&p.t*k<l0+.15&&ln){p.v.x=sin(p.yaw)*ln;p.v.z=cos(p.yaw)*ln}else{p.v.x*=.7;p.v.z*=.7}if(p.air){p.v.y=q.slam&&p.atk.done?-16:max(p.v.y,-.5)}
+  else if(p.st==='atk'){const q=p.atk.q,k=F;p.rig.cs=k;if(hero.girl){if(q.turn){if(q.sp){const e=clamp((p.t*k-q.sp[0])/(q.sp[1]-q.sp[0]),0,1)*(KSP.length-1),i=min(KSP.length-2,Math.floor(e));hero.k.root.rotation.y=-2*PI*lerp(KSP[i],KSP[i+1],e-i)}else{const e=clamp(p.t*k/(q.T*.72),0,1);hero.k.root.rotation.y=-2*PI*e*e*(3-2*e)}}if(q.hop&&!p.air&&p.t*k<q.a-.072)hero.k.root.position.y=sin(clamp(p.t*k/(q.a-.072),0,1)*PI)*.5}const l0=q.clip?max(0,q.a-.11):0,ln=q.clip&&!p.air?max(p.lunge,5):p.lunge;if(hero.mv.ranged)p.v.x=p.v.z=0;else if(p.t*k>=l0&&p.t*k<l0+.15&&ln){p.v.x=sin(p.yaw)*ln;p.v.z=cos(p.yaw)*ln}else{p.v.x*=.7;p.v.z*=.7}if(p.air){p.v.y=q.slam&&p.atk.done?-16:max(p.v.y,-.5)}
     if(!p.atk.sw&&!p.atk.done&&p.t*k>=q.a-.085){p.atk.sw=1;if(q.el===undefined)au.sfx(hero.mv.ranged?'st':q.big?'heavy':q.turn?'spin':'swing',{v:.95})}   // 振りの音は 当たる少し前(振り始め)に
     if(!p.atk.done&&p.t*k>=(p.lunge>9?max(q.a,.155):q.a)){p.atk.done=1;if(!q.clip)p.rig.pose(q.s,55);if(q.el!==undefined)castSpell(q);else{swingFx(q,q.big);if(reach(p.air?3.1:2.8)){dmgBoss(q.m,q.po,{big:q.big});if(p.formT>0){fx.slash(mid(),p.yaw+rnd(-1,1),{r:3.4,c:'#ff9a4a',tilt:rnd(-1.4,1.4)});dmgBoss(q.m*.35,.5)}}}}
     sw=q.clip?p.t*k>q.a-.05&&p.t*k<q.a+.11:p.atk.done&&p.t*k<q.a+.14;if(p.atk.done&&(I.buf.guard>0||I.buf.dodge>0||I.buf.skA>0||I.buf.skB>0||I.buf.fate>0||I.buf.form>0)&&tryActs(false));else if(!p.atk.done&&(I.buf.dodge>0||I.buf.guard>0)&&tryActs(false));
