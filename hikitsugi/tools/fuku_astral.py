@@ -71,7 +71,7 @@ KT=[(-1.,[(.106,1.258,.070),(.1055,1.249,.082),(.107,1.239,.091),(.110,1.228,.09
 (.35,[(.107,1.291,-.026),(.133,1.293,-.046),(.162,1.281,-.060),(.184,1.260,-.070),(.194,1.236,-.074),(.206,1.219,-.077),(.220,1.208,-.082)]),
 (.68,[(.104,1.281,-.046),(.122,1.278,-.074),(.142,1.264,-.090),(.156,1.242,-.099),(.162,1.220,-.102),(.165,1.204,-.104),(.169,1.194,-.107)]),
 (1.,[(.100,1.262,-.060),(.103,1.254,-.078),(.106,1.243,-.090),(.110,1.230,-.097),(.114,1.217,-.101),(.119,1.207,-.103),(.125,1.200,-.105)])]
-f=np.linspace(-1,1,61);R=27;kf=np.array([k for k,_ in KT]);KP=np.array([p for _,p in KT]);sv=np.linspace(0,1,7);P=PchipInterpolator(sv,PchipInterpolator(kf,KP,axis=0)(f),axis=1)(np.linspace(0,1,R)).transpose(1,0,2);s=np.linspace(0,1,R)[:,None]
+f=np.linspace(-1,1,61);R=27;kf=np.array([k for k,_ in KT]);KP=np.array([p for _,p in KT]);KP[:,0,1]+=.017*(1-kf**2*.8);KP[:,1,1]+=.007*(1-kf**2*.8);KP[:,0,0]-=.004;sv=np.linspace(0,1,7);P=PchipInterpolator(sv,PchipInterpolator(kf,KP,axis=0)(f),axis=1)(np.linspace(0,1,R)).transpose(1,0,2);_h=ss(1.195,1.255,P[...,1]);P[...,2]*=np.where(P[...,2]>0,1-.30*_h,1-.36*_h);s=np.linspace(0,1,R)[:,None]
 wa=.10+.34*ss(.25,1.,s)*np.ones((1,61));P=tpi(P,wa);PLf=PL.reshape(-1,3)      # 首がわは 胸に, すそは 腕に少しつく
 i=cKDTree(PLf);d,ix=i.query(P.reshape(-1,3));q=((P.reshape(-1,3)-PLf[ix])*NL.reshape(-1,3)[ix]).sum(1);ad_=(np.maximum(0,.008-q)*(d<.03)*(q>-.045)).reshape(R,61)
 for _ in range(6):q_=np.pad(ad_,1,mode='edge');ad_=np.maximum(ad_*.7,(q_[:-2,1:-1]+q_[2:,1:-1]+q_[1:-1,:-2]+q_[1:-1,2:])/4)
@@ -79,7 +79,7 @@ P=P+nz(P-np.array((.12,1.17,0)))*ad_[...,None]
 from scipy.ndimage import gaussian_filter as GF
 P=np.stack([GF(P[...,i],(.7,.9),mode='nearest') for i in range(3)],-1);W=np.stack([n.W({'chest':1},1)[0]*(1-x)+n.W({'armL':1},1)[0]*x for x in wa.ravel()]).reshape(R,61,-1);o=P-np.array((.12,1.17,0));sh=np.clip(1.06-.20*np.exp(-((s-.60)/.10)**2)+.05*np.exp(-((s-.40)/.08)**2),.70,1.12)*np.ones((1,61))
 N=n.sheet(P,SIRO,SIRO2,W,o,.005,sh=sh);edge(P,N,W,.0052,.0032,KIN,('bot','l','r'),.002)
-for v_,w_,h_,of_ in((.0,.0050,.0042,.0030),(.075,.0026,.0024,.0022)):q,m,w=on(P,N,W,[(u,v_) for u in np.linspace(0,1,61)],1,of_);n.rt(q,m,w_,h_,KIN,w,sides=10)      # 首がわの 二重の輪
+for v_,w_,h_,of_ in((.0,.0078,.0048,.0052),(.085,.0026,.0024,.0022)):q,m,w=on(P,N,W,[(u,v_) for u in np.linspace(0,1,61)],1,of_);n.rt(q,m,w_,h_,KIN,w,sides=10)      # 首がわの 二重の輪
 def uzu(cx,cy,r,tn,a0,sg=1,k=22,sx=.75):t=np.linspace(0,1,k);a=a0+sg*t*tn*2*np.pi;rr=r*(1-.82*t);return [(cx+np.cos(x)*y*sx,cy+np.sin(x)*y*1.35) for x,y in zip(a,rr)]
 HO=np.array((172,170,192))
 for L in(uzu(.20,.40,.075,1.4,2.6),uzu(.44,.50,.070,1.3,.3,-1),uzu(.56,.72,.055,1.2,3.4),uzu(.30,.72,.050,1.2,-.6,-1),uzu(.66,.44,.06,1.3,2.2),uzu(.80,.62,.055,1.2,.2,-1),[(.24,.62),(.33,.55),(.40,.36),(.42,.20)],[(.48,.84),(.52,.60),(.60,.50),(.64,.25)],[(.14,.56),(.22,.66),(.30,.86)],[(.70,.75),(.74,.60),(.84,.42)]):

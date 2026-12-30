@@ -9,7 +9,8 @@ def dan(P,tol=.00035):      # 省いても 形が .35mm も変わらない段を
         if b-a<2:continue
         s=np.linspace(0,1,b-a+1)[1:-1,None,None];d=np.linalg.norm(P[a+1:b]-(P[a]*(1-s)+P[b]*s),axis=-1).max(1);i=d.argmax()
         if d[i]>tol:keep.append(a+1+i);st+=[(a,a+1+i),(a+1+i,b)]
-    return np.array(sorted(keep))
+    ym=P[...,1].mean(1);keep+=[i for i in range(len(P)) if 1.482<ym[i]<1.530]      # つやの所は 色のために 段を残す
+    return np.array(sorted(set(keep)))
 def oku(TH,Y,of,m,t,uu,k=1.,ura=None,nb=.30):      # 面を置く。法線は 頭の丸みの法線と まぜて なめらかに
     P,N=on(TH,Y,of);r=dan(P);G=n.gn(P);G=np.where((G*N).sum(-1,keepdims=True)<0,-G,G);G=nz(G*(1-nb)+N*nb);uv=np.stack([np.broadcast_to(uu,Y.shape),np.broadcast_to(t,Y.shape)],-1);P,G,m,t,uv=P[r],G[r],np.broadcast_to(m,Y.shape)[r],np.broadcast_to(t,Y.shape)[r],uv[r]
     c=iro(m,t,k);F=n.grid(len(r),Y.shape[1]);hair_.append((P,G if ura is None else -G,c if ura is None else c*np.array(ura),F,uv))
@@ -18,14 +19,15 @@ YN=np.array([1.5533,1.530,1.500,1.450,1.400,1.345,1.290,1.240])
 def hako(TL,TR,wd,y0,ytip,ysp,off,sub,k=1.,naka=0.,hane=0.,tani=KM['tani'],seed=0,lean=.10,wari=1.,fut=1.7,mag=1.7):      # 1段ぶん: 左の端の線 TL から 右の端の線 TR まで wd の割合で 束を ならべる
     rg=np.random.default_rng(seed);e=np.r_[0,np.cumsum(wd)];e=e/e[-1];tl,tr_=np.array(TL,float),np.array(TR,float);sw=[rg.uniform(-2.2,2.2,3) for _ in e]
     def L(j,y):      # 線 j の 向き(度)。共有するので となりと ぴったり
-        f=e[j];b=sen((YN,tl),y)*(1-f)+sen((YN,tr_),y)*f;d=ss(1.50,1.30,y)*(1 if 0<j<len(e)-1 else 0);return b+d*(sw[j][0]*np.sin((1.5-y)*26+sw[j][1])+(b-180)*.045*ss(1.42,1.28,y))
+        f=e[j];b=sen((YN,tl),y)*(1-f)+sen((YN,tr_),y)*f;d=ss(1.50,1.30,y)*(1 if 0<j<len(e)-1 else 0);return b+d*(sw[j][0]*.55*np.sin((1.5-y)*15+sw[j][1])+(b-180)*.045*ss(1.42,1.28,y))
+    st_=rg.uniform(.05,1.,len(e))      # 上のほうの 谷の線は 1本ごとに 強さを変える
     for j in range(len(wd)):
         up=j%2;w0=wd[j]/max(wd);ns=sub[0] if w0<.55 else sub[1] if w0<.85 else sub[2];ys=ysp+(rg.uniform(-.012,.034) if w0>.5 else rg.uniform(-.024,.012))*wari;R=46;y=np.linspace(y0,ys,R)[:,None]
         a,b=L(j,y[:,0]),L(j+1,y[:,0]);rad=.112;ov=np.degrees((KM['kabu'] if up else KM['mogu'])/rad);C=15;s=np.linspace(-1,1,C)[None,:];ex=1+ov/np.maximum((b-a)/2,1)
         TH=(a+b)[:,None]/2+(b-a)[:,None]/2*ex[:,None]*s;Y=np.broadcast_to(y,TH.shape);t=(y0-Y)/(y0-ytip(180.));dk=ss(1.535,1.42,Y);W=(b-a)[:,None]*np.pi/180*rad
         def pro(s,Y,W):      # 断面: まん中が ふくらみ, 両はしは谷
             q=np.abs(s);d=ss(1.535,1.42,Y);return off(Y)+np.minimum(.0042,W*.16)*(1-q**2.2)*d-tani*d*np.exp(-((1-np.minimum(q,1))*W/2/.0032)**2)-(.0012 if not up else 0.)*d*q**6
-        sh=1-.55*dk*np.exp(-((1-np.minimum(np.abs(s),1))*W/2/.0015)**2)-.10*dk*np.exp(-((1-np.minimum(np.abs(s),1))*W/2/.0060)**2);u0=rg.uniform(.15,.85);oku(TH,Y,pro(s,Y,W),sh,t,u0+s*.10,k)
+        ks=np.where(s<0,st_[j],st_[j+1]);dk=ss(1.549,1.49,Y)*(ks+(1-ks)*ss(1.455,1.40,Y));sh=1-.62*dk*np.exp(-((1-np.minimum(np.abs(s),1))*W/2/.0015)**2)-.10*dk*np.exp(-((1-np.minimum(np.abs(s),1))*W/2/.0060)**2);u0=rg.uniform(.15,.85);oku(TH,Y,pro(s,Y,W),sh,t,u0+s*.10,k)
         # 先を割る: 大・中・小, 長さは ばらばら
         se=np.r_[0,np.cumsum({1:[1.],2:[.64,.36],3:[.50,.30,.20],4:[.40,.26,.20,.14]}[ns] if rg.uniform()<.5 else {1:[1.],2:[.36,.64],3:[.22,.50,.28],4:[.16,.36,.22,.26]}[ns])]
         for i in range(ns):
@@ -35,7 +37,7 @@ def hako(TL,TR,wd,y0,ytip,ysp,off,sub,k=1.,naka=0.,hane=0.,tani=KM['tani'],seed=
             mz=ss(.02,.40,p);base=(pro(sg*ex[-1],Y,np.full(Y.shape,W[-1,0]))+.0001)*(1-mz)+(off(Y)+np.minimum(.0042,W[-1]*.16)*(1-np.abs(s0)**2.2)*(1-p)+np.minimum(.0034,W2*.32)*(1-x**2)-.0008*(i%2))*mz;cur=naka*p**2+hane*p**2.4*np.interp(ca,[60,120,200,240,300],[1.,.5,.5,1.4,1.4]);tt=(y0-Y)/(y0-ytip(180.));sh=(1-.30*np.abs(x)**7*ss(.05,.35,p))*((1-.55*np.exp(-((1-np.minimum(np.abs(sg*ex[-1]),1))*W[-1,0]/2/.0015)**2)-.10*np.exp(-((1-np.minimum(np.abs(sg*ex[-1]),1))*W[-1,0]/2/.0060)**2))*(1-mz)+mz);u1=rg.uniform(.15,.85)
             oku(TH,Y,base+cur,sh,tt,u1+x*.06,k,nb=.28);oku(TH,Y,base+cur-np.minimum(.0050,W2*.45)*np.sqrt(np.clip(1-x**2,0,1))-.0008,sh,tt,u1+x*.06,k,ura=(.90,.77,.69),nb=.40)
 # 外の段: てっぺんから 放射に流れる
-TL=[56,58,61,70,87,94,97,98];TR=[306,304,301,287,270,263,261,261]
+TL=[56,58,61,70,87,94,97,98];TR=[306,300,285,276,268,263,261,261]
 hako(TL,TR,[9,14,6,12,8,15,5,11,13,6,10,7],1.5525,lambda th:float(np.interp(th,[92,120,150,180,215,240,268],[1.300,1.302,1.297,1.299,1.303,1.312,1.322])),1.362,lambda Y:.0010+.0030*ss(1.548,1.49,Y),(1,2,3),hane=.0060,seed=4)
 # 流れの束: 手本の後ろの絵で 上に重なって見える 5本 (線は なめらかに 面から出る)
 def bv(p):
@@ -56,9 +58,9 @@ nagare([(430,120),(520,200),(590,300),(634,390),(690,462),(770,506)],[10,13,14,1
 TL2=[66,68,72,82,98,103,106,108];TR2=[296,294,291,281,262,257,254,252]
 hako(TL2,TR2,[10,13,7,15,9,12,6,14,9],1.455,lambda th:float(np.interp(th,[100,130,180,230,262],[1.281,1.271,1.264,1.270,1.280])),1.318,lambda Y:-.0058+0*Y,(1,2,3),k=.90,naka=-.0165,seed=9,lean=-.085,wari=.60,fut=2.3,mag=2.6)
 # 内がわの 幕: 首のうしろに すき間を見せない。すじを付けない 1枚
-th=np.linspace(98,262,60)[None,:];v=np.linspace(0,1,16)[:,None];Y=(1.45-(1.45-1.300)*v)*np.ones_like(th)
-for sg,o_,q_ in((1,-.0165,.86),(-1,-.0185,.80)):
-    P,N=on(th*np.ones_like(v),Y,o_-.010*v**2);hair_.append((P,N*sg,HC*q_*np.array((.94,.80,.72))*np.ones(P.shape),n.grid(16,60),np.full(Y.shape+(2,),.5)))
+th=np.linspace(98,262,60)[None,:];v=np.linspace(0,1,20)[:,None];Y=(1.45-(1.45-1.283)*v)*np.ones_like(th)
+for sg,o_,q_ in((1,-.0200,.74),(-1,-.0220,.68)):
+    P,N=on(th*np.ones_like(v),Y,o_-.010*v**2);hair_.append((P,N*sg,HC*q_*np.array((.94,.80,.72))*np.ones(P.shape),n.grid(20,60),np.full(Y.shape+(2,),.5)))
 
 # 顔の横〜耳のうしろの 巻き毛: 手本では 左(リボン側)に ゆるい巻き毛が 肩へ落ちる
 def maki(path,w,thk=.0062,col=1.,suji=2):
@@ -70,5 +72,11 @@ maki([(-.094,1.462,-.030),(-.111,1.415,-.038),(-.120,1.370,-.038),(-.124,1.328,-
 maki([(-.092,1.450,-.042),(-.109,1.400,-.050),(-.119,1.350,-.046),(-.128,1.312,-.032),(-.146,1.292,-.028)],[.016,.024,.024,.016,.0005],col=.95)
 # 耳のうしろを うめる 幅の広い束(下地を 見せない)
 for sg in(-1,1):
-    maki([(sg*.078,1.468,-.010),(sg*.086,1.425,-.016),(sg*.090,1.385,-.020),(sg*.091,1.345,-.018),(sg*.094,1.305,-.012),(sg*.082,1.280,.000)],[.020,.036,.040,.034,.020,.0005],col=.93,suji=3)
-    maki([(sg*.074,1.440,-.006),(sg*.080,1.400,-.012),(sg*.083,1.360,-.014),(sg*.082,1.318,-.012),(sg*.078,1.288,-.016)],[.020,.034,.036,.024,.0005],col=.88,suji=2)
+    d_=.0105 if sg>0 else .0045;maki([(sg*.078,1.468,-.010+d_),(sg*.086,1.425,-.016+d_),(sg*.090,1.385,-.020+d_),(sg*.091,1.345,-.018+d_),(sg*.094,1.305,-.012+d_*.5),(sg*.082,1.280,.000)],[.020,.036,.040,.034,.020,.0005],col=.93,suji=3)
+    maki([(sg*.074,1.440,-.006+d_),(sg*.080,1.400,-.012+d_),(sg*.083,1.360,-.014+d_),(sg*.082,1.318,-.012+d_),(sg*.078,1.288,-.016+d_)],[.020,.034,.036,.024,.0005],col=.88,suji=2)
+# 左: 耳のうしろから 首の前へ 流れる 大きな束 (手本 60°/90°: 首の横を かくす)
+maki([(.082,1.425,-.002),(.0855,1.385,.000),(.0850,1.350,.0060),(.0800,1.322,.0190),(.0700,1.303,.0390),(.0600,1.294,.0600)],[.020,.032,.036,.032,.020,.0005],col=.97,suji=3)
+maki([(.086,1.410,-.016),(.0920,1.365,-.012),(.0925,1.330,.0020),(.0870,1.304,.0220),(.0780,1.288,.0420)],[.018,.030,.032,.022,.0005],col=1.,suji=2)
+# 右: こめかみから 耳の上を通って うしろへ 流れる束 (手本 270°: 耳の上が 少しかくれる)
+maki([(-.0920,1.485,.030),(-.1050,1.445,.0160),(-.1085,1.415,.0040),(-.1075,1.380,-.0060),(-.1040,1.335,-.0120)],[.012,.024,.026,.018,.0005],col=1.,suji=2)
+maki([(-.0940,1.470,.012),(-.1070,1.430,.0010),(-.1090,1.395,-.0100),(-.1080,1.355,-.0170),(-.1050,1.315,-.0180)],[.012,.022,.024,.017,.0005],col=.97,suji=2)

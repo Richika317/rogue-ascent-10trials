@@ -10,7 +10,7 @@ def mimi(sg):
     H-=4.6*np.exp(-(((u-1.2)/4.6)**2+((v+3.2)/7.6)**2)**1.4)      # 耳甲介(くぼみ)
     H-=1.8*np.exp(-(((u-.5)/4.2)**2+((v-13)/4.8)**2))            # 三角の くぼみ
     H+=2.0*np.exp(-(((u-6.2)/2.0)**2+((v+4.6)/3.6)**2));H+=1.2*np.exp(-(((u+5.)/3.2)**2+((v+12.2)/2.6)**2));H+=1.4*lob*(1-rr**4)      # 耳珠・対耳珠・耳たぶの ふくらみ
-    c=np.array((sg*.0832,1.3800,.0135));U=nz(np.array((-sg*.40,0,.917)));V=np.array((sg*.07,.99,-.13));V=nz(V-(V@U)*U);Nn=np.cross(U,V)*(1 if np.cross(U,V)[0]*sg>0 else -1)
+    c=np.array((sg*.0838,1.3800,.0135+(.0105 if sg>0 else .0045)));U=nz(np.array((-sg*.40,0,.917)));V=np.array((sg*.07,.99,-.13));V=nz(V-(V@U)*U);Nn=np.cross(U,V)*(1 if np.cross(U,V)[0]*sg>0 else -1)
     P=c+q[...,:1]*U+q[...,1:]*V+(H*1e-3)[...,None]*Nn;G=n.gn(P,True);G=np.where((G*Nn).sum(-1,keepdims=True)<0,-G,G);G[0]=nz(G[1].mean(0));G=nz(G*.85+Nn*.25)
     dp=np.clip(.92*np.exp(-(((u-1.2)/5.0)**2+((v+3.0)/8.2)**2)**1.3)+.62*g(rr,.75,.07)*bk*(1-lob)+.45*np.exp(-(((u-.5)/4.4)**2+((v-13)/5.0)**2)),0,1);co=np.array((243,168,154.))*(1-dp[...,None]*np.array((.20,.48,.48)))
     W_=np.tile(W_H,(R*K,1));n.add('skin',P,G,co,W_,n.grid(R,K,True))
