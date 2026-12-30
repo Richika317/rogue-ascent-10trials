@@ -35,9 +35,10 @@ for sd,s in SG:
         P,e=yoroi(B,AP,Uu,Vv_,Rr,t0,t1,of-da,of+da,w_,NK,l,NB,3,.6,.02,nu=13,nv=6,hem=[(0,.6),(.2,.9),(.3,.7),(.5,1.15),(.7,.7),(.8,.95),(1,.6)])
         for k in (3,6,10): a=P[-1,k]; d=unit(P[-1,k]-P[-2,k]); horn(B,[tuple(a-d*5),tuple(a+d*8+e[-1,k]*6),tuple(a+d*18+e[-1,k]*16)],5,w_,mat=NB,out=tuple(e[-1,k]))
     h=A_(*B.N['hand'+s][1])
-    for i in (1,2,3,4):
-        a,b=A_(*B.N[f'f{i}a{s}'][1]),A_(*B.N[f'f{i}b{s}'][1]); e=b+(b-a)*.7+A_(-sd*2,12,2); t=e+(b-a)*.2+A_(-sd*6,30,2); O_=(sd,0,.2)
-        tube(B,NK,[h+(a-h)*.25,a],8.5,'hand'+s,.9,out=O_,n=7,seg=6,prof=[(0,.8),(.6,.8),(1,1.05)],tone=.06); tube(B,ND,[a-(b-a)*.2,(a+b)/2,b],7,f'f{i}a{s}',.95,out=O_,n=7,seg=7,prof=[(0,1.1),(.5,.75),(1,1.05)],tone=.10); horn(B,[tuple(b-(b-a)*.2),tuple((b+e)/2+A_(sd*4,0,0)),tuple(e),tuple(t)],7,f'f{i}b{s}',mat=NK,out=O_,th=1.,tone=.10)
+    for i in (1,2,3,4):      # 細い ふしのある指と 長い爪(先は 内へ まがる)
+        a,b=A_(*B.N[f'f{i}a{s}'][1]),A_(*B.N[f'f{i}b{s}'][1]); u=b-a; c=b+u*.75+A_(-sd*5,8,4); t1=c+u*.55+A_(-sd*12,14,6); t2=t1+A_(-sd*14,24,4); O_=(sd,0,.3)
+        tube(B,NK,[h+(a-h)*.2,h+(a-h)*.65,a],8.5,'hand'+s,.9,out=O_,n=7,seg=7,prof=[(0,.8),(.6,.75),(1,1.05)],tone=.06)
+        tube(B,ND,[a-u*.12,(a+b)/2,b],6.6,f'f{i}a{s}',.95,out=O_,n=7,seg=8,prof=[(0,1.2),(.45,.7),(.9,1.1),(1,1.)],tone=.10); tube(B,NK,[b-u*.12,(b+c)/2,c],6.0,f'f{i}b{s}',.95,out=O_,n=7,seg=8,prof=[(0,1.2),(.45,.7),(.9,1.05),(1,.9)],tone=.12); tube(B,'r_nuV',[c-u*.1,c+(t1-c)*.5,t1,t2],5.4,f'f{i}b{s}',1.,out=O_,n=6,seg=10,prof=[(0,1.1),(.35,.95),(.75,.5),(1,.02)],tone=-.02)
     a,b=A_(*B.N['tha'+s][1]),A_(*B.N['thb'+s][1]); tube(B,ND,[a-(b-a)*.8,a,b],7.5,'tha'+s,.95,out=(0,0,1),n=7,seg=7,prof=[(0,.9),(.5,1),(1,.9)],tone=.08); horn(B,[tuple(b-(b-a)*.15),tuple(b+(b-a)*.6),tuple(b+(b-a)*1.2),tuple(b+(b-a)*1.6+A_(-sd*4,14,0))],7,'thb'+s,mat=NK,out=(0,0,1),th=1.,tone=.10)
 
 rgv=np.random.RandomState(4)
