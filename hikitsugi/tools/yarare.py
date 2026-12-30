@@ -14,12 +14,15 @@ with P() as p:
     for(let i=0;i<60;i++)G();p.pos.set(0,0,-10);p.v.set(0,0,0);p.yaw=0;p.hp=p.max;for(let i=0;i<40;i++)G();window.Y0=p.yaw;
     window.__cv=(cam,q)=>{t.p.rig.k.root.parent.visible=true;if(window.FXO)0;const a=Y0+(window.CA||0);cam.position.set(q.pos.x+Math.sin(a)*FAR,1.15+(window.HH||0),q.pos.z+Math.cos(a)*FAR);cam.fov=34;cam.near=.03;cam.updateProjectionMatrix();cam.position.y+=q.pos.y*.8;cam.lookAt(q.pos.x,(+(window.LY||0)||.62)+q.pos.y*.8,q.pos.z);if(window.BR)BR.visible=false;return true}}''',[S,FAR])
     g.evaluate("()=>{const t=__t;"+GO+"}");im=[];N=[];pk=OUT.endswith('.pkl')
+    KY=os.environ.get('KY','');n=['','','']   # KY=KeyW: 起き上がりの途中で走り出す  KY=atk
     for f in range(max(K)+1):
+        if KY and n[1]=='rise': g.evaluate("k=>k.startsWith('Key')?dispatchEvent(new KeyboardEvent('keydown',{code:k,key:'w'})):__t.press(k)",KY)
         n=g.evaluate("()=>{G();return [__t.p.st,__t.p.rig.name,+__t.p.pos.y.toFixed(2)]}");N.append(n)
         if f in K or pk:
             for c,a in enumerate(CAS):
                 g.evaluate('a=>{window.CA=a*Math.PI/180;__t.draw();}',a);im.append((f,c,n,Image.open(io.BytesIO(g.screenshot())).convert('RGB')))
     b.close()
+if KY: N=N
 last=None
 for i,n in enumerate(N):
     if n[:2]!=last: print(i,n);last=n[:2]

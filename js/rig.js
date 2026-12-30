@@ -155,7 +155,7 @@ function omoi(R,k,dt){
 // 足首が 床の下へ しずまないように, 低い足だけ 上げる(立ち姿へ戻る時・とび上がる時。35章)
 const YK=.112;
 function yuka(R){
-  if(/^(run|down|kneel|dead|heal|roll|dodge|win)/.test(R.name))return;const Z=R._yk||(R._yk={H:new THREE.Vector3(),K:new THREE.Vector3(),A:new THREE.Vector3(),T:new THREE.Vector3(),a:new THREE.Vector3(),b:new THREE.Vector3(),q:new THREE.Quaternion(),w:new THREE.Quaternion(),r:new THREE.Quaternion()});
+  if(/^(run|down|kneel|dead|heal|roll|dodge|win)/.test(R.name)&&!(R.qx>0&&R.name==='run'))return;const Z=R._yk||(R._yk={H:new THREE.Vector3(),K:new THREE.Vector3(),A:new THREE.Vector3(),T:new THREE.Vector3(),a:new THREE.Vector3(),b:new THREE.Vector3(),q:new THREE.Quaternion(),w:new THREE.Quaternion(),r:new THREE.Quaternion()});
   const pos=(n,o)=>R.n[n].getWorldPosition(o),turn=(o,q)=>{o.parent.getWorldQuaternion(Z.w);o.quaternion.premultiply(Z.w).premultiply(q).premultiply(Z.w.invert())};R.k.root.parent.updateMatrixWorld(true);
   for(const S of ['L','R']){pos('foot'+S,Z.A);if(Z.A.y>=YK||Z.A.y<-.4)continue;const L=R.n['leg'+S],N=R.n['shin'+S],F=R.n['foot'+S];pos('leg'+S,Z.H);pos('shin'+S,Z.K);F.getWorldQuaternion(Z.q);Z.T.copy(Z.A);Z.T.y=YK;
     const l1=Z.a.copy(Z.K).sub(Z.H).length(),l2=Z.b.copy(Z.A).sub(Z.K).length(),lim=(l1+l2)*.99;Z.a.copy(Z.T).sub(Z.H);let d=Z.a.length();if(d>lim){Z.T.copy(Z.H).addScaledVector(Z.a,lim/d);d=lim}
@@ -272,8 +272,8 @@ const KT=.13;
 function kansei(R,gr,dt){
   const c=R._ks||(R._ks={o:Object.keys(R.j).filter(n=>R.n[n]&&n!=='weaponR'&&!n.startsWith('fg')).map(n=>({b:R.n[n],p:new THREE.Quaternion(),d:new THREE.Quaternion()})),hp:new THREE.Vector3(),hd:new THREE.Vector3(),t:9,q:new THREE.Quaternion(),I:new THREE.Quaternion()}),cp=R.clip||null,h=R.n.hips;
   c.m||(c.m=Object.fromEntries(Object.keys(R.j).filter(n=>/^(leg|shin|foot)/.test(n)).map(n=>[n,c.o.find(o=>o.b===R.n[n])])));const ev=c.on&&(c.n!==R.name||c.g!==gr||c.c!==cp)&&(R.rate<99||R.name==='land'||R.name==='idle'||R.name==='run');c.n=R.name;c.g=gr;c.c=cp;
-  if(ev){c.t=0;for(const o of c.o)o.d.copy(o.p).multiply(c.q.copy(o.b.quaternion).invert());c.hd.copy(c.hp).sub(h.position)}
-  c.t+=dt;const w=c.t<KT?(1-c.t/KT)**2:0;
+  if(ev){c.t=0;c.KT=R.qx>0&&!/^(roll|dodge)/.test(R.name)?(/^(run|idle)$/.test(R.name)?.24:.2):KT;for(const o of c.o)o.d.copy(o.p).multiply(c.q.copy(o.b.quaternion).invert());c.hd.copy(c.hp).sub(h.position)}
+  c.t+=dt;const kt=c.KT||KT,w=c.t<kt?(1-c.t/kt)**2:0;
   if(w>0){for(const o of c.o)o.b.quaternion.premultiply(c.q.copy(c.I).slerp(o.d,w));h.position.addScaledVector(c.hd,w)}
   if(c.on&&/^(land|idle|run|fall|jump|stop)$/.test(R.name)&&!cp)for(const o of c.o){const m=.52,a=o.p.angleTo(o.b.quaternion);if(a>m&&a<2.9)o.b.quaternion.copy(c.q.copy(o.p).slerp(o.b.quaternion,m/a))}
   if(c.on&&cp)for(const n of ['legR','legL','shinR','shinL','footR','footL']){const o=c.m[n];if(!o)continue;const a=o.p.angleTo(o.b.quaternion);if(a>.79)o.b.quaternion.copy(c.q.copy(o.p).slerp(o.b.quaternion,.79/a))}   // 型の脚: 1コマ45度まで
@@ -360,7 +360,7 @@ export class Rig{
     const ZQ=cp&&cp.S.Q?this.zq:null;if(ZQ){ground=false;this.k.root.rotation.x=this.zr=ZQ[0]*D;look=null}else if(this.zq){   // 倒れる・起きる型から 出る時: 腰の場所を ふつうの立ち方へ 引きつぐ
       if(this.k.root.rotation.x===this.zr)this.k.root.rotation.x=0;
       {const c=this._ks,r=this.k.root,h=c&&c.o.find(o=>o.b===this.n.hips);if(h){const X=this.tv.set(1,0,0).clone();h.p.premultiply(this.tq.setFromAxisAngle(X,this.zr-r.rotation.x));c.hp.applyAxisAngle(X,this.zr).sub(r.position).applyAxisAngle(X,-r.rotation.x)}}   // 体のかたむきも とばないように 引きつぐ
-      this.gy=this.zq[1]-this.rest.hips.y;this.mo[0]=this.zq[3]-this.rest.hips.x;this.mo[1]=this.zq[2]-this.rest.hips.z;this.zq=null}
+      this.gy=this.zq[1]-this.rest.hips.y;this.mo[0]=this.zq[3]-this.rest.hips.x;this.mo[1]=this.zq[2]-this.rest.hips.z;this.zq=null;this.ph=.56*Math.PI*2;this.qx=.34}this.qx=Math.max(0,(this.qx||0)-dt);   // qx: 起き上がりの途中で走り出す時は, 左足で けり出す所から 走りを始め, 腰と足を ゆっくり つなぐ
     if(G&&cp&&HIT[this.name]){const t=cp.t-HIT[this.name];if(t>0){const e=Math.exp(-6.5*t),q=Math.sin(15*t)*e,r=Math.sin(12*t-.5)*e,b=/4/.test(this.name)?1.5:1;add.hips=(add.hips||0)+q*3*b;add.chest=(add.chest||0)+q*4*b;add.up=(add.up||0)+r*4*b;add.head=(add.head||0)-(q*5+r*3)*b;if(this.set.run.spr===1&&!/k4/.test(this.name)){add.armL=(add.armL||0)+r*13;add.foreL=(add.foreL||0)-Math.max(0,r)*14}}}   // 当てた反動: 体がゆれて 止まる
     const N=3,h=dt/N,spr=Math.min(72,this.rate*1.45);
     for(const n in this.j){const o=this.n[n],j=this.j[n],c=j.c,t=j.t,v=j.v;
@@ -393,7 +393,7 @@ export class Rig{
     this.y+=(this.yt-this.y)*a;const hp=this.n.hips;
     if(hp&&G){this.tv.set(this.mo[0],(ground?0:this.y)+(add.Y||0)+this.gy,this.mo[1]).applyQuaternion(this.k.q.hips.p);hp.position.copy(this.rest.hips).add(this.tv);
       // 足の裏を床にそろえる(膝を曲げたら腰が下がる)
-      if(ground&&add.hip){const k=Math.min(1,speed/6);this.gy+=(add.hip-.854-.0*k-this.gy)*Math.min(1,dt*26)}else if(ground&&this.ft.length){const r=this.k.root;r.updateMatrixWorld(true);let mn=9;for(const [o,p,d] of this.ft){if(p){this.tv.copy(p);o.localToWorld(this.tv)}else{o.getWorldPosition(this.tv);this.tv.y-=d}r.parent&&(this.tv.y-=r.parent.position.y);mn=Math.min(mn,this.tv.y)}this.gy=cl(this.gy-(mn-(add.Y||0))*Math.min(1,dt*(add.sp||this.clip&&this.clip.t<this.clip.end?60:32)),-.75,.25)}else this.gy*=Math.exp(-9*dt);
+      if(ground&&add.hip){const k=Math.min(1,speed/6);this.gy+=(add.hip-.854-.0*k-this.gy)*Math.min(1,dt*(this.qx>0?26-18*Math.min(1,this.qx/.2):26))}else if(ground&&this.ft.length){const r=this.k.root;r.updateMatrixWorld(true);let mn=9;for(const [o,p,d] of this.ft){if(p){this.tv.copy(p);o.localToWorld(this.tv)}else{o.getWorldPosition(this.tv);this.tv.y-=d}r.parent&&(this.tv.y-=r.parent.position.y);mn=Math.min(mn,this.tv.y)}this.gy=cl(this.gy-(mn-(add.Y||0))*Math.min(1,dt*(add.sp||this.clip&&this.clip.t<this.clip.end?60:32)),-.75,.25)}else this.gy*=Math.exp(-9*dt);
       if(ground&&this.clip&&!add.hip){this.tv.set(this.mo[0],(add.Y||0)+this.gy,this.mo[1]).applyQuaternion(this.k.q.hips.p);hp.position.copy(this.rest.hips).add(this.tv)}
       if(G&&this.name==='run'&&this.set.run?.spr===1&&ground&&this.k.root.parent&&!this.clip&&globalThis.OMOI!==0)omoi(this,sm((speed-1.5)/4.5),dt);else if(this._om)this._om.on=0;
       if(ASHI()&&ground&&add.sp&&this.name==='run'&&this.k.root.parent)ashi(this,add,sm((speed-1.5)/4.5))}   // 振りの間は, 同じコマのうちに足を床へ着ける

@@ -21,8 +21,8 @@ def arm(S,H,pole,Lup,B,s):
     p=N(pole-pole@u*u);el=S+u*np.cos(a)*LU+p*np.sin(a)*LU;h=S+u*D;U_=N(el-S);F=N(h-el);z=F-F@U_*U_;z=N(z) if np.linalg.norm(z)>1e-3 else N(np.cross(Lup.apply([1,0,0]),-U_));y=-U_;x=np.cross(y,z)
     La=R.from_matrix(np.stack([x,y,z],1));be=np.degrees(np.arccos(np.clip(U_@F,-1,1)));return La*B['Aarm'+s],La*R.from_euler('X',-be,degrees=True)*B['Afore'+s],h,over,el
 def leg(H,F,pole,B,s):
-    TH,SH=B['TH'+s],B['SH'+s];d=F-H;D0=np.linalg.norm(d);D=min(D0,(TH+SH)*.992);u=N(d);a=np.arccos(np.clip((TH*TH+D*D-SH*SH)/(2*TH*D),-1,1));p=N(pole-pole@u*u);K=H+u*np.cos(a)*TH+p*np.sin(a)*TH;U_=N(K-H);S=N(H+u*D-K);y=-U_;z=p-p@y*y
-    z=N(z);L=R.from_matrix(np.stack([np.cross(y,z),y,z],1));be=np.degrees(np.arccos(np.clip(U_@S,-1,1)));return L*B['Aleg'+s],L*E([be,0,0])*B['Ashin'+s],K,H+u*D,D0-D
+    TH,SH=B['TH'+s],B['SH'+s];d=F-H;D0=np.linalg.norm(d);D=min(D0,(TH+SH)*.992);u=N(d);a=np.arccos(np.clip((TH*TH+D*D-SH*SH)/(2*TH*D),-1,1));p=N(pole-pole@u*u);K=H+u*np.cos(a)*TH+p*np.sin(a)*TH;U_=N(K-H);S=N(H+u*D-K);y=-U_;x=N(np.cross(p,u));z=np.cross(x,y)   # ひざの軸は いつも同じ向き(深くたたんでも ももが裏返らない)
+    L=R.from_matrix(np.stack([np.cross(y,z),y,z],1));be=np.degrees(np.arccos(np.clip(U_@S,-1,1)));return L*B['Aleg'+s],L*E([be,0,0])*B['Ashin'+s],K,H+u*D,D0-D
 def frame(b,e): z=N(b);y=N(e-e@z*z);return R.from_matrix(np.stack([np.cross(y,z),y,z],1))
 def twist(q): v=q.as_quat();return 2*np.degrees(np.arctan2(v[1],v[3]))
 def hone(k,B):
@@ -42,6 +42,7 @@ def solve(nm,keys,B,dt=1/40,log=True):
                 if s=='R': k['_z']=N(v[3])
     T=np.array([k['t'] for k in K]);I=lambda f:PI_(T,np.array([np.array(f(k),float).ravel() for k in K]),axis=0)
     q,b=I(lambda k:k['q']),I(lambda k:k['b']);h={s:I(lambda k:k['_'+s]) for s in 'LR'};p={s:I(lambda k:k['_p'+s]) for s in 'LR'};z=I(lambda k:k['_z']);F={s:I(lambda k:np.concatenate([k['F'+s][0],[k['F'+s][1],k['F'+s][2]],N(k['F'+s][3])])) for s in 'LR'}
+    for s,tr in (K[0].get('TR') or {}).items(): F[s]=PI_([x[0] for x in tr],np.array([np.concatenate([x[1],[x[2],x[3]],N(x[4])]) for x in tr],float),axis=0)   # 足だけ 細かく書いた通り道
     ts=np.arange(T[0],T[-1]+1e-6,dt);ts=ts if abs(ts[-1]-T[-1])<.004 else np.append(ts,T[-1]);rows=[];pv=None;tp=None;low={}
     mk=lambda n,y,t:low.__setitem__(n,(round(float(y),3),round(float(t),2))) if y<low.get(n,(9,))[0] else None
     for t in ts:
@@ -72,10 +73,10 @@ ORD=['hips','chest','up','head','armL','foreL','handL','armR','foreR','handR','l
 exec(open('/home/claude/karada_kata.py').read())
 if __name__=='__main__':
     OUT={};only=sys.argv[1:]
-    for c,B,M in(('A',A_,MA),('S',S_,MS)): OUT[c]={n:solve(c+' '+n,k,B) for n,k in M.items()}
+    for c,B,M in(('A',A_,MA),('S',S_,MS)): OUT[c]={n:solve(c+' '+n,k,B,dt=1/60 if n=='rise' else 1/40) for n,k in M.items()}
     if '-n' not in only:
         s=open('/home/claude/game/js/motion.js').read();a,b='// 倒れる・起きる・癒し(karada_tsukuru.py が書く)\n','// 倒れるここまで\n';t='const ZW='+json.dumps({c:{n:[[r[0]]+r[1] for r in v] for n,v in m.items()} for c,m in OUT.items()},separators=(',',':'))+';\n'
-        t+="{const N="+json.dumps(ORD)+";for(const [P,c] of [[A,'A'],[I,'A'],[S,'S']])for(const n in ZW[c]){if(P[n]===undefined&&P.idle===undefined)continue;P[n]={Z:1,...(n==='blow'||n==='hurt'?{}:{BL:.07}),K:ZW[c][n].map(r=>{const o={};N.forEach((j,i)=>o[j]=[r[1+i*3]/10,r[2+i*3]/10,r[3+i*3]/10]);o.Q=[r[49]/10,r[50]/1000,r[51]/1000,r[52]/1000];return[r[0],o]})}}}\n"
+        t+="{const N="+json.dumps(ORD)+";for(const [P,c] of [[A,'A'],[I,'A'],[S,'S']])for(const n in ZW[c]){if(P[n]===undefined&&P.idle===undefined)continue;P[n]={Z:1,...(n==='blow'||n==='hurt'?{}:{BL:Math.max(.07,ZW[c][n][0][0])}),K:ZW[c][n].map(r=>{const o={};N.forEach((j,i)=>o[j]=[r[1+i*3]/10,r[2+i*3]/10,r[3+i*3]/10]);o.Q=[r[49]/10,r[50]/1000,r[51]/1000,r[52]/1000];return[r[0],o]})}}}\n"
         if a in s: s=s[:s.index(a)]+a+t+s[s.index(b):]
         else: q='export const SETS=';s=s.replace(q,a+t+b+q,1)
         open('/home/claude/game/js/motion.js','w').write(s);print('書いた',len(t))

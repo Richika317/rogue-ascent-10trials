@@ -262,9 +262,9 @@ function updPlayer0(dt){if(we&&we.t<WH+2.1){p.t+=dt;p.v.set(0,0,0);p.sp=0;for(co
     const e=clamp(p.t/(g?.32:.29),0,1),th=2*PI*(e*.55+.45*e*e*(3-2*e)),tk=clamp(p.t/.08,0,1)*(1-clamp((p.t-.24)/.11,0,1)),pv=g?.70:.9,hc=lerp(pv,g?(hero.mv.ranged?.56:.48):.6,tk*tk*(3-2*tk));
     hero.k.root.rotation.set(e<1?th:0,0,0);hero.k.root.position.set(0,hc-pv*cos(th),-pv*sin(th));if(g&&p.t>.24&&p.rig.name==='roll')p.rig.pose('rollU',20);
     const end=()=>{hero.k.root.rotation.set(0,0,0);hero.k.root.position.set(0,0,0)};if(p.t>.22&&p.ctr>0&&I.buf.atk>0){end();p.yaw=toB();setSt('move')}else if(p.t>Te){end();p.fb=.45;setSt('move','idle',14)}}
-  else if(p.st==='hurt'){p.v.x*=.92;p.v.z*=.92;if(p.t>.18&&I.buf.dodge>0){tryActs(false)}else if(p.t>.46)setSt('move','idle',12)}
+  else if(p.st==='hurt'){p.v.x*=.92;p.v.z*=.92;if(p.t>.18&&I.buf.dodge>0){tryActs(false)}else if(p.t>.46){if(!(l>.1))p.v.x=p.v.z=0;setSt('move','idle',12)}}   // すべりが 残ったまま 立ち姿へ 入ると, 1コマだけ 歩きの足がまざって ぶれる
   else if(p.st==='blow'){ // 吹き飛び → 1回はねる → あお向け → ボタンか移動ですぐ起きる(何もしなくても起きる)
-    p.inv=max(p.inv,.2);p.jumps=2;if(p.bl<2&&!p.air&&p.t>.1){p.bl++;fx.burst(p.bl<2?16:8,V(p.pos.x,.15,p.pos.z),{c:'#d8d4cc',v:4,up:1.2,g:3,life:.45,size:.5});shk=max(shk,.3);p.t=.1;if(p.bl<2){p.v.y=2.3;p.air=true;p.pos.y=.06;p.rig.pose('lie',16)}else p.rig.pose('lie2',14)}
+    p.inv=max(p.inv,.2);p.jumps=2;if(p.bl<2&&!p.air&&p.t>.1){p.bl++;fx.burst(p.bl<2?16:8,V(p.pos.x,.15,p.pos.z),{c:'#d8d4cc',v:4,up:1.2,g:3,life:.45,size:.5});shk=max(shk,.3);p.t=.1;if(p.bl<2){p.v.y=2.3;p.air=true;p.pos.y=.01;p.rig.pose('lie',16)}else p.rig.pose('lie2',14)}
     if(!p.air){const f=exp(-7*dt);p.v.x*=f;p.v.z*=f}
     const want=I.buf.dodge>0||I.buf.jump>0||I.buf.atk>0||I.buf.guard>0||I.buf.skA>0||I.buf.skB>0||I.buf.form>0||l>.3;if(p.bl===2&&(p.t>.16&&want||p.t>.7)){p.bl=3;p.t=0;p.rig.pose('rise',26)}
     if(p.bl===3&&(p.t>.1&&I.buf.dodge>0||p.t>.24&&want||p.t>.5)){p.jumps=0;p.inv=.7;if(!tryActs(true)&&p.st==='blow')setSt('move','idle',12)}}
