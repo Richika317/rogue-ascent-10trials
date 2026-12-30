@@ -7,7 +7,7 @@ import {OutputPass} from '../lib/pp/OutputPass.js';
 import {loadGLB,dropGLB,dress} from './look.js';
 import {free} from './karui.js';
 import {Rig,BIPED,BEAST,BIRD,GOLEM,ORC} from './rig.js';
-import {dressB,gamen,light as celL} from './cel.js';import {ShaderPass} from '../lib/pp/ShaderPass.js';import {BossRig,GOLEM2,ORC2,DRAGON2,SKEL1,SKEL2,DK1,DK2,IQ1,IQ2,RJ1,RJ2,AN1,AN2,AN3,MA1,MA2} from './brig.js';const BRIG={golem:GOLEM2,orc:ORC2,firedragon:DRAGON2,skelking:SKEL1,skelking2:SKEL2,dknight:DK1,dknight2:DK2,icequeen1:IQ1,icequeen2:IQ2,raiju1:RJ1,raiju2:RJ2,angel1:AN1,angel2:AN2,angel3:AN3,maou1:MA1,maou2:MA2};
+import {dressB,gamen,light as celL} from './cel.js';import {ShaderPass} from '../lib/pp/ShaderPass.js';import {BossRig,GOLEM2,ORC2,DRAGON2,SKEL1,SKEL2,DK1,DK2,IQ1,IQ2,RJ1,RJ2,AN1,AN2,AN3,MA1,MA2,NU1,NU2,NU3} from './brig.js';const BRIG={golem:GOLEM2,orc:ORC2,firedragon:DRAGON2,skelking:SKEL1,skelking2:SKEL2,dknight:DK1,dknight2:DK2,icequeen1:IQ1,icequeen2:IQ2,raiju1:RJ1,raiju2:RJ2,angel1:AN1,angel2:AN2,angel3:AN3,maou1:MA1,maou2:MA2,nushi1:NU1,nushi2:NU2,nushi3:NU3};
 import {FX,Trail,rnd} from './fx.js';
 import {Net,connect,lobby,code,find,MAX} from './net.js';
 import {makeGirl,GIRLS,loadGirl} from './girl.js';
