@@ -139,6 +139,11 @@ def suji(cx,cy,seed=1,amp=.13,n=48,sharp=.7):
     def f(x,y): a=np.arctan2(np.asarray(x)-cx,np.asarray(y)-cy)*n/np.pi*2+100; i=a.astype(int); t=a-i; t=np.clip((t-.5)/sharp+.5,0,1); return amp*(q[i%200]*(1-t)+q[(i+1)%200]*t)
     def g(x,y): a=np.arctan2(np.asarray(x)-cx,np.asarray(y)-cy); return np.sin(a*46+seed)+.5*np.sin(a*83+seed*2)
     return f,g
+def smp(Z,k=1.):
+    Z=Z.astype(np.float32); return lambda x,y:cv2.remap(Z,(np.asarray(x)*k).astype(np.float32).reshape(-1,1),(np.asarray(y)*k).astype(np.float32).reshape(-1,1),cv2.INTER_LINEAR,borderMode=cv2.BORDER_REPLICATE).reshape(np.shape(x))
+def kinzoku(B,g,pos,out,wt,mat=GD,top=13,slope=.95,step=4.5,tone=None,base=1.4,amin=60,eps=.55,sm=1.0,itone=0):
+    """金の飾り: 絵の形 g を まん中が高い 山形(刀のみね)に もり上げる"""
+    K=2; G=cv2.GaussianBlur(cv2.resize(g.astype(np.uint8)*255,None,fx=K,fy=K,interpolation=cv2.INTER_CUBIC),(0,0),1.5); G=(G>127).astype(np.uint8); D=cv2.GaussianBlur(cv2.distanceTransform(G,cv2.DIST_L2,5),(0,0),sm*K)/K; S=smp(D,K); fo=lambda x,y:base+top*np.tanh(S(x,y)*slope/top); kiri(B,g,pos,mat,mat,wt,out,tone,itone=itone,step=step,th=1.2,fold=fo,amin=amin,o=0,c=1,eps=eps,hole=30)
 RL={}
 def ramp_lum(n):
     if n not in RL:

@@ -1,5 +1,5 @@
 # 翼 (3形態で共通): 絵の りんかくと 羽の重なりを読んで, 後ろへ反った面に 段をつけて張る
-FM=globals()['FORM']; W_CF={1:dict(k=.80,ry=(470,360),rx=46,z=-118,ang=34,rt=(735,385)),2:dict(k=.86,ry=(470,360),rx=54,z=-120,ang=34,rt=(735,385)),3:dict(k=.92,ry=(480,500),rx=40,z=-96,ang=30,rt=(762,520))}[FM]
+FM=globals()['FORM']; W_CF={1:dict(k=.80,ry=(470,360),rx=46,z=-118,ang=26,rt=(735,385)),2:dict(k=.86,ry=(470,360),rx=54,z=-120,ang=26,rt=(735,385)),3:dict(k=.92,ry=(480,500),rx=40,z=-96,ang=24,rt=(762,520))}[FM]
 import cv2 as _cv
 _w=_cv.imread(f'/home/claude/refs/nushi{FM}wing.png'); _H=1024
 for v in (0,2):
@@ -21,8 +21,7 @@ def tsubasa(sd,s):
         if q.any(): a2=akarusa(f'w{FM}',v,q,m[0],sig=1.6,k=.9); kiri(B,q,pos(2.),m[0],m[1],wt,o,a2,itone=-.04,step=8,th=1.4,fold=lambda x,y,a2=a2:12*ak(x,y),hole=60,amin=160); kiri(B,q,pos(-3.4),m[0],m[1],wt,o,a2,itone=0,step=9,th=1.,fold=lambda x,y,a2=a2:12*ak(x,y),hole=60,amin=160)
     g=MK.clean(M&(L==4),1,3,120)      # 金の骨: 丸く もり上がる
     if g.any() and FM<3:
-        D=_cv.distanceTransform(g.astype(np.uint8),_cv.DIST_L2,5); hh=lambda x,y:np.minimum(16,D[np.clip(np.round(y).astype(int),0,1535),np.clip(np.round(x).astype(int),0,1535)]*1.3)
-        for sg in (1,-1): kiri(B,g,pos(5*sg),GD,GD,wt,(lambda x,y,sg=sg:o(x,y)*sg),akarusa(f'w{FM}',v,g,GD,sig=1.4,k=.8),step=6,th=1.5,fold=hh,amin=120)
+        for sg in (1,-1): kinzoku(B,g,pos(4*sg),(lambda x,y,sg=sg:o(x,y)*sg),wt,GD,17,1.0,6,akarusa(f'w{FM}',v,g,GD,sig=1.8,k=.55),amin=120)
     if FM>1:      # 宝石
         q=MK.clean(M&(L==6),0,2,150); n_,lb,st,ce=_cv.connectedComponentsWithStats(q.astype(np.uint8))
         for i in range(1,n_):
