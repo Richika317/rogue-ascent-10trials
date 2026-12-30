@@ -15,7 +15,7 @@ def wa(r0,r1,a0,a1,h,n,dep=0,tone=0,y=0):      # 石の輪: かたまりを並�
     for i in range(n): a=a0+st*(i+.5); m=(r0+r1)/2; w=m*radians(abs(st))*.5*.97; g=rg.uniform(0,1); hako(pt(m,a,y+rg.uniform(-3,3)),w,h+dep*g**2,(r1-r0)/2,a,tone=tone+rg.uniform(-.06,.06),tp=.12+.3*(dep>0)*g)
 wa(312,372,0,360,44,38,dep=34); wa(150,196,20,150,26,10); wa(150,196,200,330,26,10); wa(60,104,-30,250,22,12); wa(222,262,60,120,24,5); wa(222,262,240,300,24,5)
 # 光る みぞ
-def hikari(r,a0,a1,w=3.2,y=-3,col='#b04cff'): A=np.linspace(a0,a1,max(4,int(abs(a1-a0)/5))); tube(B,'glow',[pt(r,a,y) for a in A],w,'ban',.4,out=(0,-1,0),raw=True,n=4,prof=[(0,1),(1,1)]); q=B.P[-1]; B.P[-1]=(*q[:4],[lin(col)]*len(q[4]),q[5])
+def hikari(r,a0,a1,w=4.2,y=-3,col='#b04cff'): A=np.linspace(a0,a1,max(4,int(abs(a1-a0)/5))); tube(B,'glow',[pt(r,a,y) for a in A],w,'ban',.4,out=(0,-1,0),raw=True,n=4,prof=[(0,1),(1,1)]); q=B.P[-1]; B.P[-1]=(*q[:4],[lin(col)]*len(q[4]),q[5])
 for r in (326,342,358): hikari(r,0,360)
 for r in (162,174,186): hikari(r,20,150); hikari(r,200,330)
 for r in (72,84,96): hikari(r,-30,250)
@@ -23,7 +23,11 @@ for i in range(44):
     a=rg.uniform(0,360); r=rg.choice([326,342]); A=[pt(r,a,-3),pt(r+16,a+rg.uniform(-1,1),-3)]; tube(B,'glow',A,2.6,'ban',.4,out=(0,-1,0),raw=True,n=4,prof=[(0,1),(1,1)]); q=B.P[-1]; B.P[-1]=(*q[:4],[lin('#d88cff')]*len(q[4]),q[5])
 annulus_=[pt(r,a,6) for r in (0,) for a in (0,)]
 # うすい 光の面(すきまから 紫に光る)
-th=np.linspace(0,2*pi,61); R0=np.stack([DC[0]+np.sin(th)*308,np.full(61,DC[1]+14.),DC[2]+np.cos(th)*308],1); vs=np.concatenate([[A_(DC[0],DC[1]+14,DC[2])],R0]); F=[(0,i+1,i+2) for i in range(60)]; F=F+[f[::-1] for f in F]; put(B,'r_gemV',vs,F,.30,'ban')
+th=np.linspace(0,2*pi,61); R0=np.stack([DC[0]+np.sin(th)*308,np.full(61,DC[1]+14.),DC[2]+np.cos(th)*308],1); vs=np.concatenate([[A_(DC[0],DC[1]+14,DC[2])],R0]); F=[(0,i+1,i+2) for i in range(60)]; F=F+[f[::-1] for f in F]; put(B,'r_gemV',vs,F,.42,'ban')
+def hikaru(r0,r1,a0,a1,y,col):
+    n=max(6,int(abs(a1-a0)/5)); A=np.linspace(a0,a1,n+1); vs=[tuple(pt(r,a,y)) for a in A for r in (r0,r1)]; F=[(2*i,2*i+1,2*i+3,2*i+2) for i in range(n)]; F+=[f[::-1] for f in F]; put(B,'glow',np.array(vs),F,.5,'ban'); q=B.P[-1]; B.P[-1]=(*q[:4],[lin(col)]*len(q[4]),q[5])
+for r0,r1,a0,a1,c in ((292,308,0,360,'#7a2ae0'),(268,274,0,360,'#a048ff'),(204,216,0,360,'#6a22cc'),(222,226,-60,60,'#b468ff'),(112,140,0,360,'#5a1ab4'),(124,129,0,360,'#c070ff'),(0,52,0,360,'#6a22cc'),(20,26,0,360,'#d79aff')): hikaru(r0,r1,a0,a1,8,c)
+for a in range(0,360,30): hikaru(140 if a%60 else 52,292,a-1.1,a+1.1,7,'#9a44f4')
 # 門と 柱 (絵の位置: 横 o, 奥 z)
 def mon(r,a,w,h,d=20,gap=.5,rot=None):
     c=pt(r,a); rot=a if rot is None else rot; q=radians(rot); u=A_(cos(q),0,-sin(q)); hw=w/2

@@ -1,12 +1,12 @@
 # たてがみ (第2形態): ふさが 何段も重なって 先が はねる
 rg=np.random.RandomState(11)
 OY=PC([230,300,400,500,600,735,860,980,1060],[90,252,330,416,456,484,468,452,380]); ZY=PC([230,300,400,500,600,735,860,980,1090],[-120,-230,-360,-450,-520,-560,-566,-552,-490])
-def fusa(P,w,wt,tone=0,mat=NH,seg=22,th=.42,prof=((0,.30),(.18,.85),(.45,1),(.72,.95),(.88,.60),(1,.02)),c=(512,-40),out=None): return tube(B,mat,P,w,wt,th,out=out or (lambda Q:Q-np.stack([np.full(len(Q),c[0]*1.),Q[:,1]+70,np.full(len(Q),c[1]*1.)],1)),tone=tone-.01,n=8,seg=seg,prof=list(prof),suj=.20 if w>9 else .08,tf=lambda t:-.12*np.clip(.25-t,0,1)*3-.13*np.clip(t-.72,0,1)*3.5)
+def fusa(P,w,wt,tone=0,mat=NH,seg=22,th=.42,prof=((0,.30),(.12,.50),(.40,1),(.70,1.05),(.87,.70),(1,.02)),c=(512,-40),out=None): return tube(B,mat,P,w,wt,th,out=out or (lambda Q:Q-np.stack([np.full(len(Q),c[0]*1.),Q[:,1]+70,np.full(len(Q),c[1]*1.)],1)),tone=tone-.05,n=8,seg=seg,prof=list(prof),suj=.30 if w>9 else .10,tf=lambda t:-.12*np.clip(.25-t,0,1)*3-.13*np.clip(t-.72,0,1)*3.5)
 def tate(phi,ye,k,w,tone,flick,s,mat=NH):
     """phi: 後ろ=0, 横=±90 (度)。ye=先の高さ, k=ふくらみ(1=いちばん外)"""
     a=radians(phi); sx,cz=np.sin(a),np.cos(a); O,Zz=float(OY(ye))*k,float(ZY(ye))*k; e=A_(X+np.sign(sx)*abs(sx)**.8*O,ye,-70+(Zz+70)*max(0,cz)**.8); e[2]=min(e[2],-(ye-470)/1.25); flick*=.4 if abs(phi)>72 else 1.; y0=236+30*abs(sx)+rg.uniform(-6,30); r0=A_(X+sx*36,y0,-30-34*max(0,cz)); h=ye-y0
     f=lambda t,q:r0+(e-r0)*A_(q,t,q)      # 横へ先に ふくらんで 下へ
-    b_=.05+.05*rg.rand(); S_=rg.choice([-1,1])*rg.uniform(4,16); nn=unit(np.cross(e-r0,A_(0,0,1.)+A_(.3,0,0)*sx)); P=[r0,f(.13,.10+b_*.4),f(.29,.27+b_)+nn*S_*.6,f(.47,.48+b_*1.3)+nn*S_,f(.66,.70+b_)+nn*S_*.2,f(.85,.90+b_*.5)-nn*S_*.8,e+A_(np.sign(sx)*flick*22*abs(sx),-flick*20 if flick>0 else -flick*4,-flick*22*max(0,cz))]; fusa(P,w,wH[s],tone,mat)
+    b_=.05+.05*rg.rand(); S_=rg.choice([-1,1])*rg.uniform(3,10); nn=unit(np.cross(e-r0,A_(0,0,1.)+A_(.3,0,0)*sx)); tp=[A_(X+sx*5,229,-14-cz*5),A_(X+sx*33,236,-14-cz*36),A_(X+sx*(52+6*b_*10),270+10*rg.rand(),-18-max(0,cz)*58)]; P=tp+([A_(X+sx*74,322,-26-max(0,cz)*92)] if ye>470 else [])+([f(.32,.34+b_)+nn*S_*.3] if ye>600 else [])+[f(.47,.48+b_*1.3)+nn*S_,f(.68,.70+b_)+nn*S_*.2,f(.86,.90+b_*.4)-nn*S_*.4,e+A_(np.sign(sx)*flick*24*abs(sx),-flick*5,-flick*24*max(0,cz))*min(1,max(.1,(ye-250)/330))]; fusa(P,w,wH[s],tone,mat)
 for (ye,k,n,w,t0,fk) in ((980,.98,15,30,-.14,-.6),(880,1.0,15,30,-.10,-.5),(780,1.0,16,29,-.08,-.2),(690,.97,16,28,-.05,.3),(600,.95,15,27,-.02,.8),(510,.93,14,25,.0,1.),(420,.92,13,22,.02,1.3),(340,.9,11,18,.04,1.5),(285,.84,9,14,.05,1.5)):
     for i in range(n):
         phi=-94+188*(i+.5+rg.uniform(-.35,.35))/n; s='R' if phi<0 else 'L'
