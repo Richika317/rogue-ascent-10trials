@@ -77,7 +77,9 @@ class Panel:
                 if trim.get(e): r=trim[e]; n_={'L':N[:,0],'R':N[:,-1],'H':N[-1]}[e]; tube(B,tm,q+n_*th*.5,r,wt,.62,out=lambda Q,n_=n_:n_,raw=True,n=5,prof=trim.get('p') or [(0,.6),(.1,1),(.9,1),(1,.4)])
         return s
 def mir(P): P=np.array(P,float); P=P.copy(); P[...,0]=2*X-P[...,0]; return P
-def horn(B,P,w,wt,mat=GD,th=.75,out=(0,0,1),seg=9,tone=0,prof=((0,1),(.3,.82),(.7,.42),(1,.02))): return tube(B,mat,P,w,wt,th,out,tone,4,seg,list(prof),sharp=True,smooth=False)
+def horn(B,P,w,wt,mat=GD,th=.75,out=(0,0,1),seg=9,tone=0,prof=((0,1),(.3,.82),(.7,.42),(1,.02))):
+    seg=min(seg,4 if w<4 else 5 if w<7 else 7) if seg==9 else seg
+    return tube(B,mat,P,w,wt,th,out,tone,4,seg,list(prof),sharp=True,smooth=False)
 def ringarc(c,rx,ry,a0,a1,n,z): a=np.radians(np.linspace(a0,a1,n)); return np.stack([c[0]+rx*np.sin(a),c[1]-ry*np.cos(a),np.full(n,z)],1)
 def annulus(B,mat,c,r0,r1,z0,z1,wt,a0=0,a1=360,n=96,tone=0,bev=2.,jag=None):
     """平たい輪(角をおとす)。r0<r1"""
