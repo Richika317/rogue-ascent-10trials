@@ -124,7 +124,7 @@ def shita(B,P,W,mo,mi,wt,axis=(512,-60),notch=3,seed=1,dep=.45,wig=9,fold=None,n
 import mask as MK
 def kiri(B,m,pos,mo,mi,wt,out,tone=None,itone=-.10,step=11,th=1.8,eps=1.,amin=300,fold=None,o=1,c=2,hole=120):
     """絵の りんかく(m) を 曲がった布にする。pos(x,y)→(点) を配列で。fold(x,y)→外向きの出っぱり(px), tone(x,y)→明るさ"""
-    m=MK.clean(m,o,c,amin); k0=len(B.P)
+    m=MK.clean(m,o,c,amin); k0=len(B.P); itone=itone-(.24 if mi in ('r_nuK','r_nuD','r_nuT') else 0)
     for O,H in MK.outl(m,eps,hole):
         if len(O)<3: continue
         v,F,D,_=tri(O,H,grid(O,step),step*.8)
