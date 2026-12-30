@@ -1300,3 +1300,9 @@ DMC5・KH3・DS3 は動画を目で見た数字なので、だいたいの値(±
 `kougeki_hakaru.py キャラ x ポート`: 切るまで・切るコマ・止め・頭の高さ・足の幅を出す。
 
 出典: 桜井政博のゲーム作るには(文字起こし soredemo-apparel.net/vfx-and-3dcg/sakurai、ニコニコニュース nw5190961)、ultimateframedata.com、animationreference.org、mocaponline.com、tom-baas のダークソウル研究PDF、GAME Watch(DMC5 伊津野さん)、YouTube: gvMLbcpENIA(DMC5)・By-VyUf4Rl4(KH3)・SGnp4BDoqIs(DS3)・8iElHk3i0WI(SEKIRO)
+
+### 24章を使って直した事(アストラル 12/30)
+- 2段目(切り上げ): 切る前に もう少し沈み、切りながら 腰を上げて 体ごと伸び上がる。剣先 36→49m/秒、頭の高さ 65%→91%。
+- 3段目(回転斬り): 回る間に つま先立ちまで伸び上がり(頭 84→95%)、切りながら 67%まで沈む。
+- 1段目・4段目は 手本と同じ形だったので 変えていない。
+- 刃のずれ 切る間1〜6度(2段目)・2〜15度(3段目)、手首 最大66度。
