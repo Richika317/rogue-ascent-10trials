@@ -152,6 +152,16 @@ function omoi(R,k,dt){
   Z.a.copy(Z.K).sub(Z.H);Z.b.copy(Z.A).sub(Z.K);Z.a.cross(Z.b);if(Z.a.length()>1e-5){turn(N,Z.r.setFromAxisAngle(Z.a.normalize(),f(d0)-f(d)));L.updateMatrixWorld(true)}
   pos(F,Z.A);turn(L,Z.r.setFromUnitVectors(Z.a.copy(Z.A).sub(Z.H).normalize(),Z.b.copy(T).sub(Z.H).normalize()));L.updateMatrixWorld(true);
   F.parent.getWorldQuaternion(Z.w).premultiply(Z.g).invert();F.quaternion.copy(Z.w.multiply(TQ));F.updateMatrixWorld(true)}
+// 足首が 床の下へ しずまないように, 低い足だけ 上げる(立ち姿へ戻る時・とび上がる時。35章)
+const YK=.112;
+function yuka(R){
+  if(/^(run|down|kneel|dead|heal|roll|dodge|win)/.test(R.name))return;const Z=R._yk||(R._yk={H:new THREE.Vector3(),K:new THREE.Vector3(),A:new THREE.Vector3(),T:new THREE.Vector3(),a:new THREE.Vector3(),b:new THREE.Vector3(),q:new THREE.Quaternion(),w:new THREE.Quaternion(),r:new THREE.Quaternion()});
+  const pos=(n,o)=>R.n[n].getWorldPosition(o),turn=(o,q)=>{o.parent.getWorldQuaternion(Z.w);o.quaternion.premultiply(Z.w).premultiply(q).premultiply(Z.w.invert())};R.k.root.parent.updateMatrixWorld(true);
+  for(const S of ['L','R']){pos('foot'+S,Z.A);if(Z.A.y>=YK||Z.A.y<-.4)continue;const L=R.n['leg'+S],N=R.n['shin'+S],F=R.n['foot'+S];pos('leg'+S,Z.H);pos('shin'+S,Z.K);F.getWorldQuaternion(Z.q);Z.T.copy(Z.A);Z.T.y=YK;
+    const l1=Z.a.copy(Z.K).sub(Z.H).length(),l2=Z.b.copy(Z.A).sub(Z.K).length(),lim=(l1+l2)*.99;Z.a.copy(Z.T).sub(Z.H);let d=Z.a.length();if(d>lim){Z.T.copy(Z.H).addScaledVector(Z.a,lim/d);d=lim}
+    const d0=Z.b.copy(Z.A).sub(Z.H).length(),fn=x=>Math.acos(cl((l1*l1+l2*l2-x*x)/(2*l1*l2),-1,1));Z.a.copy(Z.K).sub(Z.H);Z.b.copy(Z.A).sub(Z.K);Z.a.cross(Z.b);if(Z.a.length()<1e-4)continue;
+    turn(N,Z.r.setFromAxisAngle(Z.a.normalize(),fn(d0)-fn(d)));L.updateMatrixWorld(true);pos('foot'+S,Z.A);turn(L,Z.r.setFromUnitVectors(Z.a.copy(Z.A).sub(Z.H).normalize(),Z.b.copy(Z.T).sub(Z.H).normalize()));L.updateMatrixWorld(true);
+    F.parent.getWorldQuaternion(Z.w).invert();F.quaternion.copy(Z.w.multiply(Z.q));F.updateMatrixWorld(true)}}
 // 攻撃で踏みこんだ足: 床に着いて止まりかけた足を その場所に止める(体が前へ進んでも すべらない)。遠くなりすぎたら 小さく踏みかえる
 function tome(R,gr,dt){
   const Z=R._tm||(R._tm={R:{o:new THREE.Vector3(),l:new THREE.Vector3(),p:new THREE.Vector3(),on:0},L:{o:new THREE.Vector3(),l:new THREE.Vector3(),p:new THREE.Vector3(),on:0},H:new THREE.Vector3(),K:new THREE.Vector3(),A:new THREE.Vector3(),T:new THREE.Vector3(),a:new THREE.Vector3(),b:new THREE.Vector3(),q:new THREE.Quaternion(),w:new THREE.Quaternion(),r:new THREE.Quaternion()});
@@ -159,11 +169,16 @@ function tome(R,gr,dt){
   G.updateMatrixWorld(true);const pos=(n,o)=>R.n[n].getWorldPosition(o),turn=(o,q)=>{o.parent.getWorldQuaternion(Z.w);o.quaternion.premultiply(Z.w).premultiply(q).premultiply(Z.w.invert())};
   const hold=ok&&R.clip.t>HIT[R.name]-.03&&R.clip.t<R.clip.end-.12;   // 当てたあとの構え: 浮いている足も 床へ
   for(const S of ['L','R']){const f=Z[S];pos('foot'+S,Z.A);const dn=hold&&Z.A.y>.165?.165-Z.A.y:0;f.d=(f.d||0)+(dn-(f.d||0))*(1-Math.exp(-dt*(dn<(f.d||0)?34:18)));if(Math.abs(f.d)<.002)f.d=0;const v=Z.live?Math.hypot(Z.A.x-f.p.x,Z.A.z-f.p.z):9;f.p.copy(Z.A);
-    if(ok){if(!f.on&&(Z.A.y<.17||hold)&&v<.05){f.on=1;f.l.copy(Z.A).add(f.o)}else if(f.on&&(Z.A.y>.2&&!hold||v>.11||Math.hypot(f.l.x-Z.A.x,f.l.z-Z.A.z)>.30))f.on=0}else f.on=0;
-    if(f.on){f.o.set(f.l.x-Z.A.x,0,f.l.z-Z.A.z)}else f.o.multiplyScalar(Math.exp(-dt*15));
-    const up=ok&&!f.on&&v<5&&v>.05&&Z.A.y<.24?Math.min(.10,(v-.05)*1.1):0;f.h=(f.h||0)+(up-(f.h||0))*(1-Math.exp(-dt*(up>(f.h||0)?60:22)));   // 速く動く足は 持ち上げて踏みかえる
+    // 留める・外すを 1コマごとに くり返すと 足が がくがくする(35章): 外したら .08秒は 留めない。当てたあとは 外さずに 床をすべらせる
+    f.s=(f.s===undefined?9:f.s)+dt;
+    if(ok){let ex=f.l.x-Z.A.x,ez=f.l.z-Z.A.z,e=Math.hypot(ex,ez);
+      if(!f.on){if(f.s>.08&&(Z.A.y<.17||hold)&&v<.05){f.on=1;f.s=0;f.l.copy(Z.A).add(f.o)}}
+      else if(hold&&v<.2){if(e>.09){const q=.09+(e-.09)*Math.exp(-dt*14);f.l.x=Z.A.x+ex/e*q;f.l.z=Z.A.z+ez/e*q}}
+      else if(Z.A.y>.2&&!hold||v>.11||e>.30){f.on=0;f.s=0}}else if(f.on){f.on=0;f.s=0}
+    if(f.on){f.o.set(f.l.x-Z.A.x,0,f.l.z-Z.A.z)}else f.o.multiplyScalar(Math.exp(-dt*13));
+    const up=f.on||hold?0:Math.max(ok&&v<5&&v>.05&&Z.A.y<.24?Math.min(.08,(v-.05)*.9):0,Math.min(.05,f.o.length()*.3));f.h=(f.h||0)+(up-(f.h||0))*(1-Math.exp(-dt*(up>(f.h||0)?30:20)));   // 動く足は なめらかに 持ち上げて踏みかえる
     const m=f.o.length();if(m<.002&&f.h<.003&&!f.d)continue;
-    pos('leg'+S,Z.H);pos('shin'+S,Z.K);Z.T.copy(Z.A).add(f.o);if(!f.on)Z.T.y+=Math.max(f.h,Math.min(.07,m*.35));else Z.T.y+=f.h;Z.T.y+=f.d;
+    pos('leg'+S,Z.H);pos('shin'+S,Z.K);Z.T.copy(Z.A).add(f.o);Z.T.y+=f.h;Z.T.y+=f.d;
     const L=R.n['leg'+S],N=R.n['shin'+S],F=R.n['foot'+S];F.getWorldQuaternion(Z.q);
     const l1=Z.a.copy(Z.K).sub(Z.H).length(),l2=Z.b.copy(Z.A).sub(Z.K).length(),so=(l1+l2)*.95,lim=(l1+l2)*.995;Z.a.copy(Z.T).sub(Z.H);let d=Z.a.length();if(d>so){const q=so+(lim-so)*(1-Math.exp(-(d-so)/(lim-so)));Z.T.copy(Z.H).addScaledVector(Z.a,q/d);d=q}
     const d0=Z.b.copy(Z.A).sub(Z.H).length(),fn=x=>Math.acos(cl((l1*l1+l2*l2-x*x)/(2*l1*l2),-1,1));
@@ -382,8 +397,8 @@ export class Rig{
     if(G&&this.wb){if(this.twt)this.tw+=this.twt*dt;else{const q=Math.round(this.tw/(2*Math.PI))*2*Math.PI;this.tw+=(q-this.tw)*Math.min(1,dt*16)}this.n.weaponR.quaternion.copy(this.wb).multiply(this.tq.setFromEuler(this.te.set(this.tw+(this.fl=cp?this.fl||0:(this.fl||0)+((this.set[this.name]?.F||0)*D-(this.fl||0))*(this.rate>=99?1:Math.min(1,dt*14))),0,0)))}
     for(let i=0;i<6;i++){const o=this.n['book'+i];if(!o)break;const q=T*.6+i*Math.PI/3,r=this.bookR||.8;o.position.set(Math.cos(q)*r,1.05+Math.sin(T*1.5+i*1.7)*.2,Math.sin(q)*r);o.rotation.set(.3,-q+1.57,0)}
     if(this.spin){this.spinA=(this.spinA||0)+this.spin*(Math.abs(this.spin)>99?D:1)*dt;if(hp&&!G)hp.rotation.y+=this.spinA}else this.spinA=0;
-    if(G&&this.k.root.parent){fumi(this,ground,dt);tome(this,ground,dt)}
-    if(G&&globalThis.KANSEI!==0)kansei(this,ground,dt);if(G){if(globalThis.TEKUBI!==0)tekubi(this,dt);ryoute(this);const c=this._ks;if(c)for(const n of ['armL','foreL','handL']){const o=c.a||(c.a={});const e=o[n]||(o[n]=c.o.find(q=>q.b===this.n[n]));if(e)e.p.copy(e.b.quaternion)}}
+    if(G&&this.k.root.parent){fumi(this,ground,dt);if(globalThis.TOME!==0)tome(this,ground,dt)}
+    if(G&&globalThis.KANSEI!==0)kansei(this,ground,dt);if(G&&this.k.root.parent&&globalThis.YUKA!==0)yuka(this);if(G){if(globalThis.TEKUBI!==0)tekubi(this,dt);ryoute(this);const c=this._ks;if(c)for(const n of ['armL','foreL','handL']){const o=c.a||(c.a={});const e=o[n]||(o[n]=c.o.find(q=>q.b===this.n[n]));if(e)e.p.copy(e.b.quaternion)}}
     if(this.k.cape)this.k.cape.step(dt,vel,turn);if(this.k.tassel)this.k.tassel(dt);
   }
 }
