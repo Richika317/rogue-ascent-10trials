@@ -21,7 +21,7 @@ def tsubasa(sd,s):
         if q.any(): a2=akarusa(f'w{FM}',v,q,m[0],sig=1.6,k=.9); kiri(B,q,pos(2.),m[0],m[1],wt,o,a2,itone=-.04,step=8,th=1.4,fold=lambda x,y,a2=a2:12*ak(x,y),hole=60,amin=160); kiri(B,q,pos(-3.4),m[0],m[1],wt,o,a2,itone=0,step=9,th=1.,fold=lambda x,y,a2=a2:12*ak(x,y),hole=60,amin=160)
     g=MK.clean(M&(L==4),1,3,120)      # 金の骨: 丸く もり上がる
     if g.any() and FM<3:
-        for sg in (1,-1): kinzoku(B,g,pos(4*sg),(lambda x,y,sg=sg:o(x,y)*sg),wt,GD,17,1.0,6,akarusa(f'w{FM}',v,g,GD,sig=1.8,k=.55),amin=120)
+        for sg in (1,-1): hagane(B,g,pos(3*sg),(lambda x,y,sg=sg:o(x,y)*sg),wt,GD,sig=4,seg=14,tone=akarusa(f'w{FM}',v,g,GD,sig=1.8,k=.45))
     if FM>1:      # 宝石
         q=MK.clean(M&(L==6),0,2,150); n_,lb,st,ce=_cv.connectedComponentsWithStats(q.astype(np.uint8))
         for i in range(1,n_):

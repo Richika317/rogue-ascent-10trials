@@ -41,7 +41,7 @@ class Koromo:
         for i,(k,(mo,mi)) in enumerate(mats.items()):
             m=MK.clean(R&(L==k),1,2,s.am); m=cv2.dilate(m.astype(np.uint8),np.ones((3,3),np.uint8))>0; m&=R
             if m.any(): kiri(B,m,s.pos(v,sd,2.6+2.2*i),mo,mi,s.wt,o,ak(R&(L==k),mo),step=step,fold=fo,th=1.2,o=0,c=1)
-    def kin(s,v,m,sd=1,mat=None,top=13,step=4.5,off=9,sl=.95,wt=None): g=m&goldm(s.f,v); kinzoku(B,g,s.pos(v,sd,off),s.out(v,sd),wt or s.wt,mat or GD,top,sl,step,akarusa(s.f,v,g,mat or GD,sig=1.8,k=.55))
+    def kin(s,v,m,sd=1,mat=None,top=13,step=4.5,off=9,sl=.95,wt=None): g=m&goldm(s.f,v); hagane(B,g,s.pos(v,sd,off-2),s.out(v,sd),wt or s.wt,mat or GD,tone=akarusa(s.f,v,g,mat or GD,sig=1.8,k=.45))
 def karada_kin(f,m,wt,x0,x1,y0,y1,off=7,top=14,sl=1.05,sig=3,v=0,mat=None,flr=-30,step=4.5):
     """体の表面へ 正面の絵の 金の飾りを 立体にのせる (on = 体の表面の高さ)"""
     Z=np.full((768,512),np.nan)
@@ -49,7 +49,7 @@ def karada_kin(f,m,wt,x0,x1,y0,y1,off=7,top=14,sl=1.05,sig=3,v=0,mat=None,flr=-3
         for ix in range(x0//2,x1//2,2):
             r=BT.ray_cast(V((ix*2.+2,iy*2.+2,700)),V((0,0,-1))); Z[iy:iy+2,ix:ix+2]=r[0].z if r[0] is not None else np.nan
     M=(~np.isnan(Z)).astype(np.float32); A=np.nan_to_num(Z).astype(np.float32); num=cv2.GaussianBlur(A,(0,0),sig)+1e-3*cv2.GaussianBlur(A,(0,0),14); den=cv2.GaussianBlur(M,(0,0),sig)+1e-3*cv2.GaussianBlur(M,(0,0),14); H=smp(np.where(den>1e-7,num/np.maximum(den,1e-7),flr),.5); g=m&goldm(f,v,40)
-    kinzoku(B,g,lambda x,y:np.stack([x+(512-511.),y,H(x+1.,y)+off],-1),lambda x,y:np.broadcast_to(A_(0,0,1.),(len(x),3)),wt,mat or GD,top,sl,step,akarusa(f,v,g,mat or GD,sig=1.8,k=.55),amin=40)
+    hagane(B,g,lambda x,y:np.stack([x+1.,y,H(x+1.,y)+off-2],-1),lambda x,y:np.broadcast_to(A_(0,0,1.),(len(x),3)),wt,mat or GD,tone=akarusa(f,v,g,mat or GD,sig=1.8,k=.45))
 class Hada:
     """今までに作った形の いちばん手前の面。その上へ 絵の飾りをのせる。動きの重みは 下の形から うつす"""
     def __init__(s,f,v,sd=1,C1=400,cx=511,bx=1022,skip=(),st=2,sig=1.2):
@@ -74,5 +74,5 @@ class Hada:
         return lambda x,y:np.stack([h(x,y)+s.sd*off,y*1.,s.C1-x],-1)
     def out(s): n=A_(*{0:(0,0,1.),2:(0,0,-1.),1:(s.sd,0,0.)}[s.v]); return lambda x,y:np.broadcast_to(n,(len(x),3))
     def wt(s,P): Q=np.array([tuple(p) for p in P],float); d,i=s.T.query(Q,k=4); w=1/(d+1.)**2; w/=w.sum(1,keepdims=True); return (s.W[i]*w[...,None]).sum(1)
-    def kin(s,m,g=None,mat=None,off=5,top=12,sl=1.,step=4.5,amin=50): g=(goldm(s.f,s.v,40) if g is None else g)&m&s.ok; kinzoku(B,g,s.pos(off),s.out(),s.wt,mat or GD,top,sl,step,akarusa(s.f,s.v,g,mat or GD,sig=1.8,k=.55),amin=amin)
+    def kin(s,m,g=None,mat=None,off=5,top=12,sl=1.,step=4.5,amin=50): g=(goldm(s.f,s.v,40) if g is None else g)&m&s.ok; hagane(B,g,s.pos(off),s.out(),s.wt,mat or GD,tone=akarusa(s.f,s.v,g,mat or GD,sig=1.8,k=.45))
     def nuri(s,m,mat,mi=None,off=3,sig=2.,k=.8,step=8,amin=200,o=1,c=1,itone=0): m=m&s.ok; kiri(B,m,s.pos(off),mat,mi or mat,s.wt,s.out(),akarusa(s.f,s.v,m,mat,sig=sig,k=k,lo=0.),itone=itone,step=step,th=1.,amin=amin,o=o,c=c)

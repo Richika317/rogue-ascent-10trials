@@ -146,6 +146,42 @@ def smp(Z,k=1.):
 def kinzoku(B,g,pos,out,wt,mat=GD,top=13,slope=.95,step=4.5,tone=None,base=1.4,amin=60,eps=.55,sm=1.0,itone=0):
     """金の飾り: 絵の形 g を まん中が高い 山形(刀のみね)に もり上げる"""
     K=2; G=cv2.GaussianBlur(cv2.resize(g.astype(np.uint8)*255,None,fx=K,fy=K,interpolation=cv2.INTER_CUBIC),(0,0),1.1); G=(G>120).astype(np.uint8); D=cv2.GaussianBlur(cv2.distanceTransform(G,cv2.DIST_L2,5),(0,0),sm*K)/K; S=smp(D,K); fo=lambda x,y:base+np.minimum(top,S(x,y)*slope*1.15); kiri(B,g,pos,mat,mat,wt,out,tone,itone=itone,step=step,th=1.2,fold=fo,amin=amin,o=0,c=1,eps=eps,hole=30)
+def honegumi(g,mn=9):
+    """形の まん中の線(骨組み)を 枝ごとの点の列にする → [(点の列, 始めが先か, 終わりが先か)], 太さの表"""
+    from skimage.morphology import skeletonize
+    m=cv2.GaussianBlur(g.astype(np.float32),(0,0),1.2)>.45; D=cv2.GaussianBlur(cv2.distanceTransform(m.astype(np.uint8),cv2.DIST_L2,5),(0,0),.8); K=skeletonize(m); P=set(map(tuple,np.argwhere(K))); nb=lambda p:[(p[0]+a,p[1]+b) for a in(-1,0,1) for b in(-1,0,1) if (a or b) and (p[0]+a,p[1]+b) in P]; deg={p:len(nb(p)) for p in P}; node={p for p in P if deg[p]!=2}; O=[]; seen=set()
+    for n in node:
+        for q in nb(n):
+            if (n,q) in seen: continue
+            c=[n,q]; seen.add((n,q))
+            while c[-1] not in node:
+                z=[r for r in nb(c[-1]) if r!=c[-2] and r not in c[-3:]]
+                if not z: break
+                z.sort(key=lambda r:(r not in node,abs(r[0]-c[-1][0])+abs(r[1]-c[-1][1]))); c.append(z[0])
+                if len(c)>4000: break
+            seen.add((c[-1],c[-2])); e0,e1=deg[c[0]]==1,deg[c[-1]]==1; L=len(c)
+            if L<3: continue
+            if (e0 or e1) and L<max(mn,D[c[0]]*1.1,D[c[-1]]*1.1): continue      # ひげは すてる
+            O.append((np.array([(x,y) for y,x in c],float),e0,e1))
+    return O,D
+def hagane(B,g,pos,out,wt,mat=GD,wk=1.12,th=.85,wmin=1.6,sig=3.5,seg=11.,tone=None,togari=1.6,lift=0,toge=0):
+    """金の飾りを まん中の線にそう 刃(上に稜線)で作る。先は とがらせる。とけて見えない"""
+    O,D=honegumi(g); n=0
+    for C,e0,e1 in O:
+        L=len(C); k=max(4,int(L/seg)+1); pad=int(sig*3); c=np.vstack([2*C[0]-C[1:pad+1][::-1],C,2*C[-1]-C[-pad-1:-1][::-1]]) if L>pad+1 else C
+        if L>pad+1: f=lambda a:cv2.GaussianBlur(a.reshape(-1,1).astype(np.float32),(1,0) if 0 else (1,2*pad+1),sig).ravel()[pad:-pad]; c=np.stack([f(c[:,0]),f(c[:,1])],1); c[0],c[-1]=C[0],C[-1]
+        w=np.array([D[int(y),int(x)] for x,y in C]); w=cv2.GaussianBlur(w.reshape(-1,1).astype(np.float32),(1,9),2.5).ravel(); u=np.linspace(0,L-1,k); x=np.interp(u,range(L),c[:,0]); y=np.interp(u,range(L),c[:,1]); r=np.interp(u,range(L),w)*wk
+        def ext(i,j):
+            d=np.array([x[i]-x[j],y[i]-y[j]]); d/=max(1e-6,np.hypot(*d)); q=max(3.,r[i]*togari); return x[i]+d[0]*q,y[i]+d[1]*q
+        if e0: a=ext(0,1); x=np.r_[a[0],x]; y=np.r_[a[1],y]; r=np.r_[.05,r]
+        if e1: a=ext(-1,-2); x=np.r_[x,a[0]]; y=np.r_[y,a[1]]; r=np.r_[r,.05]
+        r=np.maximum(r,wmin*np.where(r<.1,0,1)); r=np.maximum(r,.05); Q=pos(x,y); o=out(x,y); t=np.linspace(0,1,len(x)); s_=np.r_[0,np.cumsum(nl(np.diff(Q,axis=0),axis=1))]; s_/=max(1e-6,s_[-1]); T=(tone(x,y) if tone else 0*x)
+        tube(B,mat,Q,1.,wt,th,out=lambda R,o=o:o,raw=True,sharp=True,smooth=False,prof=list(zip(t,r)),tf=lambda t_,T=T:T); n+=1
+    return n
+def yaiba_(B,P,W,pos,out,wt,mat=GD,th=.85,n=None,tone=None,lift=0):
+    """手でなぞった 1本の刃: P=(x,y)の列, W=その所の半分の太さ"""
+    P=np.array(P,float); Q=cr(np.c_[P,W],n or max(6,len(P)*3)); x,y,r=Q[:,0],Q[:,1],np.maximum(Q[:,2],.05); R=pos(x,y); o=out(x,y); R=R+o*lift; t=np.linspace(0,1,len(x)); s_=np.r_[0,np.cumsum(nl(np.diff(R,axis=0),axis=1))]; s_/=s_[-1]; T=tone(x,y) if tone else 0*x
+    return tube(B,mat,R,1.,wt,th,out=lambda q,o=o:o,raw=True,sharp=True,smooth=False,prof=list(zip(t,r)),tf=lambda t_:T)
 RL={}
 def ramp_lum(n):
     if n not in RL:
