@@ -233,7 +233,7 @@ function fumi(R,gr,dt){
   else if(gr&&P.F2)f=P.F2;
   const Z=R._fu||(R._fu={w:0,f:null,H:new THREE.Vector3(),K:new THREE.Vector3(),A:new THREE.Vector3(),T:new THREE.Vector3(),a:new THREE.Vector3(),b:new THREE.Vector3(),q:new THREE.Quaternion(),w4:new THREE.Quaternion(),r:new THREE.Quaternion(),g:new THREE.Quaternion(),i:new THREE.Matrix4()});
   const to=f?a:0;if(cp&&f)Z.w=Math.min(to,Z.w+dt*(P.BL?1/P.BL:14));else Z.w+=(to-Z.w)*(1-Math.exp(-dt*(f?26:16)));
-  if(f){if(!Z.f||Z.w<.05)Z.f=f.slice();else{const e=cp?1:1-Math.exp(-dt*26);for(let i=0;i<7;i++)Z.f[i]+=(f[i]-Z.f[i])*e}}
+  if(f){if(!Z.f||Z.w<.05)Z.f=f.slice();else{const e=cp?1:1-Math.exp(-dt*26);for(let i=0;i<9;i++)Z.f[i]=(Z.f[i]||0)+((f[i]||0)-(Z.f[i]||0))*e}}
   const w=Z.w;if(w<.01||!Z.f||!gr)return;const v=Z.f,G=R.k.root.parent,h=R.n.hips;
   G.updateMatrixWorld(true);Z.i.copy(G.matrixWorld).invert();G.getWorldQuaternion(Z.g);Z.g.invert();
   const pos=(n,o)=>R.n[n].getWorldPosition(o).applyMatrix4(Z.i),turn=(o,q)=>{o.parent.getWorldQuaternion(Z.w4).premultiply(Z.g);o.quaternion.premultiply(Z.w4).premultiply(q).premultiply(Z.w4.invert())};
