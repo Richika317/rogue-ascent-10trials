@@ -37,7 +37,7 @@ class Koromo:
     def sil(s,v): a=MK.hsv(s.f,v); return MK.sil(s.f,v)
     def iro(s,v,R,fill,mats,sd=1,step=8,fold=5,base=None,bmi=None,cut=None):
         L=s.cls(v); R=R&s.sil(v); R=R&~cut if cut is not None else R; base=base or NV; bmi=bmi or ND; o=s.out(v,sd); g=suji(s.cx if v!=1 else s.C1,300,3+v)[1]; fo=lambda x,y:fold*g(x,y)*np.clip((y-640)/400,0,1)
-        ak=lambda m,mt:akarusa(s.f,v,m,mt,base=s.bs if mt==NV else .66,k=s.kk,sig=s.sg,lo=0.,rad=(s.cx if v!=1 else s.C1+20,330,s.rl)); kiri(B,R|fill,s.pos(v,sd),base,bmi,s.wt,o,ak(R&(L==(2 if base==NK else 1)),base),step=step,fold=fo)
+        ak=lambda m,mt:akarusa(s.f,v,m,mt,base=s.bs if mt==NV else getattr(s,'b3',.66) if mt==NH else .66,k=s.kk,sig=s.sg,lo=0.,rad=(s.cx if v!=1 else s.C1+20,330,s.rl)); kiri(B,R|fill,s.pos(v,sd),base,bmi,s.wt,o,ak(R&(L==(2 if base==NK else 1)),base),step=step,fold=fo)
         for i,(k,(mo,mi)) in enumerate(mats.items()):
             m=MK.clean(R&(L==k),1,2,s.am); m=cv2.dilate(m.astype(np.uint8),np.ones((3,3),np.uint8))>0; m&=R
             if m.any(): kiri(B,m,s.pos(v,sd,2.6+2.2*i),mo,mi,s.wt,o,ak(R&(L==k),mo),step=step,fold=fo,th=1.2,o=0,c=1)

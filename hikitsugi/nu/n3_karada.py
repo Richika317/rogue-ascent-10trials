@@ -11,13 +11,18 @@ for P,w in (([(0,352),(6,372),(18,384),(34,376)],3),([(0,372),(16,392),(36,398),
 gl([(0,440),(0,480),(0,520),(0,560)],3,6,mir_=False,toge=0)
 p=on(X,412,8); gem(B,'chest',GM,X,412,p.z+2,12,28,14); B.WT[len(B.P)-1]=wBd(B.P[-1][2]); [horn(B,[tuple(on(X+sg*6,388,8)),tuple(on(X+sg*22,392,10)),tuple(on(X+sg*46,388,6))],5,wBd,mat=GM) for sg in (-1,1)]
 for sd,s in SG:
-    AP=cr(fl([(96,416,-14),(160,486,-28),(238,606,-34),(276,676,-18),(306,740,2)],sd),40); w_=wA[s]; Fd=unit(np.gradient(AP,axis=0)); Uu=unit(np.cross(Fd,A_(0,0,1.))); Vv_=np.cross(Fd,Uu); Rr=lambda t:np.interp(t,[0,.3,.58,.66,1],[46,48,44,32,20])
+    AP=cr(fl([(96,416,-14),(160,486,-28),(238,606,-34),(276,676,-18),(306,740,2)],sd),40); w_=wA[s]; Fd=unit(np.gradient(AP,axis=0)); Uu=unit(np.cross(Fd,A_(0,0,1.))); Vv_=np.cross(Fd,Uu); Rr=lambda t:np.interp(t,[-.10,-.05,.0,.06,.13,.3,.58,.66,1],[4,20,33,42,46,48,44,32,20])
     oa=degrees(atan2(float(np.dot(Vv_[8],A_(sd*.8,-.3,.35))),float(np.dot(Uu[8],A_(sd*.8,-.3,.35))))); of=degrees(atan2(float(np.dot(Vv_[30],A_(sd*.8,-.2,.4))),float(np.dot(Uu[30],A_(sd*.8,-.2,.4)))))
     # 肩: 白い うろこの板が 6段。先は とげ
-    for i,(t0,t1,da,l) in enumerate(((-.02,.13,74,20),(.05,.20,72,18),(.12,.28,72,15),(.20,.36,74,12),(.28,.45,78,10),(.37,.54,80,8))):
-        hm=[(0,.7),(.08,.95),(.13,.72),(.25,.80),(.33,1.06),(.38,.8),(.5,.92),(.60,1.16),(.66,.84),(.78,.86),(.86,1.02),(.92,.72),(1,.7)]; P,e=yoroi(B,AP,Uu,Vv_,Rr,t0,t1,oa-da,oa+da,w_,NK if i in(0,2) else NN,l,NB,2.6,.5,(.10 if i in(0,2) else -.06),nu=27,nv=7,ridge=.12,hem=hm)
+    for i,(t0,t1,da,l) in enumerate(((-.02,.13,100,14),(.05,.20,72,18),(.12,.28,72,15),(.20,.36,74,12),(.28,.45,78,10),(.37,.54,80,8))):
+        hm=[(0,.7),(.08,.95),(.13,.72),(.25,.80),(.33,1.06),(.38,.8),(.5,.92),(.60,1.16),(.66,.84),(.78,.86),(.86,1.02),(.92,.72),(1,.7)]; P,e=yoroi(B,AP,Uu,Vv_,Rr,t0,t1,oa-da,oa+da,w_,NN,l,NB,2.6,.5,(-.02,-.10,-.05,-.10,-.05,-.09)[i],nu=27,nv=7,ridge=.12,hem=hm)
         for k in (9,16,22):
             a=P[-1,k]; d=unit(P[-1,k]-P[-2,k]); horn(B,[tuple(a-d*6),tuple(a+d*8+e[-1,k]*4),tuple(a+d*20+e[-1,k]*12)],5,w_,mat=NB if k==16 else NN,out=tuple(e[-1,k]))
+    # 肩から そでへ はう 細い金の枝(手本の横の絵)
+    rk=np.random.RandomState(31); pa=lambda t,a,h:(lambda i,q:AP[i]+(Uu[i]*cos(q)+Vv_[i]*sin(q))*(float(Rr(t))+h))(int(np.clip(t,0,1)*39),radians(oa+a))
+    for t0,t1,a0,a1,w in ((.0,.20,-70,10,3.4),(.02,.26,30,-50,3.2),(.06,.30,70,-10,3.2),(.12,.34,-80,-20,3.),(.14,.38,10,64,3.2),(.22,.46,-60,30,3.),(.26,.50,60,0,3.),(.0,.12,50,90,3.),(.04,.18,-20,-84,3.),(.30,.52,-30,-76,2.8)):
+        Q=np.array([pa(t0+(t1-t0)*u,a0+(a1-a0)*u+rk.uniform(-9,9),17+4*sin(pi*u)) for u in np.linspace(0,1,8)]); Q=cr(Q,22); c_=AP[int((t0+t1)/2*39)]; tube(B,NB,Q,w,w_,.9,out=lambda R,c_=c_:R-c_,raw=True,sharp=True,prof=[(0,.15),(.2,1),(.7,.85),(1,.05)])
+        for i in (4,8,12,16): d=unit(Q[i+1]-Q[i-1]); e_=unit(Q[i]-c_); n=np.cross(d,e_)*(1 if (i//4)%2 else -1); horn(B,[tuple(Q[i]),tuple(Q[i]+n*7+d*4+e_*2),tuple(Q[i]+n*13+d*13+e_*4)],w*.75,w_,mat=NB,out=tuple(e_))
     # そで: 大きく ひらく 白い布と 黒い裏
     U=np.linspace(0,1,49)[None,:]; Vq=np.linspace(0,1,18)[:,None]; i0=np.clip((.34+.30*Vq[:,0])*39,0,39).astype(int); an=U[0]*2*pi; r=np.interp(Vq[:,0],[0,.5,1],[46,56,66]); ww=np.sin(an*9+Vq*3+.7*np.sin(an*2)); rr=r[:,None]*(1+.08*ww*Vq); P=AP[i0][:,None]+(np.cos(an)*rr)[...,None]*Uu[i0][:,None]+(np.sin(an)*rr)[...,None]*Vv_[i0][:,None]; ou=unit(P-AP[i0][:,None]); inn=np.clip(.5-.62*sd*ou[...,0]-.15*ou[...,2],0,1); 
     for mo,mi,ex,k,rag in ((NN,NK,150,1.,0),(NK,NK,330,.9,1)):

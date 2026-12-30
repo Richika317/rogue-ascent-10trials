@@ -4,21 +4,21 @@ OY=PC([230,300,400,500,600,735,860,980,1060],[90,252,330,416,456,484,468,452,380
 def fusa(P,w,wt,tone=0,mat=NH,seg=22,th=.42,prof=((0,.30),(.12,.50),(.40,1),(.70,1.05),(.87,.70),(1,.02)),c=(512,-40),out=None): return tube(B,mat,P,w,wt,th,out=out or (lambda Q:Q-np.stack([np.full(len(Q),c[0]*1.),Q[:,1]+70,np.full(len(Q),c[1]*1.)],1)),tone=tone-.05,n=8,seg=seg,prof=list(prof),suj=.30 if w>9 else .10,tf=lambda t:-.12*np.clip(.25-t,0,1)*3-.13*np.clip(t-.72,0,1)*3.5)
 def tate(phi,ye,k,w,tone,flick,s,mat=NH):
     """phi: 後ろ=0, 横=±90 (度)。ye=先の高さ, k=ふくらみ(1=いちばん外)"""
-    a=radians(phi); sx,cz=np.sin(a),np.cos(a); O,Zz=float(OY(ye))*k,float(ZY(ye))*k; e=A_(X+np.sign(sx)*abs(sx)**.8*O,ye,-70+(Zz+70)*max(0,cz)**.8); e[2]=min(e[2],-(ye-470)/1.25); flick*=.4 if abs(phi)>72 else 1.; y0=236+30*abs(sx)+rg.uniform(-6,30); r0=A_(X+sx*36,y0,-30-34*max(0,cz)); h=ye-y0
+    a=radians(phi); sx,cz=np.sin(a),np.cos(a); O,Zz=float(OY(ye))*k,float(ZY(ye))*k; sb=1. if abs(phi)>66 else .50+.10*abs(phi)/66; e=A_(X+np.sign(sx)*abs(sx)**.8*O*sb,ye,-70+(Zz+70)*max(0,cz)**.8); e[2]=min(e[2],-(ye-470)/1.25); flick*=.4 if abs(phi)>72 else 1.; y0=236+30*abs(sx)+rg.uniform(-6,30); r0=A_(X+sx*36,y0,-30-34*max(0,cz)); h=ye-y0
     f=lambda t,q:r0+(e-r0)*A_(q,t,q)      # 横へ先に ふくらんで 下へ
     b_=.13+.08*rg.rand(); S_=rg.choice([-1,1])*rg.uniform(3,10); nn=unit(np.cross(e-r0,A_(0,0,1.)+A_(.3,0,0)*sx)); tp=[A_(X+sx*5,229,-14-cz*5),A_(X+sx*33,236,-14-cz*36),A_(X+sx*(52+6*b_*10),270+10*rg.rand(),-18-max(0,cz)*58)]; P=tp+([A_(X+sx*74,322,-26-max(0,cz)*92)] if ye>470 else [])+([f(.32,.34+b_)+nn*S_*.3] if ye>600 else [])+[f(.47,.48+b_*1.3)+nn*S_,f(.68,.70+b_)+nn*S_*.2,f(.86,.90+b_*.4)-nn*S_*.4,e+A_(np.sign(sx)*flick*24*abs(sx),-flick*5,-flick*24*max(0,cz))*min(1,max(.1,(ye-250)/330))]; fusa(P,w,wH[s],tone,mat)
 for (ye,k,n,w,t0,fk) in ((960,.98,6,24,-.14,-.6),(870,1.0,10,27,-.10,-.5),(780,1.0,15,28,-.08,-.2),(690,.97,16,28,-.05,.3),(600,.95,15,27,-.02,.8),(510,.93,14,25,.0,1.),(420,.92,13,22,.02,1.3),(340,.9,11,18,.04,1.5),(285,.84,9,14,.05,1.5)):
     for i in range(n):
         phi=-94+188*(i+.5+rg.uniform(-.35,.35))/n; s='R' if phi<0 else 'L'
-        if ye>850 and abs(phi)<14: continue
-        tate(phi,ye+rg.uniform(-48,48),(k*rg.uniform(.86,.98) if abs(phi)>58 else k*rg.uniform(.88,1.03)),w*rg.uniform(.7,1.2),t0+rg.uniform(-.24,.05),fk*rg.uniform(.3,1.5),s,NH if rg.rand()>(.34 if ye>650 else .16) else 'r_nuM')
+        if abs(phi)<66 and (ye>930 or (ye>820 and i%2)): continue
+        tate(phi,ye+rg.uniform(-48,48),(k*rg.uniform(.86,.98) if abs(phi)>58 else k*rg.uniform(.88,1.03)),w*rg.uniform(.7,1.2),t0+rg.uniform(-.24,.05),fk*rg.uniform(.3,1.5),s,NH if rg.rand()>(.22 if ye>650 else .08) else 'r_nuM')
 for i in range(26): phi=rg.uniform(-100,100); tate(phi,rg.uniform(300,1010),rg.uniform(.95,1.04),rg.uniform(7,11),.05+rg.uniform(-.1,.05),rg.uniform(.4,2.2),'R' if phi<0 else 'L')
 # 背中の まん中: 下から上へ 重なる ふさ(1段ごとに 先が はねる)
 def ue(o0,y0,ye,ox,w,t,mat=NH):
     zz=lambda y:float(ZY(min(1080,max(235,y))))*.90-14; h=ye-y0; s='R' if ox<0 else 'L'; k=np.sign(ox) or 1; P=[(X+o0,y0,zz(y0)*.86),(X+o0+(ox-o0)*.22,y0+h*.22,zz(y0+h*.22)),(X+o0+(ox-o0)*.5+rg.uniform(-8,8),y0+h*.5,zz(y0+h*.5)-8),(X+ox*.98-k*6,y0+h*.8,zz(y0+h*.8)-10),(X+ox+k*rg.uniform(4,26),ye,zz(ye)-rg.uniform(4,26))]; fusa(P,w,wH[s],t,mat,th=.38,prof=((0,.25),(.2,.8),(.5,1),(.76,.72),(.9,.36),(1,.02)))
 for y0,ye,n,sp,w,t in ((430,860,9,150,24,-.16),(380,740,10,190,23,-.10),(330,630,11,200,22,-.05),(290,530,11,190,20,-.01),(262,440,10,150,17,.03),(244,360,8,100,14,.05)):
     for i in range(n):
-        u=(i+.5+rg.uniform(-.3,.3))/n*2-1; ue(u*sp*.42,y0+rg.uniform(-14,14),ye+rg.uniform(-46,46)-abs(u)*40,u*sp*1.25,w*rg.uniform(.7,1.15),t+rg.uniform(-.12,.05),NH if rg.rand()>.22 else 'r_nuM')
+        u=(i+.5+rg.uniform(-.3,.3))/n*2-1; ue(u*sp*.42,y0+rg.uniform(-14,14),ye+rg.uniform(-46,46)-abs(u)*40,u*sp*1.12,w*rg.uniform(.7,1.15),t+rg.uniform(-.12,.05),NH if rg.rand()>.10 else 'r_nuM')
 for i in range(9): u=rg.uniform(-1,1); ue(u*50,470,rg.uniform(880,1060),u*120+rg.uniform(-40,40),rg.uniform(12,20),-.08)
 # 前へ まわる 太い うねり
 for sd,s in SG:
