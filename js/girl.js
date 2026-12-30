@@ -25,7 +25,7 @@ export function paint(root,shared,{line=.0032,skin=false}={}){
     m.customProgramCacheKey=()=>'girl';o.material=m;o.castShadow=true;o.frustumCulled=false;o.userData.done=1})}
 
 // ゲーム用: 骨を名前で引けるようにし、武器を手に持たせる
-export const GIRLS={astral:{n:'アストラル',model:'astral',cel:1,weapon:'astral_sword',grip:.385,h:1.0},elfin:{n:'エルフィン',model:'elfin',cel:1,hy:1.329,weapon:'elfin_staff',wcel:1,flip:1,grip:.2,ws:1.14,h:1.0},iya:{n:'イーヤ',model:'iya',cel:1,hy:1.45,weapon:'iya_staff',wcel:1,flip:1,grip:.2,h:1.0}};
+export const GIRLS={astral:{n:'アストラル',model:'astral',cel:1,weapon:'astral_sword',grip:.330,h:1.0},elfin:{n:'エルフィン',model:'elfin',cel:1,hy:1.329,weapon:'elfin_staff',wcel:1,flip:1,grip:.2,ws:1.14,h:1.0},iya:{n:'イーヤ',model:'iya',cel:1,hy:1.45,weapon:'iya_staff',wcel:1,flip:1,grip:.2,h:1.0}};
 // lite: 仲間用。軽い体を複製して使う
 // 剣のふさ飾り: 剣から切り分けて, 重さで下にたれるようにする (つけ根 = つばの はし)
 const TP=[-.075,.232,0];
