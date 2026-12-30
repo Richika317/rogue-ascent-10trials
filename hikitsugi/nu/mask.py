@@ -30,3 +30,6 @@ if __name__=='__main__':
     for v in range(4):
         a=np.full((1536,1024,3),255,np.uint8); s=sil(f,v); a[s]=(210,210,210); a[vio(f,v)&s]=(90,40,170); a[lav(f,v)&s]=(160,140,230); O.append(a)
     cv2.imwrite('/tmp/yy/nu/m.png',cv2.cvtColor(cv2.resize(np.hstack(O),None,fx=.5,fy=.5,interpolation=cv2.INTER_AREA),cv2.COLOR_RGB2BGR))
+def cls(f,v,med=7):
+    """1 紫 2 黒 3 白 4 金 5 うす紫"""
+    H,S,V,_=hsv(f,v); L=np.zeros(H.shape,np.uint8); L[:]=1; L[(V<78)&((S<125)|(V<46))]=2; L[(S<62)&(V>=120)]=3; L[(S>=62)&(S<112)&(V>150)]=5; L[(H>12)&(H<55)&(S>44)&(V>70)]=4; return cv2.medianBlur(L,med)

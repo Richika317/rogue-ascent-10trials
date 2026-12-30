@@ -144,10 +144,38 @@ def ramp_lum(n):
     if n not in RL:
         import re; s=open('/home/claude/game/js/cel.js').read(); m=re.search(re.escape(n)+r":\[([^\]]*)\]",s).group(1); c=[h.strip("' ") for h in m.split(',')]; RL[n]=np.array([.3*int(h[1:3],16)+.59*int(h[3:5],16)+.11*int(h[5:7],16) for h in c])
     return RL[n]
-def akarusa(f,v,m,mat,sig=2.2,base=.66,mirr=None,k=1.,lo=.12,hi=.95):
+def akarusa(f,v,m,mat,sig=3.4,base=.66,mirr=None,k=1.,lo=.12,hi=.95):
     """絵の その布の 明るい所・暗い所(ひだの位置)を なめらかにして読む → 明るさの差"""
     a=MK.hsv(f,v)[3]; L=(a[...,0]*.3+a[...,1]*.59+a[...,2]*.11).astype(np.float32); M=cv2.erode(m.astype(np.uint8),np.ones((3,3),np.uint8)).astype(np.float32); num=np.zeros_like(L); den=np.zeros_like(L)
     for s_,w in ((sig,1.),(9,1e-2),(40,1e-4)): num+=w*cv2.GaussianBlur(L*M,(0,0),s_); den+=w*cv2.GaussianBlur(M,(0,0),s_)
     Z=num/np.maximum(den,1e-9); R=ramp_lum(mat); t=np.interp(Z,R,np.linspace(0,1,len(R))); G=np.clip((t-base)/1.1*k,lo-.5,hi-.5)
     def T(x,y): xi=np.clip(np.round(x).astype(int),0,L.shape[1]-1); yi=np.clip(np.round(y).astype(int),0,L.shape[0]-1); return G[yi,xi]
     return T
+class Robe:
+    """絵の りんかくを 腰から広がる だ円すいの面へ。Aw=横の半分, Zc=まん中, Zf=前, Zb=後ろ (y の表)"""
+    def __init__(s,f,cx,C1,Aw,Zc,Zf,Zb,wt,dy1=0,k=.92,bx=None):
+        P=lambda t:PC([a for a,_ in t],[b for _,b in t]); s.f,s.cx,s.C1,s.dy1,s.k,s.wt=f,cx,C1,dy1,k,wt; s.Aw,s.Zc,s.Zf,s.Zb=P(Aw),P(Zc),P(Zf),P(Zb); s.bx=bx or 2*cx
+    def z(s,x,y,back=0,ex=2.2):
+        r=np.clip(np.abs(x-s.cx)/(s.Aw(y)*1.04),0,1); c=s.Zc(y); return c+((s.Zb if back else s.Zf)(y)-c)*np.sqrt(1-r**ex)
+    def pos(s,v,sd=1,off=0):
+        if v==0: return lambda x,y:np.stack([x+(512-s.cx),y,s.z(x,y)+off],-1)
+        if v==2: return lambda x,y:np.stack([s.bx-x+(512-s.cx),y,s.z(s.bx-x,y,1)-off],-1)
+        def f(x,y):
+            y=y+s.dy1; z=s.C1-x; c,a,b=s.Zc(y),s.Zf(y),s.Zb(y); q=np.where(z>c,.30+.70*np.sqrt(1-np.clip((z-c)/(a-c+30),0,1)**2),.48+.52*np.sqrt(1-np.clip((c-z)/(c-b+30),0,1)**2)); return np.stack([512+sd*(s.Aw(y)*s.k*q+off),y,z],-1)
+        return f
+    def out(s,v,sd=1): n=A_(*{0:(0,0,1.),2:(0,0,-1.),1:(sd,0,0.)}[v]); return lambda x,y:np.broadcast_to(n,(len(x),3))
+    def nuno(s,B,v,reg_,fill,mats,sd=1,step=9,fold=6,minus=None,base='V',offs=None,top=0):
+        """reg_=布のある所, fill=ほかの物の下も うめる所。mats={色番号:(材質,裏)}"""
+        L=MK.cls(s.f,v); S=MK.sil(s.f,v); R=reg_&S; R=R&~minus if minus is not None else R; o=s.out(v,sd); g=suji(s.cx if v!=1 else s.C1,300,3+v)[1]; fo=lambda x,y:fold*g(x,y)*np.clip((y-600)/400,0,1); full=R|fill; m0=mats[base]; KK=.75
+        d=np.isin(L,[k for k in mats if k!=base and mats[k][0]==m0[0]]+[1]); ak=akarusa(s.f,v,R&(d if d.any() else R),m0[0],k=KK); kiri(B,full,s.pos(v,sd),*m0,s.wt,o,ak,step=step,fold=fo)
+        for i,(k,(mo,mi)) in enumerate(mats.items()):
+            if k==base or mo==m0[0]: continue
+            m=MK.clean(R&(L==k),1,3,260); 
+            if m.any(): kiri(B,m,s.pos(v,sd,2.5+2*i),mo,mi,s.wt,o,akarusa(s.f,v,m,mo),step=step,fold=fo,th=1.2)
+def yoroi(B,AP,U,Vv,Rf,t0,t1,a0,a1,wt,mat,lift=6,rim=GD,rw=3.4,tip=.55,tone=0,nu=9,nv=8,ridge=.10,hem=None):
+    """手足の丸みに そう 鎧の板。t=手足にそう位置(0〜1), a=まわりの角(度)。先は とがる。ふちは金"""
+    n=len(AP); u=np.linspace(0,1,nu); v=np.linspace(0,1,nv); UU,VV=np.meshgrid(u,v); h=(1-tip)+tip*(1-np.abs(2*u-1)**1.3) if hem is None else np.interp(u,[a for a,_ in hem],[b for _,b in hem]); t=t0+(t1-t0)*VV*h[None]; a=np.radians(a0+(a1-a0)*UU); x=np.clip(t,0,1)*(n-1); i=np.minimum(x.astype(int),n-2); f=(x-i)[...,None]; L=lambda M:M[i]*(1-f)+M[i+1]*f; e=np.cos(a)[...,None]*L(U)+np.sin(a)[...,None]*L(Vv); r=Rf(np.clip(t,0,1))+lift+lift*1.3*(1-np.abs(2*UU-1)**2)*(.5+.5*VV); P=L(AP)+e*r[...,None]; q=P.reshape(-1,3); F=gridF(nv,nu); c=F[len(F)//2]; F=F[:,::-1] if np.dot(np.cross(q[c[1]]-q[c[0]],q[c[2]]-q[c[0]]),e.reshape(-1,3)[c[0]])<0 else F
+    T=.5+tone+ridge*(1-np.abs(2*UU-1))*1.4-.05; put(B,mat,q,F,T.reshape(-1),wt); put(B,mat,(P-e*4).reshape(-1,3),F[:,::-1],.3,wt)
+    if rim:
+        E=np.concatenate([P[:,0],P[-1,1:],P[::-1,-1][1:]]); O=np.concatenate([e[:,0],e[-1,1:],e[::-1,-1][1:]]); tube(B,rim,E,rw,wt,.8,out=lambda Q:O,raw=True,n=5,prof=[(0,.5),(.1,1),(.9,1),(1,.5)])
+    return P,e

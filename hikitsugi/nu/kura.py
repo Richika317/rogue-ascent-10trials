@@ -2,7 +2,7 @@
 import sys,subprocess,numpy as np
 from PIL import Image
 f=int(sys.argv[1]);b=[int(v) for v in sys.argv[2].split(',')];out=sys.argv[3];vs=[int(c) for c in (sys.argv[4] if len(sys.argv)>4 else '0123')];k=float(sys.argv[5]) if len(sys.argv)>5 else 1.;clay='&clay=1' if 'clay' in sys.argv else ''
-S,SO,C1,C3,DY={1:(215,1480,400,604,(0,-14,2,-14)),2:(205,1500,490,520,(0,0,0,0)),3:(185,1440,470,560,(0,0,0,0))}[f]
+S,SO,C1,C3,DY={1:(215,1480,400,604,(0,-14,2,-14)),2:(205,1500,430,579,(0,-12,0,-6)),3:(185,1440,470,560,(0,0,0,0))}[f]
 SH={0:0,1:125,2:0,3:-125} if '-c' not in sys.argv else {0:0,1:0,2:0,3:0};SH={k_:v_*(1 if w_ else 0) for (k_,v_),w_ in zip(SH.items(),[b[2]-b[0]>700]*4)}
 w,h=b[2]-b[0],b[3]-b[1];cw,ch=int(w*k),int(h*k);R=[];M=[]
 from playwright.sync_api import sync_playwright as PP
