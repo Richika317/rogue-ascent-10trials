@@ -2,10 +2,10 @@
 import subprocess,sys,shutil,os,cv2,numpy as np
 from PIL import Image,ImageDraw,ImageFont
 A=[0,45,90,135,180,225,270,315];out=sys.argv[1];os.environ['ASI']='3.2';R=[];shutil.copy('kao_mae/elfin.glb','game/models/_h.glb')
-for md in('_h','elfin'):subprocess.run(['python3','tonari.py','elfin','/tmp/_kk.png',','.join(map(str,A)),'-.38,-.02,.38,1.03'],env={**os.environ,'M':md},capture_output=True);R.append(Image.open('/tmp/_kk.png').convert('RGB'))
+for md in('_h','_v3'):subprocess.run(['python3','tonari.py','elfin','/tmp/_kk.png',','.join(map(str,A)),'-.38,-.02,.38,1.03'],env={**os.environ,'M':md},capture_output=True);R.append(Image.open('/tmp/_kk.png').convert('RGB'))
 os.remove('game/models/_h.glb');n=8;w=R[0].width//n;p=(w-10)//2;H=R[0].height;s=430;h=int(H*s/p)
 from hakari import *
-t=Tehon();m=Model('game/models/elfin.glb',(56,56),(8,12,10));S=kuraberu(m,t,A);S0=kuraberu(Model('kao_mae/elfin.glb',(56,56),(8,12,10)),t,A);e_kasane(m,t,A,'/tmp/_ks.png',440);K=cv2.imread('/tmp/_ks.png')[...,::-1];kh=K.shape[0]//4;K=Image.fromarray(K[3*kh:]);kw=K.width//n
+t=Tehon();m=Model('game/models/_v3.glb',(56,56),(8,12,10));S=kuraberu(m,t,A);S0=kuraberu(Model('kao_mae/elfin.glb',(56,56),(8,12,10)),t,A);e_kasane(m,t,A,'/tmp/_ks.png',440);K=cv2.imread('/tmp/_ks.png')[...,::-1];kh=K.shape[0]//4;K=Image.fromarray(K[3*kh:]);kw=K.width//n
 f=ImageFont.truetype('/usr/share/fonts/opentype/noto/NotoSansCJK-Bold.ttc',30);X=190;O=Image.new('RGB',(X+s*n,h*3+kh+60),'white');d=ImageDraw.Draw(O)
 for i in range(n):
     d.text((X+i*s+150,6),'%d°'%A[i],font=f,fill='#333')

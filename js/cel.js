@@ -48,7 +48,7 @@ attribute vec4 color;varying vec3 vC;
 #include <skinning_pars_vertex>
 void main(){vec3 objectNormal=sn;
 #ifdef HN
-float hn=smoothstep(.032,.014,abs(position.x))*smoothstep(1.316,1.330,position.y)*smoothstep(1.425,1.400,position.y)*smoothstep(.03,.06,position.z);
+float hn=smoothstep(.032,.014,abs(position.x))*smoothstep(1.316,1.330,position.y+NY)*smoothstep(1.425,1.400,position.y+NY)*smoothstep(.03,.06,position.z);
 #else
 float hn=0.;
 #endif
@@ -69,7 +69,7 @@ yk=(bindMatrixInverse*(skinWeight.x*boneMatX+skinWeight.y*boneMatY+skinWeight.z*
 hn*=1.-smoothstep(.91,.96,abs(dot(normalize(normalMatrix*yk),projectionMatrix[3][3]>.5?vec3(0.,0.,1.):normalize(p.xyz))));
 #endif
 float px=(projectionMatrix[3][3]>.5?1.:-p.z)/(projectionMatrix[1][1]*hp),W=w<mn?w*smoothstep(px*.75,px*1.15,w)*max(1.,min(1.35,px/w)):w;p.xyz+=n*W*(1.-hn);p.z-=hn*.004+w*zb+(w<mn?(1.-smoothstep(px*.75,px*1.15,w))*.05:0.);gl_Position=projectionMatrix*p;}`,fragmentShader:'uniform vec3 c;\n#ifdef VC\nvarying vec3 vC;\n#endif\nvoid main(){vec3 k=c;\n#ifdef VC\nk=mix(c,vC*vec3(.22,.19,.24),.78);\n#endif\ngl_FragColor=vec4(k,1.);\n#include <tonemapping_fragment>\n#include <colorspace_fragment>\n}'});
-const hana=(m,hy)=>{if(Math.abs(hy-1.39)<.06)m.defines.HN=1;return m};      // 鼻すじには 線を出さない
+const hana=(m,hy)=>{if(Math.abs(hy-1.39)<.06||hy===1.329){m.defines.HN=1;m.defines.NY=hy===1.329?'.070':'0.'}return m};      // 鼻すじには 線を出さない
 export function smoothN(g,geo){const p=g.attributes.position;let n=g.attributes.normal;if(geo){const c=new THREE.BufferGeometry();c.setAttribute('position',p);c.setIndex(g.index);c.computeVertexNormals();n=c.attributes.normal}   // geo: 顔は 明るさ用の向きが 本当の面と ちがうので, 線は 形から計算する
 const M=new Map(),K=i=>Math.round(p.getX(i)*2e4)+','+Math.round(p.getY(i)*2e4)+','+Math.round(p.getZ(i)*2e4);for(let i=0;i<p.count;i++){const k=K(i),v=M.get(k)||[0,0,0];v[0]+=n.getX(i);v[1]+=n.getY(i);v[2]+=n.getZ(i);M.set(k,v)}const a=new Float32Array(p.count*3);for(let i=0;i<p.count;i++){const v=M.get(K(i)),l=Math.hypot(...v)||1;a.set([v[0]/l,v[1]/l,v[2]/l],i*3)}g.setAttribute('sn',new THREE.BufferAttribute(a,3))}
 export function celDress(src,W=.0011){const sh={flash:{value:0},flashC:{value:new THREE.Color('#fff')}},root=src.clone(true),A=[],cx={};root.traverse(o=>{if(!o.isMesh)return;const n=o.material.name.replace(/\W.*/,'');o.material=cx[n]||(cx[n]=cel(n,sh,o.material.map));if(!o.geometry.attributes.sn)smoothN(o.geometry,/^face/.test(o.material.name)||o.name==='Head_Face');A.push([o,n])});

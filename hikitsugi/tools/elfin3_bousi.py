@@ -6,7 +6,7 @@ for t in n.T:
             q=t['L']==c
             if np.median(t['a']['COLOR_0'][q][:,2])<110 or t['a']['POSITION'][q][:,2].min()<-.08:t['keep'][q]=0
 HB=n.prim('Hair_Back','body');HM=n.prim('Hair_Back','metal');HE=n.W({'head':1},1)
-CHA=np.array((39,13.4,14.));CHA2=np.array((30,8,10.));KON=np.array((10.,11,24));URA=np.array((158,160,190.));KING=np.array((150,90,42.));MID=np.array((24,56,28.));MID2=np.array((12,30,15.))
+CHA=np.array((39,13.4,14.));CHA2=np.array((30,8,10.));KON=np.array((10.,11,24));URA=np.array((158,160,190.));KING=np.array((150,90,42.));MID=np.array((36,66,34.));MID2=np.array((12,30,15.))
 def ha(P,N,C,F,t=HB):P=np.asarray(P,float).reshape(-1,3);C=np.asarray(C,float);C=C.reshape(-1,3) if C.ndim>1 else C;addw(t,P,N,np.broadcast_to(C,P.shape),np.repeat(HE,len(P),0),F)
 def men(P,out,col,back=None,th=.003,sh=None,t=None,cl=False):      # 1枚の布(表と裏)
     P=np.asarray(P,float);N=n.gn(P,cl);o=np.broadcast_to(np.asarray(out,float),P.shape);N=np.where((N*o).sum(-1).mean()<0,-N,N);R,K=P.shape[:2];F=n.grid(R,K,cl);sh=np.ones((R,K)) if sh is None else np.broadcast_to(sh,(R,K));ha(P+N*th/2,N,np.asarray(col)*sh[...,None],F,t or HB)
@@ -50,15 +50,22 @@ def ribon(c,rg,up,nr,wd,ht,tail,col=MID):
             v=np.linspace(0,1,14)[:,None];u=np.linspace(-1,1,7)[None,:];y=-(L+L*.16*u*sg)*v;x=sg*sp*L*v**1.05+u*w*(.45+.75*v**.8);z=-.012*np.sin(np.pi*v)+.005*np.cos(u*2+v*4);men(c+x[...,None]*rg+y[...,None]*up+(z*np.ones_like(x))[...,None]*nr,nr,col,col*.5,.0022,np.clip(1-.25*np.exp(-((u*sg-.1)/.25)**2)+.05*np.sin(v*9),.5,1.1))
 def tk(a,h,o):     # 帯の上の点
     b=bz(np.array(a,float));return b+tn*h+nz(b-BC)*o
-a0=31.;c=tk(a0,.018,.030);nr=nz(tk(a0,.016,.05)-tk(a0,.016,0.)+np.array((0,.012,0)));up=nz(tn-nr*np.dot(tn,nr));rg=nz(np.cross(up,nr));ribon(c+rg*.062-up*.016+nr*.010,rg,up,nr,.080,.066,([(.060,.030,.45)],[(.066,.032,.75)]))
+a0=31.;c=tk(a0,.018,.030);nr=nz(tk(a0,.016,.05)-tk(a0,.016,0.)+np.array((0,.012,0)));up=nz(tn-nr*np.dot(tn,nr));rg=nz(np.cross(up,nr));MD2=np.array((40,68,34.))
+nf=nz(np.array((.40,.20,.90)));uf=nz(np.array((0,1.,0))-nf*nf[1]);rf=nz(np.cross(uf,nf));KN=c+nr*.012-up*.010+rg*.020      # 花の うしろの 結び目
+def waloop(K,dr,hh,L,wd,wdir):       # リボンの輪: 帯が 結び目から出て 丸く もどる
+    th=np.linspace(0,2*np.pi,41);s_=(1-np.cos(th))/2;ofs=np.sin(th)*hh*(.35+.65*np.sin(th/2)**1.2);P0=K+dr*(L*s_)[:,None]+uo*ofs[:,None];g=np.linspace(-1,1,7);wk=wd*(.30+.70*np.sin(th/2)**.8);P=P0[:,None]+wdir*(g*wk[:,None]/2)[...,None];N=n.gn(P);cen=K+dr*L*.52;o=P-cen;N=np.where((N*o).sum(-1,keepdims=True)<0,-N,N);sh=np.clip(1.10-.35*np.exp(-(s_/.16)**2)[:,None]-.10*np.abs(g)**4+.08*np.sin(th)[:,None],.5,1.2);F=n.grid(41,7);ha(P,N,MD2*sh[...,None],F);ha(P-N*.0016,-N,MD2*.42*np.ones(P.shape),F)
+uo=nz(uf*.92+nf*.10);waloop(KN,nz(rf*.93+uf*.22+nf*.10),.026,.078,.036,nz(nf*.80-uf*.42-rf*.18));waloop(KN,nz(-rf*.90+uf*.10),.022,.060,.032,nz(nf*.80-uf*.40+rf*.18))
+for dx_,L,w0_,ang in((-.42,.060,.026,.35),(.52,.088,.028,-.35)):      # たれ
+    dv=nz(-uf+rf*dx_);sv=nz(np.cross(nr,dv));v=np.linspace(0,1,12)[:,None];g=np.linspace(-1,1,7)[None,:];P=KN+dv*(v*L*(1+ang*g*v*.55))[...,None]+sv*(g*w0_*(.35+.65*v**.7)*.62)[...,None]+nr*(.006-.010*v+.006*np.sin(np.pi*v)+.003*np.cos(g*2.)*v)[...,None];men(P,nr,MD2,MD2*.45,.0018,np.clip(1.02-.30*np.exp(-(v/.18)**2)-.16*np.exp(-((g-.15)/.22)**2)*(1-v*.4),.5,1.1))
+MID_=MID
 # 花(白いゆり): 花びら6まい + 黄色いしべ + 葉
-fc=c+nr*.014+up*.012-rg*.012
+fc=c+nr*.026+up*.008-rg*.008;rg0,up0,nr0=rg,up,nr;rg,up,nr=rf,uf,nf
 for i in range(6):
-    th=np.radians(i*60+12);L=.074 if i%2 else .080;v=np.linspace(0,1,14)[:,None];u=np.linspace(-1,1,9)[None,:];w=L*.30*np.sin(np.pi*np.clip(v,0,1)**.72)**.85*(1-.12*v);d=rg*np.cos(th)+up*np.sin(th);s=-rg*np.sin(th)+up*np.cos(th);hgt=.010*np.sin(np.pi*v*.9)-.016*v**2.4+(.004 if i%2 else 0)-.0035*(1-u*u)*np.sin(np.pi*v);P=fc+(d*(v*L)[...,None])+s*(u*w)[...,None]+nr*(hgt*np.ones_like(u))[...,None];men(P,nr,np.array((226,220,206.)),np.array((190,186,176.)),.0012,np.clip(1.0-.22*np.exp(-(u/.10)**2)*(1-v*.6)-.30*np.exp(-(v/.16)**2),.5,1.05))
+    th=np.radians(i*60+12);L=.066 if i%2 else .072;v=np.linspace(0,1,14)[:,None];u=np.linspace(-1,1,9)[None,:];w=L*.30*np.sin(np.pi*np.clip(v,0,1)**.72)**.85*(1-.12*v);d=rg*np.cos(th)+up*np.sin(th);s=-rg*np.sin(th)+up*np.cos(th);hgt=.010*np.sin(np.pi*v*.9)-.016*v**2.4+(.004 if i%2 else 0)-.0035*(1-u*u)*np.sin(np.pi*v);P=fc+(d*(v*L)[...,None])+s*(u*w)[...,None]+nr*(hgt*np.ones_like(u))[...,None];men(P,nr,np.array((226,220,206.)),np.array((190,186,176.)),.0012,np.clip(1.0-.22*np.exp(-(u/.10)**2)*(1-v*.6)-.30*np.exp(-(v/.16)**2),.5,1.05))
 for i in range(6):
     th=np.radians(i*60+40);d=rg*np.cos(th)+up*np.sin(th);t=np.linspace(0,1,6)[:,None];Q=fc+d*(.018*t)+nr*(.004+.020*t-.004*t*t);himo(Q,d,.0008,.0008,np.array((200,170,90.)),t=HB,sides=5);himo(np.array([Q[-1]-d*.002,Q[-1]+d*.002]),nr,.0018,.0016,np.array((190,110,20.)),t=HB,sides=5)
-for th,L in((200,.052),(155,.046),(240,.040)):
-    r=np.radians(th);d=rg*np.cos(r)+up*np.sin(r);s=np.cross(nr,d);v=np.linspace(0,1,10)[:,None];u=np.linspace(-1,1,5)[None,:];P=fc-nr*.008+d*(v*L)[...,None]+s*(u*L*.24*np.sin(np.pi*v**.8))[...,None]+nr*(.010*np.sin(np.pi*v)-.004*np.abs(u))[...,None];men(P,nr,np.array((34,66,26.)),np.array((20,42,18.)),.0012,1.05-.25*np.exp(-(u/.15)**2)*np.ones_like(v))
+for th,L in((188,.066),(160,.056),(214,.054)):
+    r=np.radians(th);d=rg*np.cos(r)+up*np.sin(r);s=np.cross(nr,d);v=np.linspace(0,1,10)[:,None];u=np.linspace(-1,1,5)[None,:];P=fc-nr*.008+d*(v*L)[...,None]+s*(u*L*.24*np.sin(np.pi*v**.8))[...,None]+nr*(.010*np.sin(np.pi*v)-.004*np.abs(u))[...,None];men(P,nr,np.array((66,100,36.)),np.array((34,58,22.)),.0012,1.05-.25*np.exp(-(u/.15)**2)*np.ones_like(v))
 # 先の かざり: 輪と ひし形
 tip=C0[-1];a=np.arange(16)/16*2*np.pi;rc=tip+np.array((0,-.010,0));hd=nz(np.array((.7,0,.7)));himo(rc+np.outer(np.cos(a),(0,.0125,0))+np.outer(np.sin(a),hd*.0105),nz(np.cross(hd,(0,1.,0))),.0022,.0022,KING*.95,cl=True,sides=7)
 kc=rc+np.array((0,-.036,0))
@@ -67,7 +74,7 @@ for i in range(4):
     for tipy,kk in((.022,1.15),(-.030,.78)):f=np.array([kc+np.array((0,tipy,0)),p0,p1]);m=nz(np.cross(f[1]-f[0],f[2]-f[0]));m=m if np.dot(m,f.mean(0)-kc)>0 else -m;ha(f,np.tile(m,(3,1)),KING*kk*(1.15 if i%2 else .85),[(0,1,2)],HM)
 
 # 帽子の 中(暗い): 下から のぞいても 山の内がわを 見せない
-r_=np.linspace(0,1.0,6)[:,None,None];ha(BC+(b0[None]-BC)*r_*1.04-tn*.006,np.tile((0,-1.,0),(6*NA,1)),URA*.50,n.grid(6,NA,True))
+r_=np.linspace(0,1.0,6)[:,None,None];ha(BC+(b0[None]-BC)*r_*1.04-tn*.006,np.tile((0,-1.,0),(6*NA,1)),URA*.74,n.grid(6,NA,True))
 # 髪が つばを つきぬけないように: つばの面の高さの地図を作り, それより上に出た髪の点を すぐ下へ
 from scipy.interpolate import LinearNDInterpolator as LN_,NearestNDInterpolator as NN_
 A2,U2=np.meshgrid(np.arange(0,360,2.),np.linspace(0,1.,24));G_=tuba(A2,U2).reshape(-1,3);lo=LN_(G_[:,[0,2]],G_[:,1]);ne_=NN_(G_[:,[0,2]],G_[:,1])

@@ -17,9 +17,9 @@ class Me:      # 手本の1コマ: 画素 → 立体
     def p(s,u,v,d):X=(np.asarray(u,float)-360-DX[s.i])*MM;d=np.asarray(d,float);return np.stack([X*np.cos(s.r)+d*np.sin(s.r),(YY[s.i]-np.asarray(v,float))*MM*np.ones_like(X),-X*np.sin(s.r)+d*np.cos(s.r)],-1)-OF
     def muki(s):return np.array((np.sin(s.r),0,np.cos(s.r)))      # 手前の向き
     def px(s,P):P=np.asarray(P)+OF;return np.stack([360+DX[s.i]+(P[...,0]*np.cos(s.r)-P[...,2]*np.sin(s.r))/MM,YY[s.i]-P[...,1]/MM],-1)
-for f in os.environ.get('B','elfin3_kami,elfin3_mae,elfin3_bousi,elfin3_fuku,elfin3_koshi,elfin3_me').split(','):
+for f in os.environ.get('B','elfin3_kami,elfin3_mae,elfin3_bousi,elfin3_fuku,elfin3_koshi,elfin3_awase,elfin3_me').split(','):
     if os.path.exists(f+'.py'):exec(open(f+'.py').read())
 for k_,L_ in n.new.items():
     for i_,p_ in enumerate(L_):
         if not np.isfinite(np.asarray(p_[0],float)).all() or not (np.asarray(p_[3]).sum(1)>.5).all():print("だめな部品",k_,i_,len(p_[0]))
-n.save(DST)
+import json;json.dump(BAN,open('/tmp/yy/ban.json','w'));n.save(DST)

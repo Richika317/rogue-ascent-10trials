@@ -392,3 +392,9 @@
 - 12/28 11時: フロストバインドにダメージ(10倍率、凍らない時も入る)、エルフィンは hero.pw=.9(攻撃力1割減)。上の「ダメージなし」は古い。
 - 足音: main.js の feet()/footsteps()。足の骨が地面についた瞬間に鳴る。fth=重い fta=鎧 ftp=獣 step=自分。浮くボス(hov)は鳴らない。
 - 12/28 12時: エルフィンの攻撃音は魔法の録音だけ(mr=出す mh=当たる、0炎1氷2雷3風、風は3種類)。凍結=大きな氷塊(ice.js iceBlock)+うすい青、麻痺=体中の電気+黄色の点滅。main.js の ailFx()。色と印は原作の efrz / rim-par / icons と同じ。flash の値がマイナスの時は状態異常の色になる(cel.js)。
+
+
+## 12/31 1時半 エルフィン第3版(顔と髪を作り直し。OK待ち・main未公開)
+- 作り: `python3 elfin3.py /tmp/yy/v3.glb`(kami→mae(kao, atama)→bousi→fuku→koshi→awase→me)→ `bash ireru3.sh`。見る: `m3.sh` `kao2.sh` `emr.sh` `gmz.sh`。
+- はかった数: 重なり 公開版73〜77% → 86〜90%。貫通 0.59%(公開版 0.41%)。uitest/kuchu/kao ○99 ×0。モデル 10.1MB(三角29.6万), 仲間用 2.1MB。
+- まだ: スマホの重さ、全ボス alltech・mfx、main公開(本人の「公開して」待ち)。次は ラスボス 迷宮の主(100層)。

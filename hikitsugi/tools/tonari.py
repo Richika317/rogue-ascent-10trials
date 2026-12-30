@@ -3,7 +3,7 @@ import sys,subprocess,urllib.parse,numpy as np
 from PIL import Image,ImageDraw
 from scipy import ndimage as ND
 from playwright.sync_api import sync_playwright
-CH,OUT,AN,BX=sys.argv[1:5];PT=sys.argv[5] if len(sys.argv)>5 else '8123';J=sys.argv[6] if len(sys.argv)>6 else '{"armL":68,"armR":-68}'
+CH,OUT,AN,BX=sys.argv[1:5];PT=sys.argv[5] if len(sys.argv)>5 else '8123';J=sys.argv[6] if len(sys.argv)>6 else {'elfin':'{"armL":56,"armR":-56}'}.get(sys.argv[1],'{"armL":68,"armR":-68}')
 SG={'astral':-1,'elfin':-1}[CH];X0,Y0,X1,Y1=map(float,BX.split(','));A=[int(a) for a in AN.split(',')];H=int(1500/len(A)) if 0 else 900
 def mask(im,dark):
     x=np.asarray(im).astype(int);a=(np.abs(x-x[4,4]).max(2)>40);a=ND.binary_fill_holes(ND.binary_closing(a,iterations=2));l,k=ND.label(a);z=ND.sum(a,l,range(1,k+1));return l==int(np.argmax(z))+1

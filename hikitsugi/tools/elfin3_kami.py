@@ -8,23 +8,28 @@ for c in np.unique(T_['L']):       # 古い後ろ髪だけ 外す
 HK=[(1.36,{'head':1}),(1.20,{'head':.55,'hair1':.45}),(1.02,{'hair1':1}),(.80,{'hair2':1}),(.55,{'hair3':1}),(.3,{'hair3':1})]
 PAL=np.array([(140,120,128),(176,155,162),(207,190,193),(226,212,213),(240,230,230),(252,247,246)],float);PX_=np.array([0,.22,.48,.68,.86,1.])
 def iroe(p):p=np.clip(p,0,1);return lin(np.stack([np.interp(p,PX_,PAL[:,k]) for k in range(3)],-1))
-JN=[0]
+JN=[0];BAN=[]
 def cur(p,m,t=None):p=np.array(p,float);s=np.r_[0,np.cumsum(np.hypot(*np.diff(p,axis=0).T))];return CubicSpline(s,p)(np.linspace(0,s[-1],m) if t is None else t*s[-1])
-def neko(P,k=11):       # はじまりの列から 上へ: 後頭部にそって 帽子の中へ
+def neko(P,k=11):
+    if YK[0]:
+        a=P[0];b=np.stack([a[:,0]*.35,np.full(len(a),1.450+JN[0]*.0005),.010+a[:,2]*.15],1);t=np.linspace(0,1,k+1)[1:][::-1][:,None,None];ta=P[0]-P[3];ta/=np.linalg.norm(ta,axis=1,keepdims=True)+1e-9;L_=np.linalg.norm(b-a,axis=1)[:,None];c1=a+ta*L_*.42;c2=b+(a-b)*np.array((.45,.06,.45));return np.r_[a*(1-t)**3+3*c1*t*(1-t)**2+3*c2*t*t*(1-t)+b*t**3,P],k
+           # はじまりの列から 上へ: 後頭部にそって 帽子の中へ
     a=P[0];ta=(P[0]-P[2]);ta/=np.linalg.norm(ta,axis=1,keepdims=True)+1e-9;b=np.stack([a[:,0]*.62+.003,np.full(len(a),1.455)-.25*a[:,0]**2,np.full(len(a),-.092)+.9*np.abs(a[:,0])**1.5],1);h=(b[:,1]-a[:,1])[:,None];c1=a+ta*h*.45;c2=b+np.array((0,-.09,-.030));t=np.linspace(0,1,k+1)[1:][::-1][:,None,None];return np.r_[a*(1-t)**3+3*c1*t*(1-t)**2+3*c2*t*t*(1-t)+b*t**3,P],k
 _S=np.load('kami_men.npz')['S'];_f=[PchipInterpolator(_S[:,0],_S[:,c]) for c in range(1,6)]
+_ye=np.array([1.26,1.30,1.34,1.367,1.395,1.431,1.452]);_g=[PchipInterpolator(np.r_[_S[:,0],_ye],np.r_[_S[:,c],e_]) for c,e_ in((1,-np.array([.158,.140,.125,.116,.104,.082,.045])),(2,np.array([.158,.140,.125,.116,.104,.082,.045])),(3,[-.196,-.180,-.150,-.115,-.080,-.028,.0]),(4,[-.075,-.055,-.040,-.030,-.015,.0,.010]),(5,[2.2]*7))]      # 頭の横まで のばした面(横の絵の 後ろの輪かく)
+YK=[0]
 def tuchi(me,u,v):       # 画素の向きから見て 髪の土台の面に 当たる奥行き
     u,v=np.broadcast_arrays(np.asarray(u,float),np.asarray(v,float));y=(YY[me.i]-v)*MM-OF[1];yc=np.clip(y,_S[0,0],_S[-1,0]);E0,E1,zc,ze,pw=[g(yc) for g in _f];r=np.full(u.shape,np.nan);ds=np.arange(.60,-.20,-.004)
     for d in ds:
         P=me.p(u,v,np.full(u.shape,d));x=P[...,0];E=np.where(x>0,E1,-E0);z=zc+(ze-zc)*np.minimum(1,np.abs(x)/E)**pw;ok=np.isnan(r)&(np.abs(x)<E)&(P[...,2]>z)&(P[...,2]<(-.02 if abs(np.sin(me.r))>.9 else ze+.03));r[ok]=d+.002
     return r
-def tate(me,TAB,D,ro=np.random.default_rng(7),sou=.0045,arch=.13,urano=True,hiro=1.0,m=46,C=17,dmin=None,kata=None,kage=True,cap=None,koi=1.,men=True,yure=.016,saki=False,moguru=0):
+def tate(me,TAB,D,ro=np.random.default_rng(7),sou=.0045,arch=.13,urano=True,hiro=1.0,m=46,C=17,dmin=None,kata=None,kage=True,cap=None,koi=1.,men=True,yure=.016,saki=False,moguru=0,dfix=None,yokom=0):
     own=np.zeros(me.d.shape,int)-1;LR=[]
     for j,(nm,l,r,k) in enumerate(TAB):
-        L,R=cur(l,m),cur(r,m);LR.append((L,R));cv2.fillPoly(own_:=np.zeros(own.shape,'u1'),[np.r_[L,R[::-1]].round().astype(int)],1);own[own_>0]=j
+        L,R=cur(l,m),cur(r,m);ne_=(min(l[0][1],r[0][1])>245) and (kata is None or nm in('LSr','RSr'));c_=(L+R)/2;w_=(.10+.90*ss(0,.17,np.linspace(0,1,m)))[:,None] if ne_ else 1.;L,R=c_+(L-c_)*w_,c_+(R-c_)*w_;LR.append((L,R));cv2.fillPoly(own_:=np.zeros(own.shape,'u1'),[np.r_[L,R[::-1]].round().astype(int)],1);own[own_>0]=j
     ok=(D>-9)
     for j,(nm,l,r,k) in enumerate(TAB):
-        JN[0]=j;L,R=LR[j];c=(L+R)/2;w=np.hypot(*(R-L).T);qs=np.linspace(.12,.88,9);V=np.full((m,9),np.nan)
+        JN[0]=j;L,R=LR[j];ne_=(min(l[0][1],r[0][1])>245) and (kata is None or nm in('LSr','RSr'));BAN.append((len(np.unique(T_['L'])),int(T_['L'].max())+1,nm,me.i+1));c=(L+R)/2;w=np.hypot(*(R-L).T);qs=np.linspace(.12,.88,9);V=np.full((m,9),np.nan)
         for i in range(m):
             for e,q in enumerate(qs):
                 u,v=(L[i]*(1-q)+R[i]*q).round().astype(int)
@@ -35,6 +40,7 @@ def tate(me,TAB,D,ro=np.random.default_rng(7),sou=.0045,arch=.13,urano=True,hiro
         d0=np.interp(t,t[g],row[g])
         d0=np.where(g,d0,d0-.008*np.minimum(1,np.abs(t[:,None]-t[g][None]).min(1)*8));wt=np.r_[1.];d0=gf1(d0,3.2,mode='nearest')      # かくれている所は 少し奥
         sl=np.zeros(m)
+        if dfix:d0=dfix((YY[me.i]-c[:,1])*MM-OF[1],me.p(c[:,0],c[:,1],0*t-.2)[:,0])
         for i in range(m):
             x=V[max(0,i-3):i+4];z=~np.isnan(x)
             if z.sum()>12 and w[i]>6:xx=np.broadcast_to(qs-.5,x.shape)[z];sl[i]=np.clip(np.polyfit(xx,x[z],1)[0],-.8*w[i]*MM,.8*w[i]*MM)
@@ -42,11 +48,14 @@ def tate(me,TAB,D,ro=np.random.default_rng(7),sou=.0045,arch=.13,urano=True,hiro
         if men:
             b=tuchi(me,np.stack([L[:,0]*.85+R[:,0]*.15,c[:,0],R[:,0]*.85+L[:,0]*.15],1),np.stack([L[:,1]*.85+R[:,1]*.15,c[:,1],R[:,1]*.85+L[:,1]*.15],1));b0=np.nanmedian(np.where(np.isnan(b),np.nanmin(b,axis=1,keepdims=True) if np.isfinite(b).any() else np.nan,b),axis=1);g_=np.isfinite(b0)
             if g_.any():b0=np.interp(t,t[g_],b0[g_]);b0=gf1(b0,2.5,mode='nearest');s2=np.where(np.isfinite(b[:,2]-b[:,0]),b[:,2]-b[:,0],0)/.7;s2=gf1(np.clip(s2,-1.0*w*MM,1.0*w*MM),4,mode='nearest');d0=b0+gf1(np.clip(d0-b0,-yure,yure),3,mode='nearest')*(1-ss(.0,.0001,0)*0);sl=s2
-        s=np.sin(np.linspace(-np.pi/2,np.pi/2,C)) if 0 else np.linspace(-1,1,C);s=np.sign(s)*np.abs(s)**.85;q=(s+1)/2;lay=j/len(TAB)*sou*2;W=w*MM
-        bul=arch*W[:,None]*(1-np.abs(s)**2.6)*np.minimum(1,W[:,None]/.006);u=L[:,None,0]*(1-q)+R[:,None,0]*q;v=L[:,None,1]*(1-q)+R[:,None,1]*q;d=d0[:,None]+sl[:,None]*(q-.5)+bul+lay-arch*W[:,None]*.5;d=np.minimum(d,cap((YY[me.i]-v)*MM-OF[1])+lay+bul) if cap else d;P=me.p(u,v,d)
+        C=9 if w.max()*MM<.024 else 13 if w.max()*MM<.040 else 17;s=np.linspace(-1,1,C);s=np.sign(s)*np.abs(s)**.85;q=(s+1)/2;lay=j/len(TAB)*sou*2;W=w*MM
+        bul=arch*W[:,None]*(1-np.abs(s)**2.6)*np.minimum(1,W[:,None]/.006);u=L[:,None,0]*(1-q)+R[:,None,0]*q;v=L[:,None,1]*(1-q)+R[:,None,1]*q;d=d0[:,None]+sl[:,None]*(q-.5)+bul+lay-arch*W[:,None]*.5;d=d-(.014*(1-ss(0,.15,t[:,None])) if ne_ else 0);d=np.minimum(d,cap((YY[me.i]-v)*MM-OF[1])+lay+bul) if cap else d;P=me.p(u,v,d)
         if moguru:      # 後ろの面にある所は 後ろの束の 下へ もぐる
             yk=np.clip(P[...,1],_S[0,0],_S[-1,0]);d=d-moguru*(1-ss(-.005,.035,P[...,2]-_f[3](yk)))*ss(1.24,1.12,P[...,1]);P=me.p(u,v,d);yk=np.clip(P[...,1],_S[0,0],_S[-1,0]);E0,E1,zc,ze,pw=[g(yk) for g in _f];E=np.where(P[...,0]>0,E1,-E0);zs=zc+(ze-zc)*np.minimum(1,np.abs(P[...,0])/E)**pw;P[...,2]=np.where((np.abs(P[...,0])<E),np.maximum(P[...,2],zs+.006+.5*(bul+lay)),P[...,2])
-        P=kata(P,nm) if kata else P;P,ex=neko(P) if min(l[0][1],r[0][1])<=245 else (P,0);N=n.gn(P);f=me.muki();N=np.where((N*f).sum(-1,keepdims=True)<0,-N,N)
+        if yokom:       # 横の束: 髪の面を 外へ 2.2cm・前へ 2cm ずらした面。横からは一番外, 後ろからは 後ろの束の下
+            z_=u*0+me.p(u,v,u*0)[...,2];yk=np.clip((YY[me.i]-v)*MM-OF[1],_S[0,0],1.452);E0,E1,zc,ze,pw=[g(yk) for g in _g];E=E1 if yokom>0 else -E0;ue=ss(1.12,1.24,yk);xs_=E*np.clip((z_-.020*(1-ue)-zc)/np.maximum(ze-zc,.02),0,1)**(1/pw);xn=np.minimum(xs_+.022*(1-ue)+.004*ue,E*np.interp(yk,[.40,.50,.62,1.10,1.22],[.48,.64,.92,.95,1.0]))+(bul+lay)*.8;xn=xn-(.052*ss(1.06,1.20,yk) if nm[0]=='Y' else -.004);xn=np.maximum(xn,np.interp(yk,[.40,.60,.80,1.0],[.13,.17,.15,.0])+(bul+lay)*.8);xn=gf2(xn,(2.5,1.),mode='nearest');P=me.p(u,v,xn);zs=zc+(ze-zc)*np.minimum(1,np.abs(P[...,0])/(E+.045*ss(.95,1.10,yk)))**pw;P[...,2]=np.maximum(P[...,2],zs+(.012+(bul+lay)*.4)*(1-ue));YK[0]=1
+        else:YK[0]=0
+        P=kata(P,nm) if kata else P;P,ex=neko(P) if min(l[0][1],r[0][1])<=245 else (P,0);N=n.gn(P);f=me.muki();fo=nz(np.stack([P[...,0],0*P[...,0],P[...,2]+(.01 if kata else .06)],-1)) if (kata or yokom) else f;N=(N*np.sign((N*fo).sum()+1e-9)) if (kata or yokom) else np.where((N*fo).sum(-1,keepdims=True)<0,-N,N)
         if ex:bul=np.r_[np.repeat(bul[:1],ex,0),bul];W=np.r_[np.repeat(W[:1],ex),W]
         # 色
         T=np.gradient(gf1(c,2,axis=0),axis=0);an=np.unwrap(np.arctan2(T[:,1],T[:,0]));ka=gf1(np.gradient(an),2.5);ka/=max(.02,np.abs(ka).max());sg=-np.sign(ka)*0+ka        # +: 右へ曲がる
@@ -61,15 +70,16 @@ def tate(me,TAB,D,ro=np.random.default_rng(7),sou=.0045,arch=.13,urano=True,hiro
         p-=.16*ss(.80,1.,tt)
         if ex:p=np.r_[np.repeat(p[:1],ex,0),p]
         mm_=len(P);p-=(.30*ss(1.165,1.235,P[...,1]) if kage else .26*ss(1.392,1.425,P[...,1]-.10*P[...,0]))
+        if yokom:p=p-.22*ss(.45,.85,-N[-p.shape[0]:,:,2])*ss(1.18,1.05,P[...,1])
         # 裏と ふち
-        cb_=np.linspace(0,C-1,5).round().astype(int)
+        cb_=np.linspace(0,C-1,5 if C==9 else 7).round().astype(int)
         F=n.grid(mm_,C)
         if saki:       # 横の束は 髪の面の はしより 前だけ 残す(後ろの すき間から 見えないように)
-            yk=np.clip(P[...,1],_S[0,0],_S[-1,0]);oku_=(P[...,2]<_f[3](yk)+.012)&(P[...,1]<1.10);bad=oku_.reshape(-1);F=F[~bad[F].all(1)];Fb=n.grid(mm_,5);bb=oku_[:,cb_].reshape(-1);Fb=Fb[~bb[Fb].all(1)]
-        else:Fb=n.grid(mm_,5)
+            yk=np.clip(P[...,1],_S[0,0],_S[-1,0]);oku_=(P[...,2]<_f[3](yk)+.012)&(P[...,1]<1.10);bad=oku_.reshape(-1);F=F[~bad[F].all(1)];Fb=n.grid(mm_,5 if C==9 else 7);bb=oku_[:,cb_].reshape(-1);Fb=Fb[~bb[Fb].all(1)]
+        else:Fb=n.grid(mm_,5 if C==9 else 7)
         o0=len(T_['a']['POSITION']);WT=wy(P[...,1],HK);addw(T_,P,N,iroe(p),WT,F)
-        cb=np.linspace(0,C-1,5).round().astype(int);th=np.minimum(.004,W*.16)[:,None]*(1-np.abs(s[cb])**4);Pb=P[:,cb]-f*(bul[:,cb]*.55+th)[...,None]
-        Pb[:,[0,-1]]=P[:,[0,-1]];addw(T_,Pb,-N[:,cb],iroe(.56+(k-1)-.13*np.abs(s[cb])[None]**2+.08*np.sin(np.linspace(0,9,mm_)+ph)[:,None]-.12*ss(.8,1.,np.linspace(0,1,mm_))[:,None]*1.),wy(Pb[...,1],HK),Fb)
+        cb=np.linspace(0,C-1,5 if C==9 else 7).round().astype(int);th=np.minimum(.004,W*.16)[:,None]*(1-np.abs(s[cb])**4);Pb=P[:,cb]-(N[:,cb] if (kata or yokom) else f)*(bul[:,cb]*.55+th+(.0012*(1-np.abs(s[cb])**6) if (kata or yokom) else 0))[...,None]
+        Pb[:,[0,-1]]=P[:,[0,-1]];addw(T_,Pb,-N[:,cb],iroe(np.clip(p[:,::-1][:,cb]*.94+(.26*ss(1.165,1.235,Pb[...,1]) if kage else 0)*ss(.09,.15,np.abs(Pb[...,0]))-(.22*ss(1.08,1.20,Pb[...,1])*(1-ss(.09,.15,np.abs(Pb[...,0]))) if kage else 0)+(.10 if kata is None else 0)*ss(.10,.16,np.abs(Pb[...,0])),0,1)),wy(Pb[...,1],HK),Fb)
     return own
 O0_=len(T_['a']['POSITION']);me=Me(180);x_=cv2.imread('/tmp/kf_elfin/%03d.png'%(me.i+1))[...,::-1];from hakari import iro as iro_
 D=np.where((me.w>.3)&(np.abs(me.d-cv2.medianBlur(me.d,5))<.012),me.d,-10.);D[(me.d>me.H+.03)|(me.d<.09)]=-10
@@ -82,7 +92,7 @@ def shita(me,D,mask,oku=.020,st=5,p0=.20):
 def cw(p,w,s=1.):       # まん中の線と幅 → 左の線・右の線
     p=np.array(p,float);t=np.r_[0,np.cumsum(np.hypot(*np.diff(p,axis=0).T))];t/=t[-1];q=np.linspace(0,1,14);c=CubicSpline(t,p)(q);T=np.gradient(c,axis=0);T/=np.linalg.norm(T,axis=1,keepdims=True);N_=np.stack([T[:,1],-T[:,0]],1);h=(PchipInterpolator(np.linspace(0,1,len(w)),w)(q)*s/2)[:,None];A_,B_=c+N_*h,c-N_*h;return ([tuple(x) for x in A_],[tuple(x) for x in B_]) if A_[:,0].mean()<B_[:,0].mean() else ([tuple(x) for x in B_],[tuple(x) for x in A_])
 exec("import re\n"+re.search(r"URr=\[.*?\nURl=\[.*?\)\]\)\]\n",open('elfin_kami2.py').read(),re.S).group(0)) if 0 else None
-hm=(np.isin(iro_(x_),(5,))&me.m).astype('u1');hm=cv2.morphologyEx(hm,cv2.MORPH_CLOSE,np.ones((5,5)));hm[own>=0]=1;hm=cv2.erode(hm,cv2.getStructuringElement(cv2.MORPH_ELLIPSE,(11,11)));k_=cv2.connectedComponentsWithStats(hm);hm=k_[1]==1+np.argmax(k_[2][1:,4]);shita(me,D,hm)
+hm=(np.isin(iro_(x_),(5,))&me.m).astype('u1');hm=cv2.morphologyEx(hm,cv2.MORPH_CLOSE,np.ones((5,5)));hm[own>=0]=1;hm=cv2.erode(hm,cv2.getStructuringElement(cv2.MORPH_ELLIPSE,(27,27)));hm[:int(YY[me.i]-(1.150+OF[1])/MM)]=0;k_=cv2.connectedComponentsWithStats(hm);hm=k_[1]==1+np.argmax(k_[2][1:,4]);shita(me,D,hm)
 
 for a_,U_ in((225,T225),(135,T135)) if os.environ.get('KA','0')=='1' else ():       # ななめ後ろから 写した束
     m2=Me(a_);xx=cv2.imread('/tmp/kf_elfin/%03d.png'%(m2.i+1))[...,::-1];D2=np.where(m2.w>.25,m2.d,-10.);D2[(m2.d>m2.H+.03)|(m2.d<.05)]=-10;D2[cv2.erode((iro_(xx)==5).astype('u1'),np.ones((3,3)))==0]=-10
@@ -93,5 +103,11 @@ _t=open('elfin_kami2.py').read();exec(_t[_t.index('URr=['):_t.index("PX['r']=PX[
 for a_,U_ in((270,URr),(90,URl)):
     m2=Me(a_);xx=cv2.imread('/tmp/kf_elfin/%03d.png'%(m2.i+1))[...,::-1];D2=np.where(m2.w>.25,m2.d,-10.);D2[(m2.d>m2.H+.03)|(m2.d<.03)]=-10;D2[cv2.erode((iro_(xx)==5).astype('u1'),np.ones((3,3)))==0]=-10
     du=(DX[m2.i]-DX[71 if a_==270 else 187]);TB2=[]
-    for j_,(p_,w_,o_,k_,h_) in enumerate(U_):p_=[(x+du,y) for x,y in p_];l_,r_=cw(p_,w_,1.12);TB2.append(('Y%d'%j_,l_,r_,k_-.05+(.05 if j_%2 else 0)))
-    tate(m2,TB2,D2,np.random.default_rng(a_),sou=.010,koi=2.2,yure=.012,saki=False,moguru=.030,cap=lambda y:PchipInterpolator([.35,.52,.70,.87,.96,1.05,1.135,1.22,1.30,1.36,1.42,1.47],[.17,.20,.215,.215,.21,.20,.185,.156,.124,.106,.092,.080])(np.clip(y,.36,1.47)))
+    for j_,(p_,w_,o_,k_,h_) in enumerate(U_):p_=[(x+du,y) for x,y in p_];l_,r_=cw(p_,([1.5]+list(w_) if p_[0][1]>200 else w_),1.12);TB2.append(('Y%d'%j_,l_,r_,k_-.05+(.05 if j_%2 else 0)))
+    for nm_,l_,r_,k_ in(('Za',[(378,113),(350,128),(320,149),(300,165),(280,181),(262,200),(245,225),(232,250),(222,285)],[(379,114),(358,132),(335,155),(318,180),(303,205),(290,230),(276,258),(258,280),(224,288)],.97),('Zb',[(378,114),(357,133),(334,156),(316,181),(301,206),(288,231),(274,256),(258,282),(244,312)],[(379,115),(364,138),(350,160),(338,185),(326,212),(309,242),(292,268),(274,292),(246,315)],1.0),('Zc',[(379,115),(363,138),(348,161),(335,186),(323,213),(306,243),(289,269),(275,295),(262,330)],[(379.5,115),(369,133),(360,152),(354,175),(349,193),(340,214),(326,243),(306,275),(264,333)],1.03)):
+        if a_==90:l_,r_=[(720-x-DX[m2.i]*0,y) for x,y in r_],[(720-x,y) for x,y in l_]
+        TB2.append((nm_,l_,r_,k_))
+    tate(m2,TB2,D2,np.random.default_rng(a_),sou=.012,koi=2.2,men=False,dfix=lambda y,x:0*y+.2,yokom=-1 if a_==270 else 1)
+
+# 正面から見える 横の髪: マントの すぐ後ろ
+m0_=Me(0);tate(m0_,TM,np.full(m0_.d.shape,-10.),np.random.default_rng(3),sou=.010,kage=False,men=False,koi=1.6,dfix=lambda y,x:-(-_f[3](np.clip(y,_S[0,0],_S[-1,0]))*np.interp(y,[.50,.75],[.90,.97]))+.010*ss(.24,.40,np.abs(x)))
