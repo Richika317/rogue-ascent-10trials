@@ -91,7 +91,7 @@ Object.assign(BEAST,{w1:BEAST.clawW,s1:BEAST.clawS,w1m:BEAST.clawWm,s1m:BEAST.cl
 
 // 指: [曲げ 0=伸ばす 1=にぎる, 開き(度), 親指の曲げ, 人さし指だけの曲げ(省くと曲げと同じ)]
 export const GRIP={relax:[.34,2,.25],soft:[.5,1,.4],open:[.03,9,-.25],claw:[.42,13,.1],fist:[1.12,0,1],hold:[1,0,1],loose:[.6,3,.3],point:[1.05,1,.9,.04],push:[-.06,5,-.1],pray:[.12,0,.1]};
-const LEFT=[[/^(k[24]|tame|im[UC])/,'hold'],[/^guardX/,'fist'],[/^guard/,'push'],[/^(shield|bash|raiseS|rush0?|run)/,'fist'],[/^(w3|s3)/,'fist'],[/^(hurt|down)/,'claw'],[/^(cast|raise2?|throwd|circ|parry)/,'open'],[/^(jump|fall|dodge|land|stop)/,'loose'],[/^heal/,'pray'],[/^win/,'fist'],[/^a\d/,'soft']];
+const LEFT=[[/^(k[24]|tame|im[UC])/,'hold'],[/^ct/,'loose'],[/^guardX/,'fist'],[/^guard/,'push'],[/^(shield|bash|raiseS|rush0?|run)/,'fist'],[/^(w3|s3)/,'fist'],[/^(hurt|down)/,'claw'],[/^(cast|raise2?|throwd|circ|parry)/,'open'],[/^(jump|fall|dodge|land|stop)/,'loose'],[/^heal/,'pray'],[/^win/,'fist'],[/^a\d/,'soft']];
 const LEFTE=[[/^(e\d|raise2?$|throwd|run|jump|fall|land|stop|glide|adash)/,'hold'],[/^guardX/,'fist'],[/^guard/,'push'],[/^shield/,'push'],[/^(a\ds|cast|raise2?|throwd|circ|parry|s3|w3)/,'open'],[/^a\df/,'loose'],[/^a\dw/,'soft'],[/^(hurt|down)/,'claw'],[/^run/,'loose'],[/^(jump|fall|dodge|land|stop|twirl)/,'loose'],[/^heal/,'pray'],[/^win/,'hold']];
 const X=(a,b)=>new THREE.Vector3().crossVectors(a,b).normalize();
 function hands(r,k){if(!k.nodes.fgR11)return null;const H={},P=n=>k.nodes[n].getWorldPosition(new THREE.Vector3());
@@ -351,7 +351,7 @@ export class Rig{
         const h=this.j.hips.f,sg=n==='legR'?1:-1,q=this._lq||(this._lq=[new THREE.Quaternion(),new THREE.Quaternion()]),e=this.te;q[0].setFromEuler(e.set(h[0]*D,h[1]*D,h[2]*D)).invert();q[1].setFromEuler(e.set(add.LW[n]*D,sg*2*D,sg*(this.set.run.spr===1?8.6:4)*D,'ZYX'));e.setFromQuaternion(q[0].multiply(q[1]),'XYZ');x=e.x/D;y=e.y/D;z=e.z/D;e.order='XYZ'}
       if(n==='chest')x+=br;
       if(G&&this.name!=='win'){if(add.LW){}else if(n==='legR')y+=8;else if(n==='legL')y-=8;else if(n==='footR')y+=6;else if(n==='footL')y-=6}   // 少し内また
-      if(n==='head'&&look!==null&&this.name!=='down'&&this.name!=='kneel'){y=cl(look/D-this.j.hips.c[1]-(add.hipsy||0)-this.j.chest.c[1]-(add.chesty||0)-(this.j.up?this.j.up.c[1]+(add.upy||0):0)-(this.spin?(this.spinA||0)/D:0),-62,62);j.hy=(j.hy||0)+(y-(j.hy||0))*Math.min(1,dt*12);y=j.hy;x-=(this.j.chest.c[0]+(this.j.up?this.j.up.c[0]:0))*.55}
+      if(n==='head'&&look!==null&&this.name!=='down'&&this.name!=='kneel'){y=cl(look/D-this.j.hips.c[1]-(add.hipsy||0)-this.j.chest.c[1]-(add.chesty||0)-(this.j.up?this.j.up.c[1]+(add.upy||0):0)-(this.spin?(this.spinA||0)/D:0),-62,62);j.hy=(j.hy||0)+(y-(j.hy||0))*Math.min(1,dt*(this.name==='ct'?70:12));y=j.hy;x-=(this.j.chest.c[0]+(this.j.up?this.j.up.c[0]:0))*.55}
       if(G&&(n==='footR'||n==='footL')){const S=n[4],hx=this.j.hips.c[0]+(add.hips||0)+this.j['leg'+S].c[0]+(add['leg'+S]||0)+this.j['shin'+S].c[0]+(add['shin'+S]||0);const SQ=free&&speed>.5&&this.name==='run'&&this.set.run.spr===1;if(SQ){const q=toe(this.ph/(Math.PI*2)+(S==='R'?0:.5));x=cl(-hx,-42,42)*q[0]+q[1]}else x=ground?(free&&speed>.5?cl(-hx*.55+26*cl((add['shin'+S]-28)/24,0,1),-26,44):cl(-hx,-42,42)):26}
       const ch=j.ch;
       if(ch&&G&&vel){ // 髪と裾: 速度と向きの変化を受けて、止まると揺り戻す
