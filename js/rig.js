@@ -225,7 +225,7 @@ function ryoute(R){
   Z.a.copy(rest).applyQuaternion(F.quaternion);Z.r.setFromUnitVectors(rest,Z.a);A.getWorldQuaternion(Z.w).multiply(Z.r).invert().multiply(Z.v);{let t=2*Math.atan2(Z.w.x*rest.x+Z.w.y*rest.y+Z.w.z*rest.z,Z.w.w);t-=Math.round((t-(Z.t0||0)*.5)/(2*PI))*2*PI;Z.t0=t;if(globalThis.TKD)R._ryt=t/D;Z.r.multiply(Z.w.setFromAxisAngle(rest,t*.6))}
   F.quaternion.slerp(Z.r,w);F.updateMatrixWorld(true);F.getWorldQuaternion(Z.w).invert();H.quaternion.copy(Z.w.multiply(Z.v));H.updateMatrixWorld(true)}
 // 当てたあとの反動が始まる時刻(秒)
-const HIT={k1:.206,k2:.182,k3:.246,k4:.345,k4h:.15,e1:.226,e2:.30,e3:.195,e4:.37,e1h:.12,e2h:.18,e4h:.2};
+const HIT={k1:.206,k2:.182,k3:.246,k4:.345,k4h:.15,ct:.17,imC:.16,e1:.226,e2:.30,e3:.195,e4:.37,e1h:.12,e2h:.18,e4h:.2};
 // 踏んばり: ポーズの F2=[腰の高さ, 左足の前後, 左足の横, 左かかと, 右足の前後, 右足の横, 右かかと] の場所に 両足を必ず置く(IK)。型(K)の中では時刻で つなぐ
 function fumi(R,gr,dt){
   const P=R.set[R.name]||{},cp=R.clip;let f=null,a=1;

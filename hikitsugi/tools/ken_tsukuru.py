@@ -35,6 +35,30 @@ M['k3']=dict(hit=.212,spin=(0,.235),k=[   # 回転斬り: 腰が先に回り, �
  (.320,A(-88,.43,.53),B(-144,-.24),-54,-38,40,7,[.395,.445,.15,0,-.41,.19,33],0,(.34,.80,.16)),
  (.430,A(-83,.43,.56),B(-138,-.24),-49,-32,35,6,[.425,.435,.15,0,-.41,.19,32],0,(.34,.80,.16)),
  (.640,A(-82,.43,.56),B(-138,-.24),-47,-30,34,6,[.43,.43,.15,0,-.41,.19,32],0,(.34,.80,.16))])
+# 反撃(居合): 左の腰にためて 深く前へ → 横一文字に 切りぬける → 剣を右後ろへ伸ばした 低い形で止まる(27章)
+M['ct']=dict(hit=.170,k=[
+ (.03, (.25,.68,.06),(.50,-.10,-.86),50,26,26,5,[.52,-.34,.15,40,.30,.15,0],0,(.36,.72,.04)),
+ (.095,(.27,.60,.05),(.46,-.12,-.88),62,32,40,8,[.42,-.42,.16,46,.42,.15,0],0,(.38,.66,-.02)),
+ (.145,(.27,.64,.28),(.88,-.06,.46),36,18,36,5,[.42,-.43,.16,46,.45,.15,0],0,(.42,.70,-.08)),
+ (.170,(.03,.80,.50),(.10,.02,.99),0,0,26,0,[.43,-.44,.16,46,.46,.15,0],0,(.44,.80,-.10)),
+ (.187,(-.26,.90,.38),(-.76,.12,.64),-30,-14,18,-4,[.42,-.45,.165,46,.47,.15,0],0,(.42,.90,.06)),
+ (.205,(-.44,.96,.14),(-.98,.18,-.10),-52,-24,14,-7,[.41,-.46,.17,46,.475,.15,0],0,(.36,.92,.26)),
+ (.250,(-.46,.99,-.06),(-.82,.26,-.51),-64,-30,14,-9,[.395,-.465,.17,46,.48,.15,0],0,(.28,.88,.40)),
+ (.420,(-.45,.97,-.05),(-.84,.23,-.49),-62,-29,14,-8,[.40,-.46,.17,46,.48,.15,0],0,(.28,.87,.40)),
+ (.600,(-.45,.96,-.04),(-.85,.21,-.48),-60,-28,14,-8,[.405,-.46,.17,45,.48,.15,0],0,(.28,.87,.40))])
+# ため: 剣を右後ろへ引いて 深くしゃがむ(とび出す前・とび上がる前)
+M['tame']=dict(hit=.07,fl=1,k=[
+ (.04,(-.30,.68,-.02),(-.42,-.20,-.88),-20,-10,30,3,[.50,.30,.15,0,-.30,.16,26],0,(.24,.82,.40)),
+ (.12,(-.34,.54,-.10),(-.34,-.04,-.94),-34,-18,54,5,[.37,.42,.16,0,-.44,.17,44],0,(.18,.62,.52)),
+ (.34,(-.35,.51,-.12),(-.32,.02,-.95),-38,-20,60,5,[.33,.44,.16,0,-.46,.17,46],0,(.16,.56,.52)),
+ (.80,(-.35,.51,-.12),(-.32,.02,-.95),-38,-20,60,5,[.33,.44,.16,0,-.46,.17,46],0,(.16,.56,.52))])
+# とび上がって 両手で 頭の上へ かかげる(大技)
+M['imU']=dict(hit=.12,hop=(0,9),k=[
+ (.04,(-.32,.74,.06),(-.40,-.40,-.82),-34,-14,16,3,[.70,.10,.12,0,-.12,.14,40],0,(.26,.80,.30)),
+ (.12,(-.34,1.10,.20),(-.62,.60,-.50),-24,-10,0,2,[.72,.10,.12,20,-.12,.14,50],.3,(.24,1.10,.34)),
+ (.22,(-.08,1.40,.12),(-.12,.95,-.28),-10,-4,-12,0,[.74,.10,.12,30,-.12,.14,60],1,(.10,1.30,.20)),
+ (.36,(-.02,1.41,-.02),(.0,.84,-.54),-6,-2,-21,0,[.74,.10,.12,30,-.12,.14,60],1,(.10,1.30,.20)),
+ (1.3,(-.02,1.41,-.02),(.0,.84,-.54),-6,-2,-21,0,[.74,.10,.12,30,-.12,.14,60],1,(.10,1.30,.20))])
 def arm(S,H,pole,Lup):
     d=H-S;D=np.linalg.norm(d);mx=(LU+LF)*.985;over=max(0,D-mx);D=min(D,mx);u=N(d);c=(LU*LU+D*D-LF*LF)/(2*LU*D);a=np.arccos(np.clip(c,-1,1))
     p=pole-pole@u*u;p=N(p);el=S+u*np.cos(a)*LU+p*np.sin(a)*LU;h=S+u*D;U=N(el-S);F=N(h-el);z=F-F@U*U;z=N(z) if np.linalg.norm(z)>1e-4 else N(np.cross([1,0,0],-U));y=-U;x=np.cross(y,z)
@@ -71,13 +95,15 @@ for nm,m in M.items():
             r0=N(np.cross([0.31,.9,.2],z));e=R.from_rotvec(z*np.radians(a)).apply(r0);Lw=frame(z,e);La,Lf,h,ov=arm(SR,G-Lw.apply(OFF),Lu.apply([-.8,-.55,-.2]),Lu);rel=Lf.inv()*Lw*E([-55,0,0]);cost=np.degrees(rel.magnitude())*.6
             cost+=w*140*(1-abs(e@es[t][0])) 
             if 'e' in prevE: cost+=min(90,np.degrees((prevE['e'].inv()*Lw).magnitude()))*.35
+            if m.get('fl') and 'e' in prevE and e@prevE['e'].apply([0,1,0])<.5: cost+=300
             if best is None or cost<best[0]: best=(cost,Lw,La,Lf,h,ov,e)
         _,Lw,La,Lf,h,ov,e=best
+        if m.get('fl') and not rows: e=-e;Lw=frame(z,e);La,Lf,h,ov=arm(SR,G-Lw.apply(OFF),Lu.apply([-.8,-.55,-.2]),Lu)
         if w>.6:
             q=es[t][0]*np.sign(e@es[t][0]);Lw=frame(z,q);La,Lf,h,ov=arm(SR,G-Lw.apply(OFF),Lu.apply([-.8,-.55,-.2]),Lu)
         prevE['e']=Lw
         if ov>.02: warn=max(warn,ov);pf.append((t,'右',round(ov,2)))
-        hd=Lf.inv()*Lw;tt=twist(hd);tt=(tt+180)%360-180;Lf2=Lf*R.from_euler('Y',tt*.6,degrees=True);o={}
+        hd=Lf.inv()*Lw;tt=twist(hd);tt=(tt+180)%360-180;tt-=360*np.round((tt-prevE.get('tt',tt))/360) if nm not in('k2','k3') else 0;prevE['tt']=tt;Lf2=Lf*R.from_euler('Y',tt*.6,degrees=True);o={}
         o['hips'],o['chest'],o['up']=[Lh.as_euler('XYZ',degrees=True),(Lh.inv()*Lc).as_euler('XYZ',degrees=True),(Lc.inv()*Lu).as_euler('XYZ',degrees=True)];o['head']=[-pt*.62,0,-rl*.4]
         o['armR']=(Lu.inv()*La).as_euler('XYZ',degrees=True);o['foreR']=(La.inv()*Lf2).as_euler('XYZ',degrees=True);o['handR']=(Lf2.inv()*Lw).as_euler('XYZ',degrees=True)
         # 左手: 両手の時は 柄の下。片手の時は つりあいを取る場所
@@ -102,26 +128,29 @@ for nm,m in M.items():
             Lg,be=leg(hp,ft);o['leg'+S]=(Lh.inv()*Lg).as_euler('XYZ',degrees=True);o['shin'+S]=[be,0,0]
         ob={n_:[round(float(x),1)+0. for x in v] for n_,v in o.items()};ob['M']=[0,0];ob['R']=0;ob['H2']=round(k2,2)
         if not air: ob['F2']=[round(float(x),3) for x in fv]
+        kk=[k for k in K if abs(k[0]-t)<1e-6]
+        if rows and kk and any(k[1:]==kk[0][1:] and k[0]<t for k in K): ob=dict(next(o_ for t_,o_ in rows if any(abs(k[0]-t_)<1e-3 and k[1:]==kk[0][1:] for k in K)))   # 同じ形で止まる所は 同じ角度
         rows.append([round(float(t),3),ob])
-    rows[-1][1]['B']=.7 if nm=='k4' else .5
+    if nm not in('tame','imU'): rows[-1][1]=dict(rows[-1][1]);rows[-1][1]['B']=.7 if nm=='k4' else .5
     if nm=='k3':
         q=np.arange(0,.33,.004);hw=np.array([th(t)+bd(np.clip(t,T[0],T[-1]))[0] for t in q]);cw=hw+np.array([bd(np.clip(t,T[0],T[-1]))[1] for t in q]);gw=np.unwrap(np.radians([th(t)+np.degrees(np.arctan2(g(np.clip(t,T[0],1))[0],g(np.clip(t,T[0],1))[2])) for t in q]));tp=[Y(t).apply(g(np.clip(t,T[0],1))+N(b(np.clip(t,T[0],1)))*1.0) for t in q];ts_=np.linalg.norm(np.diff(tp,axis=0),axis=1)/.004
         for nn,v in(('腰',-np.diff(hw)/.004),('胸',-np.diff(cw)/.004),('手',-np.diff(np.degrees(gw))/.004),('剣先m/s',ts_)):k_=int(np.argmax(v));print(nn,'一番速い時刻',round(float(q[k_]),3),'速さ',round(float(v[k_])),'| .02ごと',v[::5].round().astype(int).tolist())
     OUT[nm]=rows;print(nm,'キー',len(rows),'光の面',SLN[nm],'手がとどかない所',pf)
 MAE=json.load(open(__import__('os').path.join(__import__('os').path.dirname(__import__('os').path.abspath(__file__)),'ken_mae.json')))   # 前の型
+CTOUT={k:OUT[k] for k in('ct','tame','imU')}
 OUT={'k1':MAE['k1'],'k2':OUT['k2'],'k3':OUT['k3'],'k4':MAE['k4'][1:]}   # 4段目: 最初のキーを外し, 回転斬りの勢いから そのまま振りかぶる
 # 4段目(両手): 体と足は 前の型のまま。両手の通り道だけ 作り直す(24・26章)。頭の上に両手 → ひじを伸ばしながら 前へ落とす → 地面すれすれの前で止める
 K4=[(.10,(-.035,.62,-.085),(.25,-.30,-.92)),(.215,(-.035,.62,-.085),(.22,-.34,-.92)),(.24,(-.02,.71,.04),(.05,.30,-.95)),(.268,(-.05,.64,.33),(.03,.97,.10)),(.292,(.02,.42,.64),(.0,.30,.95)),
  (.314,(.07,.10,.72),(.12,-.38,.92)),(.345,(.22,-.09,.66),(.36,-.34,.87)),(.40,(.26,-.11,.60),(.56,-.32,.76)),(.47,(.27,-.10,.58),(.62,-.30,.72)),(.62,(.10,.03,.50),(.36,-.32,.87)),(.71,(.10,.03,.50),(.36,-.32,.87)),(.79,(.10,.03,.50),(.36,-.32,.87)),(.98,(.10,.03,.50),(.36,-.32,.87))]
-def yon():
+def yon(K4,tb=lambda t:t,last=.75,lw=None):
     from scipy.spatial.transform import Slerp
     B=MAE['k4'][1:];BT=np.array([k[0] for k in B]);KT=np.array([k[0] for k in K4]);g=PI_(KT,np.array([k[1] for k in K4]),axis=0);b=PI_(KT,np.array([N(k[2]) for k in K4]),axis=0)
     q={n:Slerp(BT,R.concatenate([E(k[1][n]) for k in B])) for n in('hips','chest','up','head','legR','shinR','legL','shinL')};Mo=PI_(BT,np.array([k[1]['M'] for k in B],float),axis=0)
     ts=sorted(set([round(float(x),3) for x in KT]+[.228,.254,.28,.303,.33]));tip=lambda t:g(t)+N(b(t))*.6;rows=[];prev=None;pl=None;tp=None;ql=None;n=np.zeros(3)
-    vel=lambda t:(tip(min(t+.002,.98))-tip(max(t-.002,.1)))/.004
+    vel=lambda t:(tip(min(t+.002,KT[-1]))-tip(max(t-.002,.1)))/.004
     for t in np.arange(.27,.325,.002): n+=np.cross(N(b(t)),N(vel(t)))
     for t in ts:
-        Lh=q['hips'](t);Lc=Lh*q['chest'](t);Lu=Lc*q['up'](t);pu=Lh.apply(REST['chest'])+Lc.apply(REST['up']);SR,SL_=pu+Lu.apply(REST['armR']),pu+Lu.apply(REST['armL']);G=g(t);z=N(b(t));v=vel(t);v=v-v@z*z;sp=np.linalg.norm(v);ev=N(v) if sp>1e-6 else z
+        Lh=q['hips'](tb(t));Lc=Lh*q['chest'](tb(t));Lu=Lc*q['up'](tb(t));pu=Lh.apply(REST['chest'])+Lc.apply(REST['up']);SR,SL_=pu+Lu.apply(REST['armR']),pu+Lu.apply(REST['armL']);G=g(t);z=N(b(t));v=vel(t);v=v-v@z*z;sp=np.linalg.norm(v);ev=N(v) if sp>1e-6 else z
         w=np.clip((sp-1.2)/2,0,1);best=None;u_=np.clip((t-.235)/.05,0,1);pr=N(Lu.apply([-.8,-.55,-.2])*(1-u_)+np.array([-.92,.34,-.1])*u_)   # 右ひじ: 切る時は 外から上へ(下に入ると 手首が裏返る)
         for a in range(0,360,10):
             e=R.from_rotvec(z*np.radians(a)).apply(N(np.cross([.31,.9,.2],z)));Lw=frame(z,e);La,Lf,h,ov=arm(SR,G-Lw.apply(OFF),pr,Lu);c=np.degrees((Lf.inv()*Lw*E([-55,0,0])).magnitude())*.6+w*140*(1-abs(e@ev))+(200 if prev and e@prev.apply([0,1,0])<0 else 0)+(min(90,np.degrees((prev.inv()*Lw).magnitude()))*(3 if t>.33 else .35) if prev else 0)
@@ -130,13 +159,18 @@ def yon():
         if w>.6: Lw=frame(z,ev*np.sign((prev.apply([0,1,0]) if prev else e)@ev));La,Lf,h,ov=arm(SR,G-Lw.apply(OFF),pr,Lu)
         prev=Lw;tt=twist(Lf.inv()*Lw);tt-=360*np.round((tt-(tp if tp is not None else 0))/360);tp=tt;Lf2=Lf*R.from_euler('Y',tt*.6,degrees=True);GL=G-z*.105;bl=None
         for a in range(0,360,15):
-            Lq=frame(z,R.from_rotvec(z*np.radians(a)).apply(N(np.cross([.31,.9,.2],z))));A2,F_,_,o2=arm(SL_,GL-Lq.apply(OFF*[-1,1,1]),Lu.apply([.8,-.55,-.2]),Lu);c=np.degrees((F_.inv()*Lq*E([-55,0,0])).magnitude())+o2*400+(min(90,np.degrees((pl.inv()*Lq).magnitude()))*.4 if pl else 0)
+            Lq=frame(z,R.from_rotvec(z*np.radians(a)).apply(N(np.cross([.31,.9,.2],z))));A2,F_,_,o2=arm(SL_,GL-Lq.apply(OFF*[-1,1,1]),Lu.apply([.8,-.55,-.2]) if lw is None else N(Lu.apply([.8,-.55,-.2])*(1-u_)+np.array(lw)*u_),Lu);c=np.degrees((F_.inv()*Lq*E([-55,0,0])).magnitude())+o2*400+(min(90,np.degrees((pl.inv()*Lq).magnitude()))*.4 if pl else 0)
             if bl is None or c<bl[0]: bl=(c,Lq,A2,F_,o2)
         _,Lq,A2,F_,o2=bl;pl=Lq;tl=twist(F_.inv()*Lq);tl-=360*np.round((tl-(ql if ql is not None else 0))/360);ql=tl;F3=F_*R.from_euler('Y',tl*.6,degrees=True);o={}
-        for n_ in('hips','chest','up','head','legR','shinR','legL','shinL'): o[n_]=q[n_](t)
-        o.update(armR=Lu.inv()*La,foreR=La.inv()*Lf2,handR=Lf2.inv()*Lw,armL=Lu.inv()*A2,foreL=A2.inv()*F3,handL=F3.inv()*Lq);ob={n_:[round(float(x),1)+0. for x in r.as_euler('XYZ',degrees=True)] for n_,r in o.items()};ob.update(M=[round(float(x),2) for x in Mo(t)],R=0,H2=1.0 if t<.75 else 0.0);rows.append([t,ob]);print('4段目',t,'右ののこり%.2f 左ののこり%.2f'%(ov,o2),'速さ%.0f'%sp)
+        for n_ in('hips','chest','up','head','legR','shinR','legL','shinL'): o[n_]=q[n_](tb(t))
+        o.update(armR=Lu.inv()*La,foreR=La.inv()*Lf2,handR=Lf2.inv()*Lw,armL=Lu.inv()*A2,foreL=A2.inv()*F3,handL=F3.inv()*Lq);ob={n_:[round(float(x),1)+0. for x in r.as_euler('XYZ',degrees=True)] for n_,r in o.items()};ob.update(M=[round(float(x),2) for x in Mo(tb(t))],R=0,H2=1.0 if t<last else 0.0);rows.append([t,ob]);print('4段目',t,'右ののこり%.2f 左ののこり%.2f'%(ov,o2),'速さ%.0f'%sp)
     rows[-1][1]['B']=.7;return rows,[round(float(x),3) for x in N(n)]
-OUT['k4'],SLN['k4']=yon();print('4段目 光の面',SLN['k4'])
+OUT['k4'],SLN['k4']=yon(K4);print('4段目 光の面',SLN['k4'])
+# 大技の切り下ろし: 剣は まっすぐ前。巨大な剣が消えるまで 低い形のまま動かない
+LWP=eval(__import__('os').environ.get('LWP','(.8,.25,-.2)'))
+KI=[K4[1],K4[2],K4[3],(.292,(.02,.42,.64),(.0,.30,.95)),(.314,(.04,.10,.72),(.02,-.30,.95)),(.345,(.09,-.08,.70),(.03,-.17,.98)),(.47,(.11,-.09,.68),(.03,-.16,.98)),(1.80,(.11,-.08,.68),(.03,-.15,.98)),(1.98,(.10,.03,.52),(.20,-.30,.93)),(2.05,(.10,.03,.52),(.30,-.32,.90)),(2.20,(.10,.03,.52),(.20,-.30,.93))]
+K_,_=yon(KI,lambda t:t if t<.47 else .47 if t<1.80 else min(.62,.47+.15*(t-1.80)/.18),2.0,LWP);OUT4=[[round(t-.185,3),o] for t,o in K_ if t>=.215]
+OUT={'k1':OUT['k1'],'k2':OUT['k2'],'k3':OUT['k3'],'k4':OUT['k4'],'ct':CTOUT['ct'],'tame':CTOUT['tame'],'imU':CTOUT['imU'],'imC':OUT4}
 SLN.update(k1=[0.705,0.702,0.1])
 src=open('/home/claude/game/js/motion.js').read();i=src.index('const CUT={');j=src.index('\n',src.index('k4:[[',i));j=src.index('}',src.rfind(']]',i,src.index('\nfor(const n in CUT)')))+1
 fmt=lambda ob:'{'+','.join(f"{k}:{json.dumps(v,separators=(',',':'))}" for k,v in ob.items())+'}'
