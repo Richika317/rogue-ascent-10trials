@@ -1,7 +1,7 @@
 # たてがみ (第2形態): ふさが 何段も重なって 先が はねる
 rg=np.random.RandomState(11)
 OY=PC([230,300,400,500,600,735,860,980,1060],[90,252,330,416,456,484,468,452,380]); ZY=PC([230,300,400,500,600,735,860,980,1090],[-120,-230,-360,-450,-520,-560,-566,-552,-490])
-def fusa(P,w,wt,tone=0,mat=NH,seg=22,th=.42,prof=((0,.30),(.18,.85),(.45,1),(.72,.95),(.88,.60),(1,.02)),c=(512,-40),out=None): return tube(B,mat,P,w,wt,th,out=out or (lambda Q:Q-np.stack([np.full(len(Q),c[0]*1.),Q[:,1]+70,np.full(len(Q),c[1]*1.)],1)),tone=tone-.01,n=8,seg=seg,prof=list(prof),suj=.20 if w>9 else .08,tf=lambda t:-.12*np.clip(.25-t,0,1)*3)
+def fusa(P,w,wt,tone=0,mat=NH,seg=22,th=.42,prof=((0,.30),(.18,.85),(.45,1),(.72,.95),(.88,.60),(1,.02)),c=(512,-40),out=None): return tube(B,mat,P,w,wt,th,out=out or (lambda Q:Q-np.stack([np.full(len(Q),c[0]*1.),Q[:,1]+70,np.full(len(Q),c[1]*1.)],1)),tone=tone-.01,n=8,seg=seg,prof=list(prof),suj=.20 if w>9 else .08,tf=lambda t:-.12*np.clip(.25-t,0,1)*3-.13*np.clip(t-.72,0,1)*3.5)
 def tate(phi,ye,k,w,tone,flick,s,mat=NH):
     """phi: 後ろ=0, 横=±90 (度)。ye=先の高さ, k=ふくらみ(1=いちばん外)"""
     a=radians(phi); sx,cz=np.sin(a),np.cos(a); O,Zz=float(OY(ye))*k,float(ZY(ye))*k; e=A_(X+np.sign(sx)*abs(sx)**.8*O,ye,-70+(Zz+70)*max(0,cz)**.8); e[2]=min(e[2],-(ye-470)/1.25); flick*=.4 if abs(phi)>72 else 1.; y0=236+30*abs(sx)+rg.uniform(-6,30); r0=A_(X+sx*36,y0,-30-34*max(0,cz)); h=ye-y0
@@ -11,7 +11,7 @@ for (ye,k,n,w,t0,fk) in ((980,.98,15,30,-.14,-.6),(880,1.0,15,30,-.10,-.5),(780,
     for i in range(n):
         phi=-94+188*(i+.5+rg.uniform(-.35,.35))/n; s='R' if phi<0 else 'L'
         if ye>850 and abs(phi)<14: continue
-        tate(phi,ye+rg.uniform(-48,48),k*rg.uniform(.88,1.03),w*rg.uniform(.7,1.2),t0+rg.uniform(-.06,.06),fk*rg.uniform(.3,1.5),s,NH if rg.rand()>.16 else 'r_nuM')
+        tate(phi,ye+rg.uniform(-48,48),k*rg.uniform(.88,1.03),w*rg.uniform(.7,1.2),t0+rg.uniform(-.06,.06),fk*rg.uniform(.3,1.5),s,NH if rg.rand()>(.34 if ye>650 else .16) else 'r_nuM')
 for i in range(26): phi=rg.uniform(-100,100); tate(phi,rg.uniform(300,1010),rg.uniform(.95,1.04),rg.uniform(7,11),.05+rg.uniform(-.1,.05),rg.uniform(.4,2.2),'R' if phi<0 else 'L')
 # 背中の まん中: 長い束
 for i in range(16): o=rg.uniform(-120,120); ye=rg.uniform(760,1010); s='R' if o<0 else 'L'; fusa([(X+o*.2,250,-60),(X+o*.4,330,-130),(X+o*.8,460,-210),(X+o*1.05,620,-290),(X+o*.95,780,-350),(X+o*.8+rg.uniform(-20,20),ye,-400)],rg.uniform(14,24),wH[s],-.04+rg.uniform(-.06,.06))

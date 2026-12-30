@@ -42,7 +42,7 @@ Hf,Hb=grid_(_hf),grid_(_hb,4)
 def yoko(sd,k=.985):
     """横の絵: まん中(Zc)より 前は 正面の布が, ずっと後ろは 後ろの布が 外がわになる"""
     def f(x,y):
-        z=400.-x; Y=YC(y-10); c,a,b=Zc(Y),Zf(Y),Zb(Y); df=np.clip((z-c)/(a-c),0,.985); db=np.clip((c-z)/(c-b),0,.985); r=np.where(z>c,(1-df**2)**(1/2.2)*(1-.22*ss_((z-c+10)/40)),(1-db**2)**(1/2.4)*(1.04-.16*ss_((db-.74)/.14))); O=Af(Y)*(k-.05*ss_((z+430)/120)*ss_((y-900)/100))*r*(1-.26*ss_((y-1150)/190)*ss_((z+430)/150)); lim=172+260*ss_((-128-z)/80)+300*ss_((y-800)/110); return np.stack([512+sd*np.minimum(O,lim),y-10,z],-1)
+        z=400.-x; Y=YC(y-10); c,a,b=Zc(Y),Zf(Y),Zb(Y); df=np.clip((z-c)/(a-c),0,.985); db=np.clip((c-z)/(c-b),0,.985); r=np.where(z>c,(1-df**2)**(1/2.2)*(.965-.22*ss_((z-c+10)/40)),(1-db**2)**(1/2.4)*(1.04-.16*ss_((db-.74)/.14)-.075*ss_((z-c+75)/40))); O=Af(Y)*(k-.05*ss_((z+430)/120)*ss_((y-900)/100))*r*(1-.26*ss_((y-1150)/190)*ss_((z+430)/150)); lim=172+260*ss_((-128-z)/80)+300*ss_((y-800)/110); return np.stack([512+sd*np.minimum(O,lim),y-10,z],-1)
     return f
 _o0=RB.out
 def _pos(v,sd=1,off=0):

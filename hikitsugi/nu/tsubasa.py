@@ -1,5 +1,5 @@
 # 翼 (3形態で共通): 絵の りんかくと 羽の重なりを読んで, 後ろへ反った面に 段をつけて張る
-FM=globals()['FORM']; W_CF={1:dict(k=.80,ry=(470,360),rx=46,z=-118,ang=26,rt=(735,385)),2:dict(k=.86,ry=(470,360),rx=54,z=-120,ang=26,rt=(735,385)),3:dict(k=.92,ry=(480,500),rx=40,z=-96,ang=24,rt=(762,520))}[FM]
+FM=globals()['FORM']; W_CF={1:dict(k=.80,ry=(470,360),rx=28,z=-118,ang=26,rt=(735,385)),2:dict(k=.86,ry=(470,360),rx=34,z=-120,ang=26,rt=(735,385)),3:dict(k=.92,ry=(480,500),rx=8,z=-96,ang=24,rt=(762,520))}[FM]
 import cv2 as _cv
 _w=_cv.imread(f'/home/claude/refs/nushi{FM}wing.png'); _H=1024
 for v in (0,2):

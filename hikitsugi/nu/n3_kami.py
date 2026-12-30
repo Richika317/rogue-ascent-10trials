@@ -1,11 +1,11 @@
 # 長い髪 (第3形態)
 rg=np.random.RandomState(21)
 OY=PC([260,330,400,450,500,560,640,720,860,1040],[70,130,196,236,276,306,324,280,190,110]); ZY=PC([260,330,400,480,600,760,900,1040],[-110,-150,-222,-300,-366,-414,-398,-330])
-def fusa(P,w,wt,tone=0,mat=NH,seg=26,th=.42,prof=((0,.30),(.15,.8),(.4,1),(.70,.9),(.88,.5),(1,.02)),c=(512,-30)): return tube(B,mat,P,w,wt,th,out=lambda Q:Q-np.stack([np.full(len(Q),c[0]*1.),Q[:,1]+60,np.full(len(Q),c[1]*1.)],1),tone=tone-.04,n=8 if w>8 else 5,seg=seg if w>8 else 20,prof=list(prof),suj=.20 if w>8 else .08,tf=lambda t:-.10*np.clip(.2-t,0,1)*4)
+def fusa(P,w,wt,tone=0,mat=NH,seg=26,th=.42,prof=((0,.22),(.18,.42),(.38,.85),(.58,1),(.78,.85),(.91,.45),(1,.02)),c=(512,-30)): return tube(B,mat,P,w,wt,th,out=lambda Q:Q-np.stack([np.full(len(Q),c[0]*1.),Q[:,1]+60,np.full(len(Q),c[1]*1.)],1),tone=tone-.04,n=8 if w>8 else 5,seg=seg if w>8 else 20,prof=list(prof),suj=.20 if w>8 else .08,tf=lambda t:-.10*np.clip(.2-t,0,1)*4)
 def naga(phi,ye,k,w,tone,fk,s):
-    a=radians(phi); sx,cz=np.sin(a),max(0,np.cos(a)); sg=np.sign(sx); O,Zz=float(OY(ye))*k,float(ZY(ye))*k; e=A_(X+sg*abs(sx)**.8*O,ye,-50+(Zz+50)*cz**.8); e[2]=min(e[2],-(ye-470)/1.75); y0=262+34*abs(sx)+rg.uniform(-4,24); r0=A_(X+sx*36,y0,-24-34*cz); f=lambda t,q:r0+(e-r0)*A_(q,t,q); S_=rg.choice([-1,1])*rg.uniform(4,15); nn=unit(np.cross(e-r0,A_(.3*sx,0,1.))); b=rg.uniform(.02,.10)
-    P=[r0,f(.12,.10+b*.4),f(.27,.27+b)+nn*S_*.6,f(.45,.50+b*1.2)+nn*S_,f(.64,.72+b)+nn*S_*.2,f(.83,.92+b*.4)-nn*S_*.8,e+A_(sg*fk*14*abs(sx),-fk*10 if fk>0 else 0,-fk*12*cz)]; fusa(P,w,wH[s],tone)
-for ye,k,n,w,t0,fk in ((1000,.9,12,24,-.16,-.8),(900,.97,16,24,-.12,-.6),(800,1.0,18,23,-.10,-.4),(700,1.0,19,22,-.07,.1),(620,.98,18,21,-.04,.5),(540,.96,17,19,-.02,1.),(460,.94,15,17,.0,1.4),(390,.9,12,14,.03,1.6),(330,.86,9,11,.04,1.6)):
+    a=radians(phi); sx,cz=np.sin(a),max(0,np.cos(a)); sg=np.sign(sx); O,Zz=float(OY(ye))*k,float(ZY(ye))*k; e=A_(X+sg*abs(sx)**.8*O,ye,-50+(Zz+50)*cz**.8); e[2]=min(e[2],-(ye-470)/1.75); y0=262+34*abs(sx)+rg.uniform(-4,24); r0=A_(X+sx*36,y0,-24-34*cz); f=lambda t,q:r0+(e-r0)*A_(q,t,q); S_=rg.choice([-1,1])*rg.uniform(2,8); nn=unit(np.cross(e-r0,A_(.3*sx,0,1.))); b=rg.uniform(.02,.10)
+    P=[r0,f(.12,.10+b*.4),f(.27,.27+b)+nn*S_*.2,f(.45,.50+b*1.2)+nn*S_,f(.64,.72+b)+nn*S_*.2,f(.83,.92+b*.4)-nn*S_*.8,e+A_(sg*fk*14*abs(sx),-fk*10 if fk>0 else 0,-fk*12*cz)]; fusa(P,w,wH[s],tone)
+for ye,k,n,w,t0,fk in ((1000,.9,14,20,-.18,-.8),(900,.97,19,19,-.14,-.6),(800,1.0,22,18,-.11,-.4),(700,1.0,23,17,-.08,.1),(620,.98,22,16,-.05,.5),(540,.96,20,15,-.02,1.),(460,.94,17,13,.0,1.4),(390,.9,13,11,.03,1.6)):
     for i in range(n): phi=-94+188*(i+.5+rg.uniform(-.35,.35))/n; naga(phi,ye+rg.uniform(-46,46),k*rg.uniform(.88,1.03),w*rg.uniform(.65,1.2),t0+rg.uniform(-.07,.07),fk*rg.uniform(.3,1.5),'R' if phi<0 else 'L')
 for i in range(60): phi=rg.uniform(-94,94); naga(phi,rg.uniform(340,1020),rg.uniform(.96,1.06),rg.uniform(4,7),.05+rg.uniform(-.1,.05),rg.uniform(.2,2.2),'R' if phi<0 else 'L')
 for sd,s in SG:
@@ -14,4 +14,17 @@ for sd,s in SG:
         w*=.82
         fusa(fl(P,sd),w,wHs[s],t,th=.6,c=(512,-10))
         for q in range(2 if w>9 else 1): P2=np.array(P,float); r_=np.linspace(0,1,len(P2))[:,None]; P2=P2+r_*A_(rg.uniform(-18,20),rg.uniform(-30,30),rg.uniform(-8,8))+A_(rg.uniform(-2,3),rg.uniform(-4,6),rg.uniform(-3,5)); fusa(fl(P2,sd),w*rg.uniform(.25,.55),wHs[s],t+rg.uniform(-.14,.04),th=.6,c=(512,-10))
+# 冠の下から 頭を おおう毛(横・後ろ)
+for i in range(58):
+    phi=-112+224*(i+.5)/58+rg.uniform(-2,2); a=radians(phi); sx,cz=np.sin(a),np.cos(a); s='R' if phi<0 else 'L'; r=lambda k,y,ez=0:(X+sx*k,y,-14-cz*k*1.02-ez)
+    L=rg.uniform(.75,1.25); w=rg.uniform(8,12); q=rg.uniform(-1,1); c_=max(0,cz)
+    fusa([r(26,250),r(41,268),r(49,296+4*q),r(57,334,8*c_),r(72+8*q,384+20*L,40*c_),r(98+14*q,440+50*L,96*c_),r(128+20*q,496+90*L,150*c_),r(150+40*q,560+150*L,200*c_)],w,wH[s],rg.uniform(-.12,.06),th=.55,prof=((0,.6),(.15,1),(.45,1),(.75,.8),(.92,.4),(1,.02)))
+for i in range(22):
+    phi=-100+200*(i+.5)/22; a=radians(phi); sx,cz=np.sin(a),np.cos(a); fusa([(X+sx*2,222,-14-cz*2),(X+sx*20,227,-14-cz*20),(X+sx*37,245,-14-cz*37),(X+sx*46,278,-16-cz*46)],11,'head',rg.uniform(-.10,.05),th=.5)
 B.blob('head',NH,(X,284,-14),(40,40,42),-.14,None,20,14); B.WT[len(B.P)-1]=rigid(B,'head',len(B.P[-1][2]))
+
+# 冠の うしろ: からまる 金の枝
+for sd in (-1,1):
+    for P,w in (([(52,262,-20),(46,272,-44),(30,282,-60),(12,296,-68),(0,316,-72)],4),([(50,276,-24),(40,292,-50),(22,304,-64),(0,336,-74)],3.6),([(48,250,-22),(36,256,-50),(16,262,-62),(0,276,-66)],3.4),([(40,270,-52),(26,262,-60),(12,276,-66),(4,300,-70)],3),([(30,290,-58),(20,276,-64),(6,290,-70)],2.8)):
+        Q=cr(fl(P,sd),16); tube(B,NB,Q,w,'head',.9,out=lambda R:R-np.stack([np.full(len(R),512.),R[:,1],np.full(len(R),-14.)],1),raw=True,sharp=True,prof=[(0,.8),(.5,1),(1,.2)])
+        for i in (4,9,13): d=unit(Q[i+1]-Q[i-1]); horn(B,[tuple(Q[i]),tuple(Q[i]+A_(sd*5,-6,-5)+d*3),tuple(Q[i]+A_(sd*8,-15,-9)+d*8)],w*.7,'head',mat=NB,out=(0,0,-1))

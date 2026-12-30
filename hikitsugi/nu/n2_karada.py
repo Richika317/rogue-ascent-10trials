@@ -2,7 +2,7 @@
 C=Clay(X)
 C.ell('chest',(0,440,20),(112,72,64),m=0,k=24); C.ell('chest',(56,428,52),(56,38,34),k=16); C.ell('chest',(0,392,0),(130,34,48),m=0,k=24); C.ell('belly',(0,540,34),(52,76,48),m=0,k=26); C.ell('hips',(0,640,34),(70,70,56),m=0,k=26)
 C.cap('neck',(0,390,4),(0,340,16),34,27,m=0,k=12); C.cap('clav*',(60,400,0),(170,424,-14),42,46,k=18)
-C.cap('arm*',(182,430,-14),(230,552,2),52,44,k=16); C.ell('fore*',(236,566,6),(45,47,47),k=12); C.cap('fore*',(240,580,16),(304,662,86),44,30,k=14); C.ell('hand*',(338,690,124),(30,26,34),k=12)
+C.cap('arm*',(182,430,-14),(230,552,2),44,38,k=16); C.ell('fore*',(236,566,6),(41,43,43),k=12); C.cap('fore*',(240,580,16),(304,662,86),44,30,k=14); C.ell('hand*',(338,690,124),(30,26,34),k=12)
 body(B,C,NK,3.8,26000,8,lambda x,y,z:-.08,.18); BD=len(B.P)-1
 BT=BVHTree.FromPolygons([V(p) for p in B.P[BD][2]],[tuple(g) for g in B.P[BD][3]])
 def on(x,y,k=2,sg=1): r=BT.ray_cast(V((x,y,700*sg)),V((0,0,-sg))); return V((x,y,(r[0].z if r[0] is not None else 40 if sg>0 else -40)+k*sg))
@@ -23,7 +23,7 @@ for sd in (-1,1):
     for P,w in (([(30,442,96),(56,444,100),(80,460,96),(70,484,90),(58,498,84)],10),([(92,440,80),(112,456,80),(104,480,76),(90,496,70)],9),([(26,460,90),(36,490,84),(34,530,86),(40,566,90)],9),([(30,340,40),(44,336,40),(56,348,36),(46,366,40)],10)): tube(B,NH,fl(P,sd),w,wBd,.6,out=(sd*.3,0,1),n=8,seg=16,suj=.16,tone=-.04,prof=[(0,.4),(.3,1),(.7,.6),(1,.02)])
 # 腕
 for sd,s in SG:
-    AP=cr(fl([(182,430,-14),(214,506,-6),(236,566,6),(276,622,48),(312,672,96)],sd),40); w_=wA[s]; Fd=unit(np.gradient(AP,axis=0)); Uu=unit(np.cross(Fd,A_(0,0,1.))); Vv_=np.cross(Fd,Uu); Rr=lambda t:np.interp(t,[0,.4,.5,.6,1],[55,46,48,46,30])
+    AP=cr(fl([(182,430,-14),(214,506,-6),(236,566,6),(276,622,48),(312,672,96)],sd),40); w_=wA[s]; Fd=unit(np.gradient(AP,axis=0)); Uu=unit(np.cross(Fd,A_(0,0,1.))); Vv_=np.cross(Fd,Uu); Rr=lambda t:np.interp(t,[0,.4,.5,.6,1],[47,41,44,43,29])
     for j in range(10):
         a=j*2*pi/10; T=np.linspace(.08 if j%2 else .5,1,18); i=(T*39).astype(int); r=Rr(T); aa=a+T*1.6; P=AP[i]+Uu[i]*(np.cos(aa)*r)[:,None]+Vv_[i]*(np.sin(aa)*r)[:,None]; tube(B,NK,P,9,w_,.8,out=lambda R,Q=AP[i]:R-Q,raw=True,n=5,tone=-.05+.22*(j%2),prof=[(0,.2),(.2,1),(.7,.9),(1,.3)])
     def wa(t,r,wd,k=4,til=0,mat=GD,to=0):
@@ -34,7 +34,7 @@ for sd,s in SG:
     aA=180 if sd<0 else 0      # 外むきの角
     if s=='R': pass
     oa=degrees(atan2(float(np.dot(Vv_[8],A_(sd*.9,0,.45))),float(np.dot(Uu[8],A_(sd*.9,0,.45))))); of=degrees(atan2(float(np.dot(Vv_[28],A_(sd*.6,-.3,.6))),float(np.dot(Uu[28],A_(sd*.6,-.3,.6)))))
-    for t0,t1,da,l,m,tn in ((0,.20,82,16,NK,.06),(.07,.28,74,11,NK,.10),(.16,.37,66,7,NK,.06)): yoroi(B,AP,Uu,Vv_,Rr,t0,t1,oa-da,oa+da,w_,m,l,GD,4,.5,tn)
+    for t0,t1,da,l,m,tn in ((0,.17,70,9,NK,.06),(.08,.26,62,7,NK,.10),(.17,.35,56,5,NK,.06)): yoroi(B,AP,Uu,Vv_,Rr,t0,t1,oa-da,oa+da,w_,m,l,GD,4,.5,tn)
     yoroi(B,AP,Uu,Vv_,Rr,.36,.52,of-86,of+86,w_,NH,10,None,3,.7,-.10); yoroi(B,AP,Uu,Vv_,Rr,.56,.78,of-60,of+60,w_,NK,8,GD,3.4,.7,.08); yoroi(B,AP,Uu,Vv_,Rr,.68,.92,of-46,of+46,w_,NK,7,GD,3.4,.7,.12)
     # 腕の外の 宝石
     for t,a,w,h in ((.55,-.2,11,20),(.68,.0,11,22),(.80,.1,9,18)):
