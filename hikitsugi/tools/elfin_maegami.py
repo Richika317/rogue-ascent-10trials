@@ -11,7 +11,7 @@ def ten(v,X,Y,o):
 HF=[(1.50,{'head':1}),(1.25,{'head':1}),(1.12,{'head':.55,'chest':.45}),(1.0,{'head':.45,'chest':.55})]
 def kgf(P):return 1-.20*ss(1.395,1.425,P[...,1]-.10*P[...,0])
 def mae(pts,wd,o=.004,k=1.,hi=(),**q):
-    p=np.array(pts,float);p=np.r_[[[461+(p[0][0]-461)*.62,-25]],p] if p[0][1]<130 else p;wd=([wd[0]*.75]+list(wd)) if len(wd)<len(p) else wd;global HK,HW;h0=HK;w0=HW;HK=HF;HW=w0*1.0;a=len(T_['a']['POSITION']);nazoru('f',p,wd,o=o,k=k,hi=hi,**{**dict(arch=.13,muki=.12,C=13,nn=38,lift=0.),**q});HK=h0;HW=w0
+    p=np.array(pts,float);p=np.r_[[[461+(p[0][0]-461)*.62,-25]],p] if p[0][1]<130 else p;wd=([wd[0]*.75]+list(wd)) if len(wd)<len(p) else wd;global HK,HW;h0=HK;w0=HW;HK=HF;HW=(w0*np.array((1.09,1.12,1.10))).clip(0,250);a=len(T_['a']['POSITION']);nazoru('f',p,wd,o=o,k=k,hi=hi,**{**dict(arch=.13,muki=.12,C=13,nn=38,lift=0.),**q});HK=h0;HW=w0
     P=T_['a']['POSITION'][a:].astype(float);C=T_['a']['COLOR_0'];old=1-.36*ss(1.17,1.30,P[:,1]);C[a:,:3]=np.clip(C[a:,:3]/old[:,None]*kgf(P)[:,None],0,255)
 # 下地(頭の形): 顔の所は あける
 f=np.linspace(-180,180,97)[None,:];v=np.linspace(0,1,26)[:,None];ylo=np.where(np.abs(f)<62,1.405,np.where(np.abs(f)<84,1.405-(np.abs(f)-62)/22*.165,1.24));Y=1.503-(1.503-ylo)*v;fr=np.radians(f)*np.ones_like(v);d=np.where(np.cos(fr)>0,ZF(Y)-Zc,RB(Y))-.006;P=np.stack([np.sin(fr)*(RX(Y)-.006),Y,Zc+np.cos(fr)*d],-1);N=n.gn(P);N=np.where((N*(P-np.array((0,1.35,0)))).sum(-1,keepdims=True).mean()<0,-N,N);addw(T_,P,N,HW*np.array((.90,.83,.86))*(kgf(P)*(1-.08*np.cos(fr*40)))[...,None],np.repeat(n.W({'head':1},1),P.shape[0]*P.shape[1],0),n.grid(26,97))

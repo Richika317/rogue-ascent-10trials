@@ -35,15 +35,16 @@ for s in(-1,1):
 # ---- 白いスカート: 前が あいて, 後ろへ長い。2段 ----
 SIR=np.array((226,225,233.));KGS=np.array((104,112,158.));SK=lambda y:n.wts(np.c_[y],None) if 0 else None
 def suso(f,k):       # すその高さ: f=向き(度, 0=前, +左), k=段
-    a=np.abs(f);l=f>0
-    if k==0:return np.interp(a,[44,60,80,105,135,180],[.690,.575,.500,.470,.500,.520])+.012*np.sin(np.radians(f)*11)
-    return np.interp(a,[50,64,82,100,125,155,180],[.640,.500,.340,.322,.400,.440,.450])+np.where(l,-.012,.030)+.012*np.sin(np.radians(f)*9+1)
-def suk(f,v,k):
-    f,v=np.broadcast_arrays(np.asarray(f,float),np.asarray(v,float));y0=.800 if k==0 else .690;hm=suso(f,k);y=y0+(hm-y0)*v;q=np.clip((.80-y)/.48,0,1.1);r=np.radians(f);wv=np.sin(r*(12.5 if k==0 else 10.5)+.6*np.sin(r*3+k)+k*1.3);am=(.004+.030*v**1.4)*(1. if k==0 else 1.1);ft=ss(44,75,np.abs(f))
-    rx=np.interp(q,[0,.25,.6,1.1],[.158,.198,.250,.292])-(.012 if k else 0)+am*wv*.85;rz=np.interp(q,[0,.25,.6,1.1],[.112,.128,.142,.150])-(.010 if k else 0)+am*wv*.55;x=np.sin(r)*rx;z=-.018+np.cos(r)*rz;y=y+.012*wv*v**2*ft;return np.stack([x,y,z],-1),wv
+    a=np.abs(f);l=f>0;X=[42,60,85,110,140,180]
+    if k==0:return np.where(l,PchipInterpolator(X,[.485,.52,.56,.60,.56,.55])(np.clip(a,42,180)),PchipInterpolator(X,[.53,.50,.455,.55,.56,.55])(np.clip(a,42,180)))+.012*np.sin(np.radians(f)*11)
+    return np.where(l,PchipInterpolator(X,[.455,.39,.335,.33,.40,.44])(np.clip(a,42,180)),PchipInterpolator(X,[.46,.40,.375,.385,.42,.44])(np.clip(a,42,180)))+.012*np.sin(np.radians(f)*9+1)
+def vh(f):a=np.abs(f);X=[0,25,55,88,120,180];return np.where(np.asarray(f)>0,PchipInterpolator(X,[.757,.757,.774,.772,.775,.782])(a),PchipInterpolator(X,[.777,.777,.806,.836,.802,.782])(a))      # ベストの すその高さ
+def suk(f,v,k,nm=1.):
+    f,v=np.broadcast_arrays(np.asarray(f,float),np.asarray(v,float));y0=vh(f)+.022 if k==0 else .700;hm=suso(f,k);y=y0+(hm-y0)*v;q=np.clip((.87-y)/.55,0,1.1);r=np.radians(f);wv=nm*(np.sin(r*12.5+.6*np.sin(r*3))-k*.25);t_=np.clip((.80-y)/.30,0,1);am=(.002+.030*t_**1.2)*(1. if k==0 else 1.0);ft=ss(44,75,np.abs(f));fr=np.cos(r)>0
+    X=[0,.13,.36,.66,1.1];rx=np.interp(q,X,[.128,.160,.205,.252,.290])-(.017 if k else 0)+am*wv*.85;rz=np.where(fr,np.interp(q,X,[.120,.140,.176,.205,.225]),np.interp(q,X,[.118,.132,.146,.154,.158]))-(.014 if k else 0)+am*wv*.6;x=np.sin(r)*rx;z=np.interp(q,X,[.02,.012,-.004,-.014,-.018])+np.cos(r)*rz;y=y+.012*wv*v**2*ft;return np.stack([x,y,z],-1),wv
 for k in(1,0):
-    f=np.r_[np.linspace(46+4*k,180,64)[:-1],np.linspace(180,314-4*k,64)][None,:];f=np.where(f>180,f-360,f);v=np.linspace(0,1,24)[:,None];P,wv=suk(f,v,k);N=n.gn(P);o=P*np.array((1,0,1.));N=np.where((N*o).sum(-1).mean()<0,-N,N);K_=P.shape[1];W=n.wts(P.reshape(-1,3),('hips','leg'));W[:,[NM.index(b) for b in('legL','legR','shinL','shinR')]]*=.25*ss(.80,.45,P.reshape(-1,3)[:,1])[:,None];W[:,NM.index('hips')]+=1.;W/=W.sum(1,keepdims=True)
-    F=n.grid(24,K_);d=np.clip(.5-.5*wv,0,1)*ss(.0,.5,v)*(.80-.20*k)+.25*ss(.14,0,v)+(.18 if k else 0);col=SIR*(1-d[...,None])+KGS*d[...,None];n.add('body',P+N*.0015,N,col,W,F);d2=np.clip(.35+.5*(.5+.5*wv),0,1);n.add('body',P-N*.0015,-N,(SIR*(1-d2[...,None])+KGS*d2[...,None])*np.array((.86,.88,.93)),W,F)
+    f=np.r_[np.linspace(42+3*k,180,64)[:-1],np.linspace(180,318-3*k,64)][None,:];f=np.where(f>180,f-360,f);v=np.linspace(0,1,24)[:,None];P,wv=suk(f,v,k);N=n.gn(P);o=P*np.array((1,0,1.));N=np.where((N*o).sum(-1).mean()<0,-N,N);K_=P.shape[1];W=n.wts(P.reshape(-1,3),('hips','leg'));W[:,[NM.index(b) for b in('legL','legR','shinL','shinR')]]*=.25*ss(.74,.42,P.reshape(-1,3)[:,1])[:,None];W[:,NM.index('hips')]+=1.;W/=W.sum(1,keepdims=True)
+    F=n.grid(24,K_);d=np.clip(.5-.5*wv,0,1)*ss(.0,.5,v)*(.62-.10*k)+.25*ss(.88,.74,P[...,1])*ss(.66,.74,P[...,1])+(.18 if k else 0);col=SIR*(1-d[...,None])+KGS*d[...,None];n.add('body',P+N*.0015,N,col,W,F);d2=np.clip(.35+.5*(.5+.5*wv),0,1);n.add('body',P-N*.0015,-N,(SIR*(1-d2[...,None])+KGS*d2[...,None])*np.array((.86,.88,.93)),W,F)
     e=P[-1];n.rt(e,N[-1],.0022,.0022,SIR*.96,W.reshape(24,K_,-1)[-1],mat='body',sides=6)
 
 # ---- そで: 手本の ふくらんだ そで(ひじから先が 太い)と うす紫の影 ----

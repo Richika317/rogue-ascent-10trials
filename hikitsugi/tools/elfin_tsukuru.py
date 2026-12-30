@@ -13,6 +13,9 @@ def wy(y,K_):       # 高さで 骨の重みを なめらかに変える K_=[(�
         for k,x in a.items():r[q,NM.index(k)]+=x*t
         for k,x in b.items():r[q,NM.index(k)]+=x*(1-t)
     return r/r.sum(1,keepdims=True)
-for f in os.environ.get('B','elfin_kami2,elfin_bousi,elfin_fuku,elfin_me').split(','):
+for f in os.environ.get('B','elfin_kami2,elfin_bousi,elfin_fuku,elfin_koshi,elfin_me').split(','):
     if os.path.exists(f+'.py'):exec(open(f+'.py').read())
+for k_,L_ in n.new.items():
+    for i_,p_ in enumerate(L_):
+        if not np.isfinite(np.asarray(p_[0],float)).all() or not (np.asarray(p_[3]).sum(1)>.5).all():print("だめな部品",k_,i_,len(p_[0]),np.asarray(p_[0])[:2],np.asarray(p_[3]).sum(1).min())
 n.save(DST)

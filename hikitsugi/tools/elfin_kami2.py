@@ -81,7 +81,7 @@ PX['r']=PX['l']=(0,0,1.)
 for p,w in UT:p=np.array(p,float);p=np.r_[[p[0]*2-p[1]+[(560-p[0][0])*.10,-90]],p];nazoru('b',p,[w[0]*.8]+list(w),o=-.004,k=.92,lift=.02)
 ue=lambda p:np.r_[[[p[0][0]+(625-p[0][0])*.12,-40]],np.array(p,float)]      # はじまりを 帽子の中まで のばす
 for p,w,o,h in UB:nazoru('b',ue(p),[w[0]*.9]+list(w),o=o,hi=[(a*.9+.1,b) for a,b in h],lift=.012,suji=1)
-for p,w in US:nazoru('b',ue(p) if p[0][1]<200 else np.r_[[[p[0][0]+(625-p[0][0])*.10,p[0][1]-110]],np.array(p,float)],([w[0]*.7] if p[0][1]<200 else [3])+list(w),o=.006,k=.98,muki=.55,z_=rk.uniform(-.10,-.06),arch=.34,C=11,nn=36)
+for p,w in US:nazoru('b',np.r_[[[625+(p[0][0]-625)*.42,-60]],np.array(p,float)] if p[0][1]<200 else np.r_[[[p[0][0]+(625-p[0][0])*.10,p[0][1]-110]],np.array(p,float)],([w[0]*.7] if p[0][1]<200 else [3])+list(w),o=.006,k=.98,muki=.55,z_=rk.uniform(-.10,-.06),arch=.34,C=11,nn=36)
 for v,ur_ in(('r',URr),('l',URl)):
     for p,w,o,k,h in ur_:
         q=np.array(p,float);u_=q[0,1]<200;q=np.r_[[[q[0,0]*.8+362*.2,60]] if u_ else [q[0]*1.4-q[1]*.4],q];nazoru(v,q,([w[0]*.8] if u_ else [3])+list(w),o=o*1.2+.008,k=k,hi=h,lift=.016,suji=1,arch=.24,muki=.5,nn=50)
@@ -97,4 +97,4 @@ def kage(t,o0,mx=.065,nr=20,st=1.):
         r[i]=1-s/D[:,2].sum()
     return r
 if os.path.exists('elfin_maegami.py'):exec(open('elfin_maegami.py').read())
-r_=kage(T_,O0_);e_=ss(.22,.98,r_)[O0_:,None];nz_=T_['a']['NORMAL'][O0_:,2:3]/32767.;pz_=T_['a']['POSITION'][O0_:,2:3];ur=ss(-.1,.25,nz_)*(pz_<.085)*np.where((T_['a']['WEIGHTS_0'][O0_:]*np.isin(T_['a']['JOINTS_0'][O0_:],[NM.index(k) for k in('hair1','hair2','hair3')])).sum(1,keepdims=True)+(pz_<.03)>0,1.,0.);e_=e_*(1-ur)+np.maximum(e_,.86)*ur;r_[O0_:]=r_[O0_:]*(1-ur[:,0])+np.maximum(r_[O0_:],.80)*ur[:,0];C_=T_['a']['COLOR_0'];C_[O0_:,3]=(255*np.clip(r_[O0_:]*1.05-.05,.02,1)).astype('u1');C_[O0_:,:3]=(C_[O0_:,:3]*(np.array((.44,.31,.37))*(1-e_)+e_)).clip(0,255)
+r_=kage(T_,O0_);e_=ss(.22,.98,r_)[O0_:,None];nz_=T_['a']['NORMAL'][O0_:,2:3]/32767.;pz_=T_['a']['POSITION'][O0_:,2:3];ur=ss(-.1,.25,nz_)*(pz_<.085)*np.where((T_['a']['WEIGHTS_0'][O0_:]*np.isin(T_['a']['JOINTS_0'][O0_:],[NM.index(k) for k in('hair1','hair2','hair3')])).sum(1,keepdims=True)+(pz_<.03)>0,1.,0.);e_=e_*(1-ur)+np.maximum(e_,.86)*ur;mk_=(pz_>-.03)*(T_['a']['POSITION'][O0_:,1:2]>1.0)*1.;e_=e_*(1-mk_)+np.maximum(e_,.74)*mk_;r_[O0_:]=r_[O0_:]*(1-ur[:,0])+np.maximum(r_[O0_:],.80)*ur[:,0];C_=T_['a']['COLOR_0'];C_[O0_:,3]=(255*np.clip(r_[O0_:]*1.05-.05,.02,1)).astype('u1');C_[O0_:,:3]=(C_[O0_:,:3]*(np.array((.44,.31,.37))*(1-e_)+e_)).clip(0,255)
