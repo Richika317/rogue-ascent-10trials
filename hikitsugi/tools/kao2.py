@@ -71,7 +71,7 @@ def face2(kind,src):
         a=src.convert('RGB').resize((SW,SH),Image.LANCZOS);b=(int(.40*SW),int(.70*SH),int(.58*SW),int((.92 if kind=='shout' else .82)*SH));l=lay();ImageDraw.Draw(l).rectangle([b[0]+30*S,b[1]+10*S,b[2]-30*S,b[3]-10*S],fill=255);im.paste(a,(0,int(.012*SH)),bl(l,4))
     else:
         y=.790;l=lay();ImageDraw.Draw(l).ellipse([.470*SW,(y+.002)*SH,.530*SW,(y+.026)*SH],fill=255);mul(im,l,(250,190,184),.22,11)
-        d=(-.010,.004,-.010) if kind!='battle' else (.004,-.004,.004);w=.044 if kind!='battle' else .034;t=np.linspace(-1,1,60);yy=y+np.where(t<0,d[0],d[2])*np.abs(t)**1.8+d[1]*(1-t*t);th=(.0036*(1-np.abs(t)**6)*(.55+.45*np.abs(t)))
-        q=[((.5+w*a)*SW,(b-c/2)*SH) for a,b,c in zip(t,yy,th)]+[((.5+w*a)*SW,(b+c/2)*SH) for a,b,c in zip(t,yy,th)][::-1];l=lay();ImageDraw.Draw(l).polygon(q,fill=255);put(im,l,(150,74,72),.95,.8)
+        d=(-.012,.009,-.014) if kind!='battle' else (-.002,.002,-.002);w=.070 if kind!='battle' else .050;t=np.linspace(-1,1,60);yy=y+np.where(t<0,d[0],d[2])*np.abs(t)**1.8+d[1]*(1-t*t);th=(.0078*(1-np.abs(t)**8)*(.70+.30*np.abs(t)))
+        q=[((.5+w*a)*SW,(b-c/2)*SH) for a,b,c in zip(t,yy,th)]+[((.5+w*a)*SW,(b+c/2)*SH) for a,b,c in zip(t,yy,th)][::-1];l=lay();ImageDraw.Draw(l).polygon(q,fill=255);put(im,l,(128,58,58),1.,.8)
         l=lay();ImageDraw.Draw(l).ellipse([.482*SW,(y+.026)*SH,.518*SW,(y+.034)*SH],fill=255);mul(im,l,(240,190,180),.35,7)
     return im.resize((W,H),Image.LANCZOS)

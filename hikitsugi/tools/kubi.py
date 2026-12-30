@@ -37,8 +37,18 @@ def _kubi(fc):
             m=np.array(h[1]);m=m if m@(np.array(h[0])-cen)>0 else -m;Pf[v_]=(P0[v_]-m*.0045).astype('f4');c_n+=1
     print('奥へ しずめた点',c_n)
     for s1 in(1,-1):
-        ii=[i for i in range(K) if a[i]<=54 and sg[i]==s1 and a[i]>=4];ii=sorted(ii,key=lambda i:a[i]);L_=B_[ii];nl=nz(L_-cen);t_=np.linspace(0,1,len(ii));n.rt(L_+nl*.0004,nl,.00050,.0003,(168,104,90),np.tile(W_H,(len(ii),1)),mat='line',sides=5,taper=np.clip(t_*9+.25,0,1)*(1-t_)**.8+.02,caps=False)
-    d=np.r_[np.cumsum(np.linalg.norm(np.diff(Q[::-1],axis=0),axis=2),axis=0)[::-1],np.zeros((1,K))];iro=ss(.0005,.0125,d)*ss(.0700,.0480,Q[...,2])      # 0=顔の色, 1=かげの色
+        ii=[i for i in range(K) if a[i]<=54 and sg[i]==s1 and a[i]>=4];ii=sorted(ii,key=lambda i:a[i]);L_=B_[ii];L_[1:-1]=(.25*L_[:-2]+.5*L_[1:-1]+.25*L_[2:]);L_=np.stack([gf1(L_[:,j],1.3,mode='nearest') for j in range(3)],1);nl=nz(L_-cen);t_=np.linspace(0,1,len(ii));n.rt(L_+nl*(.0006+.0014*ss(4,24,np.array([a[i] for i in ii])))[:,None],nl,.00055,.0005,(168,104,90),np.tile(W_H,(len(ii),1)),mat='line',sides=5,taper=np.clip(t_*9+.25,0,1)*(1-t_)**.8+.02,caps=False)
+    # かぶせ: あごの面の上へ 7mm のばす(つなぎ目のすき間から 線の色が 見えないように)。色は 顔の色
+    kb=[];kt=ss(6,24,a)*(1-ss(112,124,a))
+    for j,h_ in enumerate((.0022,.0045,.0070)):
+        X_=B_.copy()
+        for i in range(K):
+            if kt[i]<=0:continue
+            o_=nz((B_[i]-cen)*[1,0,1]);h=T.find_nearest(Vector(B_[i]+np.array((0,h_,0))*kt[i]+o_*h_*.8*kt[i]));m=np.array(h[1]);m=m if m@(np.array(h[0])-cen)>0 else -m;X_[i]=np.array(h[0])+m*(.0007,.0007,.0001)[j]
+        for _ in range(2):X_=.5*X_+.25*np.roll(X_,1,0)+.25*np.roll(X_,-1,0)
+        kb.append(np.where((kt>0)[:,None],X_,B_))
+    nk=len(kb);Q=np.concatenate([Q]+[x[None] for x in kb]);R=len(Q)
+    d=np.r_[np.cumsum(np.linalg.norm(np.diff(Q[::-1],axis=0),axis=2),axis=0)[::-1],np.zeros((1,K))];d=np.maximum(0,d-d[-1-nk][None]);iro=ss(.0005,.0125,d)*ss(.0700,.0480,Q[...,2])      # 0=顔の色, 1=かげの色
     v=(.845+.115*iro);uv=np.stack([np.full(v.shape,.945),v],-1);X=Q.reshape(-1,3);nn=nz(.28*nz((X-np.array([0,1.392,-.030]))*np.array([1.,.62,1.]))+np.array([0,.10,1.])*ss(-.02,.05,X[:,2])[:,None]+1e-6)
     m=len(X);ln={k:len(x) for k,x in fc['a'].items()};n0=len(fc['a']['POSITION']);w=ss(1.262,1.298,X[:,1]);J=np.zeros((m,4),fc['a']['JOINTS_0'].dtype);J[:,0]=n.nm.index('head');J[:,1]=n.nm.index('chest');W=np.zeros((m,4),fc['a']['WEIGHTS_0'].dtype);mx=255 if W.dtype==np.uint8 else 65535 if W.dtype==np.uint16 else 1.
     W[:,0]=np.round(w*mx) if mx>1 else w;W[:,1]=mx-W[:,0];nd=fc['a']['NORMAL'].dtype;N_=nn.astype(nd) if nd.kind=='f' else np.round(nn*(127 if nd==np.int8 else 32767)).astype(nd);N_=np.pad(N_,((0,0),(0,fc['a']['NORMAL'].shape[1]-3)))
