@@ -143,16 +143,18 @@ def smp(Z,k=1.):
     Z=Z.astype(np.float32); return lambda x,y:cv2.remap(Z,(np.asarray(x)*k).astype(np.float32).reshape(-1,1),(np.asarray(y)*k).astype(np.float32).reshape(-1,1),cv2.INTER_LINEAR,borderMode=cv2.BORDER_REPLICATE).reshape(np.shape(x))
 def kinzoku(B,g,pos,out,wt,mat=GD,top=13,slope=.95,step=4.5,tone=None,base=1.4,amin=60,eps=.55,sm=1.0,itone=0):
     """金の飾り: 絵の形 g を まん中が高い 山形(刀のみね)に もり上げる"""
-    K=2; G=cv2.GaussianBlur(cv2.resize(g.astype(np.uint8)*255,None,fx=K,fy=K,interpolation=cv2.INTER_CUBIC),(0,0),1.5); G=(G>127).astype(np.uint8); D=cv2.GaussianBlur(cv2.distanceTransform(G,cv2.DIST_L2,5),(0,0),sm*K)/K; S=smp(D,K); fo=lambda x,y:base+top*np.tanh(S(x,y)*slope/top); kiri(B,g,pos,mat,mat,wt,out,tone,itone=itone,step=step,th=1.2,fold=fo,amin=amin,o=0,c=1,eps=eps,hole=30)
+    K=2; G=cv2.GaussianBlur(cv2.resize(g.astype(np.uint8)*255,None,fx=K,fy=K,interpolation=cv2.INTER_CUBIC),(0,0),1.1); G=(G>120).astype(np.uint8); D=cv2.GaussianBlur(cv2.distanceTransform(G,cv2.DIST_L2,5),(0,0),sm*K)/K; S=smp(D,K); fo=lambda x,y:base+top*np.tanh(S(x,y)*slope/top); kiri(B,g,pos,mat,mat,wt,out,tone,itone=itone,step=step,th=1.2,fold=fo,amin=amin,o=0,c=1,eps=eps,hole=30)
 RL={}
 def ramp_lum(n):
     if n not in RL:
         import re; s=open('/home/claude/game/js/cel.js').read(); m=re.search(re.escape(n)+r":\[([^\]]*)\]",s).group(1); c=[h.strip("' ") for h in m.split(',')]; RL[n]=np.array([.3*int(h[1:3],16)+.59*int(h[3:5],16)+.11*int(h[5:7],16) for h in c])
     return RL[n]
-def akarusa(f,v,m,mat,sig=3.4,base=.66,mirr=None,k=1.,lo=.12,hi=.95):
+def akarusa(f,v,m,mat,sig=3.4,base=.66,mirr=None,k=1.,lo=.12,hi=.95,rad=None):
     """絵の その布の 明るい所・暗い所(ひだの位置)を なめらかにして読む → 明るさの差"""
     a=MK.hsv(f,v)[3]; L=(a[...,0]*.3+a[...,1]*.59+a[...,2]*.11).astype(np.float32); M=cv2.erode(m.astype(np.uint8),np.ones((3,3),np.uint8)).astype(np.float32); num=np.zeros_like(L); den=np.zeros_like(L)
     for s_,w in ((sig,1.),(9,1e-2),(40,1e-4)): num+=w*cv2.GaussianBlur(L*M,(0,0),s_); den+=w*cv2.GaussianBlur(M,(0,0),s_)
+    if rad:      # 布: 腰から のびる 向きにだけ ならす → まだらが消えて ひだの筋になる
+        cx,cy,rl=rad; f_=cv2.WARP_POLAR_LINEAR|cv2.INTER_LINEAR; pl=lambda q:cv2.warpPolar(q,(1400,3600),(float(cx),float(cy)),1400,f_); un=lambda q:cv2.warpPolar(q,(L.shape[1],L.shape[0]),(float(cx),float(cy)),1400,f_|cv2.WARP_INVERSE_MAP); a_,b_=pl(L*M),pl(M); num2=un(cv2.GaussianBlur(a_,(0,0),sigmaX=rl,sigmaY=2.2)); den2=un(cv2.GaussianBlur(b_,(0,0),sigmaX=rl,sigmaY=2.2)); num,den=num2+1e-3*num,den2+1e-3*den
     Z=num/np.maximum(den,1e-9); R=ramp_lum(mat); t=np.interp(Z,R,np.linspace(0,1,len(R))); G=np.clip((t-base)/1.1*k,lo-.5,hi-.5)
     def T(x,y): xi=np.clip(np.round(x).astype(int),0,L.shape[1]-1); yi=np.clip(np.round(y).astype(int),0,L.shape[0]-1); return G[yi,xi]
     return T

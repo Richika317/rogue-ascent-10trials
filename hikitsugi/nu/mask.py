@@ -9,6 +9,10 @@ def sil(f,v,th=9):
     a=hsv(f,v)[3]; bg=np.median(np.concatenate([a[:20].reshape(-1,3),a[:,:6].reshape(-1,3)]),0); n=(np.abs(a-bg).max(2)<=th).astype(np.uint8); n=cv2.erode(n,np.ones((2,2),np.uint8)); _,L=cv2.connectedComponents(n); ed=set(np.unique(np.concatenate([L[0],L[:,0],L[:,-1],L[-1]])))-{0}; return ~(cv2.dilate(np.isin(L,list(ed)).astype(np.uint8),np.ones((2,2),np.uint8))>0)
 def vio(f,v,s0=66): H,S,V,_=hsv(f,v); return (H>=236)&(H<=306)&(S>s0)&(V>40)
 def lav(f,v): H,S,V,_=hsv(f,v); return (H>=236)&(H<=290)&(S>62)&(S<150)&(V>120)
+def kin(f,v,mn=40,d=30,e=3):
+    """金色の所: 赤−青 の差で見わける(白いピンクや 暗い紫と まちがえない)"""
+    if ('k',f,v,d) not in _c: s=cv2.bilateralFilter(cv2.cvtColor(cv2.imread(f'/tmp/yy/nu/f{f}v{v}.png'),cv2.COLOR_BGR2RGB),5,24,4).astype(int); R,G,B=s[...,0],s[...,1],s[...,2]; g=(R-B>d)&(G-B>e)&(R>50); _c['k',f,v,d]=cv2.morphologyEx(g.astype(np.uint8),cv2.MORPH_CLOSE,np.ones((3,3),np.uint8))
+    g=_c['k',f,v,d]; n,L,st,_=cv2.connectedComponentsWithStats(g); return np.isin(L,[i for i in range(1,n) if st[i,4]>=mn])
 def reg(P,sh=(1536,1024)): m=np.zeros(sh,np.uint8); cv2.fillPoly(m,[np.round(np.array(P)).astype(np.int32)],1); return m>0
 def clean(m,o=2,c=3,amin=200):
     m=m.astype(np.uint8); k=lambda n:cv2.getStructuringElement(cv2.MORPH_ELLIPSE,(2*n+1,2*n+1)); m=cv2.morphologyEx(cv2.morphologyEx(m,cv2.MORPH_CLOSE,k(c)),cv2.MORPH_OPEN,k(o)) if o else m; n,L,s,_=cv2.connectedComponentsWithStats(m,connectivity=4); return np.isin(L,[i for i in range(1,n) if s[i,4]>=amin])

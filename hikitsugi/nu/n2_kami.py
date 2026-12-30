@@ -11,7 +11,7 @@ for (ye,k,n,w,t0,fk) in ((980,.98,15,30,-.14,-.6),(880,1.0,15,30,-.10,-.5),(780,
     for i in range(n):
         phi=-94+188*(i+.5+rg.uniform(-.35,.35))/n; s='R' if phi<0 else 'L'
         if ye>850 and abs(phi)<14: continue
-        tate(phi,ye+rg.uniform(-48,48),k*rg.uniform(.88,1.03),w*rg.uniform(.7,1.2),t0+rg.uniform(-.06,.06),fk*rg.uniform(.3,1.5),s,NH if rg.rand()>(.34 if ye>650 else .16) else 'r_nuM')
+        tate(phi,ye+rg.uniform(-48,48),(k*rg.uniform(.86,.98) if abs(phi)>58 else k*rg.uniform(.88,1.03)),w*rg.uniform(.7,1.2),t0+rg.uniform(-.06,.06),fk*rg.uniform(.3,1.5),s,NH if rg.rand()>(.34 if ye>650 else .16) else 'r_nuM')
 for i in range(26): phi=rg.uniform(-100,100); tate(phi,rg.uniform(300,1010),rg.uniform(.95,1.04),rg.uniform(7,11),.05+rg.uniform(-.1,.05),rg.uniform(.4,2.2),'R' if phi<0 else 'L')
 # 背中の まん中: 長い束
 for i in range(16): o=rg.uniform(-120,120); ye=rg.uniform(760,1010); s='R' if o<0 else 'L'; fusa([(X+o*.2,250,-60),(X+o*.4,330,-130),(X+o*.8,460,-210),(X+o*1.05,620,-290),(X+o*.95,780,-350),(X+o*.8+rg.uniform(-20,20),ye,-400)],rg.uniform(14,24),wH[s],-.04+rg.uniform(-.06,.06))
@@ -22,4 +22,12 @@ for sd,s in SG:
     for P,w in F:
         fusa(fl(P,sd),w,wHs[s],rg.uniform(-.06,.05),th=.6,c=(512,0),prof=((0,.5),(.2,1),(.6,.95),(.85,.5),(1,.02)),seg=26)
         for q in range(2): P2=np.array(P,float); r_=np.linspace(0,1,len(P2))[:,None]; P2=P2+r_*A_(rg.uniform(-14,18),rg.uniform(-20,20),rg.uniform(-10,8))+A_(0,rg.uniform(-6,8),rg.uniform(-4,6)); fusa(fl(P2,sd),w*rg.uniform(.35,.6),wHs[s],rg.uniform(-.14,.04),th=.6,c=(512,0),seg=24)
+# 外がわの 長い うねり: 正面の絵の 線をなぞる (よこ, y)。先は 外へ はねる
+SOTO=[([(70,330),(170,360),(260,400),(340,450),(400,510),(430,580),(446,650),(478,706)],20),([(80,340),(180,390),(280,450),(360,520),(400,600),(404,690),(416,760),(470,800),(486,790)],22),([(90,360),(190,430),(290,510),(370,600),(420,690),(440,780),(424,870),(394,930),(410,980)],24),([(90,380),(180,460),(270,550),(350,650),(410,750),(446,850),(450,930),(430,1000)],22),([(80,320),(180,330),(270,350),(330,390),(372,440),(400,490),(440,500),(462,480)],16),([(70,310),(160,310),(240,320),(300,340),(330,380),(372,400),(392,386)],14),([(60,300),(140,296),(200,300),(250,320),(290,330),(310,310),(312,286)],12),([(80,350),(200,410),(320,480),(420,560),(470,650),(492,740),(490,820),(470,880)],18),([(100,420),(180,520),(250,640),(310,760),(360,860),(380,940),(420,990),(446,992)],20)]
+for sd,s in SG:
+    for q,(P,w) in enumerate(SOTO):
+        for v in range(3):
+            P3=[]; m=len(P)
+            for i,(o,y) in enumerate(P): t=i/(m-1); o2=o*(1-.05*v*t)-9*v*t+rg.uniform(-3,3); y2=y+v*13*t+rg.uniform(-4,4); P3.append((o2,y2,-50-(float(-ZY(min(1080,max(235,y2))))-60)*.50*min(1,t*1.25)-10*v))
+            fusa(fl(P3,sd),w*(1,.66,.42)[v]*.95,wH[s],(-.02,-.12,.05)[v]+rg.uniform(-.03,.03),NH if (q+v)%4 else 'r_nuM',seg=30,out=lambda Q,sd=sd:np.stack([np.full(len(Q),sd*.45),0*Q[:,1]-.1,np.full(len(Q),.9)],1),prof=((0,.3),(.15,.6),(.4,1),(.65,.95),(.85,.55),(1,.02)))
 B.blob('head',NH,(X,270,-10),(46,52,46),-.14,None,20,14); B.WT[len(B.P)-1]=rigid(B,'head',len(B.P[-1][2]))

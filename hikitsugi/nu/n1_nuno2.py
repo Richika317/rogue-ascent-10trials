@@ -35,7 +35,7 @@ _bz=np.full((768,512),-999.)
 for iy in range(240,415,2):
     for ix in range(204,308,2): _bz[iy:iy+2,ix:ix+2]=on(ix*2.+2,iy*2.+2,0).z
 def _hf(x,y):
-    o=np.abs(x-511); Y=YC(y); c=Zc(Y); a=Zf(Y)+26*ss_((760-y)/200); z=c+(a-c)*np.sqrt(1-np.clip(o/(Af(Y)*1.03),0,1)**2.2); z=z-165*ss_((o-160)/62)*ss_((900-y)/110); b=_bz[np.clip((y/2).astype(int),0,767),np.clip((x/2).astype(int),0,511)]; return np.maximum(z,b+4-80*ss_((y-690)/110)-30*ss_((o-60)/40))
+    o=np.abs(x-511); Y=YC(y); c=Zc(Y); a=Zf(Y)+26*ss_((760-y)/200); z=c+(a-c)*np.sqrt(1-np.clip(o/(Af(Y)*1.03),0,1)**2.2); z=z-40*ss_((o-150)/50)*ss_((880-y)/90); b=_bz[np.clip((y/2).astype(int),0,767),np.clip((x/2).astype(int),0,511)]; return np.maximum(z,b+4-80*ss_((y-690)/110)-30*ss_((o-60)/40))
 def _hb(x,y):
     o=np.abs(x-511); Y=YC(y); c=Zc(Y); r=np.clip(o/(Af(Y)*1.03),0,1); return c+(Zb(Y)-c)*np.sqrt(1-r**2.4)*(1-.16*ss_((r-.74)/.12))
 Hf,Hb=grid_(_hf),grid_(_hb,4)
@@ -50,24 +50,24 @@ def _pos(v,sd=1,off=0):
     if v==2: return lambda x,y:np.stack([1020-x,y,Hb(1020.-x,y)-off],-1)
     q=yoko(sd); return lambda x,y:q(x,y)+A_(sd*off,0,0)
 RB.pos=_pos
-def goldm(v): H,S,V,_=MK.hsv(1,v); g=((H>14)&(H<50)&(S>54)&(V>80))|((H>9)&(H<46)&(S>98)&(V>44)); g=cv2.morphologyEx(g.astype(np.uint8),cv2.MORPH_CLOSE,np.ones((3,3),np.uint8)); n,L,st,_=cv2.connectedComponentsWithStats(g); return np.isin(L,[i for i in range(1,n) if st[i,4]>=60])
+def goldm1(v): return MK.kin(1,v)
 _c1=MK._c1=getattr(MK,'_c1',MK.cls)
 def cls1(f,v,med=7):
-    L=_c1(f,v,3).copy(); g=goldm(v); _h=MK.hsv(f,v); L[(L==1)&(_h[2]<108)&(_h[1]<112)]=2
+    L=_c1(f,v,3).copy(); g=goldm1(v); _h=MK.hsv(f,v); L[(L==1)&(_h[2]<108)&(_h[1]<112)]=2
     if f!=1: return _c1(f,v,med)
     # 金の下は まわりの布の色で うめる
     K=np.stack([cv2.GaussianBlur(((L==k)&~g).astype(np.float32),(0,0),5) for k in (1,2,3,5)]); F_=np.array([1,2,3,5])[K.argmax(0)]; L=np.where(g|(L==4),F_,L); return cv2.medianBlur(L.astype(np.uint8),med)
 MK.cls=cls1
-def kin(v,m,sd=1,mat=GD,top=13,step=4.5,wt=None,off=7,sl=.95): g=m&goldm(v); kinzoku(B,g,RB.pos(v,sd,off),RB.out(v,sd),wt or RB.wt,mat,top,sl,step,akarusa(1,v,g,mat,sig=1.8,k=.55))
+def kin(v,m,sd=1,mat=GD,top=13,step=4.5,wt=None,off=7,sl=.95): g=m&goldm1(v); kinzoku(B,g,RB.pos(v,sd,off),RB.out(v,sd),wt or RB.wt,mat,top,sl,step,akarusa(1,v,g,mat,sig=1.8,k=.55))
 def iro(v,R,fill,mats,sd=1,step=8,fold=5,base=NV,bmi=ND):
-    L=MK.cls(1,v); S=MK.sil(1,v)&~((yy>1405)&(MK.hsv(1,v)[1]<60)&(MK.hsv(1,v)[2]>150)); R=R&S; o=RB.out(v,sd); g=suji(511 if v!=1 else 400,300,3+v)[1]; fo=lambda x,y:fold*g(x,y)*np.clip((y-640)/400,0,1); kiri(B,R|fill,RB.pos(v,sd),base,bmi,RB.wt,o,akarusa(1,v,R&(L==1),base,k=RB.kk,sig=RB.sg,lo=0.),step=step,fold=fo)
+    L=MK.cls(1,v); S=MK.sil(1,v)&~((yy>1405)&(MK.hsv(1,v)[1]<60)&(MK.hsv(1,v)[2]>150)); R=R&S; o=RB.out(v,sd); g=suji(511 if v!=1 else 400,300,3+v)[1]; fo=lambda x,y:fold*g(x,y)*np.clip((y-640)/400,0,1); kiri(B,R|fill,RB.pos(v,sd),base,bmi,RB.wt,o,akarusa(1,v,R&(L==1),base,k=RB.kk,sig=RB.sg,lo=0.,rad=(511 if v!=1 else 420,330,26)),step=step,fold=fo)
     for i,(k,(mo,mi)) in enumerate(mats.items()):
         m=MK.clean(R&(L==k),1,2,160); m=cv2.dilate(m.astype(np.uint8),np.ones((3,3),np.uint8))>0; m&=R
-        if m.any(): kiri(B,m,RB.pos(v,sd,2.6+2.2*i),mo,mi,RB.wt,o,akarusa(1,v,R&(L==k),mo,k=RB.kk,sig=RB.sg,lo=0.),step=step,fold=fo,th=1.2,o=0,c=1)
+        if m.any(): kiri(B,m,RB.pos(v,sd,2.6+2.2*i),mo,mi,RB.wt,o,akarusa(1,v,R&(L==k),mo,k=RB.kk,sig=RB.sg,lo=0.,rad=(511 if v!=1 else 420,330,26)),step=step,fold=fo,th=1.2,o=0,c=1)
 ML={2:(NK,NK),5:(NL,NL),3:(NW,NL)}
 LR=lambda P,c=1022:R_(P)|R_([(c-x,y) for x,y in P]); f_=lambda P:[(a/.98+20,b/.98+20) for a,b in P]
 ta=lambda y:np.interp(y,[540,560,700,800,840,1000,1100,1480],[0,0,0,30,68,64,48,42])
-mf=LR([(511,530),(440,530),(390,560),(350,590),(330,610),(300,640),(270,650),(246,700),(236,800),(214,880),(160,930),(120,1000),(60,1080),(40,1480),(511,1480)])&(np.abs(xx-511)>ta(yy))
+mf=LR([(511,530),(440,530),(390,560),(350,590),(332,630),(334,720),(326,800),(296,860),(236,900),(160,935),(120,1000),(60,1080),(40,1480),(511,1480)])&(np.abs(xx-511)>ta(yy))
 ff=LR([(511,560),(420,600),(360,690),(300,860),(262,1060),(224,1180),(232,1250),(290,1290),(380,1240),(436,1130),(511,1100)])
 iro(0,mf,ff,ML); kin(0,mf)
 # 腰から胸の 金の つる: 正面の絵の形
@@ -98,10 +98,10 @@ for sd,s in SG:
     sode([(104,440,-52),(140,478,-58),(172,520,-62)],[36,44,44],NV,ND,7,.07,0,0,-.14); sode([(142,486,-58),(172,520,-62),(200,556,-66)],[38,52,60],NW,NL,9,.13,58,5.5,-.14)
     for y0,wd in ((506,6),(528,4)): tube(B,GD,fl([(96,y0-14,8),(130,y0-8,2),(164,y0+4,-14),(196,y0+18,-40)],sd),wd,wA[s],.7,out=(sd*.4,0,1),sharp=True,seg=14,prof=[(0,.2),(.3,1),(.7,.8),(1,.05)])
 # 肩の よこ: 横の絵の 金と白を 肩の丸みへ
-def _kt(sd,off): return lambda x,y:(lambda z:np.stack([512+sd*(112+92*np.sqrt(np.clip(1-((y-436)/104)**2-((z+70)/112)**2,0,1))+np.clip(400-y,0,90)*.42+off),y,z],-1))(400.-x)
+def _kt(sd,off): return lambda x,y:(lambda z:np.stack([512+sd*(48+116*np.sqrt(np.clip(1-(np.maximum(0,y-436)/104)**2-((z+70)/112)**2,0,1))+np.clip(400-y,0,90)*.22+off),y,z],-1))(400.-x)
 L1=MK.cls(1,1); hd_=R_([(372,392),(420,372),(452,330),(470,300),(520,280),(562,360),(566,430),(585,470),(580,540),(520,520),(440,500),(380,470)])
 for sd,s in SG:
     w_=segw(B,[['clav'+s,'arm'+s]]); o_=RB.out(1,sd)
     ku=hd_&(L1!=3)&(L1!=5)&(yy>372); kiri(B,ku,_kt(sd,2),ND,ND,w_,o_,akarusa(1,1,ku,ND,sig=2.,k=.9),step=9,o=1,c=2,amin=400)
     sh=hd_&((L1==3)|(L1==5))&(yy>396)&(xx<535); kiri(B,sh,_kt(sd,6),NW,NL,w_,o_,akarusa(1,1,sh,NW,sig=2.,k=1.),step=8,o=1,c=1,amin=200)
-    kinzoku(B,hd_&goldm(1)&(yy>338),_kt(sd,9),o_,w_,GD,14,1.1,4.5,akarusa(1,1,hd_&goldm(1),GD,sig=1.8,k=.55))
+    kinzoku(B,hd_&goldm1(1)&(yy>338)&((yy>392)|((xx>452)&(xx<552))),_kt(sd,9),o_,w_,GD,14,1.1,4.5,akarusa(1,1,hd_&goldm1(1),GD,sig=1.8,k=.55))

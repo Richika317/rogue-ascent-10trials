@@ -39,7 +39,7 @@ for sd in (-1,1):
 # 紫の 光る割れ目
 zc=lambda y:fz(0,y,0)
 tube(B,'glow',[(X,780,zc(780)+10),(X,900,zc(900)+10),(X,1050,zc(1050)+10),(X,1200,zc(1200)+10)],3.4,wT,.6,out=(0,0,1),n=5,seg=14,prof=[(0,.2),(.5,.8),(1,1)]); q=B.P[-1]; B.P[-1]=(*q[:4],[lin('#e6b8ff')]*len(q[4]),q[5])
-rg=np.random.RandomState(3); vm=lambda x,y:RB.pos(0,1,4)(x,y); kiri(B,R_([(512,760),(494,860),(482,960),(470,1060),(462,1180),(462,1230),(480,1310),(500,1380),(512,1430),(524,1380),(546,1310),(562,1230),(552,1120),(548,1000),(534,880)]),vm,NV,NV,wT,RB.out(0),lambda x,y:.30*(1-np.clip(np.abs(x-512)/46,0,1))-.20+.18*np.clip((y-800)/400,0,1),step=10,fold=lambda x,y:3*np.sin(x*.3))
+rg=np.random.RandomState(3); vm=lambda x,y:RB.pos(0,1,4)(x,y); kiri(B,R_([(512,760),(494,860),(482,960),(470,1060),(462,1180),(462,1230),(480,1310),(500,1380),(512,1430),(524,1380),(546,1310),(562,1230),(552,1120),(548,1000),(534,880)]),vm,NV,NV,wT,RB.out(0),lambda x,y:.34*(1-np.clip(np.abs(x-512)/26,0,1))-.46+.20*np.clip((y-800)/400,0,1),step=10,fold=lambda x,y:3*np.sin(x*.3))
 for i in range(26):
     y=rg.uniform(860,1190); o=rg.uniform(-36,36); l=rg.uniform(30,80); P=[(X+o,y,zc(y)+7),(X+o*.8+rg.uniform(-8,8),y+l*.35,zc(y+l*.35)+8),(X+o+rg.uniform(-8,8),y+l*.7,zc(y+l*.7)+8),(X+o*.7,y+l,zc(y+l)+7)]; tube(B,'glow',P,1.3,wT,.6,n=4,seg=5,prof=[(0,.3),(.5,1),(1,.2)]); q=B.P[-1]; B.P[-1]=(*q[:4],[lin('#b25cff')]*len(q[4]),q[5])
 hullp=[(X+cos(a)*r,y,76+sin(a)*r) for y,r in ((1200,26),(1250,34),(1310,24),(1380,11)) for a in np.linspace(0,2*pi,7)[:-1]]+[(X,1462,76)]; tri_flat('tl4',GM,hullp,-.10,wT)

@@ -28,6 +28,7 @@ wC={s:segw(B,[['clav'+s]+[f'cp{i}{s}' for i in (1,2,3,4)]],(430,520,'clav'+s)) f
 wH={s:segw(B,[['head']+[f'hr{i}{s}' for i in (1,2,3,4)],['head']+[f'hb{i}' for i in (1,2,3,4)]]) for _,s in SG}; wHs={s:segw(B,[['head']+[f'hs{i}{s}' for i in (1,2,3)]]) for _,s in SG}
 wA={s:segw(B,[['clav'+s,'arm'+s,'fore'+s,'hand'+s]]) for _,s in SG}
 EXP=lambda f:exec(compile(open('/home/claude/nu/'+f+'.py').read(),f,'exec'),globals())
-for f in (os.environ.get('P') or 'n1_karada,n1_nuno2,n1_kami,n1_atama,n1_kin').split(','): EXP(f)
+EXP('koromo')
+for f in (os.environ.get('P') or 'n1_karada,n1_nuno2,n1_kami,n1_atama,n1_kin,n1_kazari').split(','): EXP(f)
 if os.environ.get('W'): EXP('tsubasa')
 save(B,'nu1'+('w' if os.environ.get('W') else ''),int(os.environ.get('AO','0')))
