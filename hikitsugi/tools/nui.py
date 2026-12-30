@@ -166,7 +166,7 @@ class Nui:
             ac.append(q);return len(ac)-1
         SP={'POSITION':('VEC3',5126,False),'NORMAL':('VEC3',5122,True),'TEXCOORD_0':('VEC2',5123,True),'COLOR_0':('VEC4',5121,True),'JOINTS_0':('VEC4',5121,False),'WEIGHTS_0':('VEC4',5121,True)}
         ims={i['bufferView']:np.frombuffer(bytes(s.g.bin),'u1',j['bufferViews'][i['bufferView']]['byteLength'],j['bufferViews'][i['bufferView']].get('byteOffset',0)) for i in j.get('images',[])}
-        ibm=np.array(s.g.arr(j['skins'][0]['inverseBindMatrices'])[0]);nmesh=[dict(m,primitives=[]) for m in j['meshes']];used=set()
+        [ims.__setitem__(k,np.frombuffer(v,'u1')) for k,v in getattr(s,'imo',{}).items()];ibm=np.array(s.g.arr(j['skins'][0]['inverseBindMatrices'])[0]);nmesh=[dict(m,primitives=[]) for m in j['meshes']];used=set()
         for t in s.T:
             k=t['keep'];mp=np.cumsum(k)-1;I=mp[t['I'][k[t['I']].all(1)]];a={n:v[k] for n,v in t['a'].items()};tg=[{n:v[k] for n,v in q.items()} for q in t['tg']]
             if t['mn']==mesh and t['mat'] in s.new and t['mat'] not in used:
