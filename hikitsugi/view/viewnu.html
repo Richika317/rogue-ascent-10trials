@@ -1,0 +1,8 @@
+<!DOCTYPE html><body style="margin:0;background:#fff"><script type="importmap">{"imports":{"three":"./lib/three.js"}}</script><script type="module">
+// 迷宮の主の見くらべ: m=out/nu1 S=px/1.0 cx cy(px) w h(px) a=0,90,.. sole / clay=1 で灰色
+import * as THREE from 'three';import {GLTFLoader} from './lib/GLTFLoader.js';import {dressB} from './js/cel.js';
+const q=new URLSearchParams(location.search),A=(q.get('a')||'0').split(',').map(Number),r=new THREE.WebGLRenderer({antialias:true,preserveDrawingBuffer:true});r.setSize(innerWidth,innerHeight);document.body.append(r.domElement);r.setScissorTest(true);
+const S=+q.get('S'),W=+q.get('w')/S,H=+q.get('h')/S,CX=(q.get('cx')||'512').split(',').map(v=>(+v-512)/S),cy=(+q.get('sole')-q.get('cy'))/S,s=new THREE.Scene();s.background=new THREE.Color(q.get('bg')||'#f6f5fa');
+const g=await new GLTFLoader().loadAsync(q.get('m')+'.glb');let k;if(q.get('clay')){k={root:g.scene};g.scene.traverse(o=>{if(o.isMesh)o.material=new THREE.MeshStandardMaterial({color:'#c9c2bc',roughness:.7,side:2})});s.add(new THREE.HemisphereLight('#fff','#556',1.2));const d=new THREE.DirectionalLight('#fff',2.4);d.position.set(-3,4,5);s.add(d)}else k=dressB(g.scene,{line:+(q.get('ln')||.0042)});s.add(k.root);
+const cw=innerWidth/A.length,c=new THREE.OrthographicCamera(-W/2,W/2,H/2,-H/2,.1,200);A.forEach((a,i)=>{const t=a/57.29578,cx=CX[i%CX.length];c.position.set(Math.sin(t)*40+Math.cos(t)*cx,cy,Math.cos(t)*40-Math.sin(t)*cx);c.lookAt(Math.cos(t)*cx,cy,-Math.sin(t)*cx);r.setViewport(i*cw,0,cw,innerHeight);r.setScissor(i*cw,0,cw,innerHeight);r.render(s,c)});document.title='ready';
+</script>

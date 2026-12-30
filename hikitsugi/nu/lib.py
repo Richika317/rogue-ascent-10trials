@@ -1,0 +1,153 @@
+# 迷宮の主の共通の道具。px = 正面図の画素 (x 右, y 下, z 手前)。mk2 の板・とげ・星も使う
+import sys,os; sys.path.insert(0,'/home/claude/boss')
+from mkc import *
+import mkc
+from scipy.interpolate import PchipInterpolator as PC
+from scipy.spatial import ConvexHull,cKDTree
+_s=open('/home/claude/boss/mk2.py').read(); GD='r_nuG'; X=512
+exec(_s[_s.index('def tri_flat'):_s.index('import mkc; mkc.blade=blade')]); mkc.blade=blade
+_t=open('/home/claude/boss/iqc.py').read(); IC='r_iqG'; exec(_t[_t.index('def crystal'):_t.index('def dia(')])
+nl=np.linalg.norm; A_=lambda *p:np.array(p,float)
+def cr(P,n):
+    """Catmull-Rom を 長さで等分"""
+    P=np.asarray(P,float); q=np.concatenate([[2*P[0]-P[1]],P,[2*P[-1]-P[-2]]]); o=[]
+    for i in range(1,len(q)-2):
+        t=np.linspace(0,1,24,endpoint=False)[:,None]; a,b,c,d=q[i-1:i+3]; o.append(.5*((2*b)+(c-a)*t+(2*a-5*b+4*c-d)*t*t+(3*b-a-3*c+d)*t**3))
+    o=np.concatenate(o+[P[-1:]]); s=np.r_[0,np.cumsum(nl(np.diff(o,axis=0),axis=1))]; u=np.linspace(0,s[-1],n); return np.stack([np.interp(u,s,o[:,k]) for k in range(o.shape[1])],1)
+def unit(v): return v/np.maximum(nl(v,axis=-1,keepdims=True),1e-9)
+def gridF(a,b,flip=0):
+    I=np.arange(a*b).reshape(a,b); q=np.stack([I[:-1,:-1],I[:-1,1:],I[1:,1:],I[1:,:-1]],-1).reshape(-1,4); return q[:,::-1] if flip else q
+class Ctx: pass
+def segw(B,chains,root=None,pw=3.):
+    """骨の鎖からの近さで重みを決める。chains=[[骨..]..], root=(y0,y1,骨): y0 より上は root"""
+    ix={n:i for i,n in enumerate(B.order)}; C=[]
+    for c in chains:
+        p=np.array([tuple(B.N[n][1]) for n in c]); e=p[-1]+(p[-1]-p[-2] if len(p)>1 else A_(0,60,0)); C.append((c,np.vstack([p,e])))
+    def f(P):
+        P=np.array([tuple(p) for p in P],float); W=np.zeros((len(P),len(B.order))); D=[];T=[]
+        for c,p in C:
+            d=np.full(len(P),1e9); t_=np.zeros(len(P))
+            for i in range(len(c)):
+                a,b=p[i],p[i+1]; ab=b-a; t=((P-a)@ab)/max(1e-6,ab@ab); tc=np.clip(t,0,1); q=nl(P-(a+tc[:,None]*ab),axis=1); m=q<d; d=np.where(m,q,d); t_=np.where(m,i+tc,t_)
+            D.append(d);T.append(t_)
+        D=np.array(D); k=1/(D+12)**pw; k/=k.sum(0)
+        for (c,p),g,t in zip(C,k,T):
+            t=np.clip(t-.5,0,len(c)-1); i=np.minimum(t.astype(int),len(c)-1); r=t-i; r=r*r*(3-2*r); j=np.minimum(i+1,len(c)-1); I=np.array([ix[n] for n in c]); np.add.at(W,(np.arange(len(P)),I[i]),g*(1-r)); np.add.at(W,(np.arange(len(P)),I[j]),g*r)
+        if root:
+            y0,y1,b=root; g=np.clip((P[:,1]-y0)/(y1-y0),0,1); g=g*g*(3-2*g); W*=g[:,None]; W[:,ix[b]]+=1-g
+        return W
+    return f
+def put(B,mat,P,F,T,wt,bone='chest',q=.5,smooth=True):
+    T=np.broadcast_to(T,(len(P),)); W=wt(P) if callable(wt) else rigid(B,wt,len(P)); B.put(bone,mat,P.tolist(),F.tolist() if hasattr(F,'tolist') else F,[(1.,float(t),q) for t in T],smooth,W); B.keep.add(len(B.P)-1); return len(B.P)-1
+def tube(B,mat,P,w,wt,th=.6,out=None,tone=0,n=6,seg=14,prof=None,sharp=False,twist=0,tf=None,smooth=True,q=.5,raw=False,suj=0,seed=0):
+    """道 P にそう 先の細い管(髪・つの・金の線・爪)。w=半径, prof=[(t,倍)], out=外向き(点→向き or ベクトル)。sharp=上に稜線"""
+    Q=np.asarray(P,float) if raw else cr(P,seg); m=len(Q); t=np.linspace(0,1,m); pr=np.array(prof or [(0,.7),(.25,1),(.6,.8),(.85,.4),(1,.02)]); r=w*np.interp(t,pr[:,0],pr[:,1])
+    d=unit(np.gradient(Q,axis=0)); o=out(Q) if callable(out) else np.broadcast_to(A_(*(out or (0,0,1))),Q.shape); o=o-d*(o*d).sum(1,keepdims=True); o=unit(o); s=np.cross(d,o)
+    if twist: a=twist*t[:,None]; o,s=o*np.cos(a)+s*np.sin(a),s*np.cos(a)-o*np.sin(a)
+    if sharp: K=np.array([(-1,0),(0,1),(1,0),(0,-.7)],float)
+    else: a=np.arange(n)*2*np.pi/n; K=np.stack([-np.cos(a),np.sin(a)],1)
+    V_=Q[:,None]+s[:,None]*(r[:,None]*K[:,0])[...,None]+o[:,None]*(r[:,None]*K[:,1]*th)[...,None]; k=len(K); I=np.arange(m*k).reshape(m,k); F=np.stack([I[:-1],np.roll(I,-1,1)[:-1],np.roll(I,-1,1)[1:],I[1:]],-1).reshape(-1,4)
+    T=.5+(tf(t) if tf else 0)+tone; T=np.repeat(np.broadcast_to(T,(m,)),k)+np.tile(np.where(K[:,1]>.5,.05,np.where(np.abs(K[:,0])>.9,-.06,-.04)),m)
+    if suj: rr_=np.random.RandomState(seed or int(abs(Q[-1]).sum()*7)%99991); c1=rr_.rand(k)*2-1; ph=rr_.rand()*6; T=T+np.tile(c1,m)*suj*np.repeat(.75+.25*np.sin(t*7+ph),k)
+    F=F.tolist()+[list(range(k))[::-1],[(m-1)*k+i for i in range(k)]]
+    return put(B,mat,V_.reshape(-1,3),F,T,wt,q=q,smooth=smooth and not sharp)
+class Panel:
+    """布: 左のふち L と 右のふち R (点の列 x,y,z)。hem=[(u,h)] は すその形(h=長さの割合)。fold=(深さ, ひだの数, ずれ)"""
+    def __init__(s,L,R,hem=None,fold=(6,3,0),bul=0,nu=None,nv=26,axis=(512,-60),M=None,sw=0,st=.10,seed=1):
+        s.sw=sw; s.st=st; rs=np.random.RandomState(seed); s.sn=rs.rand(64)*2-1
+        s.nv=nv; l,r=cr(L,60),cr(R,60); s.l,s.r=l,r; s.m=cr(M,60) if M is not None else None; s.fold=fold; s.bul=bul; s.axis=axis; s.hem=np.array(hem or [(0,1),(1,1)],float); W=max(nl(l-r,axis=1)); nu=nu or max(6,int(W/9)); u=np.linspace(0,1,nu+1); s.u=np.unique(np.round(np.r_[u,s.hem[:,0]],4)); s.v=np.linspace(0,1,nv)
+    def edge(s,E,v): t=np.clip(v,0,1)*59; i=np.minimum(t.astype(int),58); f=(t-i)[...,None]; return E[i]*(1-f)+E[i+1]*f
+    def base(s,u,v):
+        u,v=np.broadcast_arrays(np.asarray(u,float),np.asarray(v,float)); L,R=s.edge(s.l,v),s.edge(s.r,v); U=u[...,None]
+        if s.m is None: return L*(1-U)+R*U
+        M=s.edge(s.m,v); return L*(1-U)*(1-2*U)+M*4*U*(1-U)+R*U*(2*U-1)
+    def at(s,u,v,h=True):
+        u,v=np.broadcast_arrays(np.asarray(u,float),np.asarray(v,float)); vv=v*np.interp(u,s.hem[:,0],s.hem[:,1]) if h else v; P=s.base(u,vv); L_,R_=s.edge(s.l,vv),s.edge(s.r,vv); s.W_=max(1.,nl(s.l-s.r,axis=1).max()*.6); o=P-np.stack([np.full(u.shape,s.axis[0]),P[...,1],np.full(u.shape,s.axis[1])],-1); o[...,1]=0; o=unit(o); a,n,ph=s.fold; g=np.clip(vv*1.25,0,1)**.8*np.clip(nl(L_-R_,axis=-1)/s.W_,0,1)**.7; w=np.sin(2*np.pi*(n*u+ph)+.8*np.sin(3*vv+ph*5)); w=w+.25*np.sin(4*np.pi*(n*u+ph)+1.); s.w_=w*g; tl=np.clip((vv-.72)/.28,0,1.6)**2; P=P+tl[...,None]*(np.asarray(s.sw,float) if np.ndim(s.sw) else np.array([0,0,0.])); return P+o*((a*g*w)+s.bul*4*u*(1-u)*np.clip(nl(L_-R_,axis=-1)/s.W_,0,1))[...,None]
+    def put(s,B,mo,mi,wt,tone=0,itone=0,th=1.6,trim=None,tm=GD,k=.10,crease=True,tf=None,tr=(1,1,1),tb=.7):
+        U,V_=np.meshgrid(s.u,s.v); P=s.at(U,V_); w=s.w_; a,b=U.shape; du,dv=np.gradient(P,axis=1),np.gradient(P,axis=0); N=unit(np.cross(du,dv)); o=P-np.stack([np.full(U.shape,s.axis[0]),P[...,1],np.full(U.shape,s.axis[1])],-1); fl=(N*o).sum(-1).mean()<0; N=-N if fl else N; s.N=N; s.P=P
+        T=.5+tone+k*np.clip(w,-1,1)-(.16*np.clip(-w-.55,0,.5)*2 if crease else 0); T=T+(tf(U,V_) if tf else 0)
+        if s.st: 
+            q=(U*17+V_*1.5)%63; i=q.astype(int); fr=q-i; sn=s.sn[i]*(1-fr)+s.sn[(i+1)%64]*fr; T=T+s.st*sn*np.clip(V_*3,0,1)
+        F=gridF(a,b,fl); Ti=.5+itone-k*w*.8
+        put(B,mo,(P+N*th).reshape(-1,3),F,T.reshape(-1),wt,'hips'); put(B,mi,(P-N*th).reshape(-1,3),F[:,::-1],Ti.reshape(-1),wt,'hips')
+        # ふちの厚み
+        lp=np.r_[np.arange(b),np.arange(1,a)*b+b-1,((a-1)*b+np.arange(b-1))[::-1],(np.arange(1,a-1)*b)[::-1]]; Q=P.reshape(-1,3)[lp]; M_=N.reshape(-1,3)[lp]; n=len(lp); E=np.concatenate([Q+M_*th,Q-M_*th]); FF=[(i,(i+1)%n,n+(i+1)%n,n+i) for i in range(n)]; FF=[f[::-1] for f in FF] if not fl else FF; put(B,mo,E,FF,.44+tone,wt,'hips')
+        if trim:
+            for e,q in (('L',P[:,0]),('R',P[:,-1]),('H',P[-1])):
+                if trim.get(e): r=trim[e]; n_={'L':N[:,0],'R':N[:,-1],'H':N[-1]}[e]; tube(B,tm,q+n_*th*.5,r,wt,.62,out=lambda Q,n_=n_:n_,raw=True,n=5,prof=trim.get('p') or [(0,.6),(.1,1),(.9,1),(1,.4)])
+        return s
+def mir(P): P=np.array(P,float); P=P.copy(); P[...,0]=2*X-P[...,0]; return P
+def horn(B,P,w,wt,mat=GD,th=.75,out=(0,0,1),seg=9,tone=0,prof=((0,1),(.3,.82),(.7,.42),(1,.02))): return tube(B,mat,P,w,wt,th,out,tone,4,seg,list(prof),sharp=True,smooth=False)
+def ringarc(c,rx,ry,a0,a1,n,z): a=np.radians(np.linspace(a0,a1,n)); return np.stack([c[0]+rx*np.sin(a),c[1]-ry*np.cos(a),np.full(n,z)],1)
+def annulus(B,mat,c,r0,r1,z0,z1,wt,a0=0,a1=360,n=96,tone=0,bev=2.,jag=None):
+    """平たい輪(角をおとす)。r0<r1"""
+    a=np.radians(np.linspace(a0,a1,n+1)); J=jag(a) if jag else np.zeros(n+1); sec=[(r0,z0+0),(r0+bev,z1),(r1-bev,z1),(r1,z0+0),(r1-bev,2*z0-z1),(r0+bev,2*z0-z1)]; P=np.stack([np.stack([c[0]+(r+(J if i in(0,1,5) else 0))*np.sin(a),c[1]-(r+(J if i in(0,1,5) else 0))*np.cos(a),np.full(n+1,z)],1) for i,(r,z) in enumerate(sec)],1); k=6; I=np.arange((n+1)*k).reshape(n+1,k); F=np.stack([I[:-1],np.roll(I,-1,1)[:-1],np.roll(I,-1,1)[1:],I[1:]],-1).reshape(-1,4)
+    q=P.reshape(-1,3); f=F[2]; nrm_=np.cross(q[f[1]]-q[f[0]],q[f[2]]-q[f[0]]); cen=q.reshape(n+1,k,3)[0].mean(0); F=F if ((q[f].mean(0)-cen)@nrm_)>0 else F[:,::-1]
+    return put(B,mat,q,F.tolist(),.5+tone,wt,smooth=False)
+def crys(B,c,R,n,wt,mat='r_gemV',up=(0,-1,0),d=10,w=None,tone=0):
+    """四方へのびる結晶/金具の星: R=上,右,下,左 の長さ。w=くびれ"""
+    star(wt if isinstance(wt,str) else 'chest',tuple(c),R,n,up,w or .24,d,mat,None if isinstance(wt,str) else wt)
+def save(B,name,ao=1):
+    if ao: B.finish_ao(40)
+    B.save3(f'/home/claude/game/out/{name}.glb')
+
+def yabu(tips,seed=1,nt=2,va=.05):
+    """やぶれた すそ。tips=[(u,先の高さ,はばの半分,谷の高さ)] 大きな舌を 細い きざみつきで並べる"""
+    r=np.random.RandomState(seed); o=[]
+    for i,(u,h,w,v0) in enumerate(tips):
+        for sd in (-1,1):
+            S=[(1.,v0),(.72,v0+(h-v0)*.16),(.46,v0+(h-v0)*.42),(.22,v0+(h-v0)*.74),(0,h)]
+            for a,b in S:
+                if sd>0 and a==0: continue
+                o.append((u+sd*w*a,b))
+            for k in range(nt):
+                a=.35+.5*r.rand(); b=np.interp(a,[x[0] for x in S][::-1],[x[1] for x in S][::-1]); d=va*(.4+.6*r.rand()); o+=[(u+sd*w*(a-.05),b-.002),(u+sd*w*a,b-d),(u+sd*w*(a+.045),b+.012)]
+    o=sorted((min(1,max(0,a)),b) for a,b in o); q=[]
+    for a,b in o:
+        if q and a-q[-1][0]<.004: q[-1]=(q[-1][0],max(q[-1][1],b)); continue
+        q.append((a,b))
+    if q[0][0]>0: q=[(0,q[0][1])]+q
+    if q[-1][0]<1: q.append((1,q[-1][1]))
+    return q
+def shita(B,P,W,mo,mi,wt,axis=(512,-60),notch=3,seed=1,dep=.45,wig=9,fold=None,nu=None,nv=40,turn=0,**k):
+    """先の とがった 布の舌: まん中の道 P (x,y,z), 幅の半分 W=[(t,w)]"""
+    r=np.random.RandomState(seed); Q=cr(P,60); t=np.linspace(0,1,60); w=np.interp(t,[a for a,_ in W],[b for _,b in W]); d=unit(np.gradient(Q,axis=0)); o=Q-np.stack([np.full(60,axis[0]),Q[:,1],np.full(60,axis[1])],1); o[:,1]=0; o=unit(o-d*(o*d).sum(1,keepdims=True)); s=unit(np.cross(o,d))
+    if turn: a=np.radians(turn); s=s*np.cos(a)+o*np.sin(a)
+    Q=Q+s*(wig*np.sin(np.pi*(t*1.6+r.rand()*2))*t)[:,None]; E=[]
+    for g in (-1,1):
+        ww=w.copy()
+        for _ in range(notch):
+            c=r.uniform(.62,.94); h=r.uniform(.012,.028); D=w[int(c*59)]*r.uniform(.4,1)*dep; ww=ww-D*np.clip(1-np.abs(np.where(t<c,(c-t)/h*.45,(t-c)/h)),0,1)
+        E.append(Q+s*(g*np.maximum(ww,.3))[:,None])
+    p=Panel(E[0],E[1],None,fold or (max(w)*.10,1.2,r.rand()),nu=nu or max(4,int(max(w)/6)),nv=nv,axis=axis,seed=seed); p.l,p.r=E
+    return p.put(B,mo,mi,wt,**k)
+import mask as MK
+def kiri(B,m,pos,mo,mi,wt,out,tone=None,itone=-.10,step=11,th=1.8,eps=1.,amin=300,fold=None,o=1,c=2,hole=120):
+    """絵の りんかく(m) を 曲がった布にする。pos(x,y)→(点) を配列で。fold(x,y)→外向きの出っぱり(px), tone(x,y)→明るさ"""
+    m=MK.clean(m,o,c,amin); k0=len(B.P)
+    for O,H in MK.outl(m,eps,hole):
+        if len(O)<3: continue
+        v,F,D,_=tri(O,H,grid(O,step),step*.8)
+        if not F: continue
+        v=np.array([(p[0],p[1]) for p in v],float); D=np.array(D); x,y=v[:,0],v[:,1]; f=lambda x,y:pos(x,y)+ (out(x,y)*(fold(x,y)[:,None]) if fold else 0); P=f(x,y); e=2.; N=np.cross(f(x+e,y)-f(x-e,y),f(x,y+e)-f(x,y-e)); N=unit(N); ou=out(x,y); s=np.sign((N*ou).sum(1)); s[s==0]=1; N=N*s[:,None]
+        F=np.array(F); nf=np.cross(P[F[:,1]]-P[F[:,0]],P[F[:,2]]-P[F[:,0]]); fl=(nf*N[F[:,0]]).sum(1)<0; F[fl]=F[fl][:,::-1]; T=.5+(tone(x,y) if tone else 0); th_=th*np.minimum(1,D/4)[:,None]
+        put(B,mo,P+N*th_,F,T,wt,'hips'); put(B,mi,P-N*th_,F[:,::-1],T+itone,wt,'hips')
+    return k0
+def suji(cx,cy,seed=1,amp=.13,n=48,sharp=.7):
+    """腰から 放射にのびる 布のすじ: (明るさ, 出っぱり)"""
+    r=np.random.RandomState(seed); q=r.rand(200)*2-1; q2=r.rand(200)*2-1
+    def f(x,y): a=np.arctan2(np.asarray(x)-cx,np.asarray(y)-cy)*n/np.pi*2+100; i=a.astype(int); t=a-i; t=np.clip((t-.5)/sharp+.5,0,1); return amp*(q[i%200]*(1-t)+q[(i+1)%200]*t)
+    def g(x,y): a=np.arctan2(np.asarray(x)-cx,np.asarray(y)-cy); return np.sin(a*46+seed)+.5*np.sin(a*83+seed*2)
+    return f,g
+RL={}
+def ramp_lum(n):
+    if n not in RL:
+        import re; s=open('/home/claude/game/js/cel.js').read(); m=re.search(re.escape(n)+r":\[([^\]]*)\]",s).group(1); c=[h.strip("' ") for h in m.split(',')]; RL[n]=np.array([.3*int(h[1:3],16)+.59*int(h[3:5],16)+.11*int(h[5:7],16) for h in c])
+    return RL[n]
+def akarusa(f,v,m,mat,sig=2.2,base=.66,mirr=None,k=1.,lo=.12,hi=.95):
+    """絵の その布の 明るい所・暗い所(ひだの位置)を なめらかにして読む → 明るさの差"""
+    a=MK.hsv(f,v)[3]; L=(a[...,0]*.3+a[...,1]*.59+a[...,2]*.11).astype(np.float32); M=cv2.erode(m.astype(np.uint8),np.ones((3,3),np.uint8)).astype(np.float32); num=np.zeros_like(L); den=np.zeros_like(L)
+    for s_,w in ((sig,1.),(9,1e-2),(40,1e-4)): num+=w*cv2.GaussianBlur(L*M,(0,0),s_); den+=w*cv2.GaussianBlur(M,(0,0),s_)
+    Z=num/np.maximum(den,1e-9); R=ramp_lum(mat); t=np.interp(Z,R,np.linspace(0,1,len(R))); G=np.clip((t-base)/1.1*k,lo-.5,hi-.5)
+    def T(x,y): xi=np.clip(np.round(x).astype(int),0,L.shape[1]-1); yi=np.clip(np.round(y).astype(int),0,L.shape[0]-1); return G[yi,xi]
+    return T
