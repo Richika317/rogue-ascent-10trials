@@ -14,9 +14,15 @@ with P() as p:
     window.__cv=(cam,q)=>{const h=p.rig.n[H==='足'?'hips':H==='上'?'up':'hips'].getWorldPosition(new T.Vector3()),a=q.yaw+(window.CA||0),d=H==='全'?3.0:1.9,y=H==='足'?-.42:H==='上'?.05:.06;cam.position.set(h.x+Math.sin(a)*d,h.y+y+(H==='足'?.35:.45),h.z+Math.cos(a)*d);cam.fov=H==='全'?34:36;cam.near=.03;cam.updateProjectionMatrix();cam.lookAt(h.x,h.y+y,h.z);if(window.BR)window.BR.visible=false;const r=p.rig.k.root;let top=r;while(top.parent)top=top.parent;top.traverse(o=>{if(o.material&&(o.material.transparent||o.isInstancedMesh)&&!o.userData._h){let u=o,me=0;while(u){if(u===r)me=1;u=u.parent}if(!me){o.userData._h=1;Object.defineProperty(o,'visible',{get:()=>false,set(){},configurable:true})}}});return true}
     for(let i=0;i<60;i++)G();p.pos.set(0,0,-16);p.v.set(0,0,0);p.yaw=0;for(let i=0;i<10;i++)G();window.PR=[]}''',H)
     g.evaluate("()=>{const t=__t,p=t.p,press=t.press;"+JS[w][0]+"}");W=Image.new('RGB',(S*len(CAS),S*len(K)));ft=ImageFont.truetype('/usr/share/fonts/opentype/noto/NotoSansCJK-Bold.ttc',18)
+    VID=os.environ.get('VID');VL=[]
     for f in range(max(K)+1):
         n=g.evaluate("i=>{if(window.PR&&window.PR.includes(i))__t.press('atk');G();return __t.p.rig.name}",f)
+        if VID:
+            g.evaluate('a=>{window.CA=a*Math.PI/180;__t.draw()}',CAS[0]);VL.append(Image.open(io.BytesIO(g.screenshot())).convert('RGB').tobytes());continue
         if f in K:
             for c,a in enumerate(CAS):
                 g.evaluate('a=>{window.CA=a*Math.PI/180;__t.draw();__t.draw()}',a);im=Image.open(io.BytesIO(g.screenshot())).convert('RGB');ImageDraw.Draw(im).text((6,4),f'{f} {n} {a:.0f}',font=ft,fill='white',stroke_width=2,stroke_fill='black');W.paste(im,(S*c,S*K.index(f)))
-    W.save(OUT);b.close()
+    b.close()
+    if VID:
+        import pickle;pickle.dump([(w,VL)],open(OUT,'wb'))
+    else: W.save(OUT)

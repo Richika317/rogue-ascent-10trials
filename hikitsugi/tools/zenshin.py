@@ -44,11 +44,11 @@ def ana(f):
         if el>32: r=sw.inv().apply(N(fx));o[j+'上腕 ひねり(+内)']=deg(np.arctan2(r[0]*-s,r[2]))
         o[j+'手首']=deg(np.arccos(np.clip(W['hand'+S].apply(YL)@N(Pp['hand'+S]-Pp['fore'+S]),-1,1)))
         if S=='L': # 手のひらの回り: ひじの曲がる軸と 手の横軸。0=親指が上(ひじの曲がる方)
-            if el>14:
+            if el>32:   # のびた腕は ひじの向きが 決まらないので 測らない
                 u=N(Pp['foreL']-Pp['armL']);f1=N(Pp['handL']-Pp['foreL']);h=N(np.cross(u,f1));hx=W['handL'].apply(X);hx=N(hx-hx@f1*f1);o['左前腕 ひねり']=deg(np.arctan2(np.cross(-h,hx)@f1,-h@hx))
         t=N(W['hips'].inv().apply(Pp['shin'+S]-Pp['leg'+S]));o[j+'もも 前後(+前)']=deg(np.arctan2(t[2],-t[1]));o[j+'もも 横へ']=deg(np.arcsin(np.clip(t[0]*s,-1,1)))
         sh=N(W['hips'].inv().apply(Pp['foot'+S]-Pp['shin'+S]));kn=deg(np.arccos(np.clip(t@sh,-1,1)));o[j+'ひざ']=kn
-        if kn>14: c=np.cross(YL,t);k=np.linalg.norm(c);sw=R.from_rotvec(c/k*np.arctan2(k,YL@t)) if k>1e-6 else R.identity();r=sw.inv().apply(N(sh-sh@t*t));o[j+'もも ひねり']=deg(np.arctan2(r[0]*s,-r[2]))
+        if kn>32: c=np.cross(YL,t);k=np.linalg.norm(c);sw=R.from_rotvec(c/k*np.arctan2(k,YL@t)) if k>1e-6 else R.identity();r=sw.inv().apply(N(sh-sh@t*t));o[j+'もも ひねり']=deg(np.arctan2(r[0]*s,-r[2]))
         fd=W['foot'+S].apply(Y);sd=N(Pp['foot'+S]-Pp['shin'+S]);o[j+'足首(+つま先下)']=90-deg(np.arccos(np.clip(fd@sd,-1,1)))-ASHI
     return o
 for w in WZ:
