@@ -146,9 +146,7 @@ function* downB(A,ch){const {p,b,fx}=A,el=ch==='elfin'||ch==='iya',y=b.pos.y+b.h
   yield .06;if(near&&!el)A.move(b.pos.x+sin(a)*(b.radius+2.6),0,b.pos.z+cos(a)*(b.radius+2.6),.24);let n=0;while((b.pos.y>.25||b.dr)&&n++<40)yield .025;p.yaw=A.toB();yield .1}
 const outEnd=()=>{if(we&&we.t<WH)weEnd();if(b.out||b.om||b.big>1){if(hypot(b.pos.x,b.pos.z)>ARENA-2||b.pos.y>0)b.pos.set(0,0,0);b.pos.y=0}b.out=0;b.om=null;b.big=1;fx.dome({off:1})};
 const hitFx=(q,big,br)=>{fx.burst(big?26:9,q,{c:br?'#fff1a8':'#ffd98a',v:big?11:7,up:2,life:.4,size:big?.5:.34});fx.flash(q,{r:big?1.7:.8,c:'#fff3d0',life:.12})};
-let impT=0;const IMP=.07;   // 白黒のコマの残り(秒)
-function impF(){const c=$('cv'),l=$('implin');if(impT>0){const d=impT>IMP/2;hero.k.shared.flash.value=4;if(b)b.k.shared.flash.value=0;c.style.filter=`grayscale(1) brightness(.8) contrast(8)${d?'':' invert(1)'}`;l.className=d?'on d':'on'}else if(l.className){c.style.filter='';l.className='';hero.k.shared.flash.value=0;if(b)b.k.shared.flash.value=.12}}
-function omoi(yaw,k=1){if(net)return;stop=max(stop,.2);shk=max(shk,1);impT=IMP;const q=hero.k.nodes.weaponR.localToWorld(V(0,0,.7)).project(cam);$('implin').style.setProperty('--x',clamp(50+q.x*50,10,90)+'%');$('implin').style.setProperty('--y',clamp(50-q.y*50,15,85)+'%');impF();const g=(b.big||1)>1.2||b.radius>2.2?.45:1;b.sqh={t:0,a:.26*g*k};if(!b.out&&!b.om&&!b.lp&&!b.dr&&!(b.frz>0))b.kb={v:11*g*k,yaw};fx.ring(b.pos,{r:b.radius*3+2,c:'#fff0d0',life:.4,w:.35});fx.burst(34,V(b.pos.x,.2,b.pos.z),{c:'#d8c8a8',v:9,up:3,g:-9,life:.55,size:.5})}
+function omoi(yaw,k=1){if(net)return;stop=max(stop,.2);shk=max(shk,1);const g=(b.big||1)>1.2||b.radius>2.2?.45:1;b.sqh={t:0,a:.26*g*k};if(!b.out&&!b.om&&!b.lp&&!b.dr&&!(b.frz>0))b.kb={v:11*g*k,yaw};fx.ring(b.pos,{r:b.radius*3+2,c:'#fff0d0',life:.4,w:.35});fx.burst(34,V(b.pos.x,.2,b.pos.z),{c:'#d8c8a8',v:9,up:3,g:-9,life:.55,size:.5})}
 function dmgBoss(m,post,{c='',big=false,kind='hit',snd=1,g=1,x=0}={}){if(b.hp<=0||mode!=='fight'||we)return;if(b.out){if(!(b.outP>T-1.5)){b.outP=T;pop('今は届かない','d')}return}const br=b.broken>0,dm=Math.round(100*m*(hero.pw||1)*st.atk*(p.formT>0?1.35:1)*(FD.edge?1.4:1)*(br?1.6:1)*rnd(.94,1.06));if(guest())net.hit(dm,br?0:post*st.post*(p.formT>0?1.2:1));else b.hp=max(0,b.hp-dm);b.k.shared.flash.value=.28;cnt.dmg+=dm;
   if(!br&&!guest())bpost(post*st.post*(p.formT>0?1.2:1));
   const a=toB()+PI,q=V(b.pos.x+sin(a)*b.radius*.8+rnd(-.4,.4),clamp(p.pos.y+1.1,.6,b.pos.y+b.h*.9)+rnd(-.2,.5),b.pos.z+cos(a)*b.radius*.8+rnd(-.4,.4));
@@ -346,7 +344,7 @@ function updThreats(dt){threat=null;const see=(eta,red,id,kd='')=>{if(eta>=-.02&
 // 表情: まばたき・気合い・痛がる
 let bkT=2;function faceUpd(dt){const m=hero.k.mood;if(!m)return;bkT-=dt;if(bkT<-.11)bkT=Math.random()<.12?.14:min(9,.7-2.6*Math.log(1-Math.random()));   /* まばたきの間: 指数分布(平均 約3秒) たまに 2回つづけて */p.fkT=max(0,(p.fkT||0)-dt);const s=p.st;m(s==='dead'||s==='hurt'||s==='blow'?'hurt':p.fkT>0?p.fk:s==='atk'&&p.atk.done&&p.atk.q.big||s==='ctr'&&p.t>.16?'shout':s==='heal'||mode==='win'&&endT>(hero.id==='astral'?2.45:2.2)&&endT<(hero.id==='astral'?2.95:2.9)?'blink':bkT<0?'blink':mode==='fight'||mode==='intro'?'battle':'calm')}
 // ---- 1フレーム(論理) ----
-function step(dt){T+=dt;if(impT>0)impT-=dt;impF();for(const k in I.buf)I.buf[k]=max(0,I.buf[k]-dt);
+function step(dt){T+=dt;for(const k in I.buf)I.buf[k]=max(0,I.buf[k]-dt);
   const g=bot?null:pad();let x=held('right')-held('left')+I.lx,y=held('down')-held('up')+I.ly;if(g){const a=g.axes,D=i=>+(g.buttons[i]?.pressed&&!ctl.padAct(i).length);x+=D(15)-D(14);y+=D(13)-D(12);if(hypot(a[0],a[1])>.2){x+=a[0];y+=a[1]}if(hypot(a[2]||0,a[3]||0)>.2)camOff(-a[2]*dt*3,a[3]*dt*1.6)}
   if(K.ArrowLeft)camOff(dt*2.4,0);if(K.ArrowRight)camOff(-dt*2.4,0);if(K.ArrowUp)camOff(0,-dt);if(K.ArrowDown)camOff(0,dt);
   const l=max(1,hypot(x,y));x/=l;y/=l;I.mx=-x*cos(cy)-y*sin(cy);I.mz=x*sin(cy)-y*cos(cy);I.guard=!!(held('guard')||mG||padHeld(g,'guard'));I.jump=!!(held('jump')||K._tj||padHeld(g,'jump'));
