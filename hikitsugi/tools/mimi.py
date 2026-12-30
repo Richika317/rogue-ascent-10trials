@@ -1,3 +1,5 @@
+def sp_(g,m=90):      # 点を通る なめらかな輪
+    s=np.arange(len(g)+1);return CubicSpline(s,np.r_[g,g[:1]],bc_type='periodic')(np.linspace(0,len(g),m,endpoint=False))
 # 耳: 外のふち(耳輪)・内のひだ(対耳輪)・くぼみ(耳甲介)・前の小さな山(耳珠)・耳たぶ。kami_astral.py から exec
 def mimi(sg):
     n.drop(A,'skin',box=(.060 if sg>0 else -.105,1.345,-.020,.105 if sg>0 else -.060,1.425,.020))
@@ -9,7 +11,7 @@ def mimi(sg):
     ar=np.radians(va);vd=np.array((np.sin(ar),0,np.cos(ar)));vr=np.array((np.cos(ar),0,-np.sin(ar)));pj=lambda X,y:(lambda o:o+vd*(((c-o)@Nn)/(vd@Nn)))(vr*X*1e-3+np.array((0,y*1e-3,0)));uv_=lambda p:np.array(((p-c)@U,(p-c)@V))
     Af=np.linalg.lstsq(np.c_[np.stack([uv_(p) for p in(Bk_,Lb_,Tp_,Fr_)]),np.ones(4)],np.array([(-17.2,4),(0,-25),(-5,26.5),(7.6,2)]),rcond=None)[0]
     OUT=np.stack([uv_(pj(*p)) for p in E2])
-    s=np.arange(len(OUT)+1);cs=CubicSpline(s,np.r_[OUT,OUT[:1]],bc_type='periodic');K=64;R=26;an=np.linspace(0,len(OUT),K,endpoint=False);E_=cs(an);cen=OUT.mean(0);r=np.linspace(0,1,R)[:,None,None];q=cen+(E_[None]-cen)*r;_o=np.concatenate([q,np.ones(q.shape[:2]+(1,))],-1)@Af;u,v=_o[...,0],_o[...,1];rr=r[...,0]*np.ones((1,K));g=lambda x,m,w:np.exp(-((x-m)/w)**2)
+    s=np.arange(len(OUT)+1);cs=CubicSpline(s,np.r_[OUT,OUT[:1]],bc_type='periodic');K=96;R=52;an=np.linspace(0,len(OUT),K,endpoint=False);E_=cs(an);cen=OUT.mean(0);r=np.linspace(0,1,R)[:,None,None];q=cen+(E_[None]-cen)*r;_o=np.concatenate([q,np.ones(q.shape[:2]+(1,))],-1)@Af;u,v=_o[...,0],_o[...,1];rr=r[...,0]*np.ones((1,K));g=lambda x,m,w:np.exp(-((x-m)/w)**2)
     bk=ss(6.5,-1.,u);lob=ss(-13,-19,v)                         # bk=前のつけ根では ふちを作らない, lob=耳たぶ
     H=2.9*g(rr,.90,.085)*np.clip(bk+ss(17,22,v),0,1)*(1-lob)      # 耳輪
     H-=1.5*g(rr,.74,.075)*bk*(1-lob)                             # 耳輪の内のみぞ
@@ -19,7 +21,13 @@ def mimi(sg):
     H+=2.0*np.exp(-(((u-6.2)/2.0)**2+((v+4.6)/3.6)**2));H+=1.2*np.exp(-(((u+5.)/3.2)**2+((v+12.2)/2.6)**2));H+=1.4*lob*(1-rr**4)      # 耳珠・対耳珠・耳たぶの ふくらみ
     H=H-9.*ss(2.6,8.2,u)*ss(.55,1.,rr)-3.*ss(-20,-26,v)*ss(-1,5,u)      # 前のつけ根は 顔の中へ しずめて ほおに つなぐ
     P=c+q[...,:1]*U+q[...,1:]*V+(H*1e-3)[...,None]*Nn;G=n.gn(P,True);G=np.where((G*Nn).sum(-1,keepdims=True)<0,-G,G);G[0]=nz(G[1].mean(0));G=nz(G*.85+Nn*.25)
-    dp=np.clip(.40*ss(.80,.70,rr)*(1-lob)*ss(-19,-14,v)+.60*ss(1.12,.86,np.sqrt(((u-.6)/7.4)**2+((v+4.5)/11.)**2))*(1-ss(4.5,6.8,v-.35*u))-.34*np.exp(-((v-8.2-.42*u)/2.0)**2)*ss(.86,.70,rr),0,1);co=np.array((255,205,188.))*(1-dp[...,None]*np.array((.20,.56,.58)))
+    # 中の色: 手本の絵(左60°/右270°)で なぞった くぼみ(耳甲介・三角窩)。ふちは 濃く, 間の山は 明るく
+    import cv2 as cv_
+    KB=([[(12,1381.5),(18,1382),(25,1380),(30,1375),(31,1370),(28,1365.5),(22,1362.5),(12,1360),(16,1365),(17.3,1370),(15.5,1375.5)],[(15,1386),(20,1387.2),(27,1386),(30.5,1384.5),(31.3,1389),(29,1394.5),(24,1398),(19,1396)]] if sg>0 else [[(4,1380.5),(8.5,1379),(12,1379),(17.5,1372.5),(21,1364.5),(20,1360.2),(15,1361),(11,1364),(8.3,1369),(7.8,1374)],[(2.5,1384),(4,1389),(6.5,1392),(9.5,1389),(12.5,1383),(11,1381.6),(7,1382.5)]])
+    pX,pY=P@vr*1e3,P[...,1]*1e3;co=np.ones(P.shape)*np.array((255,214,199.))
+    for g_,cc in zip(KB,((206,108,102.),(214,138,130.))):
+        g_=sp_(np.array(g_,float));D_=np.array([[cv_.pointPolygonTest(g_.astype('f4').reshape(-1,1,2),(float(a),float(b)),True) for a,b in zip(x_,y_)] for x_,y_ in zip(pX,pY)]);k_=ss(-.7,.7,D_)[...,None];e_=(np.exp(-((D_-.5)/.9)**2)*.62)[...,None];co=co*(1-k_)+np.array(cc)*k_;co=co*(1-e_)+np.array((168,92,84.))*e_
+    co=co*(1-.10*ss(.80,.97,rr)[...,None])+np.array((255,238,228.))*.10*ss(.80,.97,rr)[...,None]
     W_=np.tile(W_H,(R*K,1));n.add('skin',P,G,co,W_,n.grid(R,K,True))
     m=7;t=np.linspace(0,1,m)[:,None];Pr=P[-1];bx=nz(E_-cen);Bk=np.stack([Pr+(-(bx[:,:1]*U+bx[:,1:]*V)*(x**2*.0062)-Nn*(.0062*np.sin(x*np.pi/2))) for x in t[:,0]]);Gb=np.stack([nz((bx[:,:1]*U+bx[:,1:]*V)*np.cos(x*np.pi/2)-Nn*(np.sin(x*np.pi/2)+.05)) for x in t[:,0]]);n.add('skin',Bk,Gb,(250,192,176.),np.tile(W_H,(m*K,1)),n.grid(m,K,True));n.add('skin',np.r_[Bk[-1],Bk[-1].mean(0)[None]],np.tile(-Nn,(K+1,1)),(214,130,116.),np.tile(W_H,(K+1,1)),[(i,(i+1)%K,K) for i in range(K)])
     # 中の線: 耳輪の内がわ と 対耳輪のふち
