@@ -106,6 +106,10 @@ if __name__=='__main__':
     from kao2 import face2
     F={k:hashi(face2(k,Image.open(f'kao_mae/{k}.png' if k=='calm' else f'kao_mae/astral_{k}.png'))) for k in('calm','battle','blink','shout','hurt')}
     0 and {k:face(Image.open(f'kao_mae/{k}.png' if k=='calm' else f'kao_mae/astral_{k}.png'),k) for k in('calm','battle','blink','shout','hurt')}
+    # 右下の 空いた所: あごの下の 色の帯 (上=顔の色 → 下=かげの色)。kubi.py が使う
+    g=np.linspace(0,1,1664)[:,None];g=np.clip((g-.845)/.115,0,1)
+    for k in F:
+        a=np.asarray(F[k]).astype('f4').copy();c0=a[int(.70*1664),int(.93*2048),:3];g3=g[int(.825*1664):]**.85;a[int(.825*1664):,int(.905*2048):,:3]=(c0*(1-g3)+np.array((232.,177.,163.))*g3)[:,None];F[k]=Image.fromarray(a.clip(0,255).astype('u1'),F[k].mode)
     for k in('battle','blink','shout','hurt'):F[k].save(f'game/models/astral_{k}.png',optimize=True)
     glb('kao_mae/astral_ao.glb','game/models/astral.glb',{0:png(kami()),1:png(F['calm'])})
     V=Image.new('RGB',(2000,1640))

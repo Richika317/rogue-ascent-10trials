@@ -1,6 +1,7 @@
-cd /home/claude; python3 - <<'P'
-from PIL import Image
-C=Image.new('RGB',(1800,900),'white'); r=Image.open('refs/icequeen1.png').convert('RGB').crop((1024,0,2048,1536)); s=7/1.13; W,H=600,900
-m=Image.open('/tmp/ko1.png').convert('RGB').crop((720,0,1440,675)).resize((1120,1050),3)
-a=r.crop((int(394-20*1.13),int(313-60*1.13),int(394-20*1.13+W/s),int(313-60*1.13+H/s))).resize((W,H),3); cx=560-46*7; cy=(374-285)*7; b=m.crop((cx-140,cy-420,cx-140+W,cy-420+H)); C.paste(a,(0,0)); C.paste(b,(600,0)); C.paste(Image.blend(a,b,.5),(1200,0)); C.save('/tmp/yoko.png')
-P
+cd /home/claude; timeout 100 python3 memori.py 270 -10,1255,170,1420 /tmp/y270.png >/dev/null; timeout 100 python3 memori.py 300 -70,1255,130,1420 /tmp/y300.png>/dev/null; timeout 100 python3 memori.py 0 -100,1240,100,1420 /tmp/y0.png>/dev/null
+python3 -c "
+import cv2,numpy as np
+o=[]
+for k in('270','300','0'):
+    a=cv2.imread('/tmp/y%s.png'%k);w=(a.shape[1]-20)//3;a=a[:,:2*w+10];o.append(cv2.resize(a,(1600,int(a.shape[0]*1600/a.shape[1]))))
+cv2.imwrite('/tmp/yy.png',np.concatenate(o))"
