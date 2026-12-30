@@ -351,7 +351,7 @@ const NUX=(rg,ad,q)=>{const pt=n=>{const c=rg.cur[n];return c?Math.asin(cl(c.x,-
 const NUB={...MA2,LL:2.7,hr:.42,hf:.2,bs:.95,chains:NUH,arm0:[[-.29,-.64,-.03],[-.29,-.57,.10],[-.11,-.20,.01],[0,0,1]]};
 const NI=(o)=>[[.6,o],[1.4,o]],NA=(r,f=.06)=>({own:1,fist:f,...m2(r)});
 export const NU1={...NUB,hov:.03,br:1.15,free:{halo:{p:'chest',f:.55,ax:'z',a:.06,r:.5}},extra(rg,ad,q){NUX(rg,ad,q);TLA(rg,ad,q.T,q.ca,6)},
- idle:NI({H:[0,0,0],hips:[-1,-4,0],belly:[-1,0,0],chest:[-3,-3,0],head:[4,7,0],...NA({armR:[-4,0,-9],foreR:[-14,0,-2],handR:[-6,0,0]},.10)})};
+ idle:NI({H:[0,0,0],hips:[-1,-4,0],belly:[-1,0,0],chest:[-3,-3,0],head:[4,7,0],...NA({armR:[-4,0,-10],foreR:[-94,-34.4,-30.1],handR:[-79.1,-26,-44]},.5)})};
 export const NU2={...NUB,hov:.04,br:1.05,free:{halo:{p:'chest',f:.55,ax:'z',a:.05,r:.5},ban:{p:'hips',f:0,ax:'y',w:.10,y:.35}},extra(rg,ad,q){NUX(rg,ad,q)},
  idle:NI({H:[0,0,0],hips:[-1,-3,0],belly:[-1,0,0],chest:[-3,-2,0],head:[4,5,0],...NA({armR:[0,0,0],foreR:[0,0,0],handR:[0,0,0]},.04)})};
 export const NU3={...NUB,hov:.05,br:.95,free:{halo:{p:'chest',f:.5,ax:'z',a:.04,r:.45},wa1:{p:'hips',f:0,ax:'y',w:.13,y:.35},wa2:{p:'hips',f:0,ax:'y',w:-.19,y:.35}},extra(rg,ad,q){NUX(rg,ad,q);TLA(rg,ad,q.T,q.ca,4,.7)},
