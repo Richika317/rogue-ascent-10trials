@@ -2,10 +2,17 @@
 ss_=lambda t:np.clip(t,0,1)**2*(3-2*np.clip(t,0,1)); yy,xx=np.mgrid[0:1536,0:1024]
 def grid_(f,sig=5):
     gx,gy=np.meshgrid(np.arange(0,1024,2.),np.arange(0,1536,2.)); return smp(cv2.GaussianBlur(f(gx,gy).astype(np.float32),(0,0),sig),.5)
-def goldm(f,v,mn=40): return MK.kin(f,v,mn) if f<3 else MK.kin(f,v,mn,17,2)
+_GS={}
+def goldm(f,v,mn=40):
+    """金の形。ぎざぎざを ならし, 左右が同じ絵(第1・第2)は 左右の平均で きれいにする"""
+    if (f,v) not in _GS:
+        g=(MK.kin(f,v) if f<3 else MK.kin(f,v,40,17,2)).astype(np.float32); g=cv2.GaussianBlur(g,(0,0),1.1)
+        if f==2 and v in(0,2): g=(g+cv2.warpAffine(g,np.float32([[-1,0,1022],[0,1,0]]),(1024,1536)))/2
+        _GS[f,v]=cv2.morphologyEx((g>.38).astype(np.uint8),cv2.MORPH_CLOSE,cv2.getStructuringElement(cv2.MORPH_ELLIPSE,(5,5)))
+    n,L,st,_=cv2.connectedComponentsWithStats(_GS[f,v]); return np.isin(L,[i for i in range(1,n) if st[i,4]>=mn])
 class Koromo:
     def __init__(s,f,Af,Zc,Zf,Zb,C1,wt,cx=511,bx=1022,y0=480,y1=1480,dy1=0,arm=None,sg=1.7,kk=1.05,near=.22,cls=None,ks=.985,suso=None):
-        P=lambda t:PC([a for a,_ in t],[b for _,b in t]); s.f,s.C1,s.wt,s.cx,s.bx,s.dy1,s.arm,s.sg,s.kk,s.near,s.ks,s.suso=f,C1,wt,cx,bx,dy1,arm,sg,kk,near,ks,suso; s.Af,s.Zc,s.Zf,s.Zb=P(Af),P(Zc),P(Zf),P(Zb); s.Y=lambda y:np.clip(y,y0,y1); s.C={}; s.rl=26; s.cl=cls or MK.cls; s.ex=0
+        P=lambda t:PC([a for a,_ in t],[b for _,b in t]); s.f,s.C1,s.wt,s.cx,s.bx,s.dy1,s.arm,s.sg,s.kk,s.near,s.ks,s.suso=f,C1,wt,cx,bx,dy1,arm,sg,kk,near,ks,suso; s.Af,s.Zc,s.Zf,s.Zb=P(Af),P(Zc),P(Zf),P(Zb); s.Y=lambda y:np.clip(y,y0,y1); s.C={}; s.rl=26; s.am=160; s.cl=cls or MK.cls; s.ex=0
         def hf(x,y):
             o=np.abs(x-cx); Y=s.Y(y); c=s.Zc(Y); z=c+(s.Zf(Y)-c)*np.sqrt(1-np.clip(o/(s.Af(Y)*1.03),0,1)**2.2)
             if arm: z=z-arm[2]*ss_((o-arm[0]+12)/62)*ss_((arm[1]+100-y)/110)
@@ -32,7 +39,7 @@ class Koromo:
         L=s.cls(v); R=R&s.sil(v); R=R&~cut if cut is not None else R; base=base or NV; bmi=bmi or ND; o=s.out(v,sd); g=suji(s.cx if v!=1 else s.C1,300,3+v)[1]; fo=lambda x,y:fold*g(x,y)*np.clip((y-640)/400,0,1)
         ak=lambda m,mt:akarusa(s.f,v,m,mt,k=s.kk,sig=s.sg,lo=0.,rad=(s.cx if v!=1 else s.C1+20,330,s.rl)); kiri(B,R|fill,s.pos(v,sd),base,bmi,s.wt,o,ak(R&(L==(2 if base==NK else 1)),base),step=step,fold=fo)
         for i,(k,(mo,mi)) in enumerate(mats.items()):
-            m=MK.clean(R&(L==k),1,2,160); m=cv2.dilate(m.astype(np.uint8),np.ones((3,3),np.uint8))>0; m&=R
+            m=MK.clean(R&(L==k),1,2,s.am); m=cv2.dilate(m.astype(np.uint8),np.ones((3,3),np.uint8))>0; m&=R
             if m.any(): kiri(B,m,s.pos(v,sd,2.6+2.2*i),mo,mi,s.wt,o,ak(R&(L==k),mo),step=step,fold=fo,th=1.2,o=0,c=1)
     def kin(s,v,m,sd=1,mat=None,top=13,step=4.5,off=9,sl=.95,wt=None): g=m&goldm(s.f,v); kinzoku(B,g,s.pos(v,sd,off),s.out(v,sd),wt or s.wt,mat or GD,top,sl,step,akarusa(s.f,v,g,mat or GD,sig=1.8,k=.55))
 def karada_kin(f,m,wt,x0,x1,y0,y1,off=7,top=14,sl=1.05,sig=3,v=0,mat=None,flr=-30,step=4.5):

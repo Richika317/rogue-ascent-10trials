@@ -143,7 +143,7 @@ def smp(Z,k=1.):
     Z=Z.astype(np.float32); return lambda x,y:cv2.remap(Z,(np.asarray(x)*k).astype(np.float32).reshape(-1,1),(np.asarray(y)*k).astype(np.float32).reshape(-1,1),cv2.INTER_LINEAR,borderMode=cv2.BORDER_REPLICATE).reshape(np.shape(x))
 def kinzoku(B,g,pos,out,wt,mat=GD,top=13,slope=.95,step=4.5,tone=None,base=1.4,amin=60,eps=.55,sm=1.0,itone=0):
     """金の飾り: 絵の形 g を まん中が高い 山形(刀のみね)に もり上げる"""
-    K=2; G=cv2.GaussianBlur(cv2.resize(g.astype(np.uint8)*255,None,fx=K,fy=K,interpolation=cv2.INTER_CUBIC),(0,0),1.1); G=(G>120).astype(np.uint8); D=cv2.GaussianBlur(cv2.distanceTransform(G,cv2.DIST_L2,5),(0,0),sm*K)/K; S=smp(D,K); fo=lambda x,y:base+top*np.tanh(S(x,y)*slope/top); kiri(B,g,pos,mat,mat,wt,out,tone,itone=itone,step=step,th=1.2,fold=fo,amin=amin,o=0,c=1,eps=eps,hole=30)
+    K=2; G=cv2.GaussianBlur(cv2.resize(g.astype(np.uint8)*255,None,fx=K,fy=K,interpolation=cv2.INTER_CUBIC),(0,0),1.1); G=(G>120).astype(np.uint8); D=cv2.GaussianBlur(cv2.distanceTransform(G,cv2.DIST_L2,5),(0,0),sm*K)/K; S=smp(D,K); fo=lambda x,y:base+np.minimum(top,S(x,y)*slope*1.15); kiri(B,g,pos,mat,mat,wt,out,tone,itone=itone,step=step,th=1.2,fold=fo,amin=amin,o=0,c=1,eps=eps,hole=30)
 RL={}
 def ramp_lum(n):
     if n not in RL:
