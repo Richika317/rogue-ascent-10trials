@@ -14,8 +14,8 @@ for sd,s in SG:
     AP=cr(fl([(96,416,-14),(160,486,-28),(238,606,-34),(276,676,-18),(306,740,2)],sd),40); w_=wA[s]; Fd=unit(np.gradient(AP,axis=0)); Uu=unit(np.cross(Fd,A_(0,0,1.))); Vv_=np.cross(Fd,Uu); Rr=lambda t:np.interp(t,[0,.3,.58,.66,1],[46,48,44,32,20])
     oa=degrees(atan2(float(np.dot(Vv_[8],A_(sd*.8,-.3,.35))),float(np.dot(Uu[8],A_(sd*.8,-.3,.35))))); of=degrees(atan2(float(np.dot(Vv_[30],A_(sd*.8,-.2,.4))),float(np.dot(Uu[30],A_(sd*.8,-.2,.4)))))
     # 肩: 白い うろこの板が 6段。先は とげ
-    for i,(t0,t1,da,l) in enumerate(((-.0,.14,88,20),(.06,.21,86,17),(.13,.29,84,14),(.21,.37,82,12),(.29,.45,80,10),(.37,.54,80,8))):
-        hm=[(0,.7),(.08,.95),(.13,.72),(.25,.80),(.33,1.06),(.38,.8),(.5,.92),(.60,1.16),(.66,.84),(.78,.86),(.86,1.02),(.92,.72),(1,.7)]; P,e=yoroi(B,AP,Uu,Vv_,Rr,t0,t1,oa-da,oa+da,w_,NN,l,NB,2.6,.5,-.04+.05*(i%2),nu=27,nv=7,ridge=.12,hem=hm)
+    for i,(t0,t1,da,l) in enumerate(((-.02,.13,74,20),(.05,.20,72,18),(.12,.28,72,15),(.20,.36,74,12),(.28,.45,78,10),(.37,.54,80,8))):
+        hm=[(0,.7),(.08,.95),(.13,.72),(.25,.80),(.33,1.06),(.38,.8),(.5,.92),(.60,1.16),(.66,.84),(.78,.86),(.86,1.02),(.92,.72),(1,.7)]; P,e=yoroi(B,AP,Uu,Vv_,Rr,t0,t1,oa-da,oa+da,w_,NK if i in(0,2) else NN,l,NB,2.6,.5,(.10 if i in(0,2) else -.06),nu=27,nv=7,ridge=.12,hem=hm)
         for k in (9,16,22):
             a=P[-1,k]; d=unit(P[-1,k]-P[-2,k]); horn(B,[tuple(a-d*6),tuple(a+d*8+e[-1,k]*4),tuple(a+d*20+e[-1,k]*12)],5,w_,mat=NB if k==16 else NN,out=tuple(e[-1,k]))
     # そで: 大きく ひらく 白い布と 黒い裏
@@ -23,6 +23,11 @@ for sd,s in SG:
     for mo,mi,ex,k,rag in ((NN,NK,150,1.,0),(NK,NK,330,.9,1)):
         nz_=(np.sin(an*23)*.5+np.sin(an*41+1)*.5)*.13*rag; Q=AP[i0][:,None]+(P-AP[i0][:,None])*k+A_(0,1,0)*(ex*Vq**1.7*inn**1.2*(1+nz_))[...,None]+A_(0,0,-1)*(ex*.10*Vq**2*inn)[...,None]; q=Q.reshape(-1,3); F=gridF(18,49); f=F[20]; F=F[:,::-1] if np.dot(np.cross(q[f[1]]-q[f[0]],q[f[2]]-q[f[0]]),ou.reshape(-1,3)[f[0]])<0 else F; T=(.42+.12*ww*Vq**.6-.10*(ww<-.7)*Vq); wx=lambda Z,s=s:(lambda a,b,g:a*(1-g)+b*g)(wA[s](Z),wC[s](Z),np.clip((np.array([p[1] for p in Z])-600)/90,0,1)[:,None]); put(B,mo,q,F,T.reshape(-1),wx); put(B,mi,(Q-ou*3).reshape(-1,3),F[:,::-1],(T-.08).reshape(-1),wx)
         if not rag: tube(B,NB,Q[-1],3.4,wx,.6,out=lambda R,c=AP[i0[-1]]:R-c,raw=True,prof=[(0,1),(1,1)],n=5)
+    # 前腕の とげ
+    for k,t in enumerate((.60,.67,.74,.81,.88,.95)):
+        i=int(t*39)
+        for da,l,w,m in ((0,30,6,NB),(55,20,5,NK),(-55,20,5,NB if k%2 else NK),(110,14,5,NK)):
+            a=radians(of+da+k*9); e=Uu[i]*cos(a)+Vv_[i]*sin(a); p=AP[i]+e*(Rr(t)+2); horn(B,[tuple(p-Fd[i]*12),tuple(p+e*l*.35),tuple(p+e*l*.8-Fd[i]*l*.8)],w,w_,mat=m,out=tuple(e),th=.8,tone=.08 if m==NK else 0)
     # 前腕: 骨のような 金の とげの鎧
     for j in range(9):
         a=j*2*pi/9; T=np.linspace(.56,1,16); i=(T*39).astype(int); r=Rr(T)*.9; aa=a+T*2.; tube(B,NK if j%3 else ND,AP[i]+Uu[i]*(np.cos(aa)*r)[:,None]+Vv_[i]*(np.sin(aa)*r)[:,None],7,w_,.9,out=lambda R,Q=AP[i]:R-Q,raw=True,n=5,tone=-.06+.22*(j%2),prof=[(0,.2),(.2,1),(.7,.9),(1,.3)])
@@ -34,3 +39,7 @@ for sd,s in SG:
         a,b=A_(*B.N[f'f{i}a{s}'][1]),A_(*B.N[f'f{i}b{s}'][1]); e=b+(b-a)*.7+A_(-sd*2,12,2); t=e+(b-a)*.2+A_(-sd*6,30,2); O_=(sd,0,.2)
         tube(B,NK,[h+(a-h)*.25,a],8.5,'hand'+s,.9,out=O_,n=7,seg=6,prof=[(0,.8),(.6,.8),(1,1.05)],tone=.06); tube(B,ND,[a-(b-a)*.2,(a+b)/2,b],7,f'f{i}a{s}',.95,out=O_,n=7,seg=7,prof=[(0,1.1),(.5,.75),(1,1.05)],tone=.10); horn(B,[tuple(b-(b-a)*.2),tuple((b+e)/2+A_(sd*4,0,0)),tuple(e),tuple(t)],7,f'f{i}b{s}',mat=NK,out=O_,th=1.,tone=.10)
     a,b=A_(*B.N['tha'+s][1]),A_(*B.N['thb'+s][1]); tube(B,ND,[a-(b-a)*.8,a,b],7.5,'tha'+s,.95,out=(0,0,1),n=7,seg=7,prof=[(0,.9),(.5,1),(1,.9)],tone=.08); horn(B,[tuple(b-(b-a)*.15),tuple(b+(b-a)*.6),tuple(b+(b-a)*1.2),tuple(b+(b-a)*1.6+A_(-sd*4,14,0))],7,'thb'+s,mat=NK,out=(0,0,1),th=1.,tone=.10)
+
+rgv=np.random.RandomState(4)
+for P,w in (([(6,420),(24,432),(44,430),(60,444),(78,440)],2.6),([(10,446),(28,460),(48,470),(60,492),(56,520)],2.6),([(14,470),(26,492),(46,506),(52,530)],2.4),([(4,520),(18,536),(34,534),(46,548)],2.6),([(8,560),(22,578),(40,580),(54,600)],2.8),([(12,590),(28,606),(30,626),(46,644)],2.6),([(30,400),(50,414),(74,410),(92,424)],2.6),([(40,520),(30,545),(34,570),(22,590)],2.2)): gl(P,w,k=5,toge=3)
+
