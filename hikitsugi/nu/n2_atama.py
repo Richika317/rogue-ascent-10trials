@@ -1,10 +1,6 @@
 # 顔・冠・角・光輪 (第2形態)
-C=Clay(X); C.ell('head',(0,294,22),(34,46,46),m=0,k=12); C.ell('head',(0,316,40),(23,24,24),m=0,k=12); C.cap('head',(0,326,52),(0,336,52),9,4,m=0,k=8); C.ell('head',(0,312,62),(6,9,7),m=0,k=8); v,f,c=C.mesh(2.2,8000); B.put('head','r_nuS',v,f,[(1.,.50+.06*float(q),.5) for q in c],True,rigid(B,'head',len(v)))
-BH=BVHTree.FromPolygons([V(p) for p in v],[tuple(q) for q in f]); fc=lambda k:(lambda x,y:(lambda r:V((x,y,(r[0].z if r[0] is not None else 20)+k)))(BH.ray_cast(V((x,y,300)),V((0,0,-1))))); hd=lambda P:rigid(B,'head',len(P))
-for sd in (-1,1):
-    E=[(X+sd*a,y) for a,y in ((9,309),(14,303),(22,300),(30,300),(27,306),(20,310),(13,311))][::-sd]; glowline(B,'head',[(E,[])],fc(1.5),lin('#7a22d8'),2,0,3,wt=hd); E=[(X+sd*a,y) for a,y in ((14,307),(19,303),(25,302),(21,307))][::-sd]; glowline(B,'head',[(E,[])],fc(3),lin('#f0b8ff'),2,0,2.5,wt=hd)
-    horn(B,fl([(6,304,72),(16,298,68),(30,295,56),(38,292,40)],sd),4,'head',mat=NK,out=(0,0,1),tone=.0)
-tube(B,'r_nuS',[(X-7,325,64),(X,326.5,66),(X+7,325,64)],1.1,'head',.6,tone=-.35,n=4,seg=6)
+C=Clay(X); C.ell('head',(0,290,2),(35,46,34),m=0,k=12); C.cap('head',(0,324,20),(0,340,20),20,20,m=0,k=8); v,f,c=C.mesh(2.6,3000); B.put('head',NK,v,f,[(1.,.36,.5) for q in c],True,rigid(B,'head',len(v))); hd=lambda P:rigid(B,'head',len(P))
+fc,wf_=kao(B,256,303,339,34,10,48,tone=.0,nose=7,mw=8,smile=1.6); me(B,fc,X,304,17,11,5.0,('#5a18c4','#b04cff','#ffffff'),2.2)
 # かぶと: うろこ(金と 白紫)が 重なる
 plt8(B,'head',GD,mirh([(512,232),(504,250),(496,270),(480,280),(470,290),(486,294),(500,306),(512,322)]),fc(6),10,9,0,8,wt=hd,ed=.12,step=6)
 plt8(B,'head',NP,mirh([(512,214),(488,230),(466,258),(462,284),(482,284),(500,296),(512,306)]),lambda x,y:V((x,y,66-((x-X)/40)**2*26-max(0,262-y)*.45)),6,14,0,6,wt=hd,ed=.10,step=7,tone=-.06)

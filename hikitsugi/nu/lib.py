@@ -153,7 +153,8 @@ def akarusa(f,v,m,mat,sig=3.4,base=.66,mirr=None,k=1.,lo=.12,hi=.95):
     return T
 class Robe:
     """絵の りんかくを 腰から広がる だ円すいの面へ。Aw=横の半分, Zc=まん中, Zf=前, Zb=後ろ (y の表)"""
-    def __init__(s,f,cx,C1,Aw,Zc,Zf,Zb,wt,dy1=0,k=.92,bx=None):
+    def __init__(s,f,cx,C1,Aw,Zc,Zf,Zb,wt,dy1=0,k=.92,bx=None,tip=None):
+        s.tip=tip
         P=lambda t:PC([a for a,_ in t],[b for _,b in t]); s.f,s.cx,s.C1,s.dy1,s.k,s.wt=f,cx,C1,dy1,k,wt; s.Aw,s.Zc,s.Zf,s.Zb=P(Aw),P(Zc),P(Zf),P(Zb); s.bx=bx or 2*cx
     def z(s,x,y,back=0,ex=2.2):
         r=np.clip(np.abs(x-s.cx)/(s.Aw(y)*1.04),0,1); c=s.Zc(y); return c+((s.Zb if back else s.Zf)(y)-c)*np.sqrt(1-r**ex)
@@ -161,17 +162,19 @@ class Robe:
         if v==0: return lambda x,y:np.stack([x+(512-s.cx),y,s.z(x,y)+off],-1)
         if v==2: return lambda x,y:np.stack([s.bx-x+(512-s.cx),y,s.z(s.bx-x,y,1)-off],-1)
         def f(x,y):
-            y=y+s.dy1; z=s.C1-x; c,a,b=s.Zc(y),s.Zf(y),s.Zb(y); q=np.where(z>c,.30+.70*np.sqrt(1-np.clip((z-c)/(a-c+30),0,1)**2),.48+.52*np.sqrt(1-np.clip((c-z)/(c-b+30),0,1)**2)); return np.stack([512+sd*(s.Aw(y)*s.k*q+off),y,z],-1)
+            y=y+s.dy1; z=s.C1-x; c,a,b=s.Zc(y),s.Zf(y),s.Zb(y); q=np.where(z>c,.30+.70*np.sqrt(1-np.clip((z-c)/(a-c+30),0,1)**2),.48+.52*np.sqrt(1-np.clip((c-z)/(c-b+30),0,1)**2)); O=s.Aw(y)*s.k*q
+            if s.tip: w=np.clip((y-s.tip[0])/s.tip[1],0,1); w=w*w*(3-2*w); O=O*(1-w)+np.interp(z,s.tip[2],s.tip[3])*w
+            return np.stack([512+sd*(O+off),y,z],-1)
         return f
     def out(s,v,sd=1): n=A_(*{0:(0,0,1.),2:(0,0,-1.),1:(sd,0,0.)}[v]); return lambda x,y:np.broadcast_to(n,(len(x),3))
     def nuno(s,B,v,reg_,fill,mats,sd=1,step=9,fold=6,minus=None,base='V',offs=None,top=0):
         """reg_=布のある所, fill=ほかの物の下も うめる所。mats={色番号:(材質,裏)}"""
-        L=MK.cls(s.f,v); S=MK.sil(s.f,v); R=reg_&S; R=R&~minus if minus is not None else R; o=s.out(v,sd); g=suji(s.cx if v!=1 else s.C1,300,3+v)[1]; fo=lambda x,y:fold*g(x,y)*np.clip((y-600)/400,0,1); full=R|fill; m0=mats[base]; KK=.75
-        d=np.isin(L,[k for k in mats if k!=base and mats[k][0]==m0[0]]+[1]); ak=akarusa(s.f,v,R&(d if d.any() else R),m0[0],k=KK); kiri(B,full,s.pos(v,sd),*m0,s.wt,o,ak,step=step,fold=fo)
+        L=MK.cls(s.f,v); S=MK.sil(s.f,v); R=reg_&S; R=R&~minus if minus is not None else R; o=s.out(v,sd); g=suji(s.cx if v!=1 else s.C1,300,3+v)[1]; fo=lambda x,y:fold*g(x,y)*np.clip((y-600)/400,0,1); full=R|fill; m0=mats[base]; KK=getattr(s,'kk',.75); SG_=getattr(s,'sg',3.4)
+        d=np.isin(L,[k for k in mats if k!=base and mats[k][0]==m0[0]]+[1]); ak=akarusa(s.f,v,R&(d if d.any() else R),m0[0],k=KK,sig=SG_); kiri(B,full,s.pos(v,sd),*m0,s.wt,o,ak,step=step,fold=fo)
         for i,(k,(mo,mi)) in enumerate(mats.items()):
             if k==base or mo==m0[0]: continue
             m=MK.clean(R&(L==k),1,3,260); 
-            if m.any(): kiri(B,m,s.pos(v,sd,2.5+2*i),mo,mi,s.wt,o,akarusa(s.f,v,m,mo),step=step,fold=fo,th=1.2)
+            if m.any(): kiri(B,m,s.pos(v,sd,2.5+2*i),mo,mi,s.wt,o,akarusa(s.f,v,m,mo,k=KK,sig=SG_),step=step,fold=fo,th=1.2)
 def yoroi(B,AP,U,Vv,Rf,t0,t1,a0,a1,wt,mat,lift=6,rim=GD,rw=3.4,tip=.55,tone=0,nu=9,nv=8,ridge=.10,hem=None):
     """手足の丸みに そう 鎧の板。t=手足にそう位置(0〜1), a=まわりの角(度)。先は とがる。ふちは金"""
     n=len(AP); u=np.linspace(0,1,nu); v=np.linspace(0,1,nv); UU,VV=np.meshgrid(u,v); h=(1-tip)+tip*(1-np.abs(2*u-1)**1.3) if hem is None else np.interp(u,[a for a,_ in hem],[b for _,b in hem]); t=t0+(t1-t0)*VV*h[None]; a=np.radians(a0+(a1-a0)*UU); x=np.clip(t,0,1)*(n-1); i=np.minimum(x.astype(int),n-2); f=(x-i)[...,None]; L=lambda M:M[i]*(1-f)+M[i+1]*f; e=np.cos(a)[...,None]*L(U)+np.sin(a)[...,None]*L(Vv); r=Rf(np.clip(t,0,1))+lift+lift*1.3*(1-np.abs(2*UU-1)**2)*(.5+.5*VV); P=L(AP)+e*r[...,None]; q=P.reshape(-1,3); F=gridF(nv,nu); c=F[len(F)//2]; F=F[:,::-1] if np.dot(np.cross(q[c[1]]-q[c[0]],q[c[2]]-q[c[0]]),e.reshape(-1,3)[c[0]])<0 else F
@@ -179,3 +182,22 @@ def yoroi(B,AP,U,Vv,Rf,t0,t1,a0,a1,wt,mat,lift=6,rim=GD,rw=3.4,tip=.55,tone=0,nu
     if rim:
         E=np.concatenate([P[:,0],P[-1,1:],P[::-1,-1][1:]]); O=np.concatenate([e[:,0],e[-1,1:],e[::-1,-1][1:]]); tube(B,rim,E,rw,wt,.8,out=lambda Q:O,raw=True,n=5,prof=[(0,.5),(.1,1),(.9,1),(1,.5)])
     return P,e
+def kao(B,yt,ye,yc,W,z0,D,mat='r_nuS',tone=0,nose=7,mw=8,smile=1.2):
+    """顔の面を 1枚で張る。yt=ひたいの上, ye=目, yc=あごの先, W=ほおの半分, z0=耳の奥ゆき, D=前への出っぱり → 面の高さを返す関数"""
+    H=yc-ye; ys=[yt,ye-H*.35,ye,ye+H*.30,ye+H*.55,ye+H*.78,ye+H*.93,yc]; wf=PC(ys,[W*.92,W*1.02,W*1.0,W*.94,W*.80,W*.55,W*.30,W*.06]); df=PC(ys,[D*.80,D*.98,D*.96,D*.99,D*.98,D*.97,D*.93,D*.72])
+    ny=PC([yt,ye-H*.05,ye+H*.22,ye+H*.40,ye+H*.48,yc],[0,.18,.62,1.,.12,0]); sk=lambda y:1.5*np.exp(-((y-ye)/(H*.13))**2)
+    def zf(x,y):
+        x=np.abs(np.asarray(x,float)-512); y=np.asarray(y,float); r=np.clip(x/wf(y),0,1); z=z0+df(y)*(1-r**2.6)**.52; z=z+nose*ny(y)*np.exp(-(x/(W*.115))**2)-sk(y)*np.exp(-((x-W*.52)/(W*.26))**2)+1.4*np.exp(-((y-(ye+H*.62))/(H*.05))**2-(x/(W*.22))**2); return z
+    yy=np.linspace(yt,yc,46); u=np.linspace(-1,1,45); u=np.sign(u)*np.abs(u)**1.25; P=np.array([[(512+a*wf(y)*.999,y,0) for a in u] for y in yy]); P[...,2]=zf(P[...,0],P[...,1]); F=gridF(46,45); q=P.reshape(-1,3); f=F[900]; F=F[:,::-1] if np.cross(q[f[1]]-q[f[0]],q[f[2]]-q[f[0]])[2]<0 else F
+    x=np.abs(q[:,0]-512); T=.5+tone-.10*np.clip((q[:,1]-(ye+H*.80))/(H*.2),0,1)*0-.12*np.clip((x/ (W*.98)-.72)/.28,0,1)-.10*np.exp(-((q[:,1]-(ye+H*.45))/(H*.035))**2-(x/(W*.10))**2)-.09*np.exp(-((q[:,1]-(ye-H*.13))/(H*.10))**2)*np.exp(-((x-W*.5)/(W*.4))**2); put(B,mat,q,F,T,'head'); fc=lambda k:(lambda x,y:V((x,y,float(zf(x,y))+k)))
+    ym=ye+H*.63; hd=lambda P:rigid(B,'head',len(P)); m=line_([(512-mw,ym-smile),(512-mw*.35,ym+.4),(512,ym-.1),(512+mw*.35,ym+.4),(512+mw,ym-smile)],[.3,1.0,.8,1.0,.3],14); glowline(B,'head',[(m,[])],fc(.5),lin('#5c3c5c'),.8,0,2,wt=hd); m=line_([(512-mw*.3,ym+3.4),(512,ym+3.9),(512+mw*.3,ym+3.4)],[.1,.6,.1],8); glowline(B,'head',[(m,[])],fc(.4),lin('#a88aa4'),.6,0,2,wt=hd)
+    return fc,wf
+_i=open('/home/claude/boss/iqc.py').read(); exec(_i[_i.index('def line_'):_i.index('EH=1.')])
+def me(B,fc,cx,y,ex,w,h,cols,sl=1.5,lash='#1a0c24'):
+    """光る切れ長の目: 白目の光 → ひとみ → 上まつげ。ex=まん中から目まで"""
+    hd=lambda P:rigid(B,'head',len(P))
+    for sd in (-1,1):
+        def G(P,c,k,st=2.5): P=[(cx+sd*(ex+a),y+b) for a,b in P][::1 if sd>0 else -1]; glowline(B,'head',[(P,[])],fc(k),lin(c),.8,0,st,wt=hd)
+        G([(-w,h*.45),(-w*.55,-h*.45),(0,-h*.80),(w*.5,-h*.85-sl*.4),(w,-h*.5-sl),(w*.72,h*.15-sl*.3),(w*.2,h*.62),(-w*.45,h*.72)],cols[0],.8)
+        G([(cos(t)*h*.86,sin(t)*h*.86-h*.08) for t in np.linspace(0,2*pi,13)[:-1]],cols[1],1.5,2); G([(cos(t)*h*.40,sin(t)*h*.42-h*.12) for t in np.linspace(0,2*pi,9)[:-1]],cols[2],2.2,1.6)
+        L=[(-w*1.08,h*.40),(-w*.6,-h*.55),(0,-h*.98),(w*.55,-h*1.0-sl*.4),(w*1.2,-h*.75-sl*1.4)]; G(line_(L,[.5,1.8,2.2,2.2,.3],14),lash,2.6,2)
