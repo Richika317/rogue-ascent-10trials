@@ -1,4 +1,4 @@
-HOOD=[]
+HOOD=[52,75]
 # 服: 長いマント(紺, 金のふち, すその角が とがる) + 白いスカート(2段のフリル, 前があく) + 茶色を 手本の赤い茶に
 A='Arm_L';tb=n.prim(A,'body');L_0=tb['L'].copy();KON2=np.array((11.,11.2,22.5));KIN=np.array((150,92,44.))
 n.drop(A,'body',[0,2,1,3,154,16,15])
@@ -18,7 +18,7 @@ for t in n.T:
     if t['mn']!=A or t['mat'] not in('body','metal'):continue
     C=t['a']['COLOR_0'];c=C[:,:3].astype(float);br=(c[:,0]>c[:,1]*1.7)&(c[:,0]<80)&(c[:,1]<34);C[br,:3]=np.clip(c[br]*np.array((1.16,1.02,1.32)),0,255)
 # ---- マント ----
-yc_=[.18,.28,.34,.40,.46,.52,.58,.64,.70,.76,.82,.88,.94,1.0,1.06,1.12,1.17];WM=PchipInterpolator(yc_,[.232,.245,.262,.276,.285,.292,.302,.314,.320,.316,.302,.290,.284,.274,.245,.190,.105]);ZBm=PchipInterpolator(yc_,[-.215,-.225,-.232,-.236,-.236,-.234,-.230,-.222,-.212,-.198,-.178,-.156,-.138,-.122,-.110,-.098,-.080]);ZE=PchipInterpolator(yc_,[-.150,-.158,-.160,-.162,-.156,-.135,-.105,-.097,-.095,-.080,-.066,-.058,-.052,-.046,-.036,-.020,-.005])
+yc_=[.18,.28,.34,.40,.46,.52,.58,.64,.70,.76,.82,.88,.94,1.0,1.06,1.12,1.17];WM=PchipInterpolator(yc_,[.250,.262,.275,.286,.292,.297,.302,.314,.320,.316,.302,.290,.284,.274,.245,.190,.105]);ZBm=PchipInterpolator(yc_,[-.215,-.225,-.232,-.236,-.236,-.234,-.230,-.222,-.212,-.198,-.178,-.156,-.138,-.122,-.110,-.098,-.080]);ZE=PchipInterpolator(yc_,[-.150,-.158,-.160,-.162,-.156,-.135,-.105,-.097,-.095,-.080,-.066,-.058,-.052,-.046,-.036,-.020,-.005])
 hu=np.array([0,.20,.42,.60,.745,.86,1.]);hy=np.array([.470,.455,.415,.315,.190,.300,.372]);hem=lambda u:np.interp(np.abs(u),hu,hy)-.004*np.sin(np.asarray(u)*17)
 HD=[(-.90,.05,.7),(-.66,.10,1.),(-.42,.08,.8),(-.18,.10,1.),(.08,.08,.7),(.33,.11,1.),(.58,.08,.85),(.83,.07,.8)]
 def msf(u,v,o=0.):
@@ -34,7 +34,7 @@ for s in(-1,1):mobi(np.full(60,s*.996),vs,.0042)
 for s in(-1,1):
     uu=np.linspace(.78,.99,10)[None,:]*s;vv=np.linspace(.72,.985,16)[:,None];P=msf(uu,vv)[0];m=mN(uu,vv);n.add('body',P-m*.0060,-m,CHA*1.02*np.ones(P.shape),wy(P[...,1],CK),n.grid(16,10));q=np.linspace(.74,.97,40);Q=msf(np.full(40,s*.79),q)[0]-mN(np.full(40,s*.79),q)*.0066;n.rt(Q,-mN(np.full(40,s*.79),q),.0022,.0012,KIN,wy(Q[:,1],CK),sides=5)
 # ---- 白いスカート: 前が あいて, 後ろへ長い。2段 ----
-SIR=np.array((226,225,233.));KGS=np.array((104,112,158.));SK=lambda y:n.wts(np.c_[y],None) if 0 else None
+SIR=np.array((238,237,241.));KGS=np.array((150,157,190.));SK=lambda y:n.wts(np.c_[y],None) if 0 else None
 def suso(f,k):       # すその高さ: f=向き(度, 0=前, +左), k=段
     a=np.abs(f);l=f>0;X=[42,60,85,110,140,180]
     if k==0:return np.where(l,PchipInterpolator(X,[.485,.52,.56,.60,.56,.55])(np.clip(a,42,180)),PchipInterpolator(X,[.53,.50,.455,.55,.56,.55])(np.clip(a,42,180)))+.012*np.sin(np.radians(f)*11)
@@ -45,7 +45,7 @@ def suk(f,v,k,nm=1.):
     X=[0,.13,.36,.66,1.1];rx=np.interp(q,X,[.140,.195,.255,.288,.300])-(.017 if k else 0)+am*wv*.85;rz=np.where(fr,np.interp(q,X,[.118,.136,.150,.154,.150]),np.interp(q,X,[.112,.122,.132,.140,.145]))-(.014 if k else 0)+am*wv*.6;x=np.sin(r)*rx;z=np.interp(q,X,[.022,.016,.004,-.006,-.020])+np.cos(r)*rz;y=y+.012*wv*v**2*ft;return np.stack([x,y,z],-1),wv
 for k in(1,0):
     f=np.r_[np.linspace(42+3*k,180,64)[:-1],np.linspace(180,318-3*k,64)][None,:];f=np.where(f>180,f-360,f);v=np.linspace(0,1,24)[:,None];P,wv=suk(f,v,k);N=n.gn(P);o=P*np.array((1,0,1.));N=np.where((N*o).sum(-1).mean()<0,-N,N);K_=P.shape[1];W=n.wts(P.reshape(-1,3),('hips','leg'));W[:,[NM.index(b) for b in('legL','legR','shinL','shinR')]]*=.25*ss(.74,.42,P.reshape(-1,3)[:,1])[:,None];W[:,NM.index('hips')]+=1.;W/=W.sum(1,keepdims=True)
-    F=n.grid(24,K_);d=np.clip(.5-.5*wv,0,1)*ss(.0,.5,v)*(.62-.10*k)+.25*ss(.88,.74,P[...,1])*ss(.66,.74,P[...,1])+(.18 if k else 0);col=SIR*(1-d[...,None])+KGS*d[...,None];n.add('body',P+N*.0015,N,col,W,F);d2=np.clip(.35+.5*(.5+.5*wv),0,1);n.add('body',P-N*.0015,-N,(SIR*(1-d2[...,None])+KGS*d2[...,None])*np.array((.86,.88,.93)),W,F)
+    F=n.grid(24,K_);d=np.clip(.5-.5*wv,0,1)*ss(.0,.5,v)*(.62-.10*k)+.25*ss(.88,.74,P[...,1])*ss(.66,.74,P[...,1])+(.18 if k else 0);d=np.clip(d,0,1);d=np.where(d>.34,.55+.45*d,d*.45);col=SIR*(1-d[...,None])+KGS*d[...,None];n.add('body',P+N*.0015,N,col,W,F);d2=np.clip(.35+.5*(.5+.5*wv),0,1);n.add('body',P-N*.0015,-N,(SIR*(1-d2[...,None])+KGS*d2[...,None])*np.array((.86,.88,.93)),W,F)
     e=P[-1];n.rt(e,N[-1],.0022,.0022,SIR*.96,W.reshape(24,K_,-1)[-1],mat='body',sides=6)
 
 # ---- そで: 手本の ふくらんだ そで(ひじから先が 太い)と うす紫の影 ----
@@ -54,7 +54,7 @@ for c in np.unique(tb['L']):
     if C.min()<150 or P[:,1].min()<.70 or np.abs(P[:,0]).min()<.05:continue
     s='L' if P[:,0].mean()>0 else 'R'
     if np.abs(P[:,0]).max()<.17:continue
-    a=B0[('arm'+s)];e=B0['fore'+s];w=B0['hand'+s];ax=nz(w-a);h=(P-a)@ax;L=np.linalg.norm(w-a);t=np.clip(h/L,0,1.1);cen=a+np.outer(h,ax);r=P-cen;k=1+.20*np.exp(-((t-.72)/.20)**2)+.06*np.exp(-((t-.30)/.2)**2);tb['a']['POSITION'][q]=(cen+r*k[:,None]).astype('f4')
+    a=B0[('arm'+s)];e=B0['fore'+s];w=B0['hand'+s];ax=nz(w-a);h=(P-a)@ax;L=np.linalg.norm(w-a);t=np.clip(h/L,0,1.1);cen=a+np.outer(h,ax);r=P-cen;k=1+.30*np.exp(-((t-.62)/.24)**2)+.16*np.exp(-((t-.25)/.18)**2)+.34*ss(.93,1.02,t)-.10*np.exp(-((t-.90)/.035)**2);tb['a']['POSITION'][q]=(cen+r*k[:,None]).astype('f4')
     th=np.arctan2(r[:,2],r[:,0]*(1 if s=='L' else -1));g=.5+.5*np.sin(th*5+t*9+np.sin(t*17));d=(.30*g**3*ss(.35,.8,t)+.22*ss(.80,.93,t)*(1-ss(.96,1.02,t))+.25*np.clip(-r[:,1]/.05,0,1)*0+.20*(np.cos(th)<-.3)).clip(0,.7);cc=np.array((226,226,235.))*(1-d[:,None])+np.array((112,120,168.))*d[:,None];tb['a']['COLOR_0'][q,:3]=cc.clip(0,255)
 
 # ---- 肩のケープ(茶, 金のふち, 前が あく) ----
@@ -81,5 +81,5 @@ for s in(0,1):
     for i in np.arange(3,18,2.0):nui_([(i,J(2.2)),(i+.6,J(2.2)),(i+1.2,J(2.2))])
     for q in([(18.2,2.6),(16.8,4.6),(16.0,3.6)],[(18.2,2.6),(17.4,5.6),(18.0,7.0)],[(17.6,3.6),(16.2,5.8),(15.6,7.2)]):nui_([(a,J(b)) for a,b in q],.0013,KIN)
 # ---- 胸のリボン ----
-HE0=HE;HE=n.W({'chest':1},1);c_=np.array((0,1.166,.106));nr_=nz((0,.36,1.));up_=nz((0,1.,-.36));MB=np.array((62,104,50.));ribon(c_,(1.,0,0),up_,nr_,.060,.062,([(.108,.021,.24)],[(.112,.021,.26)]),MB)
-b_=np.linspace(-1,1,7)[:,None];a_=np.linspace(-1,1,7)[None,:];k=.0125;P=c_+(a_*k*.7*(1-.12*b_*b_))[...,None]*np.array((1.,0,0))+(b_*k*np.ones_like(a_))[...,None]*up_+(.016*np.sqrt(np.clip(1.15-a_*a_,0,None))*np.ones_like(b_))[...,None]*nr_;men(P,nr_,MB*1.05,None,0,np.clip(1.05-.25*np.abs(a_)*np.ones_like(b_),.5,1.2));HE=HE0
+HE0=HE;HE=n.W({'chest':1},1);c_=np.array((0,1.176,.098));nr_=nz((0,.30,1.));up_=nz((0,1.,-.30));MB=np.array((44,80,38.));ribon(c_,(1.,0,0),up_,nr_,.047,.050,([(.112,.013,.36)],[(.114,.014,.34)]),MB)
+b_=np.linspace(-1,1,7)[:,None];a_=np.linspace(-1,1,7)[None,:];k=.0095;P=c_+(a_*k*.7*(1-.12*b_*b_))[...,None]*np.array((1.,0,0))+(b_*k*np.ones_like(a_))[...,None]*up_+(.016*np.sqrt(np.clip(1.15-a_*a_,0,None))*np.ones_like(b_))[...,None]*nr_;men(P,nr_,MB*1.05,None,0,np.clip(1.05-.25*np.abs(a_)*np.ones_like(b_),.5,1.2));HE=HE0
