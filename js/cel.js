@@ -5,8 +5,17 @@ export const light={dir:{value:new THREE.Vector3(-.38,.62,.68).normalize()},amb:
 // ふちの光: 舞台の色が体のふちに当たる(背景と体を見分けやすくする)
 const RIM='uniform vec3 uRim;vec3 rimL(vec3 n,float w){float f=1.-abs(n.z),s=smoothstep(-.25,.55,dot(n,vec3(.62,.62,-.30)));return uRim*smoothstep(1.-w,1.-w*.55,f)*(.25+.75*s);}\n';
 const KIND={body:{tint:[.70,.62,.68],th:.10},hair:{tint:[.93,.83,.775],th:-.05},hairw:{tint:[.86,.79,.80],th:-.05},hairb:{tint:[.83,.83,.93],th:-.05},metal:{tint:[.62,.52,.5],th:.3},glow:{tint:[1,1,1],th:-9},line:{tint:[1,1,1],th:-9},skin:{tint:[.96,.80,.77],th:-.02},face:{tint:[.97,.875,.855],th:-.26}};
-export function cel(kind,sh,map,cen=[0,.12,-.01]){const k=KIND[kind]||KIND.body,hr=kind.startsWith('hair'),pl=/^(glow|line|fire|leaf|dark)$/.test(kind),m=new THREE.MeshBasicMaterial({vertexColors:kind!=='face',map:map||null});m.userData.kind=kind;if(map)map.colorSpace=THREE.SRGBColorSpace,map.anisotropy=8;
-  m.onBeforeCompile=s=>{Object.assign(s.uniforms,{uL:light.dir,uA:light.amb,uRim:light.rim,uT:{value:new THREE.Vector3(...k.tint)},uTh:{value:k.th},uFlash:sh.flash,uFlashC:sh.flashC,uC:{value:new THREE.Vector3(...cen)}});
+// まばたき(37章): 目を閉じた絵に 丸ごと替えず, 上まぶたの線だけを 閉じた線まで 下ろす。ひとみは 動かさず まぶたで かくす。まゆは少し下がり, ほおは少し上がる
+// uBk=(閉じ具合0〜1, ひとみ横, ひとみ縦)  uE0=(開いた まつげの下の線: 高さ, 曲がり, 中心)  uE1=(閉じた線)  場所は 絵から測った数(meen.py)
+const EYEF=`uniform sampler2D uBt;uniform vec3 uBk,uE0,uE1;uniform vec2 uE2;
+vec4 faceT(vec2 p){float X=min(p.x,1.-p.x),k=uBk.x,mx=smoothstep(.060,.095,X)*smoothstep(.410,.375,X),dx=X-uE0.z,dc=X-uE1.z,e=uE0.x+uE0.y*dx*dx,c=uE1.x-uE1.y*dc*dc,D=max(0.,c+.004-e)*k*mx,g=e+D,bd=g-uE2.y,tp=uE2.x;vec2 q=p;
+ if(p.y<g){if(p.y>bd)q.y=p.y-D;else if(p.y>tp)q.y=mix(tp-.010*k,e-uE2.y,(p.y-tp)/max(bd-tp,.001));else q.y=p.y-.010*k*smoothstep(.09,.13,p.y);}
+ else if(p.y<.56){float i=smoothstep(e-.01,e+.05,p.y)*smoothstep(.535,.475,p.y)*smoothstep(.135,.06,abs(X-.245));q-=uBk.yz*i;}
+ else q.y=p.y+.009*k*smoothstep(.56,.62,p.y)*smoothstep(.76,.68,p.y);
+ vec4 o=texture2D(map,q);float t=smoothstep(.86,.90,k);if(t>0.){float m=smoothstep(.050,.075,X)*smoothstep(.415,.390,X)*smoothstep(.255,.285,p.y)*smoothstep(.565,.545,p.y);o=mix(o,texture2D(uBt,p),t*m);}return o;}
+`;
+export function cel(kind,sh,map,cen=[0,.12,-.01]){const k=KIND[kind]||KIND.body,hr=kind.startsWith('hair'),ey=kind==='face'?{uBt:{value:map||null},uBk:{value:new THREE.Vector3()},uE0:{value:new THREE.Vector3(.358,4.2,.235)},uE1:{value:new THREE.Vector3(.499,2.9,.255)},uE2:{value:new THREE.Vector2(.212,.092)}}:null,pl=/^(glow|line|fire|leaf|dark)$/.test(kind),m=new THREE.MeshBasicMaterial({vertexColors:kind!=='face',map:map||null});m.userData.kind=kind;if(ey)m.userData.eye=ey;if(map)map.colorSpace=THREE.SRGBColorSpace,map.anisotropy=8;
+  m.onBeforeCompile=s=>{Object.assign(s.uniforms,{uL:light.dir,uA:light.amb,uRim:light.rim,uT:{value:new THREE.Vector3(...k.tint)},uTh:{value:k.th},uFlash:sh.flash,uFlashC:sh.flashC,uC:{value:new THREE.Vector3(...cen)}},ey||{});
     s.vertexShader='varying vec3 vN,vH,vE;uniform vec3 uC;\n'+s.vertexShader.replace('#include <project_vertex>',`#include <project_vertex>
       vec3 nn=normal;${kind.startsWith('hair')?'nn=normalize(mix(nn,normalize((position-uC)*vec3(1.,.8,1.)),'+(kind!=='hair'?'.42':'.44')+'));':kind==='face'?'nn=normalize(mix(nn,normalize((position-uC)*vec3(1.,.55,1.)),.8));':''}
       #ifdef USE_SKINNING
@@ -19,8 +28,9 @@ export function cel(kind,sh,map,cen=[0,.12,-.01]){const k=KIND[kind]||KIND.body,
       ${hr?'{float an=atan(vH.x,vH.z),q=ns(vec3(an*9.,vH.y*1.5,2.))*.6+ns(vec3(an*26.,vH.y*2.,5.))*.4,hb=vH.y*7.+q*1.1-.55+vn.y*.35;float ring=exp(-(hb-.66)*(hb-.66)*15.)*smoothstep(.42,.60,q)*a*smoothstep(.15,.6,abs(vn.z));outgoingLight+=outgoingLight*ring*.20;outgoingLight*=1.-.03*smoothstep(.56,.40,q);}':''}
       ${kind==='body'?'outgoingLight+=outgoingLight*smoothstep(.93,.97,l)*.10;':''}
       ${kind==='hair'?'{float sd=smoothstep(.34,-.30,l);outgoingLight*=mix(vec3(1.),vec3(.86,.72,.66),sd*.70);float tp=smoothstep(.02,-.17,vH.y);outgoingLight*=mix(vec3(1.),vec3(.93,.80,.73),tp*.55);outgoingLight*=mix(vec3(.84,.71,.65),vec3(1.),smoothstep(.04,.34,abs(vn.z)));outgoingLight*=vec3(1.11,1.05,1.005);}':''}${kind==='skin'?'{float nk=smoothstep(-.075,-.098,vH.y)*0.+smoothstep(-.19,-.10,vH.y)*step(abs(vH.x),.07);outgoingLight*=mix(vec3(1.),vec3(.86,.66,.62),nk*.8);outgoingLight*=vec3(1.09,1.03,1.);}':''}${kind==='face'?'{outgoingLight*=vec3(1.10,1.035,1.005);float ck=smoothstep(.20,.55,abs(vn.x))*smoothstep(-.02,-.10,vH.y);outgoingLight*=mix(vec3(1.),vec3(1.,.90,.88),ck*.6);outgoingLight*=mix(vec3(1.),vec3(.97,.84,.81),smoothstep(-.085,-.103,vH.y)*.6);}':''}
-      float cu=length(fwidth(vn))/max(length(fwidth(vE)),1e-5);outgoingLight+=smoothstep(${hr||kind==='face'?'.5,3.':'2.5,8.'},cu)*rimL(vn,${kind==='face'||kind==='skin'?'.34':hr?'.42':'.46'})*${kind==='face'?'.10':kind==='skin'?'.22':hr?'.09':'.16'};`}{float sg_=dot(outgoingLight,vec3(.3,.59,.11));outgoingLight=uFlash<0.?mix(outgoingLight,mix(vec3(sg_),outgoingLight,.30)*uFlashC*.72+uFlashC*(sg_*.55+.07),-uFlash):mix(outgoingLight,uFlashC,uFlash);};\n#include <opaque_fragment>`)};
-  m.customProgramCacheKey=()=>'cel4'+kind;return m}
+      float cu=length(fwidth(vn))/max(length(fwidth(vE)),1e-5);outgoingLight+=smoothstep(${hr||kind==='face'?'.5,3.':'2.5,8.'},cu)*rimL(vn,${kind==='face'||kind==='skin'?'.34':hr?'.42':'.46'})*${kind==='face'?'.10':kind==='skin'?'.22':hr?'.09':'.16'};`}{float sg_=dot(outgoingLight,vec3(.3,.59,.11));outgoingLight=uFlash<0.?mix(outgoingLight,mix(vec3(sg_),outgoingLight,.30)*uFlashC*.72+uFlashC*(sg_*.55+.07),-uFlash):mix(outgoingLight,uFlashC,uFlash);};\n#include <opaque_fragment>`);
+    if(ey)s.fragmentShader=s.fragmentShader.replace('#include <map_pars_fragment>','#include <map_pars_fragment>\n'+EYEF).replace('#include <map_fragment>','diffuseColor*=faceT(vMapUv);')};
+  m.customProgramCacheKey=()=>'cel5'+kind;return m}
 import {clone as sclone} from '../lib/SkeletonUtils.js';
 import {share} from './karui.js';
 const SKN=`vec3 nn=normal;

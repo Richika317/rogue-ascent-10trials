@@ -25,7 +25,7 @@ export function paint(root,shared,{line=.0032,skin=false}={}){
     m.customProgramCacheKey=()=>'girl';o.material=m;o.castShadow=true;o.frustumCulled=false;o.userData.done=1})}
 
 // ゲーム用: 骨を名前で引けるようにし、武器を手に持たせる
-export const GIRLS={astral:{n:'アストラル',model:'astral',cel:1,weapon:'astral_sword',grip:.330,h:1.0},elfin:{n:'エルフィン',model:'elfin',cel:1,hy:1.329,weapon:'elfin_staff',wcel:1,flip:1,grip:.2,ws:1.14,h:1.0},iya:{n:'イーヤ',model:'iya',cel:1,hy:1.45,weapon:'iya_staff',wcel:1,flip:1,grip:.2,h:1.0}};
+export const GIRLS={astral:{n:'アストラル',model:'astral',cel:1,weapon:'astral_sword',grip:.330,h:1.0},elfin:{n:'エルフィン',model:'elfin',cel:1,eye:[[.338,3.6,.27],[.501,2.8,.24],[.185,.100]],hy:1.329,weapon:'elfin_staff',wcel:1,flip:1,grip:.2,ws:1.14,h:1.0},iya:{n:'イーヤ',model:'iya',cel:1,hy:1.45,weapon:'iya_staff',wcel:1,flip:1,grip:.2,h:1.0}};
 // lite: 仲間用。軽い体を複製して使う
 // 剣のふさ飾り: 剣から切り分けて, 重さで下にたれるようにする (つけ根 = つばの はし)
 const TP=[-.075,.232,0];
@@ -41,5 +41,5 @@ export async function makeGirl(id,lite=false){light.amb.value.setRGB(.84,.805,.7
   const h=new THREE.Group();h.quaternion.copy(wq.weaponR).invert();nodes.weaponR.add(h);const s=new THREE.Group();s.rotation.set(-Math.PI/2,0,Math.PI/2,'ZYX');s.position.z=d.grip;if(d.flip)wp.rotation.z=Math.PI;if(d.ws)wp.scale.multiplyScalar(d.ws);nodes.slide=s;s.add(wp);const rl=new THREE.Group();rl.add(s);h.add(rl);nodes.roll=rl;nodes.weaponR=h;
   // 戦闘中だけ, きりっとした顔に切り替える
   let fm=null;a.scene.traverse(o=>{if(o.isMesh&&o.material.userData.kind==='face')fm=o.material});
-  let mood=()=>{};if(fm&&!lite){const F={calm:fm.map};let on='calm';await Promise.all(['battle','blink','shout','hurt'].map(async k=>{try{const t=await new THREE.TextureLoader().loadAsync('models/'+d.model+'_'+k+'.png');t.flipY=false;t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=8;F[k]=t}catch(e){}}));mood=k=>{if(!F[k])k='calm';if(k!==on){on=k;fm.map=F[k]}}}
+  let mood=()=>{};if(fm&&!lite){const F={calm:fm.map};let on='calm';await Promise.all(['battle','blink','shout','hurt'].map(async k=>{try{const t=await new THREE.TextureLoader().loadAsync('models/'+d.model+'_'+k+'.png');t.flipY=false;t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=8;F[k]=t}catch(e){}}));mood=k=>{if(!F[k])k='calm';if(k!==on){on=k;fm.map=F[k]}};const y=fm.userData.eye;if(y&&F.blink){y.uBt.value=F.blink;if(d.eye){y.uE0.value.set(...d.eye[0]);y.uE1.value.set(...d.eye[1]);y.uE2.value.set(...d.eye[2])}mood.eye=y.uBk.value}}
   const slide=nodes.slide,roll=nodes.roll;delete nodes.slide;delete nodes.roll;const out={slide,roll,g0:d.grip,root,nodes,q,shared,mood,grip:d.flip?'staff':'sword'};if(tas)out.tassel=hang(tas);if(a.scene.userData.cape)out.cape=new Cape(out,a.scene);return out}
