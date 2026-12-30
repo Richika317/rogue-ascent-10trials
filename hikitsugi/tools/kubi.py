@@ -37,7 +37,7 @@ def _kubi(fc):
             m=np.array(h[1]);m=m if m@(np.array(h[0])-cen)>0 else -m;Pf[v_]=(P0[v_]-m*.0045).astype('f4');c_n+=1
     print('奥へ しずめた点',c_n)
     for s1 in(1,-1):
-        ii=[i for i in range(K) if a[i]<=54 and sg[i]==s1 and a[i]>=4];ii=sorted(ii,key=lambda i:a[i]);L_=B_[ii];L_[1:-1]=(.25*L_[:-2]+.5*L_[1:-1]+.25*L_[2:]);L_=np.stack([gf1(L_[:,j],1.3,mode='nearest') for j in range(3)],1);nl=nz(L_-cen);t_=np.linspace(0,1,len(ii));n.rt(L_+nl*(.0006+.0014*ss(4,24,np.array([a[i] for i in ii])))[:,None],nl,.00055,.0005,(168,104,90),np.tile(W_H,(len(ii),1)),mat='line',sides=5,taper=np.clip(t_*9+.25,0,1)*(1-t_)**.8+.02,caps=False)
+        ii=[i for i in range(K) if a[i]<=54 and sg[i]==s1 and a[i]>=4];ii=sorted(ii,key=lambda i:a[i]);L_=B_[ii];L_[1:-1]=(.25*L_[:-2]+.5*L_[1:-1]+.25*L_[2:]);L_=np.stack([gf1(L_[:,j],1.3,mode='nearest') for j in range(3)],1);nl=nz(L_-cen);t_=np.linspace(0,1,len(ii));n.rt(L_+nl*(.0006+.0014*ss(4,24,np.array([a[i] for i in ii])))[:,None],nl,.00090,.0006,(168,104,90),np.tile(W_H,(len(ii),1)),mat='line',sides=5,taper=np.clip(t_*9+.25,0,1)*(1-t_)**.8+.02,caps=False)
     # かぶせ: あごの面の上へ 7mm のばす(つなぎ目のすき間から 線の色が 見えないように)。色は 顔の色
     kb=[];kt=ss(6,24,a)*(1-ss(112,124,a))
     for j,h_ in enumerate((.0022,.0045,.0070)):
@@ -66,8 +66,14 @@ _kubi(fc)
 # 立ちえり: 黒い布 + 内がわの白 (手本 270°/315°/330° の目盛り: 白の上の線 うしろ1303 → 横1294 → 前1283)
 def _eri():
     wc=n.W({'chest':1},1)[0]
-    for col,o0,o1,up_,hiro in((KURO,.0180,.0095,-.0032,118),(SIRO,.0085,.0055,0.,146)):
+    for col,o0,o1,up_,hiro in((KURO,.0180,.0095,-.0032,97),(SIRO,.0085,.0055,0.,104)):
         a=np.linspace(-hiro,hiro,57)*np.pi/180;b=np.pi-a;s,c=np.sin(b),np.cos(b);g=np.degrees(np.abs((b+np.pi)%(2*np.pi)-np.pi));top=PchipInterpolator([0,34,60,90,120,150,180],[1.2800,1.2815,1.2860,1.2945,1.2990,1.3020,1.3030])(g)
         def wa(y,o):return np.stack([(.0258+o)*s,y,.0185+np.where(c>0,(.0285+o)*c,(.0300+o)*c)],-1)
         v=np.linspace(0,1,7);P=np.stack([wa(1.250*(1-x)+(top+up_)*x,o0*(1-x)+o1*x) for x in v]);n.sheet(P,col,np.array(col)*.75,np.tile(wc,(P.shape[0]*P.shape[1],1)),P-np.array((0,1.27,.0185)),.0014)
-_eri()
+    # 白いえりの 左右の羽 と その外の 黒い布: 手本の 0°/30°/45°/330° から 出した点(首のふち → すそ)
+    T_=np.array([(.0310,1.2912,.012),(.0302,1.2902,.030),(.0215,1.2862,.0495),(.0105,1.2792,.0580),(.0022,1.2715,.0605)]);H_=np.array([(.0365,1.2760,.012),(.0440,1.2560,.034),(.0478,1.2430,.0530),(.0240,1.2400,.0630),(.0090,1.2540,.0625)])
+    I_=np.array([(.0350,1.2892,.0215),(.0412,1.2640,.0290),(.0480,1.2380,.0460)]);O_=np.array([(.0640,1.2830,.0200),(.0660,1.2620,.0325),(.0640,1.2360,.0475)])
+    for s1 in(1,-1):
+        for a_,b_,col,m1,m2,g in((T_,H_,SIRO,41,15,.0028),(I_,O_,KURO,21,13,.0030)):
+            t=np.linspace(0,1,len(a_));u=np.linspace(0,1,m1);f=lambda L:np.stack([PchipInterpolator(t,L[:,i])(u) for i in range(3)],-1);v=np.linspace(0,1,m2)[None,:,None];P=f(a_)[:,None]*(1-v)+f(b_)[:,None]*v;o=nz((P-np.array((0,1.262,.0185)))*[1,.35,1]);P=P+o*g*np.sin(np.pi*v**.8);sh=1.0-.20*ss(.25,0,v[...,0])*np.ones((m1,1))-.10*ss(.85,1,v[...,0]);P=P*[s1,1,1];o=o*[s1,1,1];n.sheet(P,col,np.array(col)*.72,np.tile(wc,(m1*m2,1)),o,.0014,sh=sh)
+n.drop(A,'body',box=(-.0690,1.2150,-.0500,.0690,1.2965,.0650));_eri()      # 古い えりの かけらを 外す

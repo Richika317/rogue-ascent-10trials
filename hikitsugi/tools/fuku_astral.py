@@ -28,11 +28,16 @@ def tpi(P,wa):      # 手本のTポーズ → 形
     for i in np.ndindex(wa.shape):M_=np.eye(3)*(1-wa[i])+Rz*wa[i];O[i]=np.linalg.solve(M_,P[i]-wa[i]*(J0-Rz@J0))
     return O
 iaL=[i for i,b in enumerate(n.nm) if b in('armL','foreL','handL')]
+from scipy.ndimage import gaussian_filter as GF
 # ---- 肩のケープ(右=黒, 左=赤) ----
 def cape(sx,Nc,Hc,bul,R,K,col,back,gap,fold):
     f=np.linspace(-1,1,K);a=curve(Nc,f);b=curve(Hc,f);sh=np.array((.11*sx,1.2,0.));m=(a+b)/2;o=nz((m-sh)*[1,0,1]);m=m+o*bul[0]+np.array((0,bul[1],0));s=np.linspace(0,1,R)[:,None,None]
     P=(1-s)**2*a+2*s*(1-s)*m+s*s*b;w=fold(f[None,:],s[...,0]);c=np.zeros_like(P);d=P-sh;d[...,1]=0;d=nz(d);P=P+d*w[...,None]
-    ax=lambda y:(sx*(.095+max(0,1.2-y)*.36),.002);P=n.wrap(P,ax,gap,.16,3);sd=(1+w*22).clip(.62,1.35)
+    ax=lambda y:(sx*(.095+max(0,1.2-y)*.36),.002);P0_=P.copy();P=n.wrap(P,ax,gap,.16,3);A_=np.array([[ax(y) for y in q] for q in P0_[...,1]]);r0=np.hypot(P0_[...,0]-A_[...,0],P0_[...,2]-A_[...,1]);D_=P-P0_;bad=r0<.034      # 軸に近すぎる点は 向きが ひっくり返る → となりの動きから 決める
+    for c_ in range(K):
+        ok=np.where(~bad[:,c_])[0]
+        for r_ in np.where(bad[:,c_])[0]:D_[r_,c_]=np.nan if not len(ok) else D_[ok[np.argmin(np.abs(ok-r_))],c_]*.6
+    D2=np.stack([GF(D_[...,i_],(.8,1.6),mode='nearest') for i_ in range(3)],-1);wb_=GF(bad.astype(float),(1.,2.),mode='nearest')[...,None];wb_=np.clip(wb_*2.5,0,1);P=P0_+D_*(1-wb_)+D2*wb_;sd=(1+w*22).clip(.62,1.35)
     W=n.wts(P.reshape(-1,3),bones=['chest','arm','fore'],mats=('body','metal'),k=24);W=W.reshape(R,K,-1)
     for _ in range(10):q=np.pad(W,((1,1),(1,1),(0,0)),mode='edge');W=(q[:-2,1:-1]+q[2:,1:-1]+q[1:-1,:-2]+q[1:-1,2:]+W*2)/6
     bk=np.asarray(back,float)*np.ones((R,K,1));tp=ss(.20,.10,s[...,0])[...,None]*np.ones((1,K,1));bk=bk*(1-tp)+np.array((9.,6,7))*tp      # えり元の 裏は 黒
@@ -140,21 +145,20 @@ def tekubi(s,d,r,w):       # 手首の 赤い帯と 小さな ちょう結び
 def hira0(cx,cy,cz,w,h,nf,ph,til,col,layer):      # ひだの扇: 上が せまく 下が広い, すそは ジグザグ
     R,K=8,nf*6+1;u=np.linspace(-1,1,K);v=np.linspace(0,1,R)[:,None];zz=np.abs(((u*nf/2+ph)%1)*2-1);X=u*w*(.42+.58*v);Y=-h*v*(1-.16*zz*v+.10*u*til);Z=.010*v*(zz-.5)*2+.004*layer-.012*u*u*v;P=np.stack([cx+X+til*.35*h*v,cy+Y+0*u,cz+Z],-1)
     P=np.stack([fwd(q,.004+.003*layer) for q in P]) if layer==0 else P;W=n.W({'chest':1},R*K).reshape(R,K,-1);n.sheet(P,col,AKA2*1.2,W,(0,0,1),.0024,sh=(.52+.62*zz)*np.ones((R,1)))
-def hira(cx,cy,cz,w,h,nf,ph,til,col,layer):      # 大きな ひだ: 山と谷が はっきり, すそは 斜めの ぎざ
-    K=int(nf*8)+1;R=9;u=np.linspace(-1,1,K);v=np.linspace(0,1,R)[:,None];saw=((u+1)*nf/2+ph)%1;zz=np.where(saw<.72,saw/.72,(1-saw)/.28);X=u*w*(.40+.60*v**.8);Y=-h*v*(1-.30*zz*v+.16*u*til);Z=.013*v**.7*(zz-.5)*2+.004*layer-.010*u*u*v;P=np.stack([cx+X+til*.30*h*v,cy+Y,cz+Z],-1);W=n.W({'chest':1},R*K).reshape(R,K,-1);n.sheet(P,col,AKA2*1.2,W,(0,0,1),.0024,sh=(.55+.60*zz)*np.ones((R,1)))
+def hira(cx,cy,cz,w,h,nf,ph,til,col,layer,ue=.40):      # 大きな ひだ: 山と谷が はっきり, すそは 斜めの ぎざ
+    K=int(nf*8)+1;R=9;u=np.linspace(-1,1,K);v=np.linspace(0,1,R)[:,None];saw=((u+1)*nf/2+ph)%1;zz=np.where(saw<.72,saw/.72,(1-saw)/.28);X=u*w*(ue+(1-ue)*v**.8);Y=-h*v*(1-.30*zz*v+.16*u*til);Z=.013*v**.7*(zz-.5)*2+.004*layer-.010*u*u*v;P=np.stack([cx+X+til*.30*h*v,cy+Y,cz+Z],-1);W=n.W({'chest':1},R*K).reshape(R,K,-1);n.sheet(P,col,AKA2*1.2,W,(0,0,1),.0024,sh=(.55+.60*zz)*np.ones((R,1)))
 def dandan(sg,O,I,z0):       # 段々の たれ: 外の線 O と 内の線 I の間。段ごとに 前へ/奥へ
     R=33;K=9;t=np.linspace(0,1,R);a=np.array(O,float);b=np.array(I,float);ta=np.linspace(0,1,len(a));tb=np.linspace(0,1,len(b));A_=np.stack([np.interp(t,ta,a[:,i]) for i in(0,1)],-1);B_=np.stack([PchipInterpolator(tb,b[:,i])(t) for i in(0,1)],-1);u=np.linspace(0,1,K)[None,:]
     X=-.008+sg*(B_[:,:1]*(1-u)+A_[:,:1]*u);Y=B_[:,1:]*(1-u)+A_[:,1:]*u;ph=t*(len(a)-1)/2;sw=np.abs((ph%1)*2-1)[:,None];Z=z0+.013*(1-sw)*u**.8-.010*t[:,None]+.004*np.sin(u*np.pi);P=np.stack([X,Y,Z],-1);sh=np.clip(1.10-.58*sw**1.5*(.35+.65*u)-.10*(1-u),.42,1.15);W=n.W({'chest':1},R*K).reshape(R,K,-1);n.sheet(P,AKA,AKA2*1.2,W,(0,0,1),.0022,sh=sh)
 for sg in(-1,1):dandan(sg,[(.034,1.226),(.050,1.204),(.036,1.198),(.066,1.181),(.043,1.168),(.060,1.150),(.044,1.116)],[(.004,1.228),(.012,1.200),(.022,1.174),(.031,1.150),(.044,1.116)],.133)
-hira(-.003,1.250,.128,.056,.052,2.0,.36,0.,AKA*1.04,2)
+hira(-.003,1.250,.128,.056,.052,2.0,.36,0.,AKA*1.04,2,.20)
 WC=n.W({'chest':1},1)[0];XR,YU=np.array((1.,0,0)),np.array((0,1.,0));zf_=lambda g:(lambda X,Y:np.array([[fwd(np.array([[x,1.0+y,.02]]),g)[0][2] for x,y in zip(a,b)] for a,b in zip(X,Y)]))
 for mr in(1,-1):      # 白いえりの 左右の羽 / 黒い上着の えり(金の ふち)
-    ZA=zf_(.006);sm=lambda X,Y,Z=ZA:GF(Z(X,Y),2.2,mode='nearest');P_,W_=peteF((np.array((0,1.0,0)),XR,YU,np.array((0,0,1.)),WC),[(5,283),(18,291),(35,297)],[(35,297),(44,268),(47,236)],[(5,283),(20,262),(33,247),(47,236)],.0012,.0,SIRO,fold=(),ura=.7,lip=0.,mir=mr,zf=sm)
-    ZB=zf_(.0095);sb=lambda X,Y,Z=ZB:GF(Z(X,Y),2.2,mode='nearest');P_,W_=peteF((np.array((0,1.0,0)),XR,YU,np.array((0,0,1.)),WC),[(46,291),(62,288),(80,281)],[(80,281),(98,264),(107,238)],[(46,291),(52,264),(58,238),(80,235),(107,238)],.0014,.0,KURO,fold=(),ura=.7,lip=0.,mir=mr,zf=sb)
+    sb=lambda X,Y:.0215+(.291-Y)*.58+.0016*np.sin(np.clip((X-.046)/.06,0,1)*np.pi);P_,W_=peteF((np.array((0,1.0,0)),XR,YU,np.array((0,0,1.)),WC),[(46,291),(62,288),(80,281)],[(80,281),(98,264),(107,238)],[(46,291),(52,264),(58,238),(80,235),(107,238)],.0014,.0,KURO,fold=(),ura=.7,lip=0.,mir=mr,zf=sb)
     q=np.r_[P_[:,-1],P_[-1,::-1][1:12]];n.rt(q+np.array((0,0,.0015)),(0,0,1),.0034,.0018,KIN2,np.tile(WC,(len(q),1)),sides=8);q=P_[2:-3,-5];n.rt(q+np.array((0,0,.0012)),(0,0,1),.0013,.0010,KIN2,np.tile(WC,(len(q),1)),sides=6,taper=np.linspace(1,.4,len(q)))
-    zc=float(fwd(np.array([[0,1.262,.02]]),.010)[0][2]);peteF((np.array((0,1.0,zc)),XR,YU,np.array((0,0,1.)),WC),[(4,267),(20,274),(31,277)],[(31,277),(35,262),(39,248)],[(4,256),(20,251),(39,248)],.0060,.0,AKA*.92,fold=((-.1,.05,.12,.5),(.2,-.05,.09,.35)),mir=mr)
+    zc=float(fwd(np.array([[0,1.262,.02]]),.010)[0][2])+.0055;peteF((np.array((0,1.0,zc)),XR,YU,np.array((0,0,1.)),WC),[(4,263),(11,269),(19,275)],[(19,275),(25,262),(30,249)],[(4,253),(15,249),(30,249)],.0060,.0,AKA*.92,fold=((-.1,.05,.12,.5),(.2,-.05,.09,.35)),mir=mr)
 wb=n.W({'chest':1},1)[0]      # えりの 緑の宝石 2つ (金のふち つき)
-for c_,r_ in(((0,1.2615,zc+.0070),.0092),((-.0015,1.2350,.1385),.0066)):
+for c_,r_ in(((0,1.2580,zc+.0070),.0080),((-.0015,1.2350,.1385),.0066)):
     a_=np.arange(24)/24*2*np.pi;Q_=np.array(c_)+np.stack([np.cos(a_)*r_*1.12,np.sin(a_)*r_*1.12,0*a_],-1);n.rt(Q_,(0,0,1),r_*.20,r_*.26,KIN2,np.tile(wb,(24,1)),cl=True,sides=8);n.tama(c_,r_,(42,92,58),wb,'body',12,(1,1,.55));n.tama(np.array(c_)+(-r_*.32,r_*.34,r_*.44),r_*.22,(205,232,210),wb,'line',6,(1,1,.4))
 # ---- ベルトの かなぐ と 腰の紋 ----
 wh=n.wts(np.array([[-.02,.98,.15]]),k=8)[0]
