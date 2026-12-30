@@ -264,12 +264,10 @@ function updPlayer0(dt){if(we&&we.t<WH+2.1){p.t+=dt;p.v.set(0,0,0);p.sp=0;for(co
     const end=()=>{hero.k.root.rotation.set(0,0,0);hero.k.root.position.set(0,0,0)};if(p.t>.22&&p.ctr>0&&I.buf.atk>0){end();p.yaw=toB();setSt('move')}else if(p.t>Te){end();p.fb=.45;setSt('move','idle',14)}}
   else if(p.st==='hurt'){p.v.x*=.92;p.v.z*=.92;if(p.t>.18&&I.buf.dodge>0){tryActs(false)}else if(p.t>.46)setSt('move','idle',12)}
   else if(p.st==='blow'){ // 吹き飛び → 1回はねる → あお向け → ボタンか移動ですぐ起きる(何もしなくても起きる)
-    p.inv=max(p.inv,.2);p.jumps=2;const g=hero.girl?.70:.9;if(p.bl<2&&!p.air&&p.t>.1){p.bl++;fx.burst(p.bl<2?16:8,V(p.pos.x,.15,p.pos.z),{c:'#d8d4cc',v:4,up:1.2,g:3,life:.45,size:.5});shk=max(shk,.3);p.t=.1;if(p.bl<2){p.v.y=2.3;p.air=true;p.pos.y=.06;p.rig.pose('lie',16)}else p.rig.pose('lie',14)}
+    p.inv=max(p.inv,.2);p.jumps=2;if(p.bl<2&&!p.air&&p.t>.1){p.bl++;fx.burst(p.bl<2?16:8,V(p.pos.x,.15,p.pos.z),{c:'#d8d4cc',v:4,up:1.2,g:3,life:.45,size:.5});shk=max(shk,.3);p.t=.1;if(p.bl<2){p.v.y=2.3;p.air=true;p.pos.y=.06;p.rig.pose('lie',16)}else p.rig.pose('lie2',14)}
     if(!p.air){const f=exp(-7*dt);p.v.x*=f;p.v.z*=f}
     const want=I.buf.dodge>0||I.buf.jump>0||I.buf.atk>0||I.buf.guard>0||I.buf.skA>0||I.buf.skB>0||I.buf.form>0||l>.3;if(p.bl===2&&(p.t>.16&&want||p.t>.7)){p.bl=3;p.t=0;p.rig.pose('rise',26)}
-    if(p.bl<3)p.lr=p.bl?-1.48+(((p.lr??0)+1.48)*exp(-16*dt)):-1.25*clamp(p.t/.3,0,1);
-    const th=p.bl===3?p.lr*(1-clamp(p.t/.2,0,1))**1.6:p.lr,hc=lerp(g,.09,clamp(-th/1.48,0,1));hero.k.root.rotation.set(th,0,0);hero.k.root.position.set(0,hc-g*cos(th),-g*sin(th));
-    if(p.bl===3&&(p.t>.08&&I.buf.dodge>0||p.t>.24)){hero.k.root.rotation.set(0,0,0);hero.k.root.position.set(0,0,0);p.jumps=0;p.lr=0;p.inv=.7;if(!tryActs(true)&&p.st==='blow')setSt('move','idle',12)}}
+    if(p.bl===3&&(p.t>.1&&I.buf.dodge>0||p.t>.24&&want||p.t>.5)){p.jumps=0;p.inv=.7;if(!tryActs(true)&&p.st==='blow')setSt('move','idle',12)}}
   else if(p.st==='heal'){p.v.x=p.v.z=0;   // 回復するまで 動けない・やめられない。その間は無敵
     if(!p.hd&&p.t>.5){p.hd=1;p.mp-=FD.has('tomoshi')?50:70;FD.heal();const h=p.max*.42*st.heal;p.hp=min(p.max,p.hp+h);cnt.heal++;num(V(p.pos.x,p.pos.y+2,p.pos.z),'+'+Math.round(h),'heal');fx.pillar(p.pos,{r:1.6,h:5,c:'#8affb0',life:.8});fx.burst(40,V(p.pos.x,.5,p.pos.z),{c:'#a8ffc0',v:3,up:4,g:1,life:1.1,spread:.7})}if(p.t>.68){p.hd=0;setSt('move','idle',10)}}
   else if(p.st==='form'){p.v.set(0,0,0);if(p.t>.65)setSt('move','idle',12)}

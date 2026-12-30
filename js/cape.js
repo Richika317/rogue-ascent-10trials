@@ -59,13 +59,14 @@ class Cloth{
     // 体の向き: 速い回転には布も7割ついていく (顔の前や頭の上まで飛ばさない)
     const e0=this.U.elements,yw=Math.atan2(-e0[2],e0[0]);let dy=this.yw===undefined?0:Math.atan2(Math.sin(yw-this.yw),Math.cos(yw-this.yw));this.yw=yw;const fw=V(Math.sin(yw),0,Math.cos(yw)),SP=this.B[0],cx=SP.B.x,cz=SP.B.z;this.zr=this.zr||this.R.map(p=>p.z-this.R[3].z);
     const n=Math.min(12,Math.max(1,Math.ceil(dt*100),Math.ceil(far/.045))),h=Math.min(dt,.05)/n,va=V(),q=V(),nx=V(),ny=V(),nn=V(),vf=vel||{f:0,s:0,u:0},sp=Math.hypot(vf.f,vf.s,vf.u),ca=Math.cos(-turn*h*.55),sa=Math.sin(-turn*h*.55),cy=Math.cos(dy/n*.72),sy=Math.sin(dy/n*.72);
+    const ne=this.d.free?1+22*Math.min(1,Math.max(0,(.5-e0[5])/.4)):1;   // 倒れている時: 髪は 早く背中へ もどる(とちゅうで 丸まったまま にならない)
     for(let it=0;it<n;it++){this.t+=h;const T=this.t,k0=(it+1)/n;this.side();for(const s of this.B){s.A.lerpVectors(s.A0,s.A1,k0);s.B.lerpVectors(s.B0,s.B1,k0)}
       for(let r=0;r<NR;r++)for(let c=0;c<NC;c++){const i=id(r,c),p=this.p[i],v=this.v[i];this.o[i].copy(p);if(!r)continue;
         if(turn){const x=p.x,z=p.z;p.x=x*ca+z*sa;p.z=-x*sa+z*ca;this.o[i].copy(p)}
         {const x=p.x-cx,z=p.z-cz;p.x=cx+x*cy+z*sy;p.z=cz-x*sy+z*cy;this.o[i].copy(p);const a=v.x,b=v.z;v.x=a*cy+b*sy;v.z=-a*sy+b*cy}
         const f=r/(NR-1),g=c/(NC-1);nx.subVectors(this.p[id(r,Math.min(NC-1,c+1))],this.p[id(r,Math.max(0,c-1))]);ny.subVectors(this.p[id(r-1,c)],this.p[id(Math.min(NR-1,r+1),c)]);nn.crossVectors(nx,ny).normalize();
         const w=(.30+sp*.12)*this.d.w;va.set(-vf.s+Math.sin(T*.7)*.25,-vf.u*.8,-vf.f-.25-Math.sin(T*1.1)*.2).addScaledVector(nn,w*(Math.sin(T*(5+sp*1.05)-f*7.5+g*2.6)*.75+Math.sin(T*(8.3+sp*1.3)-f*11-g*5.2)*.4)*(.25+f)).sub(v);
-        const dn=va.dot(nn);v.y-=9.8*h;if(mem)v.addScaledVector(q.subVectors(this.pin[i],p),mem*h);v.addScaledVector(nn,Math.max(-90,Math.min(90,dn*5.2*this.d.w))*h);v.addScaledVector(va,1.35*this.d.w*h);v.multiplyScalar(1-1.6*h);if(v.length()>6.5)v.setLength(6.5);p.addScaledVector(v,h)}
+        const dn=va.dot(nn);v.y-=9.8*h;if(mem)v.addScaledVector(q.subVectors(this.pin[i],p),mem*ne*h);v.addScaledVector(nn,Math.max(-90,Math.min(90,dn*5.2*this.d.w))*h);v.addScaledVector(va,1.35*this.d.w*h);v.multiplyScalar(1-1.6*h);if(v.length()>6.5)v.setLength(6.5);p.addScaledVector(v,h)}
       for(let j=0;j<7;j++){for(let c=0;c<NC;c++){this.p[c].lerpVectors(this.pp[c],this.pin[c],k0);for(let r=1;r<this.d.pin.length;r++){const i=id(r,c);q.lerpVectors(this.pp[i],this.pin[i],k0);this.p[i].lerp(q,this.d.pin[r])}}
         for(const [a,b,l,s] of this.C){const A=this.p[a],B=this.p[b],wa=a<NC?0:1,wb=b<NC?0:1;if(!(wa+wb))continue;q.subVectors(B,A);const d=q.length()||1e-6,e=(d-l)/d*s/(wa+wb);A.addScaledVector(q,e*wa);B.addScaledVector(q,-e*wb)}
         if(this.d.ring)for(let r=1;r<NR;r++){const a=this.p[id(r,0)],b=this.p[id(r,NC-1)];a.lerp(b,.5);b.copy(a)}
