@@ -73,3 +73,14 @@ for t in n.T:
     for c_ in np.unique(t['L']):
         q=t['L']==c_;P=t['a']['POSITION'][q]
         if P[:,2].min()>.09 and P[:,1].max()<.14 and P[:,1].min()>.045 and np.ptp(P,0).max()<.022:t['keep'][q]=0
+
+# ---- 足: 手本は ももと すねが 9% 太い。ブーツは 3.4cm 高く 6% 太い ----
+for t in n.T:
+    if t['mn']!=A:continue
+    P=t['a']['POSITION'].astype(float);J=t['a']['JOINTS_0'];W_=t['a']['WEIGHTS_0'].astype(float);W_/=np.maximum(W_.sum(1,keepdims=True),1e-9)
+    for sd in 'LR':
+        w=(W_*np.isin(J,[NM.index(k+sd) for k in('leg','shin','foot')])).sum(1);q=(w>.35)&(P[:,1]<.79);yb=np.array([B0['foot'+sd][1],B0['shin'+sd][1],B0['leg'+sd][1]]);ax=np.interp(P[:,1],yb,[B0['foot'+sd][0],B0['shin'+sd][0],B0['leg'+sd][0]]);az_=np.interp(P[:,1],yb,[B0['foot'+sd][2],B0['shin'+sd][2],B0['leg'+sd][2]]);k=1+.09*w*(1-ss(.70,.79,P[:,1]))*ss(.02,.12,P[:,1]);P[:,0]=np.where(q,ax+(P[:,0]-ax)*k,P[:,0]);P[:,2]=np.where(q,az_+(P[:,2]-az_)*k,P[:,2])
+    for c_ in np.unique(t['L']):
+        q=t['L']==c_
+        if P[q][:,1].max()<.31 and P[q][:,1].min()<.26 and t['mat']!='skin':P[q,1]+=.034*ss(.05,.24,P[q,1])
+    t['a']['POSITION'][:]=P.astype('f4')

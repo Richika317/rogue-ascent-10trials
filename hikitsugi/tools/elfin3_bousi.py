@@ -23,7 +23,7 @@ def bz(a):r=np.radians(a);x=np.sin(r)*RBx;z=np.cos(r)*RBz;return np.stack([BC[0]
 def fu(a):a=np.asarray(a,float)%360;r=np.radians(a);e=_er(a);return np.stack([BC[0]+np.sin(r)*e,_ey(a)-OF[1],BC[2]+np.cos(r)*e],-1)
 def tuba(a,u):
     a=np.asarray(a,float);r=np.radians(a);A,B_=bz(a),fu(a);u=np.asarray(u,float);sg=_sg[0]+_sg[1]*np.sin(r)+_sg[2]*np.cos(r)+_sg[3]*np.cos(2*r);w=.0035*np.sin(r*5+.7)*np.clip(u,0,1)**1.5*(1-ss(.93,1,u));P=A+(B_-A)*u[...,None];P[...,1]+=-sg*np.sin(np.pi*np.clip(u,0,1))+w+.006*np.exp(-(u/.10)**2);return P
-NA,NU=144,20;aa=np.arange(NA)*360/NA;uu=np.r_[np.linspace(0,.9,NU-5),.93,.955,.975,.99,1.];A_g,U_g=np.meshgrid(aa,uu);P=tuba(A_g,U_g)
+NA,NU=288,26;aa=np.arange(NA)*360/NA;uu=np.r_[np.linspace(0,.72,13),.755,.78,.795,.81,.825,.84,.87,.90,.93,.955,.975,.99,1.];A_g,U_g=np.meshgrid(aa,uu);P=tuba(A_g,U_g)
 sh=1.0-.30*np.exp(-(U_g/.10)**2)-.10*np.cos(np.radians(A_g)*3+1)*U_g*.6+.05*np.sin(np.radians(A_g)*5+2.2)*U_g;Nt=men(P,(0,1,0),CHA,None,0,sh,cl=True)
 Pu=P-Nt*.0045;kon=ss(.80,.83,U_g+.022*np.abs(np.sin(np.radians(A_g)*9)));pl=np.sin(np.radians(A_g)*18)      # うら: ふちは紺, 内がわは うすい紫の ひだ(ふちは 波の形)
 cu=URA*(1-.10*(pl>.62)[...,None]-.20*np.exp(-((pl-.62)/.10)**2)[...,None])*(1-.22*np.exp(-(U_g/.10)**2))[...,None];cu=cu*(1-kon[...,None])+KON*kon[...,None];ha(Pu-Nt*(.0025*pl*(1-kon)*ss(.05,.3,U_g))[...,None],-Nt,cu,n.grid(NU,NA,True))
@@ -37,7 +37,7 @@ for i in range(72):x=nz(x-T[i]*np.dot(x,T[i]));e1.append(x)
 e1=np.array(e1);e2=np.cross(e1,T);KA=48;a=np.arange(KA)/KA*2*np.pi;tg=tt[:,None]
 siwa=lambda a,t:.075*np.sin(a*3+t*9)*ss(.04,.25,t)-.13*np.exp(-((np.sin((a-1.1-t*2.2)/2))/.10)**2)*ss(.06,.2,t)*(1-ss(.45,.6,t))-.11*np.exp(-((np.sin((a-3.3+t*2.6)/2))/.09)**2)*ss(.10,.24,t)*(1-ss(.40,.55,t))-.10*np.exp(-((np.sin((a-5.0-t*1.5)/2))/.11)**2)*ss(.02,.12,t)*(1-ss(.30,.5,t))+.040*np.sin(t*30+1.6*np.sin(a*2+.5))*ss(.30,.45,t)*(1-ss(.75,.92,t))+.05*np.cos(a*2+t*14)*ss(.1,.4,t)+.03*np.sin(a*5-t*20)*ss(.02,.2,t)
 sw=siwa(a[None],tg);rz_=(RBz/RBx*(1-np.minimum(1,tg*3))+np.minimum(1,tg*3));rr=R0[:,None]*(1+sw);P=C0[:,None]+e1[:,None]*(np.cos(a)*rr)[...,None]+e2[:,None]*(np.sin(a)*rr*rz_)[...,None]
-sh=(1.02+3.2*np.minimum(sw,0)*.9+1.2*np.maximum(sw,0))*(1-.30*np.exp(-(tg/.045)**2));N=n.gn(P,True);o=P-C0[:,None];N=np.where((N*o).sum(-1).mean()<0,-N,N);ha(P,N,CHA*np.clip(sh,.55,1.25)[...,None],n.grid(72,KA,True));ha(P-N*.004,-N,CHA*.35,n.grid(72,KA,True))
+sh=(1.02+5.0*np.minimum(sw,0)+1.2*np.maximum(sw,0))*(1-.30*np.exp(-(tg/.045)**2));N=n.gn(P,True);o=P-C0[:,None];N=np.where((N*o).sum(-1).mean()<0,-N,N);ha(P,N,CHA*np.clip(sh,.55,1.25)[...,None],n.grid(72,KA,True));ha(P-N*.004,-N,CHA*.35,n.grid(72,KA,True))
 # 緑の帯
 b0=bz(aa);tn=nz(np.array((-KTx,1.,-KTz)));h=np.linspace(-.004,.044,6)[:,None,None];ot=nz(b0-BC);wv=.0022*np.sin(np.radians(aa)*4)[None,:,None]*h/.04;P=b0[None]+tn*h+ot[None]*(.0085-.040*np.clip(h,0,1)+.0035*np.sin(np.pi*(h+.004)/.048))+tn*wv;men(P,ot[None]*np.ones((6,1,1)),MID,None,0,1.05-.30*np.abs(np.linspace(-1,1,6))[:,None]**3-.12*np.sin(np.radians(aa)*7)[None]*.6,cl=True)
 # リボン(花の うしろ, 左前)
@@ -50,7 +50,7 @@ def ribon(c,rg,up,nr,wd,ht,tail,col=MID):
             v=np.linspace(0,1,14)[:,None];u=np.linspace(-1,1,7)[None,:];y=-(L+L*.16*u*sg)*v;x=sg*sp*L*v**1.05+u*w*(.45+.75*v**.8);z=-.012*np.sin(np.pi*v)+.005*np.cos(u*2+v*4);men(c+x[...,None]*rg+y[...,None]*up+(z*np.ones_like(x))[...,None]*nr,nr,col,col*.5,.0022,np.clip(1-.25*np.exp(-((u*sg-.1)/.25)**2)+.05*np.sin(v*9),.5,1.1))
 def tk(a,h,o):     # 帯の上の点
     b=bz(np.array(a,float));return b+tn*h+nz(b-BC)*o
-a0=36.;c=tk(a0,.018,.030);nr=nz(tk(a0,.016,.05)-tk(a0,.016,0.)+np.array((0,.012,0)));up=nz(tn-nr*np.dot(tn,nr));rg=nz(np.cross(up,nr));ribon(c+rg*.072-up*.020+nr*.006,rg,up,nr,.080,.066,([(.080,.019,.35)],[(.095,.021,.55),(.075,.017,1.1)]))
+a0=31.;c=tk(a0,.018,.030);nr=nz(tk(a0,.016,.05)-tk(a0,.016,0.)+np.array((0,.012,0)));up=nz(tn-nr*np.dot(tn,nr));rg=nz(np.cross(up,nr));ribon(c+rg*.062-up*.016+nr*.010,rg,up,nr,.080,.066,([(.060,.030,.45)],[(.066,.032,.75)]))
 # 花(白いゆり): 花びら6まい + 黄色いしべ + 葉
 fc=c+nr*.014+up*.012-rg*.012
 for i in range(6):
