@@ -110,7 +110,34 @@ for nm,m in M.items():
     OUT[nm]=rows;print(nm,'キー',len(rows),'光の面',SLN[nm],'手がとどかない所',pf)
 MAE=json.load(open(__import__('os').path.join(__import__('os').path.dirname(__import__('os').path.abspath(__file__)),'ken_mae.json')))   # 前の型
 OUT={'k1':MAE['k1'],'k2':OUT['k2'],'k3':OUT['k3'],'k4':MAE['k4'][1:]}   # 4段目: 最初のキーを外し, 回転斬りの勢いから そのまま振りかぶる
-SLN.update(k1=[0.705,0.702,0.1],k4=[0.895,0.431,0.114])
+# 4段目(両手): 体と足は 前の型のまま。両手の通り道だけ 作り直す(24・26章)。頭の上に両手 → ひじを伸ばしながら 前へ落とす → 地面すれすれの前で止める
+K4=[(.10,(-.035,.62,-.085),(.25,-.30,-.92)),(.215,(-.035,.62,-.085),(.22,-.34,-.92)),(.24,(-.02,.71,.04),(.05,.30,-.95)),(.268,(-.05,.64,.33),(.03,.97,.10)),(.292,(.02,.42,.64),(.0,.30,.95)),
+ (.314,(.07,.10,.72),(.12,-.38,.92)),(.345,(.22,-.09,.66),(.36,-.34,.87)),(.40,(.26,-.11,.60),(.56,-.32,.76)),(.47,(.27,-.10,.58),(.62,-.30,.72)),(.62,(.10,.03,.50),(.36,-.32,.87)),(.71,(.10,.03,.50),(.36,-.32,.87)),(.79,(.10,.03,.50),(.36,-.32,.87)),(.98,(.10,.03,.50),(.36,-.32,.87))]
+def yon():
+    from scipy.spatial.transform import Slerp
+    B=MAE['k4'][1:];BT=np.array([k[0] for k in B]);KT=np.array([k[0] for k in K4]);g=PI_(KT,np.array([k[1] for k in K4]),axis=0);b=PI_(KT,np.array([N(k[2]) for k in K4]),axis=0)
+    q={n:Slerp(BT,R.concatenate([E(k[1][n]) for k in B])) for n in('hips','chest','up','head','legR','shinR','legL','shinL')};Mo=PI_(BT,np.array([k[1]['M'] for k in B],float),axis=0)
+    ts=sorted(set([round(float(x),3) for x in KT]+[.228,.254,.28,.303,.33]));tip=lambda t:g(t)+N(b(t))*.6;rows=[];prev=None;pl=None;tp=None;ql=None;n=np.zeros(3)
+    vel=lambda t:(tip(min(t+.002,.98))-tip(max(t-.002,.1)))/.004
+    for t in np.arange(.27,.325,.002): n+=np.cross(N(b(t)),N(vel(t)))
+    for t in ts:
+        Lh=q['hips'](t);Lc=Lh*q['chest'](t);Lu=Lc*q['up'](t);pu=Lh.apply(REST['chest'])+Lc.apply(REST['up']);SR,SL_=pu+Lu.apply(REST['armR']),pu+Lu.apply(REST['armL']);G=g(t);z=N(b(t));v=vel(t);v=v-v@z*z;sp=np.linalg.norm(v);ev=N(v) if sp>1e-6 else z
+        w=np.clip((sp-1.2)/2,0,1);best=None;u_=np.clip((t-.235)/.05,0,1);pr=N(Lu.apply([-.8,-.55,-.2])*(1-u_)+np.array([-.92,.34,-.1])*u_)   # 右ひじ: 切る時は 外から上へ(下に入ると 手首が裏返る)
+        for a in range(0,360,10):
+            e=R.from_rotvec(z*np.radians(a)).apply(N(np.cross([.31,.9,.2],z)));Lw=frame(z,e);La,Lf,h,ov=arm(SR,G-Lw.apply(OFF),pr,Lu);c=np.degrees((Lf.inv()*Lw*E([-55,0,0])).magnitude())*.6+w*140*(1-abs(e@ev))+(200 if prev and e@prev.apply([0,1,0])<0 else 0)+(min(90,np.degrees((prev.inv()*Lw).magnitude()))*(3 if t>.33 else .35) if prev else 0)
+            if best is None or c<best[0]: best=(c,Lw,La,Lf,ov,e)
+        _,Lw,La,Lf,ov,e=best
+        if w>.6: Lw=frame(z,ev*np.sign((prev.apply([0,1,0]) if prev else e)@ev));La,Lf,h,ov=arm(SR,G-Lw.apply(OFF),pr,Lu)
+        prev=Lw;tt=twist(Lf.inv()*Lw);tt-=360*np.round((tt-(tp if tp is not None else 0))/360);tp=tt;Lf2=Lf*R.from_euler('Y',tt*.6,degrees=True);GL=G-z*.105;bl=None
+        for a in range(0,360,15):
+            Lq=frame(z,R.from_rotvec(z*np.radians(a)).apply(N(np.cross([.31,.9,.2],z))));A2,F_,_,o2=arm(SL_,GL-Lq.apply(OFF*[-1,1,1]),Lu.apply([.8,-.55,-.2]),Lu);c=np.degrees((F_.inv()*Lq*E([-55,0,0])).magnitude())+o2*400+(min(90,np.degrees((pl.inv()*Lq).magnitude()))*.4 if pl else 0)
+            if bl is None or c<bl[0]: bl=(c,Lq,A2,F_,o2)
+        _,Lq,A2,F_,o2=bl;pl=Lq;tl=twist(F_.inv()*Lq);tl-=360*np.round((tl-(ql if ql is not None else 0))/360);ql=tl;F3=F_*R.from_euler('Y',tl*.6,degrees=True);o={}
+        for n_ in('hips','chest','up','head','legR','shinR','legL','shinL'): o[n_]=q[n_](t)
+        o.update(armR=Lu.inv()*La,foreR=La.inv()*Lf2,handR=Lf2.inv()*Lw,armL=Lu.inv()*A2,foreL=A2.inv()*F3,handL=F3.inv()*Lq);ob={n_:[round(float(x),1)+0. for x in r.as_euler('XYZ',degrees=True)] for n_,r in o.items()};ob.update(M=[round(float(x),2) for x in Mo(t)],R=0,H2=1.0 if t<.75 else 0.0);rows.append([t,ob]);print('4段目',t,'右ののこり%.2f 左ののこり%.2f'%(ov,o2),'速さ%.0f'%sp)
+    rows[-1][1]['B']=.7;return rows,[round(float(x),3) for x in N(n)]
+OUT['k4'],SLN['k4']=yon();print('4段目 光の面',SLN['k4'])
+SLN.update(k1=[0.705,0.702,0.1])
 src=open('/home/claude/game/js/motion.js').read();i=src.index('const CUT={');j=src.index('\n',src.index('k4:[[',i));j=src.index('}',src.rfind(']]',i,src.index('\nfor(const n in CUT)')))+1
 fmt=lambda ob:'{'+','.join(f"{k}:{json.dumps(v,separators=(',',':'))}" for k,v in ob.items())+'}'
 new='const CUT={'+',\n'.join(nm+':['+','.join(f'[{t},{fmt(o)}]' for t,o in OUT[nm])+']' for nm in OUT)+'}'

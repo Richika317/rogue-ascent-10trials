@@ -172,7 +172,7 @@ function tome(R,gr,dt){
     F.parent.getWorldQuaternion(Z.w).invert();F.quaternion.copy(Z.w.multiply(Z.q));F.updateMatrixWorld(true)}
   Z.live=1}
 // 手首: 剣の場所・向きは 変えずに, 手を 柄のまわりに回して 人の手首で持てる向きにする(手の甲がわへ 折れ返って 逆手に見えるのを なくす)。両刃なので 裏へ返しても 刃は同じ
-const PI=Math.PI,TKT={k1:[[0,0],[.215,0],[.33,205],[.40,205],[.58,322]],k2:[[0,190],[.07,216],[.14,214],[.20,205],[.40,205],[.55,262]],k3:[[0,206],[.10,212],[.145,234],[.18,226],[.215,200],[.35,172],[.50,172],[.65,108]],k4:[[0,170],[.025,160],[.095,30],[.16,0],[.49,0],[.62,85]],k4h:[[0,204],[.034,270],[.085,284],[.118,372],[.15,360],[.32,360],[.42,445]]};
+const PI=Math.PI,TKT={k1:[[0,0],[.215,0],[.33,205],[.40,205],[.58,322]],k2:[[0,190],[.07,216],[.14,214],[.20,205],[.40,205],[.55,262]],k3:[[0,206],[.10,212],[.145,234],[.18,226],[.215,200],[.35,172],[.50,172],[.65,108]]};
 function tekubi(R,dt){
   const n=R.n,W=n.weaponR,H=n.handR,F=n.foreR,A=n.armR;if(!W||!R.hand||!A)return;const ken=R.k.grip==='sword';
   const V=()=>new THREE.Vector3(),Z=R._tk||(R._tk={ph:0,S:V(),E:V(),H:V(),G:V(),d:V(),h:V(),f:V(),a:V(),b:V(),c:V(),g:V(),E2:V(),H2:V(),q:new THREE.Quaternion(),r:new THREE.Quaternion(),w:new THREE.Quaternion(),u:new THREE.Quaternion(),k:new THREE.Quaternion(),s:new THREE.Quaternion()});
