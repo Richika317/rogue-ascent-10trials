@@ -79,7 +79,7 @@ def tate(me,TAB,D,ro=np.random.default_rng(7),sou=.0045,arch=.13,urano=True,hiro
         else:Fb=n.grid(mm_,5 if C==9 else 7)
         o0=len(T_['a']['POSITION']);WT=wy(P[...,1],HK);addw(T_,P,N,iroe(p),WT,F)
         cb=np.linspace(0,C-1,5 if C==9 else 7).round().astype(int);th=np.minimum(.004,W*.16)[:,None]*(1-np.abs(s[cb])**4);Pb=P[:,cb]-(N[:,cb] if (kata or yokom) else f)*(bul[:,cb]*.55+th+(.0012*(1-np.abs(s[cb])**6) if (kata or yokom) else 0))[...,None]
-        Pb[:,[0,-1]]=P[:,[0,-1]];addw(T_,Pb,-N[:,cb],iroe(np.clip(p[:,::-1][:,cb]*.94+(.26*ss(1.165,1.235,Pb[...,1]) if kage else 0)*ss(.09,.15,np.abs(Pb[...,0]))-(.22*ss(1.08,1.20,Pb[...,1])*(1-ss(.09,.15,np.abs(Pb[...,0]))) if kage else 0)+(.10 if kata is None else 0)*ss(.10,.16,np.abs(Pb[...,0])),0,1)),wy(Pb[...,1],HK),Fb)
+        Pb[:,[0,-1]]=P[:,[0,-1]];addw(T_,Pb,-N[:,cb],iroe(np.clip(p[:,::-1][:,cb]*.94+(.26*ss(1.165,1.235,Pb[...,1]) if kage else 0)*ss(.09,.15,np.abs(Pb[...,0]))-(.08*ss(1.08,1.20,Pb[...,1])*(1-ss(.09,.15,np.abs(Pb[...,0]))) if kage else 0)+(.10 if kata is None else 0)*ss(.10,.16,np.abs(Pb[...,0])),0,1)),wy(Pb[...,1],HK),Fb)
     return own
 O0_=len(T_['a']['POSITION']);me=Me(180);x_=cv2.imread('/tmp/kf_elfin/%03d.png'%(me.i+1))[...,::-1];from hakari import iro as iro_
 D=np.where((me.w>.3)&(np.abs(me.d-cv2.medianBlur(me.d,5))<.012),me.d,-10.);D[(me.d>me.H+.03)|(me.d<.09)]=-10
