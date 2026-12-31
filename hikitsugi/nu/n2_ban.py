@@ -13,7 +13,7 @@ pt=lambda r,a,y=0:A_(DC[0]+r*sin(radians(a)),DC[1]+y,DC[2]+r*cos(radians(a)))
 def wa(r0,r1,a0,a1,h,n,dep=0,tone=0,y=0):      # 石の輪: かたまりを並べる
     st=(a1-a0)/n
     for i in range(n): a=a0+st*(i+.5); m=(r0+r1)/2; w=m*radians(abs(st))*.5*.97; g=rg.uniform(0,1); hako(pt(m,a,y+rg.uniform(-3,3)),w,h+dep*g**2,(r1-r0)/2,a,tone=tone+rg.uniform(-.06,.06),tp=.12+.3*(dep>0)*g)
-wa(312,372,0,360,44,38,dep=34); wa(150,196,20,150,26,10); wa(150,196,200,330,26,10); wa(60,104,-30,250,22,12); wa(222,262,60,120,24,5); wa(222,262,240,300,24,5)
+wa(312,372,0,360,36,54,dep=16,tone=-.04); wa(150,196,20,150,26,10); wa(150,196,200,330,26,10); wa(60,104,-30,250,22,12); wa(222,262,60,120,24,5); wa(222,262,240,300,24,5)
 # 光る みぞ
 def hikari(r,a0,a1,w=4.2,y=-3,col='#b04cff'): A=np.linspace(a0,a1,max(4,int(abs(a1-a0)/5))); tube(B,'glow',[pt(r,a,y) for a in A],w,'ban',.4,out=(0,-1,0),raw=True,n=4,prof=[(0,1),(1,1)]); q=B.P[-1]; B.P[-1]=(*q[:4],[lin(col)]*len(q[4]),q[5])
 for r in (326,342,358): hikari(r,0,360)
@@ -35,19 +35,21 @@ def mon(r,a,w,h,d=20,gap=.5,rot=None):
     hako(tuple(c+A_(0,-h,0)),hw*1.06,h*.32,d*1.1,rot,tone=.06); tube(B,GD,[tuple(c-u*hw+A_(0,-h-1,0)),tuple(c+u*hw+A_(0,-h-1,0))],2.4,'ban',.6,out=(0,-1,0),raw=True,n=4,prof=[(0,1),(1,1)])
 for r,a,w,h in ((340,-122,56,92),(338,-146,44,96),(340,126,60,100),(330,40,84,104),(334,152,50,60),(340,-70,60,60),(336,86,66,66),(330,-24,40,44)): mon(r,a,w,h)
 for i in range(26): a=rg.uniform(0,360); r=rg.choice([172,330,82]); h=rg.uniform(16,46); hako(tuple(pt(r,a,-h)),rg.uniform(9,18),h,rg.uniform(9,16),a+rg.uniform(-10,10))
-# 下の 岩: 先が とがる
-for i in range(56):
-    a=rg.uniform(0,360); r=360*sqrt(rg.uniform(.05,1)); l=(70*(1-(r/372)**1.6)+rg.uniform(14,52)); s_=rg.uniform(22,40); c=pt(r*.96,a,34); P=[]
-    for j in range(6): q=j*pi/3+rg.uniform(-.3,.3); P+=[tuple(c+A_(cos(q)*s_,0,sin(q)*s_)),tuple(c+A_(cos(q)*s_*.55,l*.5,sin(q)*s_*.55)+rg.uniform(-4,4,3))]
-    P.append(tuple(c+A_(rg.uniform(-6,6),l,rg.uniform(-6,6)))); hull_('ban',NS,P,-.06+rg.uniform(-.06,.05))
-# 4つの 剣の柱
+# ふちの下に ぶら下がる 石のかたまり(横から見て うすい輪, 前だけ 長い)
+for i in range(46):
+    a=i*360/46+rg.uniform(-3,3); fr=max(0,cos(radians(a)))**2; l=rg.uniform(10,34)+fr*rg.uniform(10,58); w=rg.uniform(15,26); hako(tuple(pt(rg.uniform(336,350),a,30)),w,l,rg.uniform(15,24),a,tone=rg.uniform(-.12,-.02),tp=rg.uniform(.25,.7),jit=4)
+for i in range(16): a=rg.uniform(0,360); hako(tuple(pt(rg.choice([172,240,82]),a,20)),rg.uniform(14,26),rg.uniform(8,26),rg.uniform(14,22),a,tone=-.10,tp=.4)
+# 4つの 大きな 剣の柱: 暗い石の板, とがった門の形の 金わく, 羽のような 光, 下は 金のひし形
 def tsurugi(a,k=1.):
-    n=unit(A_(sin(radians(a)),0,cos(radians(a)))); u=A_(cos(radians(a)),0,-sin(radians(a))); c=pt(372,a); b='ken0' if a==0 else 'ban'; Q=lambda o,y,d=0:tuple(c+u*o*k+A_(0,(y-1258)*k,0)+n*d)
-    hull_(b,NS,[Q(o,y,d) for o,y in ((-60,1290),(60,1290),(40,1420),(-40,1420),(-56,1330),(56,1330)) for d in (-14,8)],-.05)
-    hull_(b,GM,[Q(o,y,d) for o,y,d in ((-22,1330,10),(22,1330,10),(-24,1420,10),(24,1420,10),(0,1452,12),(0,1312,12),(0,1380,20))],-.10)
-    for P,w in (([(-3,1322),(0,1380),(2,1446)],3),): tube(B,'glow',[Q(o,y,22) for o,y in P],w,b,.5,out=tuple(n),n=4,seg=6,prof=[(0,.2),(.5,1),(1,.2)]); q=B.P[-1]; B.P[-1]=(*q[:4],[lin('#f6d8ff')]*len(q[4]),q[5])
+    n=unit(A_(sin(radians(a)),0,cos(radians(a)))); u=A_(cos(radians(a)),0,-sin(radians(a))); c=pt(374,a); b='ken0' if a==0 else 'ban'; Q=lambda o,y,d=0:tuple(c+u*o*k+A_(0,(y-1258)*k,0)+n*d); on_=tuple(n)
+    hull_(b,NS,[Q(o,y,d) for o,y in ((-46,1262),(46,1262),(52,1290),(44,1330),(42,1440),(-42,1440),(-44,1330),(-52,1290)) for d in (-16,8)],-.06)
+    hull_(b,GM,[Q(o,y,d) for o,y,d in ((-24,1336,9),(24,1336,9),(-26,1436,9),(26,1436,9),(0,1308,10),(0,1452,10),(0,1340,18),(0,1430,18))],-.14)
+    def hik(P,w,col): tube(B,'glow',[Q(o,y,d) for o,y,d in P],w,b,.5,out=on_,n=4,seg=max(3,len(P)*2),prof=[(0,.3),(.5,1),(1,.2)]); q=B.P[-1]; B.P[-1]=(*q[:4],[lin(col)]*len(q[4]),q[5])
+    hik([(0,1322,20),(0,1380,22),(0,1444,20)],3.2,'#f6d8ff')
+    for y in range(1350,1444,15):
+        for g in (-1,1): hik([(0,y,21),(g*10,y-9,18),(g*20,y-22,13)],2.2,'#d48cff')
     for g in (-1,1):
-        for P,w in (([(0,1284,14),(g*30,1296,14),(g*62,1294,12)],9),([(g*8,1306,14),(g*32,1322,14),(g*44,1350,12),(g*40,1384,10)],8),([(g*10,1440,14),(g*26,1430,14),(g*38,1450,12),(g*18,1482,10),(0,1508,8)],8)): tube(B,GD,[Q(*p) for p in P],w,b,.8,out=tuple(n),sharp=True,seg=12,prof=[(0,.8),(.4,1),(.8,.8),(1,.2)])
-    star(b,Q(0,1292,20),(34,34,30,34),tuple(n),d=10,w=.4); hull_(b,GD,[Q(*p) for p in ((-38,1450,8),(38,1450,8),(0,1508,8),(0,1450,20),(0,1440,-6))]); gem(B,b,GM,*Q(0,1466,20),12,22,8,tuple(n)); B.WT[len(B.P)-1]=rigid(B,b,len(B.P[-1][2]))
+        for P,w in (([(0,1266,16),(g*22,1278,14),(g*44,1272,12),(g*62,1258,10)],8),([(0,1290,16),(g*14,1302,15),(g*28,1326,13),(g*33,1362,12),(g*33,1410,12),(g*30,1446,12)],7),([(g*28,1420,13),(g*44,1440,12),(g*50,1452,10)],7),([(g*44,1440,13),(g*34,1462,13),(g*18,1486,12),(0,1522,8)],8),([(g*30,1446,13),(g*16,1456,14),(0,1450,15)],6),([(g*46,1290,12),(g*50,1312,11),(g*46,1336,10)],5)): tube(B,GD,[Q(*p) for p in P],w,b,.8,out=on_,sharp=True,smooth=False,seg=10,prof=[(0,.7),(.4,1),(.8,.75),(1,.12)])
+    star(b,Q(0,1276,22),(30,30,34,30),on_,d=10,w=.36); hull_(b,NS,[Q(o,y,d) for o,y in ((-30,1446),(30,1446),(0,1506)) for d in (-8,8)],-.1); gem(B,b,GM,*Q(0,1474,18),13,24,9,on_); B.WT[len(B.P)-1]=rigid(B,b,len(B.P[-1][2]))
 tsurugi(0); tsurugi(90,.62); tsurugi(180,.62); tsurugi(270,.62)
 for a,o in ((46,0),(-40,0)): c=pt(360,a,60); gem(B,'ban',GM,c[0],c[1]+60,c[2],16,46,16,(sin(radians(a)),0,cos(radians(a)))); B.WT[len(B.P)-1]=rigid(B,'ban',len(B.P[-1][2]))
