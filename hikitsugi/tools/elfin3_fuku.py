@@ -1,6 +1,6 @@
 HOOD=[52,75]
 # 服: 長いマント(紺, 金のふち, すその角が とがる) + 白いスカート(2段のフリル, 前があく) + 茶色を 手本の赤い茶に
-A='Arm_L';tb=n.prim(A,'body');L_0=tb['L'].copy();KON2=np.array((11.,11.2,22.5));KIN=np.array((150,92,44.))
+A='Arm_L';tb=n.prim(A,'body');L_0=tb['L'].copy();KON2=np.array((10.6,9.0,16.8));KIN=np.array((150,92,44.))
 n.drop(A,'body',[0,2,1,3,154,16,15])
 for t in n.T:      # 前の胸のリボン(緑)
     if t['mn']==A and t['mat'] in('body','metal','line'):
@@ -26,8 +26,8 @@ def msf(u,v,o=0.):
     u,v=np.broadcast_arrays(np.asarray(u,float),np.asarray(v,float));y0=1.165-.035*np.abs(u)**2;y=y0+(hem(u)-y0)*v;yk=1.165+(.36-1.165)*v;yk=np.where(y<yk,y*.5+yk*.5,yk);h=sum(a*(np.exp(-((u-p)/w)**2)-.45*np.exp(-((u-p-1.7*w)/(.8*w))**2)) for p,w,a in HD)*ss(.03,.30,v);s=np.sin(u*np.pi/2*.98);x=WM(yk)*s-.014*(u<0)*ss(.45,1.,v)*np.abs(u);z=ZBm(yk)+(ZE(yk)-ZBm(yk))*np.abs(u)**1.7-.017*h*(.35+.65*v);return np.stack([x,y,z+o],-1),h
 def mN(u,v):e=2e-3;a=msf(np.asarray(u)+e,v)[0]-msf(np.asarray(u)-e,v)[0];b=msf(u,np.asarray(v)+e)[0]-msf(u,np.asarray(v)-e)[0];q=nz(np.cross(b,a));P=msf(u,v)[0];r=P*np.array((1,0,1.))-np.array((0,0,.03));return np.where((q*r).sum(-1,keepdims=True)<0,-q,q)
 CK=[(1.20,{'chest':1}),(1.10,{'chest':.5,'cape1':.5}),(.98,{'cape1':1}),(.72,{'cape2':1}),(.42,{'cape3':1}),(.1,{'cape3':1})]
-u=np.unique(np.r_[np.linspace(-1,1,97),-.745,.745])[None,:];v=np.linspace(0,1,40)[:,None];P,h=msf(u,v);N=mN(u,v);W=wy(P[...,1],CK);F=n.grid(P.shape[0],P.shape[1]);sh=np.where(h>0,1+.15*h,1+.30*h).clip(.7,1.15)*(1.02-.08*v);n.add('body',P,N,KON2*sh[...,None],W,F)
-sh=np.where(h<0,1-.10*h,1-.28*h).clip(.72,1.12);ch=np.broadcast_to(KON2*.92,P.shape)*sh[...,None];n.add('body',P-N*.0035,-N,ch,W,F)
+u=np.unique(np.r_[np.linspace(-1,1,97),-.745,.745])[None,:];v=np.linspace(0,1,40)[:,None];P,h=msf(u,v);N=mN(u,v);W=wy(P[...,1],CK);F=n.grid(P.shape[0],P.shape[1]);sh=np.where(h>0,1+.10*h,1+.22*h).clip(.78,1.10)*(1.02-.08*v);_so=nz(P*np.array((1,0,1.))-np.array((0,0,.03)));N=nz(N*.35+_so*.65);n.add('body',P,N,KON2*sh[...,None],W,F)
+sh=np.where(h<0,1-.06*h,1-.20*h).clip(.80,1.06);ch=np.broadcast_to(KON2*.92,P.shape)*sh[...,None];n.add('body',P-N*.0035,-N,ch,W,F)
 def mobi(us,vs,wd,h_=.0022,col=KIN,o=.0):P=msf(us,vs)[0];m=mN(us,vs);n.rt(P+m*(o-.0017),m,wd,h_,col,wy(P[:,1],CK),sides=7)
 us=np.unique(np.r_[np.linspace(-1,1,150),-.745,.745]);mobi(us,np.full(len(us),.997),.0024);vs=np.linspace(.12,1,60)
 for s in(-1,1):mobi(np.full(60,s*.996),vs,.0036)
