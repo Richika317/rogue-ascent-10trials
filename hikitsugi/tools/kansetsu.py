@@ -30,7 +30,7 @@ def ana(f):
             ax=N(np.cross(d,e));fw=N(np.cross(ax,e))    # ひじの曲がる方 = 親指の向き(ひねり0)
             q=swing_ab(e,h);t0=q.inv().apply(th);put(j+'前腕 ひねり',deg(np.arctan2(np.cross(fw,t0)@e,fw@t0))*s,-90,90)
         t0=swing_ab(e,h).inv().apply(th);pn=np.cross(t0,e)*s;hh=h-0
-        put(j+'手首 甲(-)手のひら(+)',deg(np.arcsin(np.clip(h@pn,-1,1))),-70,90);put(j+'手首 小指(-)親指(+)',deg(np.arcsin(np.clip(h@t0,-1,1))),-43,25)
+        put(j+'手首 手のひらがわ(-)甲がわ(+)',deg(np.arcsin(np.clip(h@pn,-1,1))),-90,70);put(j+'手首 小指(-)親指(+)',deg(np.arcsin(np.clip(h@t0,-1,1))),-43,25)
         Hi=w('hips').inv();t=N(Hi.apply(g('shin'+S)-g('leg'+S)));c=N(Hi.apply(g('foot'+S)-g('shin'+S)));kn=deg(np.arccos(np.clip(t@c,-1,1)));fl=deg(np.arctan2(t[2],-t[1]));fl=fl if fl>-120 else fl+360;ld=g('foot'+S)[1]<.2 and f[5]<.05
         put(j+'もも 前後',fl,-17-10,min(125,90+kn*1.0));put(j+'もも 開き',deg(np.arcsin(np.clip(t[0]*s,-1,1))),-al(CLOSE,fl),al(OPEN,fl));put(j+'ひざ',kn,-1,150 if ld else 145)
         if kn>32: r=swing(t).inv().apply(N(c-c@t*t));put(j+'もも ひねり(+外)',-deg(np.arctan2(r[0]*s,-r[2])),-al(HIN,fl),al(HOUT,fl))

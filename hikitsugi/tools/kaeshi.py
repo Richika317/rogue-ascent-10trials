@@ -18,7 +18,7 @@ def frame(f,ix,RI,ken=4):
     l1=np.linalg.norm(E-S);l2=np.linalg.norm(H-E);p=PH[:,None];T=(len(PH),1,3);b=lambda v:np.broadcast_to(v,T)
     d_=b(d);hh=rot(d_,p,b(h));hd=rot(d_,p,b(hd));th=rot(d_,p,b(th));g=rot(d_,p,b(H-G));H2=G+g;E2=b(E).copy();L0=np.linalg.norm(H-S);hv,hdv,thv=hh,hd,th
     for it in range(4):
-        fo=N(H2-E2);m1=np.arccos(np.clip(dot(hh,fo),-1,1));de=np.clip((m1/D-ken-30)*.88,0,42)*D;c=N(np.cross(hh,fo));hv=rot(c,de,hh);hdv=rot(c,de,hd);thv=rot(c,de,th);g2=rot(c,de,g);H2=G+g2;a=H2-S;L=np.linalg.norm(a,axis=-1,keepdims=True)
+        fo=N(H2-E2);m1=np.arccos(np.clip(dot(hh,fo),-1,1));de=np.clip((m1/D-ken-30)*.92,0,47)*D;c=N(np.cross(hh,fo));hv=rot(c,de,hh);hdv=rot(c,de,hd);thv=rot(c,de,th);g2=rot(c,de,g);H2=G+g2;a=H2-S;L=np.linalg.norm(a,axis=-1,keepdims=True)
         q=np.where(L<L0,(L0-L)*.8,0);H2=H2+a*q/L;a=H2-S;L=np.linalg.norm(a,axis=-1,keepdims=True);a=a/L;L=np.minimum(L,(l1+l2)*.996);H2=S+a*L
         x=np.clip((l1*l1+L*L-l2*l2)/(2*L),-l1,l1);u=(E-S)-a*((E-S)*a).sum(-1,keepdims=True);u=N(u);E2=S+a*x+u*np.sqrt(np.maximum(0,l1*l1-x*x))
     sh=(len(PH),len(SW),3);B=lambda v:np.broadcast_to(v,sh);A=lambda v:C.apply(np.broadcast_to(v,sh).reshape(-1,3)).reshape(sh);s=np.broadcast_to(SW[None,:],sh[:2]);ax=B(a)
@@ -28,7 +28,7 @@ def frame(f,ix,RI,ken=4):
     y=np.broadcast_to(np.array([0,-1.,0]),sh);r=swing(dd,y,N(ee-dot(ee,dd)[...,None]*dd));ua=np.arctan2(r[...,0],r[...,2])/D   # 右: -s=1
     up=np.arctan2(np.hypot(dd[...,0],dd[...,2]),-dd[...,1])/D;hg=np.arctan2(dd[...,2],-dd[...,0])/D;lo,hi=IP(BACK,up),IP(ACR,up);o=np.maximum(np.maximum(lo-hg,hg-hi),0);o=np.where(hg<0,np.minimum(o,np.maximum(0,hg+360-hi)),np.minimum(o,np.maximum(0,lo-(hg-360))))*np.sin(up*D)*(up>20)
     X=lambda v:np.maximum(v,0);mw=np.arccos(np.clip(dot(A(hv),ee),-1,1))/D
-    cs=(X(abs(fa)-80)/14)**2+(X(np.maximum(dv-22,-43-dv))/14)**2+(X(np.maximum(fx-80,-65-fx))/14)**2+(o/12)**2+(X(abs(ua)-88)/14)**2*np.minimum(1,el/.4)+(SW/(100*D))**2*.4
+    cs=(X(abs(fa)-80)/14)**2+(X(np.maximum(dv-22,-43-dv))/14)**2+(X(np.maximum(fx-62,-80-fx))/14)**2+(o/12)**2+(X(abs(ua)-88)/14)**2*np.minimum(1,el/.4)+(SW/(100*D))**2*.4
     e3=C.apply((e2-P('up')).reshape(-1,3)).reshape(sh);bb=np.hypot(e3[...,0]/.17,e3[...,2]/.14);cs+=np.where((e3[...,1]<.16)&(bb<1),((1-bb)*5)**2,0)
     return cs,dict(fa=fa,dv=dv,fx=fx,ua=ua,el=el/D,mw=mw)
 def tip(f,ix): return np.array(f[3][ix['weaponR']])+R.from_quat(f[4][ix['weaponR']]).apply([0,0,1.0])
