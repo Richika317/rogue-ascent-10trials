@@ -96,3 +96,11 @@ for t in n.T:      # くつの ひも: 金 → こい茶。金の もようは �
     if t['mn']!=A or t['mat'] not in('body','metal'):continue
     P=t['a']['POSITION'];C=t['a']['COLOR_0'];c=C[:,:3].astype(float);q=(P[:,1]<.34)&(P[:,1]>.06)&(c[:,0]>c[:,2]*1.8)&(c[:,0]>c[:,1]*1.15)&(c[:,0]>85);C[q,:3]=np.clip(c[q]*np.array((.50,.36,.36)),0,255)
     c=C[:,:3].astype(float);q=(P[:,1]<.40)&(c[:,1]>c[:,0]*1.25)&(c[:,1]>c[:,2]*1.2);C[q,:3]=np.clip(c[q]*np.array((1.7,1.35,1.5)),0,255)
+
+for sd_ in(-1,1):      # くつの後ろのリボン: 手本は ひとまわり小さい
+    G=[]
+    for t in n.T:
+        if t['mn']!=A or t['mat'] not in('body','metal'):continue
+        P=t['a']['POSITION'];c=t['a']['COLOR_0'][:,:3].astype(float);q=(P[:,1]<.42)&(P[:,0]*sd_>0)&(c[:,1]>c[:,0]*1.2)&(c[:,1]>c[:,2]*1.15)&(t['keep'].astype(bool));G.append((t,q))
+    X=np.concatenate([t['a']['POSITION'][q] for t,q in G]);c0=np.median(X,0)+np.array((0,.03,.02));print('くつのリボン',sd_,len(X),X.min(0).round(3),X.max(0).round(3))
+    for t,q in G:t['a']['POSITION'][q]=(c0+(t['a']['POSITION'][q]-c0)*.74).astype('f4')

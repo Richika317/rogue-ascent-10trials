@@ -4,7 +4,7 @@ const V=(x=0,y=0,z=0)=>new THREE.Vector3(x,y,z)
 // 布の一覧 [どの布か] r 段, c 列, a 留める骨, ang 体をぐるっと巻く布, box 骨でなく場所で選ぶ布 [x0,x1,y0,y1,z0,z1, 最低の横幅], w 風の強さ, mem 元の形へ戻る力, ring 輪になった布(前で閉じる), tuck 肩のケープの下にもぐらせる [この高さより上, 量], pin 上の段をどれだけ体に留めるか
 const CLOTH={astral:[{r:11,c:9,a:'up',w:1,mem:0,over:2,pin:[1,.7,.25]},{r:6,c:4,a:'hips',box:[.05,.33,.35,.86,-.13,-.02,.004],nored:1,w:.8,mem:6,pin:[1,.5]},
     {r:6,c:17,a:'hips',ang:.065,ring:1,box:[-.29,.29,.675,1.02,-.11,.26,0],w:.4,mem:34,free:1,pin:[1,1,.8,.3]}],
-  elfin:[{r:9,c:9,a:'up',ang:.09,w:.85,mem:0,bod:{hips:1.34,leg:1.22,shin:1.15},tuck:[.92,.024],pin:[1,1,.6,.2]},{r:6,c:13,a:'hips',ang:.02,box:[-.34,.34,.25,.87,-.2,.14,.5],w:.45,mem:26,free:1,pin:[1,.8,.35]},
+  elfin:[{r:9,c:9,a:'up',ang:.09,w:.85,mem:0,bod:{hips:1.34,leg:1.22,shin:1.15},tuck:[.92,.024],pin:[1,1,.6,.2]},{r:6,c:13,a:'hips',ang:.02,box:[-.37,.37,.22,.87,-.24,.19,.5],w:.45,mem:26,free:1,pin:[1,.8,.35]},
     {r:9,c:9,a:'head',bn:/^hair\d/,ang:.09,w:.5,mem:5,free:1,over:0,pin:[1,.85,.45,.12]}]};   // うしろ髪: いつもマント(0番の布)の外側に乗る
 const frame=(P,r,c,m,NR,NC)=>{const id=(r,c)=>r*NC+c,a=P[id(r,Math.max(0,c-1))],b=P[id(r,Math.min(NC-1,c+1))],t=P[id(Math.max(0,r-1),c)],d=P[id(Math.min(NR-1,r+1),c)],x=V().subVectors(b,a),y=V().subVectors(t,d);if(x.lengthSq()<1e-9)x.set(1,0,0);x.normalize();y.addScaledVector(x,-y.dot(x));if(y.lengthSq()<1e-9)y.set(0,1,0);y.normalize();return m.makeBasis(x,y,V().crossVectors(x,y)).setPosition(P[id(r,c)])};
 // 読み込み時に1回: マントの頂点を3本の骨から網目の骨へ付けかえる
@@ -59,14 +59,19 @@ class Cloth{
     // 体の向き: 速い回転には布も7割ついていく (顔の前や頭の上まで飛ばさない)
     const e0=this.U.elements,yw=Math.atan2(-e0[2],e0[0]);let dy=this.yw===undefined?0:Math.atan2(Math.sin(yw-this.yw),Math.cos(yw-this.yw));this.yw=yw;const fw=V(Math.sin(yw),0,Math.cos(yw)),SP=this.B[0],cx=SP.B.x,cz=SP.B.z;this.zr=this.zr||this.R.map(p=>p.z-this.R[3].z);
     const n=Math.min(12,Math.max(1,Math.ceil(dt*100),Math.ceil(far/.045))),h=Math.min(dt,.05)/n,va=V(),q=V(),nx=V(),ny=V(),nn=V(),vf=vel||{f:0,s:0,u:0},sp=Math.hypot(vf.f,vf.s,vf.u),ca=Math.cos(-turn*h*.55),sa=Math.sin(-turn*h*.55),cy=Math.cos(dy/n*.72),sy=Math.sin(dy/n*.72);
+    const U0=2.2+sp,D0=.55+.06*sp,wf=2*Math.PI*.2*U0/D0,wk=2*Math.PI*.2*(1.1+sp)/.95,KZ=this.d.bn?1:this.d.ring||this.d.box?.22:.5,VT=this.d.bn?2.7:3.2,om=Math.max(-16,Math.min(16,dy/dt*.72)),wl=Math.hypot(vf.s,vf.f+.6)||1,px=(vf.f+.6)/wl,pz=-vf.s/wl,KA=Math.min(8,.55+.13*sp*sp)*KZ;
     const ne=this.d.free?1+22*Math.min(1,Math.max(0,(.5-e0[5])/.4)):1;   // 倒れている時: 髪は 早く背中へ もどる(とちゅうで 丸まったまま にならない)
-    for(let it=0;it<n;it++){this.t+=h;const T=this.t,k0=(it+1)/n;this.side();for(const s of this.B){s.A.lerpVectors(s.A0,s.A1,k0);s.B.lerpVectors(s.B0,s.B1,k0)}
+    for(let it=0;it<n;it++){this.t+=h;this.w1=(this.w1||0)+wf*h;this.w2=(this.w2||0)+wf*1.55*h;this.w3=(this.w3===undefined?Math.random()*6:this.w3)+wk*h;const T=this.t,W1=this.w1,W2=this.w2,W3=this.w3,k0=(it+1)/n;this.side();for(const s of this.B){s.A.lerpVectors(s.A0,s.A1,k0);s.B.lerpVectors(s.B0,s.B1,k0)}
       for(let r=0;r<NR;r++)for(let c=0;c<NC;c++){const i=id(r,c),p=this.p[i],v=this.v[i];this.o[i].copy(p);if(!r)continue;
         if(turn){const x=p.x,z=p.z;p.x=x*ca+z*sa;p.z=-x*sa+z*ca;this.o[i].copy(p)}
         {const x=p.x-cx,z=p.z-cz;p.x=cx+x*cy+z*sy;p.z=cz-x*sy+z*cy;this.o[i].copy(p);const a=v.x,b=v.z;v.x=a*cy+b*sy;v.z=-a*sy+b*cy}
         const f=r/(NR-1),g=c/(NC-1);nx.subVectors(this.p[id(r,Math.min(NC-1,c+1))],this.p[id(r,Math.max(0,c-1))]);ny.subVectors(this.p[id(r-1,c)],this.p[id(Math.min(NR-1,r+1),c)]);nn.crossVectors(nx,ny).normalize();
-        const w=(.30+sp*.12)*this.d.w;va.set(-vf.s+Math.sin(T*.7)*.25,-vf.u*.8,-vf.f-.25-Math.sin(T*1.1)*.2).addScaledVector(nn,w*(Math.sin(T*(5+sp*1.05)-f*7.5+g*2.6)*.75+Math.sin(T*(8.3+sp*1.3)-f*11-g*5.2)*.4)*(.25+f)).sub(v);
-        const dn=va.dot(nn);v.y-=9.8*h;if(mem)v.addScaledVector(q.subVectors(this.pin[i],p),mem*ne*h);v.addScaledVector(nn,Math.max(-90,Math.min(90,dn*5.2*this.d.w))*h);v.addScaledVector(va,1.35*this.d.w*h);v.multiplyScalar(1-1.6*h);if(v.length()>6.5)v.setLength(6.5);p.addScaledVector(v,h)}
+        const w=(.30+sp*.12)*this.d.w;va.set(-vf.s+Math.sin(T*.7)*.25,-vf.u*.8,-vf.f-.25-Math.sin(T*1.1)*.2).addScaledVector(nn,w*(Math.sin(W1-f*7.5+g*2.6)*.75+Math.sin(W2-f*11-g*5.2)*.4)*(.25+f)).sub(v);
+        const dn=va.dot(nn);v.y-=9.8*h;if(mem)v.addScaledVector(q.subVectors(this.pin[i],p),mem*ne*(this.d.bn?1-.55*f:1)*h);   // 毛先ほど もどる力が弱い = 遅れて しなる
+        v.y+=9.8*Math.max(-3,Math.min(3,va.y*Math.abs(va.y)/(VT*VT)))*h;   // 終端速度: 落ちる速さが VT(m/s)に近づくと 空気が支えて ふわっと下りる
+        if(om){const x=p.x-cx,z=p.z-cz,a=Math.min(om*om,34/Math.max(.05,Math.hypot(x,z)))*(.35+.65*f);v.x+=x*a*h;v.z+=z*a*h}   // 円錐振り子: 回る速さの2乗 × 半径 で 外へ開く
+        {const a=KA*f*Math.sin(W3-f*2.4);v.x+=px*a*h;v.z+=pz*a*h}   // カルマン渦: 風の横へ 右左 交ごに(毛先は 遅れて)
+        v.addScaledVector(nn,Math.max(-90,Math.min(90,dn*5.2*this.d.w))*h);v.addScaledVector(va,1.35*this.d.w*h);v.multiplyScalar(1-1.6*h);if(v.length()>6.5)v.setLength(6.5);p.addScaledVector(v,h)}
       for(let j=0;j<7;j++){for(let c=0;c<NC;c++){this.p[c].lerpVectors(this.pp[c],this.pin[c],k0);for(let r=1;r<this.d.pin.length;r++){const i=id(r,c);q.lerpVectors(this.pp[i],this.pin[i],k0);this.p[i].lerp(q,this.d.pin[r])}}
         for(const [a,b,l,s] of this.C){const A=this.p[a],B=this.p[b],wa=a<NC?0:1,wb=b<NC?0:1;if(!(wa+wb))continue;q.subVectors(B,A);const d=q.length()||1e-6,e=(d-l)/d*s/(wa+wb);A.addScaledVector(q,e*wa);B.addScaledVector(q,-e*wb)}
         if(this.d.ring)for(let r=1;r<NR;r++){const a=this.p[id(r,0)],b=this.p[id(r,NC-1)];a.lerp(b,.5);b.copy(a)}

@@ -19,24 +19,21 @@ for t in n.T:
     C=t['a']['COLOR_0'];c=C[:,:3].astype(float);br=(c[:,0]>c[:,1]*1.7)&(c[:,0]<80)&(c[:,1]<34);C[br,:3]=np.clip(c[br]*np.array((1.16,1.02,1.32)),0,255)
 _m0=len(n.new.get('body',[]));_m0m=len(n.new.get('metal',[]))
 # ---- マント ----
-yc_=[.18,.28,.34,.40,.46,.52,.58,.64,.70,.76,.82,.88,.94,1.0,1.06,1.12,1.17];WM=PchipInterpolator(yc_,[.250,.262,.275,.286,.292,.297,.302,.312,.320,.320,.310,.292,.270,.244,.205,.165,.100]);ZBm=PchipInterpolator(yc_,[-0.225,-0.235,-0.242,-0.246,-0.246,-0.244,-0.240,-0.232,-0.222,-0.208,-0.188,-0.164,-0.142,-0.122,-0.110,-0.098,-0.080]);ZE=PchipInterpolator(yc_,[-.090,-.090,-.090,-.090,-.090,-.090,-.088,-.084,-.080,-.076,-.070,-.062,-.054,-.048,-.040,-.020,-.005])
-hu=np.array([0,.20,.42,.60,.745,.86,1.]);hy=np.array([.470,.455,.415,.315,.190,.350,.560]);hem=lambda u:np.interp(np.abs(u),hu,hy)-.004*np.sin(np.asarray(u)*17)
+yc_=[.18,.28,.34,.40,.46,.52,.58,.64,.70,.76,.82,.88,.94,1.0,1.06,1.12,1.17];WM=PchipInterpolator(yc_,[.250,.262,.275,.286,.292,.297,.302,.312,.320,.320,.310,.292,.270,.244,.205,.165,.100]);ZBm=PchipInterpolator(yc_,[-0.225,-0.235,-0.242,-0.246,-0.246,-0.244,-0.240,-0.232,-0.222,-0.208,-0.188,-0.164,-0.142,-0.122,-0.110,-0.098,-0.080]);ZE=PchipInterpolator(yc_,[-.150,-.140,-.134,-.128,-.122,-.117,-.111,-.106,-.099,-.096,-.085,-.074,-.063,-.052,-.040,-.020,-.005])
+hu=np.array([0,.20,.42,.62,.79,.93,1.]);hy=np.array([.470,.455,.420,.335,.215,.190,.330]);hem=lambda u:np.interp(np.abs(u),hu,hy)-.004*np.sin(np.asarray(u)*17)
 HD=[(-.90,.05,.7),(-.66,.10,1.),(-.42,.08,.8),(-.18,.10,1.),(.08,.08,.7),(.33,.11,1.),(.58,.08,.85),(.83,.07,.8)]
 def msf(u,v,o=0.):
     u,v=np.broadcast_arrays(np.asarray(u,float),np.asarray(v,float));y0=1.165-.035*np.abs(u)**2;y=y0+(hem(u)-y0)*v;yk=1.165+(.36-1.165)*v;yk=np.where(y<yk,y*.5+yk*.5,yk);h=sum(a*(np.exp(-((u-p)/w)**2)-.45*np.exp(-((u-p-1.7*w)/(.8*w))**2)) for p,w,a in HD)*ss(.03,.30,v);s=np.sin(u*np.pi/2*.98);x=WM(yk)*s-.014*(u<0)*ss(.45,1.,v)*np.abs(u);z=ZBm(yk)+(ZE(yk)-ZBm(yk))*np.abs(u)**1.7-.017*h*(.35+.65*v);return np.stack([x,y,z+o],-1),h
 def mN(u,v):e=2e-3;a=msf(np.asarray(u)+e,v)[0]-msf(np.asarray(u)-e,v)[0];b=msf(u,np.asarray(v)+e)[0]-msf(u,np.asarray(v)-e)[0];q=nz(np.cross(b,a));P=msf(u,v)[0];r=P*np.array((1,0,1.))-np.array((0,0,.03));return np.where((q*r).sum(-1,keepdims=True)<0,-q,q)
 CK=[(1.20,{'chest':1}),(1.10,{'chest':.5,'cape1':.5}),(.98,{'cape1':1}),(.72,{'cape2':1}),(.42,{'cape3':1}),(.1,{'cape3':1})]
-u=np.unique(np.r_[np.linspace(-1,1,97),-.745,.745])[None,:];v=np.linspace(0,1,40)[:,None];P,h=msf(u,v);N=mN(u,v);W=wy(P[...,1],CK);F=n.grid(P.shape[0],P.shape[1]);sh=np.where(h>0,1+.10*h,1+.22*h).clip(.78,1.10)*(1.02-.08*v);_so=nz(P*np.array((1,0,1.))-np.array((0,0,.03)));N=nz(N*.35+_so*.65);n.add('body',P,N,KON2*sh[...,None],W,F)
+u=np.unique(np.r_[np.linspace(-1,1,97),-.93,.93])[None,:];v=np.linspace(0,1,40)[:,None];P,h=msf(u,v);N=mN(u,v);W=wy(P[...,1],CK);F=n.grid(P.shape[0],P.shape[1]);sh=np.where(h>0,1+.10*h,1+.22*h).clip(.78,1.10)*(1.02-.08*v);_so=nz(P*np.array((1,0,1.))-np.array((0,0,.03)));N=nz(N*.35+_so*.65);n.add('body',P,N,KON2*sh[...,None],W,F)
 sh=np.where(h<0,1-.06*h,1-.20*h).clip(.80,1.06);ch=np.broadcast_to(KON2*.92,P.shape)*sh[...,None];n.add('body',P-N*.0035,-N,ch,W,F)
 def mobi(us,vs,wd,h_=.0018,col=np.array((78,38,22.)),o=.0):P=msf(us,vs)[0];m=mN(us,vs);n.rt(P+m*(o-.0017),m,wd,h_,col,wy(P[:,1],CK),sides=7)
-us=np.unique(np.r_[np.linspace(-1,1,150),-.745,.745]);mobi(us,np.full(len(us),.997),.0020);vs=np.linspace(.12,1,60)
+us=np.unique(np.r_[np.linspace(-1,1,150),-.93,.93]);mobi(us,np.full(len(us),.997),.0020);vs=np.linspace(.12,1,60)
 for s in(-1,1):mobi(np.full(60,s*.996),vs,.0026)
-# すその角: 茶色の 見返し(内がわ, 金のぬい目)
-for s in(-1,1):
-    uu=np.linspace(.78,.99,10)[None,:]*s;vv=np.linspace(.72,.985,16)[:,None];P=msf(uu,vv)[0];m=mN(uu,vv);n.add('body',P-m*.0060,-m,CHA*1.02*np.ones(P.shape),wy(P[...,1],CK),n.grid(16,10));q=np.linspace(.74,.97,40);Q=msf(np.full(40,s*.79),q)[0]-mN(np.full(40,s*.79),q)*.0066;n.rt(Q,-mN(np.full(40,s*.79),q),.0022,.0012,KIN,wy(Q[:,1],CK),sides=5)
 from sankaku import san
 _yv=lambda v:1.303-(v-200)*.001746
-_pa,_pb,_pc=np.array((-.166,_yv(700),-.125)),np.array((-.300,_yv(750),-.085)),np.array((-.275,_yv(700),-.105))      # 0°と 270°の絵で読んだ 角の場所
+_pa,_pb,_pc=np.array((-.166,_yv(700),-.158)),np.array((-.292,_yv(750),-.150)),np.array((-.272,_yv(700),-.142))      # 0°と 270°の絵で読んだ 角の場所
 _g=np.linspace(0,1,26)[None,:,None];_w=np.linspace(0,1,12)[:,None,None];_bt=_pb*(1-_g)**2+2*_g*(1-_g)*((_pa+_pb)/2+np.array((.0,-.026,.010)))+_pa*_g**2;_tp=_pc*(1-_g)+(_pa+np.array((-.030,.050,-.006)))*_g+np.array((0,1,0))*(.006*np.sin(_g*7));P=_tp*(1-_w)+_bt*_w;P=P+np.array((0,0,1.))*(.010*np.sin(np.pi*_w)+.008*np.sin(_g*6+1)*_w);N=n.gn(P);N=np.where((N*np.array((-.2,.1,1.))).sum(-1).mean()<0,-N,N);_W=wy(P[...,1],CK);_F=n.grid(12,26);_c=CHA*1.02*(1-.38*ss(.42,.50,.5+.5*np.sin(_g*5.2+_w*1.5)))*np.ones(P.shape);n.add('body',P+N*.0012,N,_c,_W,_F);n.add('body',P-N*.0012,-N,KON2*.95*np.ones(P.shape),_W,_F)
 n.rt(P[-1],N[-1],.0030,.0022,KIN,_W.reshape(12,26,-1)[-1],sides=7)
 for _k in range(9):_i=np.linspace(.06+_k*.10,.10+_k*.10,3);_q=np.stack([np.interp(_i,np.linspace(0,1,26),P[9][:,e_]) for e_ in range(3)],1)+np.array((0,0,.003));n.rt(_q,np.array([[0,0,1.]]*3),.0011,.0009,np.array((168,112,80.)),wy(_q[:,1],CK),mat='body',sides=5)
