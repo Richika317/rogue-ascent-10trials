@@ -1,6 +1,6 @@
 HOOD=[52,75]
 # 服: 長いマント(紺, 金のふち, すその角が とがる) + 白いスカート(2段のフリル, 前があく) + 茶色を 手本の赤い茶に
-A='Arm_L';tb=n.prim(A,'body');L_0=tb['L'].copy();KON2=np.array((10.6,9.0,16.8));KIN=np.array((150,92,44.))
+A='Arm_L';tb=n.prim(A,'body');L_0=tb['L'].copy();KON2=np.array((10.6,9.0,16.8));KIN=np.array((118,64,32.))
 n.drop(A,'body',[0,2,1,3,154,16,15])
 for t in n.T:      # 前の胸のリボン(緑)
     if t['mn']==A and t['mat'] in('body','metal','line'):
@@ -28,27 +28,36 @@ def mN(u,v):e=2e-3;a=msf(np.asarray(u)+e,v)[0]-msf(np.asarray(u)-e,v)[0];b=msf(u
 CK=[(1.20,{'chest':1}),(1.10,{'chest':.5,'cape1':.5}),(.98,{'cape1':1}),(.72,{'cape2':1}),(.42,{'cape3':1}),(.1,{'cape3':1})]
 u=np.unique(np.r_[np.linspace(-1,1,97),-.745,.745])[None,:];v=np.linspace(0,1,40)[:,None];P,h=msf(u,v);N=mN(u,v);W=wy(P[...,1],CK);F=n.grid(P.shape[0],P.shape[1]);sh=np.where(h>0,1+.10*h,1+.22*h).clip(.78,1.10)*(1.02-.08*v);_so=nz(P*np.array((1,0,1.))-np.array((0,0,.03)));N=nz(N*.35+_so*.65);n.add('body',P,N,KON2*sh[...,None],W,F)
 sh=np.where(h<0,1-.06*h,1-.20*h).clip(.80,1.06);ch=np.broadcast_to(KON2*.92,P.shape)*sh[...,None];n.add('body',P-N*.0035,-N,ch,W,F)
-def mobi(us,vs,wd,h_=.0022,col=KIN,o=.0):P=msf(us,vs)[0];m=mN(us,vs);n.rt(P+m*(o-.0017),m,wd,h_,col,wy(P[:,1],CK),sides=7)
-us=np.unique(np.r_[np.linspace(-1,1,150),-.745,.745]);mobi(us,np.full(len(us),.997),.0024);vs=np.linspace(.12,1,60)
-for s in(-1,1):mobi(np.full(60,s*.996),vs,.0036)
+def mobi(us,vs,wd,h_=.0018,col=np.array((78,38,22.)),o=.0):P=msf(us,vs)[0];m=mN(us,vs);n.rt(P+m*(o-.0017),m,wd,h_,col,wy(P[:,1],CK),sides=7)
+us=np.unique(np.r_[np.linspace(-1,1,150),-.745,.745]);mobi(us,np.full(len(us),.997),.0020);vs=np.linspace(.12,1,60)
+for s in(-1,1):mobi(np.full(60,s*.996),vs,.0026)
 # すその角: 茶色の 見返し(内がわ, 金のぬい目)
 for s in(-1,1):
     uu=np.linspace(.78,.99,10)[None,:]*s;vv=np.linspace(.72,.985,16)[:,None];P=msf(uu,vv)[0];m=mN(uu,vv);n.add('body',P-m*.0060,-m,CHA*1.02*np.ones(P.shape),wy(P[...,1],CK),n.grid(16,10));q=np.linspace(.74,.97,40);Q=msf(np.full(40,s*.79),q)[0]-mN(np.full(40,s*.79),q)*.0066;n.rt(Q,-mN(np.full(40,s*.79),q),.0022,.0012,KIN,wy(Q[:,1],CK),sides=5)
+from sankaku import san
+_yv=lambda v:1.303-(v-200)*.001746
+_pa,_pb,_pc=np.array((-.166,_yv(700),-.125)),np.array((-.300,_yv(750),-.085)),np.array((-.275,_yv(700),-.105))      # 0°と 270°の絵で読んだ 角の場所
+_g=np.linspace(0,1,26)[None,:,None];_w=np.linspace(0,1,12)[:,None,None];_bt=_pb*(1-_g)**2+2*_g*(1-_g)*((_pa+_pb)/2+np.array((.0,-.026,.010)))+_pa*_g**2;_tp=_pc*(1-_g)+(_pa+np.array((-.030,.050,-.006)))*_g+np.array((0,1,0))*(.006*np.sin(_g*7));P=_tp*(1-_w)+_bt*_w;P=P+np.array((0,0,1.))*(.010*np.sin(np.pi*_w)+.008*np.sin(_g*6+1)*_w);N=n.gn(P);N=np.where((N*np.array((-.2,.1,1.))).sum(-1).mean()<0,-N,N);_W=wy(P[...,1],CK);_F=n.grid(12,26);_c=CHA*1.02*(1-.38*ss(.42,.50,.5+.5*np.sin(_g*5.2+_w*1.5)))*np.ones(P.shape);n.add('body',P+N*.0012,N,_c,_W,_F);n.add('body',P-N*.0012,-N,KON2*.95*np.ones(P.shape),_W,_F)
+n.rt(P[-1],N[-1],.0030,.0022,KIN,_W.reshape(12,26,-1)[-1],sides=7)
+for _k in range(9):_i=np.linspace(.06+_k*.10,.10+_k*.10,3);_q=np.stack([np.interp(_i,np.linspace(0,1,26),P[9][:,e_]) for e_ in range(3)],1)+np.array((0,0,.003));n.rt(_q,np.array([[0,0,1.]]*3),.0011,.0009,np.array((168,112,80.)),wy(_q[:,1],CK),mat='body',sides=5)
 _m1=len(n.new.get('body',[]));_m1m=len(n.new.get('metal',[]))
 # ---- 白いスカート: 前が あいて, 後ろへ長い。2段 ----
 SIR=np.array((238,237,241.));KGS=np.array((150,157,190.));SK=lambda y:n.wts(np.c_[y],None) if 0 else None
-def suso(f,k):       # すその高さ: f=向き(度, 0=前, +左), k=段
-    a=np.abs(f);l=f>0;X=[42,60,85,110,140,180]
-    if k==0:return np.where(l,PchipInterpolator(X,[.485,.52,.56,.60,.56,.55])(np.clip(a,42,180)),PchipInterpolator(X,[.53,.50,.455,.55,.56,.55])(np.clip(a,42,180)))+.012*np.sin(np.radians(f)*11)
-    return np.where(l,PchipInterpolator(X,[.475,.40,.335,.345,.45,.505])(np.clip(a,42,180)),PchipInterpolator(X,[.51,.475,.445,.44,.475,.505])(np.clip(a,42,180)))+.012*np.sin(np.radians(f)*9+1)
+_vy=lambda v:1.303-(np.asarray(v,float)-200)*.001746
+_HF=[np.array(a,float) for a in([-180,-155,-130,-110,-92,-78,-64,-50,-35,-20, 36,48,62,78,95,115,140,180],[-180,-150,-130,-116,-103,-90,-78,-66,-54,-44, 44,54,64,78,91,101,112,130,155,180])]
+_HV=[np.array(a,float) for a in([640,630,626,650,688,684,664,618,572,522, 634,656,640,618,612,618,628,640],[655,690,722,742,722,704,700,696,650,600, 676,696,736,772,796,756,744,734,696,655])]
+_HP=[PchipInterpolator(a,_vy(b)) for a,b in zip(_HF,_HV)]
+def suso(f,k):return _HP[k](np.clip(((np.asarray(f,float)+180)%360)-180,-180,180))+.007*np.sin(np.radians(f)*(11 if k==0 else 9)+k)
 def vh(f):a=np.abs(f);X=[0,25,55,88,120,180];return np.where(np.asarray(f)>0,PchipInterpolator(X,[.757,.757,.774,.772,.775,.782])(a),PchipInterpolator(X,[.777,.777,.806,.836,.802,.782])(a))      # ベストの すその高さ
-def suk(f,v,k,nm=1.):
-    f,v=np.broadcast_arrays(np.asarray(f,float),np.asarray(v,float));y0=vh(f)+.022 if k==0 else .700;hm=suso(f,k);v=np.asarray(v);ed_=(42+6*v+(5*np.sin(v*7.0+1.6)*ss(.25,.7,v))) if k==0 else (45+3*v+(6*np.sin(v*7.4+.6)*ss(.35,.75,v)));f0_=42. if k==0 else 45.;f=np.sign(f+1e-9)*(180-(180-np.abs(f))*(180-ed_)/(180-f0_))*(nm>.9)+f*(nm<=.9);y=y0+(hm-y0)*v;q=np.clip((.87-y)/.55,0,1.1);r=np.radians(f);ph_=r*10.5+.9*np.sin(r*3)+k*1.7;wv=nm*(np.sin(ph_)+.12*np.sin(ph_*2+.6)-k*.25);t_=np.clip((.80-y)/.30,0,1);r=r+nm*.040*t_**1.2*np.cos(ph_)*ss(48,62,np.abs(f))*(1-ss(66,78,np.abs(f)));am=(.002+.047*t_**1.2)*(1. if k==0 else 1.0);ft=ss(44,75,np.abs(f));fr=np.cos(r)>0
-    X=[0,.13,.36,.66,1.1];rx=np.interp(q,X,[.140,.195,.255,.288,.300])-(.017 if k else 0)+am*wv*.85;rz=np.where(fr,np.interp(q,X,[.118,.140,.166,.186,.190]),np.interp(q,X,[.112,.122,.132,.140,.145]))-(.014 if k else 0)+am*wv*.6;x=np.sin(r)*rx;z=np.interp(q,X,[.022,.016,.004,-.006,-.020])+np.cos(r)*rz;y=y+.030*(wv-.3)*v**2.2;return np.stack([x,y,z],-1),wv
+def suk(f,v,k,nm=1.):       # 面: f=向き(度), v=0..1 上→すそ, k=0 上の段 / 1 下の段
+    f,v=np.broadcast_arrays(np.asarray(f,float),np.asarray(v,float));y0=(vh(np.clip(f,-180,180))+.022) if k==0 else np.minimum(.700,suso(f,0)+.075);hm=np.minimum(suso(f,k),y0-.004);y=y0+(hm-y0)*v;q=np.clip((.87-y)/.55,0,1.15);r=np.radians(f);X=[0,.13,.36,.60,.80,1.15];L=f>0
+    rx=np.where(L,np.interp(q,X,[.140,.188,.236,.262,.276,.286]),np.interp(q,X,[.140,.198,.268,.318,.306,.290]))-(.012 if k else 0);rz=np.where(np.cos(r)>0,np.interp(q,X,[.118,.138,.158,.172,.170,.165]),np.interp(q,X,[.112,.122,.132,.142,.146,.150]))-(.012 if k else 0)
+    t_=np.clip((y0+.02-y)/.26,0,1)**1.25;ph=r*(11. if k==0 else 12.)+1.1*np.sin(r*2+.6)+k*2.1;w=np.sin(ph)+.35*np.sin(ph*.5+1.1);am=nm*.019*t_;r2=r+nm*.075*t_*np.cos(ph);s,c=np.sin(r2),np.cos(r2);x=s*(rx+am*w);z=np.interp(q,X,[.022,.016,.004,-.004,-.010,-.018])+c*(rz+am*w);y=y+nm*.006*w*v**2.5*t_;return np.stack([x,y,z],-1),w
 for k in(1,0):
-    f=np.r_[np.linspace(42+3*k,180,64)[:-1],np.linspace(180,318-3*k,64)][None,:];f=np.where(f>180,f-360,f);v=np.linspace(0,1,24)[:,None];P,wv=suk(f,v,k);N=n.gn(P);o=P*np.array((1,0,1.));N=np.where((N*o).sum(-1).mean()<0,-N,N);K_=P.shape[1];W=n.wts(P.reshape(-1,3),('hips','leg'));W[:,[NM.index(b) for b in('legL','legR','shinL','shinR')]]*=.25*ss(.74,.42,P.reshape(-1,3)[:,1])[:,None];W[:,NM.index('hips')]+=1.;W/=W.sum(1,keepdims=True)
-    F=n.grid(24,K_);d=np.clip(.5-.5*wv,0,1)*ss(.0,.45,v)*(.80-.10*k)+.25*ss(.88,.74,P[...,1])*ss(.66,.74,P[...,1])+(.18 if k else 0);d=np.clip(d,0,1);d=np.where(d>.36,.50+.40*d,d*.30);col=SIR*(1-d[...,None])+KGS*d[...,None];n.add('body',P+N*.0015,N,col,W,F);d2=np.clip(.35+.5*(.5+.5*wv),0,1);n.add('body',P-N*.0015,-N,(SIR*(1-d2[...,None])+KGS*d2[...,None])*np.array((.86,.88,.93)),W,F)
-    e=P[-1];n.rt(e,N[-1],.0022,.0022,SIR*.96,W.reshape(24,K_,-1)[-1],mat='body',sides=6)
+    eL,eR=(lambda v:60-24*v**.8,lambda v:360-20-6*(1-v)) if k==0 else (lambda v:52-8*v,lambda v:360-44+0*v);v=np.linspace(0,1,34)[:,None];g=np.linspace(0,1,301)[None,:];f=eL(v)*(1-g)+eR(v)*g;f=np.where(f>180,f-360,f);P,wv=suk(f,v,k);N=n.gn(P);o=P*np.array((1,0,1.));N=np.where((N*o).sum(-1).mean()<0,-N,N);K_=P.shape[1];W=n.wts(P.reshape(-1,3),('hips','leg'));W[:,[NM.index(b) for b in('legL','legR','shinL','shinR')]]*=.25*ss(.74,.42,P.reshape(-1,3)[:,1])[:,None];W[:,NM.index('hips')]+=1.;W/=W.sum(1,keepdims=True)
+    F=n.grid(34,K_);y_k=P[...,1];wd=.12*np.sin(v*6+g*40);vl=ss(-.10,.08,-wv-.62+wd*.5-.5*(1-ss(.15,.6,v)));top=(ss(suso(f,0)-.050,suso(f,0)-.030,y_k+.010*np.sin(g*52)+.006*np.sin(g*90)) if k else .55*ss(.15,.11,v+.02*np.sin(g*52)));d=np.clip(np.maximum(vl*.52,top*(.72 if k else .5))+(.10 if k else 0),0,1)
+    col=SIR*(1-d[...,None])+KGS*d[...,None];n.add('body',P+N*.0015,N,col,W,F);d2=np.clip(.62+.30*ss(-.1,.1,wv),0,1);n.add('body',P-N*.0015,-N,(SIR*(1-d2[...,None])+KGS*d2[...,None])*np.array((.88,.90,.95)),W,F)
+    e=P[-1];n.rt(e,N[-1],.0022,.0022,SIR*.96,W.reshape(34,K_,-1)[-1],mat='body',sides=6)
 
 # ---- そで: 手本から測った太さで 筒を作り直す(手首で ゴム → フリル) ----
 n.drop(A,'body',[4,6,151,182])
