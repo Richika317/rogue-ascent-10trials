@@ -164,5 +164,6 @@ if os.environ.get('NY'):YT=YT[:0]
 if os.environ.get('NM'):YM=YM[:0];YK_=YK_[:0]
 yoko(-1,YT);_d9=DX[Me(90).i]+DX[Me(270).i]
 yoko(1,YT,mir=lambda x,y:(720-x+_d9,y+8*float(np.clip((y-400)/80,0,1))))
-shomen(YM,lambda y,x,t:_ZE(np.clip(y,.37,1.4))+.026-.05*np.clip(x-.20,0,.4))
+shomen(YN,lambda y,x,t:_ZE(np.clip(y,.37,1.4))-.060-.10*(.30-np.clip(x,0,.3))*0,dl=.0024)
+shomen(YM,lambda y,x,t:_ZE(np.clip(y,.37,1.4))+.010-.05*np.clip(x-.20,0,.4))
 shomen(YK_,lambda y,x,t:np.interp(y,[1.10,1.15,1.20,1.25,1.30,1.36],[-.125,-.110,-.075,-.055,-.045,-.050])-.045*(1-np.clip(x/_EY[0](np.clip(y,.37,1.4)),0,1))-.02*(1-ss(0,.2,t)))
