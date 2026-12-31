@@ -1,0 +1,11 @@
+# ボスの頭と 自分の足が 画面に入っているコマの割合: python3 atama_gamen.py ボス番号 [前のmain.js] [幅 高]  (自動で戦わせて 数える)
+import sys
+from playwright.sync_api import sync_playwright as P
+bi=int(sys.argv[1]); old=sys.argv[2] if len(sys.argv)>2 and sys.argv[2]!='-' else None; W,H=(int(sys.argv[3]),int(sys.argv[4])) if len(sys.argv)>4 else (1280,720)
+with P() as p:
+    b=p.chromium.launch(executable_path='/usr/bin/google-chrome',args=['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist']); g=b.new_page(viewport=dict(width=W,height=H)); g.on('pageerror',lambda e:print('ERR',str(e)[:300]))
+    if old: g.route('**/js/main.js*',lambda r:r.fulfill(body=open(old).read(),content_type='text/javascript'))
+    g.add_init_script("localStorage.setItem('tounotou1',JSON.stringify({floor:9,best:[],cards:[],diff:1,char:'astral',vs:0,vb:0,tut:1}))"); g.goto('http://localhost:8123/index.html'); g.wait_for_function('window.__t&&__t.s.mode==="title"',timeout=90000)
+    print(old or '今',W,H,g.evaluate('''async i=>{const t=__t;t.hold(true);await t.begin(i);t.hold(true);t.skip();for(let k=0;k<600&&t.s.mode!=="fight";k++)t.step(1/60);let sd=7;Math.random=()=>{sd=(sd*16807)%2147483647;return sd/2147483647};const out=[];const nf=t.b.forms?t.b.forms.length+1:1;
+      for(let f=0;f<nf;f++){if(f)t.form(f);t.bot(.9);const c=t.cm,T=c.position.constructor;let n=0,h=0,ft=0,mx=-9,ds=0;const W={},N={};let ct=9,n2=0,h2=0;for(let k=0;k<60*40;k++){t.b.hp=Math.max(t.b.hp,t.b.max*(f===0?.9:f===1?.55:.3));t.p.hp=100;t.step(1/60);t.cam(1/60);if(t.s.mode!=="fight")break;if(k<90)continue;c.updateMatrixWorld();const q=new T(t.b.pos.x,t.b.pos.y+t.b.h*.93,t.b.pos.z).project(c),z=new T(t.p.pos.x,t.p.pos.y,t.p.pos.z).project(c);ct=t.p.st==='ctr'?0:ct+1/60;if(ct>.6){n2++;if(q.y>1||q.z>1)h2++}n++;const key=t.p.st+(t.p.pos.y>.5?'(空)':'')+(t.b.out?'/大技':'');N[key]=(N[key]||0)+1;if(q.y>1||q.z>1){h++;W[key]=(W[key]||0)+1}if(z.y<-1||z.z>1)ft++;mx=Math.max(mx,q.y);ds+=c.position.distanceTo(t.p.pos)}out.push({形態:f+1,コマ:n,頭が外:(h/n*100).toFixed(1)+'%',反撃の寄りを除く:(h2/n2*100).toFixed(1)+'%',足が外:(ft/n*100).toFixed(1)+'%',いちばん上:mx.toFixed(2),自分までの平均:(ds/n).toFixed(1),場面:Object.entries(W).sort((a,b)=>b[1]-a[1]).slice(0,7).map(([k,v])=>k+' '+v+'/'+N[k]).join(', ')})}return JSON.stringify(out)}''',bi))
+    b.close()
