@@ -65,9 +65,18 @@ def hane(sd,pos,wt,no,dark,k):
         C_=np.array([(928+np.sin(a)*52,508-np.cos(a)*52) for a in np.linspace(0,2*pi,33)]); Qm=np.array(mr(C_)); W=pos(4)(Qm[:,0],Qm[:,1]); ce=pos(4)(np.array(mr([(928,508)]))[:,0],np.array([508.]))[0]; tube(B,NT,W,8.5,wt,.9,out=lambda R:R-ce,raw=True,n=6,prof=[(0,1),(1,1)]); tube(B,NB,W+no*7,2.6,wt,.9,out=lambda R:R-ce,raw=True,n=4,prof=[(0,1),(1,1)])
         for i in range(0,32,2): e=unit(W[i]-ce); l=(16,9)[i//2%2]; horn(B,[tuple(W[i]-e*3),tuple(W[i]+e*l*.8+no*3),tuple(W[i]+e*l*1.7)],4.6,wt,mat=NT,out=tuple(no)); i%4==0 and horn(B,[tuple(W[i]),tuple(W[i]-e*8),tuple(W[i]-e*18)],3.6,wt,mat=NT,out=tuple(no))
         for P,w in (([(925,462),(905,420),(893,396),(876,358)],15),([(915,464),(908,446),(902,436),(890,422)],8),([(932,454),(930,436),(930,424),(932,406)],7)): Qm=np.array(mr(P)); W=pos(6)(Qm[:,0],Qm[:,1]); horn(B,W,w*k,wt,mat=GM,out=tuple(no),th=.8,seg=6,prof=((0,.2),(.45,1),(.7,.75),(1,.02)))
-    for P,w in KIN.get(FM,[]):
-        Q=cr([(x,y,0) for x,y in P],max(9,len(P)*4))[:,:2]; Qm=np.array(mr(Q)); hd=len(P)>5
-        for sg in (1,-1): W=pos(25*sg)(Qm[:,0],Qm[:,1]); tube(B,GD,W,w*k*1.1,wt,1.15,out=tuple(no*sg),raw=True,sharp=True,smooth=False,prof=[(0,.45),(.25,1),(.7,.8),(1,.05)] if not hd else [(0,.3),(.15,1),(.8,.9),(1,.3)])
+    # 金の骨: 刃の形(ひし形の断面)。太さは ふしごとに ふくらみ, 間は細い。ふしから 先のほうへ とげ
+    for q_,(P,w) in enumerate(KIN.get(FM,[])):
+        hd=len(P)>5; m=max(11,len(P)*5); Q=cr([(x,y,0) for x,y in P],m)[:,:2]; Qm=np.array(mr(Q)); t=np.linspace(0,1,m); W0=pos(0)(Qm[:,0],Qm[:,1])
+        if hd: nf=max(3,len(P)//2); fu=[(i+.5)/nf for i in range(nf)]; r=.46+.54*np.max([np.clip(1-np.abs(t-f)*nf*1.25,0,1)**1.3 for f in fu],0); r*=np.interp(t,[0,.06,.8,1],[.2,1,.85,.12])
+        else: fu=[.34]; r=np.interp(t,[0,.12,.34,.62,.85,1],[.62,.80,1.,.62,.26,.02])
+        d=unit(np.gradient(W0,axis=0)); sv=unit(np.cross(d,no)); wd=w*k*1.12; pf=list(zip(t.tolist(),r.tolist()))
+        for sg in (1,-1):
+            W=W0+no*31*sg; tube(B,GD,W,wd,wt,1.05,out=tuple(no*sg),raw=True,sharp=True,smooth=False,prof=pf)
+            if hd or w>10:
+                for j,fr in enumerate(fu):
+                    i=min(m-2,max(1,int(fr*(m-1)))); g=1 if (j+q_)%2 else -1; l=wd*(2. if hd else 1.7)
+                    for e_,l_ in ((g,l),(-g,l*.6)): horn(B,[tuple(W[i]-d[i]*wd*.6),tuple(W[i]+sv[i]*e_*wd*.75+d[i]*l_*.2),tuple(W[i]+sv[i]*e_*(wd*.7+l_*.5)+d[i]*l_*.8),tuple(W[i]+sv[i]*e_*(wd*.6+l_*.7)+d[i]*l_*1.4)],wd*.6,wt,out=tuple(no*sg),th=.9,seg=5)
     print('羽',N_[0])
 def tsubasa(sd,s):
     cf=W_CF; v=0; L=clsw(v); S=MK.sil(f'w{FM}',v); _a=MK.hsv(f'w{FM}',v)[3]; _g=(np.abs(_a-_a[:20].reshape(-1,3).mean(0)).max(2)<7).astype(np.uint8); _n,_l,_s,_=_cv.connectedComponentsWithStats(_g); S=S&~np.isin(_l,[i for i in range(1,_n) if _s[i,4]>500]); xs=np.arange(1536)[None,:]; half=(xs<768) if sd<0 else (xs>=768); M=S&half; k=cf['k']; rx0,ry0=cf['rt']; ry0+=200; c,sn=cos(radians(cf['ang'])),sin(radians(cf['ang'])); wt=segw(B,[['wA'+s,'wB'+s,'wC'+s,'wD'+s]])
