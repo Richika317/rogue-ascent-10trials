@@ -55,7 +55,7 @@ class Nagare:
             P.append((o+mage[0]*m+w_,y+mage[1]*m,z+mage[2]*m+w_*.5))
         return P
 HZ=[(0,.30),(.10,.60),(.32,.95),(.55,1.),(.75,.84),(.90,.46),(.97,.18),(1,0)]
-def nazo(NG,sd,s,P,a,w,ko=3,oy=900,semai=330,tone=0,maz='r_nuM',sg=17,ub=1.,q=None,kage=1.,uki=7,off=None,mz=0.):
+def nazo(NG,sd,s,P,a,w,ko=3,oy=900,semai=330,tone=0,maz="r_nuM",sg=13,ub=1.,q=None,kage=1.,uki=7,off=None,mz=0.):
     """なぞった束: q=None なら P=(よこ,y) 後ろの絵から(a=奥ゆき)。q があれば P=(px,y,q) 横の絵から。ko=そえる細い束の数"""
     r_=rg.uniform(-1,1); W_=(1,.62,.50,.36,.30); T_=(.06,-.03,-.08,-.14,-.10)
     mk=mz and rg.rand()<mz

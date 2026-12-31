@@ -13,28 +13,49 @@ def hashira(b,p,h,r,tone=0):      # 柱 (p=上のはし, 下へ h)
     a=np.linspace(0,2*pi,9)[:-1]; R=[]
     for y,k in ((0,1.5),(h*.05,1.5),(h*.09,1.0),(h*.9,.92),(h*.94,1.35),(h,1.4)): R.append(np.stack([p[0]+np.cos(a)*r*k,np.full(8,p[1]+y),p[2]+np.sin(a)*r*k],1))
     q=np.concatenate(R); I=np.arange(48).reshape(6,8); F=np.stack([I[:-1],np.roll(I,-1,1)[:-1],np.roll(I,-1,1)[1:],I[1:]],-1).reshape(-1,4); f=F[2]; n=np.cross(q[f[1]]-q[f[0]],q[f[2]]-q[f[0]]); F=F[:,::-1] if n@(q[f[0]]-p*A_(1,0,1)-A_(0,q[f[0]][1],0))<0 else F; put(B,NT,q,F.tolist()+[list(range(8)),list(range(40,48))[::-1]],.42+tone,b,smooth=False)
+def kake(b,c,r,tone=0): P=[tuple(A_(*c)+unit(rg.normal(size=3))*r*rg.uniform(.6,1.2)*A_(.7,1.3,.7)) for _ in range(9)]; hull_(b,NT,P,tone)
 class Wa:
     def __init__(s,b,c,rx,rz,tilt,wd): s.b,s.c,s.rx,s.rz,s.t,s.w=b,A_(*c),rx,rz,tilt,wd
     def p(s,a,dr=0,dy=0): t=radians(a); z=(s.rz+dr)*cos(t); return s.c+A_((s.rx+dr)*sin(t),s.t*cos(t)+dy,z)
     def fr(s,a): d=unit(s.p(a+1)-s.p(a-1)); w=A_(sin(radians(a)),0,cos(radians(a))); w=unit(w-d*(w@d)); return d,w
-    def michi(s,a0,a1,st=4.4,h=15,hang=70,ko=1):
-        """道: 石の板を並べ, 下に 柱の列と アーチと 垂れた岩"""
-        n=max(1,int((a1-a0)/st))
+    def obi(s,a0,a1,sec,n,tone,mat=NT,jit=0.,smooth=False):      # 断面 sec=[(dr,dy),..] を 輪にそって 通す(面ごとに 色を少し変える)
+        A=np.linspace(a0,a1,n+1); k=len(sec); vs=[];fs=[];cs=[]; J=rg.uniform(-jit,jit,(n+1,k))
+        G=np.array([[s.p(a,dr+J[i,j]*.6,dy+J[i,j]) for j,(dr,dy) in enumerate(sec)] for i,a in enumerate(A)]); ce=G.mean(1)
         for i in range(n):
-            a=a0+(a1-a0)*(i+.5)/n; d,w=s.fr(a); L=nl(s.p(a+(a1-a0)/n/2)-s.p(a-(a1-a0)/n/2))/2; hako(s.b,s.p(a,0,rg.uniform(-2,2)),d,w,L*.98,h,s.w,rg.uniform(-.04,.08)); hako(s.b,s.p(a,2,h),d,w,L*.98,9,s.w*.84,-.10); 
-            if ko and i%2==0:
-                e=min(1,min(i+1,n-i)/3); hashira(s.b,s.p(a,s.w*.5,h+9),hang*e*rg.uniform(.75,1.1),6.2,-.04); hashira(s.b,s.p(a,-s.w*.5,h+9),hang*e*rg.uniform(.6,1.),6.2,-.08)
-            if ko and i%2: q=s.p(a,0,h+9); [hako(s.b,q+d*g*L*.62,d,w,L*.42,16,s.w*.6,-.10,.6) for g in (-1,1)]
-        for a in (a0,a1): d,w=s.fr(a); c=s.p(a,0,h+6); l=rg.uniform(70,120); hull_(s.b,NT,[tuple(c+d*x*k+w*z*k+A_(0,y,0)+rg.uniform(-4,4,3)) for y,k in ((0,1),(l*.45,.7)) for x,z in ((-15,-s.w*.7),(15,-s.w*.7),(15,s.w*.7),(-15,s.w*.7))]+[tuple(c+A_(0,l,0))],-.08)
+            tl=rg.uniform(-.05,.05)
+            for j in range(k):
+                q=[G[i,j],G[i,(j+1)%k],G[i+1,(j+1)%k],G[i+1,j]]; nn=np.cross(q[1]-q[0],q[2]-q[0]); q=q[::-1] if nn@(q[0]+q[2]-ce[i]-ce[i+1])<0 else q; m=len(vs); vs+=[tuple(p) for p in q]; fs.append((m,m+1,m+2,m+3)); cs+=[(1.,.42+tone[j]+tl,.5)]*4
+        for i,e in ((0,-1),(n,1)):
+            q=[tuple(p) for p in G[i]]; d=s.p(A[i]+.5)-s.p(A[i]-.5); nn=np.cross(G[i,1]-G[i,0],G[i,2]-G[i,0]); q=q[::-1] if (nn@d)*e<0 else q; m=len(vs); vs+=q; fs.append(tuple(range(m,m+k))); cs+=[(1.,.36,.5)]*k
+        B.put(s.b,mat,vs,fs,cs,False,rigid(B,s.b,len(vs))); B.keep.add(len(B.P)-1)
+    def arch(s,a0,a1,nb,yt,hs,hc,dr=0,t=5.,r=4.2,tone=0,kake_=0,naga=None):
+        """アーチの列: 上は つながり, 下は 柱。kake_=柱の下の くずれ"""
+        st=(a1-a0)/nb; U=np.linspace(0,1,9); vs=[];fs=[];cs=[]
+        for i in range(nb):
+            f=lambda u,g,y:s.p(a0+st*(i+u),dr+g*t,y); lo=yt+hs*(1-np.sqrt(np.maximum(0,1-(2*U-1)**2))**.9*.84); c0=f(.5,0,yt+hs*.1)
+            for q0 in range(8):
+                u0,u1=U[q0],U[q0+1]; l0,l1=lo[q0],lo[q0+1]
+                for g in (-1,1): Q=[f(u0,g,yt),f(u1,g,yt),f(u1,g,l1),f(u0,g,l0)]; w=f(u0,g*2,yt)-f(u0,0,yt); nn=np.cross(Q[1]-Q[0],Q[2]-Q[0]); Q=Q[::-1] if nn@w<0 else Q; m=len(vs); vs+=[tuple(p) for p in Q]; fs.append((m,m+1,m+2,m+3)); cs+=[(1.,.40+tone+(.04 if g>0 else -.06),.5)]*4
+                Q=[f(u0,-1,l0),f(u1,-1,l1),f(u1,1,l1),f(u0,1,l0)]; nn=np.cross(Q[1]-Q[0],Q[2]-Q[0]); Q=Q[::-1] if nn@(f(.5,0,yt+hs*1.3)-Q[0])<0 else Q; m=len(vs); vs+=[tuple(p) for p in Q]; fs.append((m,m+1,m+2,m+3)); cs+=[(1.,.20+tone,.5)]*4
+        B.put(s.b,NT,vs,fs,cs,False,rigid(B,s.b,len(vs))); B.keep.add(len(B.P)-1)
+        for i in range(nb+1):
+            h=hc if not kake_ else hc*rg.uniform(.45,1.15)*min(1,(min(i,nb-i)+1.5)/3.); q=s.p(a0+st*i,dr,yt+hs-3); hashira(s.b,q,h,r,.02+tone)
+            if kake_ and rg.rand()<.75: d,w=s.fr(a0+st*i); c=q+A_(0,h,0); l=rg.uniform(16,46); hull_(s.b,NT,[tuple(c+d*x*7+w*z*7+A_(0,rg.uniform(-3,6),0)) for x in(-1,1) for z in(-1,1)]+[tuple(c+d*rg.uniform(-3,3)+A_(0,l,0))],-.12)
+    def michi(s,a0,a1,st=3.2,h=9,hang=70,ko=1):
+        """道: つながった 石の道(上は明るい敷石, へりは 2段), 下は アーチの列と 垂れた岩"""
+        n=max(3,int((a1-a0)/st)); w=s.w*.78
+        s.obi(a0,a1,[(-w,0),(w,0),(w,h*.55),(w*.86,h*.62),(w*.86,h*1.3),(-w*.86,h*1.3),(-w*.86,h*.62),(-w,h*.55)],n,[.17,.06,-.02,.0,-.20,-.06,-.08,-.02],jit=1.2)
+        for g in (-1,1): s.obi(a0+.6,a1-.6,[(g*w-2.4,-4),(g*w+2.4,-4),(g*w+2.4,.5),(g*w-2.4,.5)],n,[.24,.10,-.1,.02],jit=1.5)
+        nb=max(1,int(round((a1-a0)/7.5))); s.arch(a0+1,a1-1,nb,h*1.25,hang*.42,hang*.62,dr=w*.42,tone=-.02,kake_=1)
+        if ko: s.arch(a0+1,a1-1,nb,h*1.25,hang*.42,hang*.5,dr=-w*.5,tone=-.10,kake_=1,r=3.6)
+        for a in (a0,a1):       # くずれた はし: 下へ とがる 岩
+            d,w_=s.fr(a); c=s.p(a,0,h*.8); l=rg.uniform(80,135); hull_(s.b,NT,[tuple(c+d*x*k+w_*z*k+A_(0,y,0)+rg.uniform(-3,3,3)) for y,k in ((0,1),(l*.40,.72),(l*.7,.42)) for x,z in ((-11,-w*.9),(11,-w*.9),(11,w*.9),(-11,w*.9))]+[tuple(c+A_(0,l,0))],-.04)
+        for i in range(int((a1-a0)/9)): a=rg.uniform(a0+3,a1-3); d,w_=s.fr(a); kake(s.b,s.p(a,rg.uniform(-w,w)*1.1,h+rg.uniform(60,120)*hang/70),rg.uniform(5,12),-.06)
     def tate(s,a0,a1,n,h,dr=0):
-        """上に立つ 柱廊"""
-        for i in range(n): a=a0+(a1-a0)*i/(n-1); q=s.p(a,dr,-h+12); hashira(s.b,q,h-12,7,.04)
-        m=max(2,(n-1)*2)
-        for i in range(m): a=a0+(a1-a0)*(i+.5)/m; d,w=s.fr(a); L=nl(s.p(a+(a1-a0)/m/2)-s.p(a-(a1-a0)/m/2))/2; hako(s.b,s.p(a,dr,-h),d,w,L*1.02,14,13,.10); hako(s.b,s.p(a,dr,-h-8),d,w,L*1.02,8,16,.14)
-        for i in range(n-1):
-            a=a0+(a1-a0)*(i+.5)/(n-1); da=(a1-a0)/(n-1)/2; d,w=s.fr(a)
-            for g in (-1,1): hako(s.b,s.p(a+g*da*.62,dr,-h+13),d,w,9,17,9,.0,.55)
-def kake(b,c,r,tone=0): P=[tuple(A_(*c)+unit(rg.normal(size=3))*r*rg.uniform(.6,1.2)*A_(.7,1.3,.7)) for _ in range(9)]; hull_(b,NT,P,tone)
+        """上に立つ 柱廊: 柱 → アーチ → 2段の のき"""
+        H=h*.92; s.arch(a0,a1,n-1,-H,H*.40,H*.60,dr=dr,t=5.4,r=4.4,tone=.04); m=max(4,int((a1-a0)/2.4)); e=1.6
+        s.obi(a0-e,a1+e,[(dr-10,-H-7),(dr+10,-H-7),(dr+10,-H-1),(dr+7.5,-H+3),(dr-7.5,-H+3),(dr-10,-H-1)],m,[.22,.10,.0,-.16,-.04,.04],jit=.8); s.obi(a0-e*.4,a1-e*1.2,[(dr-7,-H-13),(dr+7,-H-13),(dr+7,-H-7),(dr-7,-H-7)],m,[.20,.08,-.1,.02],jit=1.6)
+        s.obi(a0-e,a1+e,[(dr-9,-4),(dr+9,-4),(dr+9,1),(dr-9,1)],m,[.16,.08,-.1,.0],jit=.5)
 # 外の輪(後ろが高く, 前が低い)
 W1=Wa('wa1',(512,1092,-60),452,268,112,24)
 W1.michi(-150,-62); W1.michi(-52,-30,ko=1); W1.michi(62,150); W1.michi(34,54)
