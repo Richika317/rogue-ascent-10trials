@@ -12,7 +12,7 @@ for s,g in (('R',-1),('L',1)):
      *[(f'sF{i}{s}','hips' if i==1 else f'sF{i-1}{s}',q(*p)) for i,p in ((1,(76,660,50)),(2,(120,820,34)),(3,(170,980,10)),(4,(190,1140,0)))],
      *[(f'sS{i}{s}','hips' if i==1 else f'sS{i-1}{s}',q(*p)) for i,p in ((1,(150,660,-40)),(2,(210,840,-90)),(3,(270,1020,-170)),(4,(330,1180,-260)))],
      *[(f'sB{i}{s}','hips' if i==1 else f'sB{i-1}{s}',q(*p)) for i,p in ((1,(90,660,-110)),(2,(130,840,-190)),(3,(170,1020,-300)),(4,(200,1190,-410)))],
-     *[(f'cp{i}{s}','clav'+s if i==1 else f'cp{i-1}{s}',q(*p)) for i,p in ((1,(150,500,-90)),(2,(210,680,-140)),(3,(230,860,-220)),(4,(250,1010,-330)))],
+     *[(f'cp{i}{s}','arm'+s if i==1 else f'cp{i-1}{s}',q(*p)) for i,p in ((1,(246,622,-92)),(2,(262,780,-150)),(3,(262,920,-235)),(4,(262,1040,-330)))],
      *[(f'hr{i}{s}','head' if i==1 else f'hr{i-1}{s}',q(*p)) for i,p in ((1,(40,300,-60)),(2,(110,430,-150)),(3,(190,580,-250)),(4,(250,740,-340)))],
      *[(f'hs{i}{s}','head' if i==1 else f'hs{i-1}{s}',q(*p)) for i,p in ((1,(40,310,10)),(2,(66,420,46)),(3,(110,530,60)))]]
 BN+=[(f'hb{i}','head' if i==1 else f'hb{i-1}',(X,y,z)) for i,y,z in ((1,280,-90),(2,430,-210),(3,600,-310),(4,770,-390))]
@@ -24,11 +24,12 @@ SG=((-1,'R'),(1,'L')); fl=lambda P,sd:[(X+sd*p[0],*p[1:]) for p in P]       # (ä
 NW,NL,NV,ND,NK,NH,NP,GM='r_nuW','r_nuL','r_nuV','r_nuD','r_nuK','r_nuH','r_nuP','r_gemV'
 wT=segw(B,[['hips','tl1','tl2','tl3','tl4','tl5','tl6'],['hips','belly','chest','neck']])
 wS={s:segw(B,[[f'{c}{i}{s}' for i in (1,2,3,4)] for c in ('sF','sS','sB')]+[['tl1','tl2','tl3']],(600,720,'hips')) for _,s in SG}
-wC={s:segw(B,[['clav'+s]+[f'cp{i}{s}' for i in (1,2,3,4)]],(430,520,'clav'+s)) for _,s in SG}
+wSl1={s:segw(B,[[f'cp{i}{s}' for i in (1,2,3,4)]],(600,680,'arm'+s)) for _,s in SG}
+def wSl(P): P=np.array([tuple(p) for p in P],float); a,b=wSl1['L'](P),wSl1['R'](P); return np.where(P[:,:1]>512,a,b)
 wH={s:segw(B,[['head']+[f'hr{i}{s}' for i in (1,2,3,4)],['head']+[f'hb{i}' for i in (1,2,3,4)]]) for _,s in SG}; wHs={s:segw(B,[['head']+[f'hs{i}{s}' for i in (1,2,3)]]) for _,s in SG}
 wA={s:segw(B,[['clav'+s,'arm'+s,'fore'+s,'hand'+s]]) for _,s in SG}
 EXP=lambda f:exec(compile(open('/home/claude/nu/'+f+'.py').read(),f,'exec'),globals())
 EXP('koromo')
-for f in (os.environ.get('P') or 'n1_karada,n1_nuno2,n1_kami,n1_atama,n1_kin,n1_kazari').split(','): EXP(f)
+for f in (os.environ.get('P') or 'n1_karada,n1_nuno3,n1_kami,n1_atama,n1_kin,n1_kazari').split(','): EXP(f)
 if os.environ.get('W'): EXP('tsubasa')
 save(B,'nu1'+('w' if os.environ.get('W') else ''),int(os.environ.get('AO','0')))
