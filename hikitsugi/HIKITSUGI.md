@@ -431,3 +431,7 @@
 - 作り: `python3 elfin3.py /tmp/yy/v3.glb`(kami→mae(kao, atama)→bousi→fuku→koshi→awase→me)→ `bash ireru3.sh`。見る: `m3.sh` `kao2.sh` `emr.sh` `gmz.sh`。
 - はかった数: 重なり 公開版73〜77% → 86〜90%。貫通 0.59%(公開版 0.41%)。uitest/kuchu/kao ○99 ×0。モデル 10.1MB(三角29.6万), 仲間用 2.1MB。
 - まだ: スマホの重さ、全ボス alltech・mfx、main公開(本人の「公開して」待ち)。次は ラスボス 迷宮の主(100層)。
+
+## 12/31 20:40
+- 公開ずみ: main `2572115`(髪と布の動き・ツヤの輪・スカート上段・マントの先)。試験 全部 問題なし、ブラウザで確認ずみ。
+- 作業版だけ: 45章(`hito` ひじ・`ashikubi` 足首・目が先)。作業版で uitest/kao/kuchu ×なし、elf_tatakai 2人とも勝ち。本人の「公開して」待ち。
