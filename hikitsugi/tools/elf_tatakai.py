@@ -1,0 +1,7 @@
+# エルフィンで 100層を 自動で最後まで: python3 elf_tatakai.py ポート キャラ
+import sys
+from playwright.sync_api import sync_playwright as P
+with P() as p:
+    b=p.chromium.launch(executable_path='/usr/bin/google-chrome',args=['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist']); g=b.new_page(viewport=dict(width=900,height=520)); E=[]; g.on('pageerror',lambda e:E.append(str(e)[:200])); g.on('console',lambda m:E.append(m.text[:160]) if m.type=='error' and 'font' not in m.text and 'ERR_' not in m.text else 0); g.on('response',lambda r:E.append(f'{r.status} {r.url}') if r.status>=400 and 'localhost' in r.url else 0)
+    g.add_init_script("localStorage.setItem('tounotou1',JSON.stringify({floor:9,best:[],cards:[],diff:1,char:'%s',vs:0,vb:0,tut:1}))"%sys.argv[2]); g.goto(f'http://localhost:{sys.argv[1]}/index.html'); g.wait_for_function('window.__t&&__t.s.mode==="title"',timeout=90000)
+    print(sys.argv[2],g.evaluate('''async()=>{const t=__t;t.hold(true);await t.begin(9);t.hold(true);t.skip();for(let k=0;k<600&&t.s.mode!=="fight";k++)t.step(1/60);t.bot(.95);const F=new Set();for(let k=0;k<60*400&&t.s.mode==="fight";k++){t.p.hp=Math.max(t.p.hp,60);t.step(1/60);t.cam(1/60);F.add(t.b.form||0);if(k%600===0)t.draw()}const m=t.s.mode;for(let k=0;k<240;k++){t.step(1/60);t.cam(1/60)}t.draw();return JSON.stringify({結果:m,形態:[...F],秒:Math.round(t.s.fightT)})}'''),'エラー',E[:5]); b.close()
