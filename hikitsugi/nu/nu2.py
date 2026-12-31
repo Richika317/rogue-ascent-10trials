@@ -26,6 +26,6 @@ wS={s:segw(B,[[f'{c}{i}{s}' for i in (1,2,3,4)] for c in ('sF','sS','sB')],(560,
 wH={s:segw(B,[['head']+[f'hr{i}{s}' for i in (1,2,3,4)],['head']+[f'hb{i}' for i in (1,2,3,4)]]) for _,s in SG}; wHs={s:segw(B,[['head']+[f'hs{i}{s}' for i in (1,2,3)]]) for _,s in SG}
 wA={s:segw(B,[['clav'+s,'arm'+s,'fore'+s,'hand'+s]]) for _,s in SG}; wBd=segw(B,[['hips','belly','chest','neck']])
 EXP=lambda f:exec(compile(open('/home/claude/nu/'+f+'.py').read(),f,'exec'),globals())
-for f in (os.environ.get('P') or 'n2_karada,n2_nuno3,n2_kami,n2_atama,n2_ban').split(','): EXP(f)
+for f in (os.environ.get('P') or 'n2_karada,n2_nuno3,n2_kami,n2_boro,n2_atama,n2_ban').split(','): EXP(f)
 if os.environ.get('W'): EXP('tsubasa')
 save(B,'nu2'+('w' if os.environ.get('W') else ''),int(os.environ.get('AO','0')))
