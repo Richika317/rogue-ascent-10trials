@@ -57,7 +57,7 @@ def tate(me,TAB,D,ro=np.random.default_rng(7),sou=.0045,arch=.13,urano=True,hiro
         if men:
             b=tuchi(me,np.stack([L[:,0]*.85+R[:,0]*.15,c[:,0],R[:,0]*.85+L[:,0]*.15],1),np.stack([L[:,1]*.85+R[:,1]*.15,c[:,1],R[:,1]*.85+L[:,1]*.15],1));b0=np.nanmedian(np.where(np.isnan(b),np.nanmin(b,axis=1,keepdims=True) if np.isfinite(b).any() else np.nan,b),axis=1);g_=np.isfinite(b0)
             if g_.any():b0=np.interp(t,t[g_],b0[g_]);b0=gf1(b0,2.5,mode='nearest');s2=np.where(np.isfinite(b[:,2]-b[:,0]),b[:,2]-b[:,0],0)/.7;s2=gf1(np.clip(s2,-1.0*w*MM,1.0*w*MM),4,mode='nearest');d0=b0+gf1(np.clip(d0-b0,-yure,yure),3,mode='nearest')*(1-ss(.0,.0001,0)*0);sl=s2
-        C=11 if w.max()*MM<.024 else 17 if w.max()*MM<.040 else 23;s=np.linspace(-1,1,C);s=np.sign(s)*np.abs(s)**.85;q=(s+1)/2;lay=j/len(TAB)*sou*2;W=w*MM
+        C=11 if w.max()*MM<.024 else 17 if w.max()*MM<.040 else 23;s=np.linspace(-1,1,C);s=np.sign(s)*np.abs(s)**.85;q=(s+1)/2;lay=j/len(TAB)*sou*2-(.017 if arch>.3 else 0);W=w*MM
         bul=arch*W[:,None]*(1-np.abs(s)**2.6)*np.minimum(1,W[:,None]/.006);u=L[:,None,0]*(1-q)+R[:,None,0]*q;v=L[:,None,1]*(1-q)+R[:,None,1]*q;d=d0[:,None]+sl[:,None]*(q-.5)+bul+lay-arch*W[:,None]*.5;d=d-(.014*(1-ss(0,.15,t[:,None])) if ne_ else 0);d=np.minimum(d,cap((YY[me.i]-v)*MM-OF[1])+lay+bul) if cap else d;P=me.p(u,v,d)
         if moguru:      # 後ろの面にある所は 後ろの束の 下へ もぐる
             yk=np.clip(P[...,1],_S[0,0],_S[-1,0]);d=d-moguru*(1-ss(-.005,.035,P[...,2]-_f[3](yk)))*ss(1.24,1.12,P[...,1]);P=me.p(u,v,d);yk=np.clip(P[...,1],_S[0,0],_S[-1,0]);E0,E1,zc,ze,pw=[g(yk) for g in _f];E=np.where(P[...,0]>0,E1,-E0);zs=zc+(ze-zc)*np.minimum(1,np.abs(P[...,0])/E)**pw;P[...,2]=np.where((np.abs(P[...,0])<E),np.maximum(P[...,2],zs+.006+.5*(bul+lay)),P[...,2])

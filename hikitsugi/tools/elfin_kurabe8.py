@@ -1,4 +1,4 @@
-# 見くらべ 8方向: 手本 / 今の公開版 / 今回 / 手本と今回を重ねた図(青=足りない 赤=はみ出し): python3 elfin_kurabe8.py 出力
+# 見くらべ 8方向: 手本 / 前の版(12/29) / 今回 / 手本と今回を重ねた図(青=足りない 赤=はみ出し): python3 elfin_kurabe8.py 出力
 import subprocess,sys,shutil,os,cv2,numpy as np
 from PIL import Image,ImageDraw,ImageFont
 A=[0,45,90,135,180,225,270,315];out=sys.argv[1];os.environ['ASI']='3.2';R=[];shutil.copy('kao_mae/elfin.glb','game/models/_h.glb')
@@ -14,5 +14,5 @@ for i in range(n):
         if o==0:a=np.asarray(q).copy();b=(a.max(2)<14);b[:,130:-130]&=(np.arange(H)[:,None]<20)|(np.arange(H)[:,None]>H-20);a[b]=252;q=Image.fromarray(a)
         O.paste(q.resize((s,h),Image.LANCZOS),(X+i*s,45+r*h))
     O.paste(K.crop((i*kw,0,i*kw+kw,kh)).resize((s,int(kh*s/kw))),(X+i*s,45+3*h));d.text((X+i*s+110,45+3*h),'重なり %d%%→%d%%'%(S0[i]['iou']*100+.5,S[i]['iou']*100+.5),font=f,fill='#c03030')
-for r,x in enumerate(('手本','今の公開版','今回','手本と\n今回を\n重ねた図')):d.text((8,45+r*h+30),x,font=f,fill='#c03030')
+for r,x in enumerate(('手本','前の版(12/29)','今回','手本と\n今回を\n重ねた図')):d.text((8,45+r*h+30),x,font=f,fill='#c03030')
 O.save(out);print(O.size)
