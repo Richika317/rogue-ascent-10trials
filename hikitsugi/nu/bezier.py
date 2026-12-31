@@ -14,7 +14,7 @@ def awase(P,n=1):
     T=np.gradient(Q,axis=0)*59; o=[Q[0]]
     for k in range(n): i,j=round(59*k/n),round(59*(k+1)/n); o+=[Q[i]+T[i]/(3*n),Q[j]-T[j]/(3*n),Q[j]]
     return o
-def taba(C,w,wt,mat=None,tone=0,atsu=.30,out=None,haba=None,seg=None,c=(512,-40),ura=-.20):
+def taba(C,w,wt,mat=None,tone=0,atsu=.30,out=None,haba=None,seg=None,c=(512,-40),ura=-.20,gr=0):
     """1束。C=ベジェの点, w=幅の半分, atsu=厚み(幅に対して)"""
     C=np.asarray(C,float); n=(len(C)-1)//3; q,_=bez3(C,np.linspace(0,1,24)); L=nl(np.diff(q,axis=0),axis=1).sum(); d_=unit(np.diff(q,axis=0)); mg=np.degrees(np.arccos(np.clip((d_[1:]*d_[:-1]).sum(1),-1,1))).sum(); seg=seg or int(np.clip(5+mg/16+L/90,6,15)); t=np.linspace(0,1,seg+1); Q,T=bez3(C,t); T=unit(T); T[-1]=T[-2] if nl(T[-1])<.5 else T[-1]
     o=out(Q) if callable(out) else (np.broadcast_to(A_(*out),Q.shape) if out is not None else Q-np.stack([np.full(len(Q),c[0]*1.),Q[:,1]+50,np.full(len(Q),c[1]*1.)],1)); o=unit(o-T*(o*T).sum(1,keepdims=True)); s=np.cross(T,o); h=np.array(haba or HABA,float); r=w*np.interp(t,h[:,0],h[:,1])
@@ -26,7 +26,7 @@ def taba(C,w,wt,mat=None,tone=0,atsu=.30,out=None,haba=None,seg=None,c=(512,-40)
     G=[(I[a,4],I[a+1,4],I[a+1,0],I[a,0]) for a in range(m-1)]+[(I[m-1,4],N,I[m-1,0])]+[tuple(I[0,::-1])]
     f=F[2*4 if m>3 else 0]; q=P[list(f)]
     if np.dot(np.cross(q[1]-q[0],q[2]-q[0]),o[2 if m>3 else 0])<0: F=[g[::-1] for g in F]; G=[g[::-1] for g in G]
-    tt=np.r_[np.repeat(t[:m],5),1.]; e=np.r_[np.tile([-.17,-.02,.05,-.02,-.17],m),0]; Tn=.5+tone+e-.14*np.clip(.16-tt,0,1)/.16
+    tt=np.r_[np.repeat(t[:m],5),1.]; e=np.r_[np.tile([-.17,-.02,.05,-.02,-.17],m),0]; Tn=.5+tone+e-.14*np.clip(.16-tt,0,1)/.16+gr*(tt-.45)
     mat=mat or NH; put(B,mat,P,F,Tn,wt); put(B,mat,P,G,Tn+ura,wt,smooth=False); BEZ.append((1,2*len(F)+2*len(G),n))
 class Men:
     """髪の外がわの面: 高さ y ごとの 横幅・後ろの奥ゆき。phi=0 後ろ, ±90 横"""

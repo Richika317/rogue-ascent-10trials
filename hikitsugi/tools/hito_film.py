@@ -10,7 +10,7 @@ with P() as p:
     for h in (0,1):
         g=b.new_page(viewport=dict(width=S,height=S));g.on('pageerror',lambda e:print('ERR',str(e)[:300]))
         g.add_init_script("globalThis.HITO=%d;globalThis.ME=%d;localStorage.setItem('tounotou1',JSON.stringify({floor:9,best:[],cards:[],diff:1,char:'%s',vs:0,vb:0,tut:1}))"%(h or bool(BASE),h or bool(BASE),CH))
-        g.goto('http://localhost:%d/index.html'%(8130 if BASE and not h else 8123));g.wait_for_function('window.__t&&__t.s.mode==="title"',timeout=90000);g.add_style_tag(content='#hud,.hud,#res,#banner,#pop,#hurt{display:none!important}')
+        g.goto('http://localhost:%d/index.html'%(int(os.environ.get('BP',8140)) if BASE and not h else 8123));g.wait_for_function('window.__t&&__t.s.mode==="title"',timeout=90000);g.add_style_tag(content='#hud,.hud,#res,#banner,#pop,#hurt{display:none!important}')
         g.evaluate('''async()=>{const t=__t;t.hold(true);await t.begin(0);t.hold(true);t.skip();for(let k=0;k<900&&t.s.mode!=="fight";k++)t.step(1/60);window.CA=0;
         window.__cv=(c,p)=>{const a=p.yaw+CA*Math.PI/180;c.fov=38;c.updateProjectionMatrix();const MA=%s,fx=p.pos.x+Math.sin(p.yaw)*MA,fz=p.pos.z+Math.cos(p.yaw)*MA,DD=2.9+MA*.9;c.position.set(fx+Math.sin(a)*DD,p.pos.y*.8+1.25,fz+Math.cos(a)*DD);c.lookAt(fx,p.pos.y*.8+.8,fz);return true};
         window.key=(k,d)=>dispatchEvent(new KeyboardEvent(d?'keydown':'keyup',{code:'Key'+k.toUpperCase(),key:k,bubbles:true}));window.HU=(z,n)=>{const p=t.p;p.inv=0;p.koT=n>20?0:9;p.sh=0;window.SAFE=0;t.hurt(n,{x:0,z:p.pos.z+z})};
