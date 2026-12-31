@@ -187,7 +187,9 @@ function tome(R,gr,dt){
     F.parent.getWorldQuaternion(Z.w).invert();F.quaternion.copy(Z.w.multiply(Z.q));F.updateMatrixWorld(true)}
   Z.live=1}
 // 手首: 剣の場所・向きは 変えずに, 手を 柄のまわりに回して 人の手首で持てる向きにする(手の甲がわへ 折れ返って 逆手に見えるのを なくす)。両刃なので 裏へ返しても 刃は同じ
-const PI=Math.PI,TKT={k3:[[0,206],[.10,212],[.145,234],[.18,226],[.215,200],[.22,195],[.26,155],[.50,120],[.65,108]],k3h:[[.03,212],[.095,234],[.13,226],[.165,200],[.17,195],[.21,155],[.45,120],[.60,108]],k4h:[[0,0],[.06,0],[.10,25],[.14,15],[.30,0],[.45,-30]]};
+const PI=Math.PI,TKT=globalThis.TKT0?{k3:[[0,206],[.10,212],[.145,234],[.18,226],[.215,200],[.22,195],[.26,155],[.50,120],[.65,108]],k3h:[[.03,212],[.095,234],[.13,226],[.165,200],[.17,195],[.21,155],[.45,120],[.60,108]],k4h:[[0,0],[.06,0],[.10,25],[.14,15],[.30,0],[.45,-30]]}:   // TKT0=前の表。今の表は 人の範囲から計算(46章 kaeshi_dp.py)
+  {k3:[[0,-70],[.03,-42],[.06,-22],[.22,-20],[.25,0],[.28,10],[.65,10]],k3h:[[0,-25],[.03,-20],[.185,-20],[.22,0],[.25,10],[.60,10]],k4:[[0,10],[.265,5],[.30,12],[.325,15],[.42,-100],[.80,-98]],k4h:[[0,-60],[.04,-30],[.055,-30],[.10,-150],[.14,-150],[.20,-110],[.50,-105]]},
+  TKS=globalThis.TKT0?{}:{k4:[[0,0],[.32,0],[.40,-83],[.80,-78]],k4h:[[0,0],[.10,0],[.125,-10],[.19,-83],[.50,-77]]},hyT=(T,t)=>{let q=0;while(q<T.length&&T[q][0]<t)q++;return q<1?T[0][1]:q>=T.length?T[q-1][1]:T[q-1][1]+(T[q][1]-T[q-1][1])*sm((t-T[q-1][0])/(T[q][0]-T[q-1][0]))};   // TKS=剣そのものの回り: 振り下ろしたあとも 刃を下へ向けておく
 function tekubi(R,dt){
   const n=R.n,W=n.weaponR,H=n.handR,F=n.foreR,A=n.armR;if(!W||!R.hand||!A)return;const ken=R.k.grip==='sword';
   const V=()=>new THREE.Vector3(),Z=R._tk||(R._tk={ph:0,S:V(),E:V(),H:V(),G:V(),d:V(),h:V(),f:V(),a:V(),b:V(),c:V(),g:V(),E2:V(),H2:V(),q:new THREE.Quaternion(),r:new THREE.Quaternion(),w:new THREE.Quaternion(),u:new THREE.Quaternion(),k:new THREE.Quaternion(),s:new THREE.Quaternion()});
@@ -216,7 +218,9 @@ function tekubi(R,dt){
   F.getWorldQuaternion(Z.k);Z.r.copy(Z.k).invert().multiply(Z.u);let t=2*Math.atan2(Z.r.y,Z.r.w);t-=Math.round((t-(Z.tp||0))/(2*PI))*2*PI;if(Math.abs(t)>275*D)t-=Math.sign(t)*2*PI;Z.tp=t;if(globalThis.TKD&&R._tkd)R._tkd[4]=t/D;{const g=t*.62*sm(Math.abs(ph-Math.round(ph/(4*PI))*4*PI)/(60*D));Z.fa=Z.fa===undefined?g:Z.fa+cl(g-Z.fa,-2600*D*dt,2600*D*dt)}F.quaternion.multiply(Z.r.setFromAxisAngle(Z.a.set(0,1,0),Z.fa));F.updateMatrixWorld(true);
   F.getWorldQuaternion(Z.k).invert();H.quaternion.copy(Z.k.multiply(Z.u));H.updateMatrixWorld(true);
   // 剣: 向きは元のまま。手が裏へ返る時だけ 剣も半回転(両刃)
-  const s=ken?ph/PI:0,b=Math.floor(s),ps=(b+sm((s-b-.22)/.56))*PI;Z.w.premultiply(Z.r.setFromAxisAngle(Z.d,ps));W.parent.getWorldQuaternion(Z.k).invert();W.quaternion.copy(Z.k.multiply(Z.w));W.updateMatrixWorld(true)}
+  const s=ken?ph/PI:0,b=Math.floor(s),ts=ken&&R.clip&&TKS[R.name];let ps=ts?hyT(ts,R.clip.t)*D:(b+sm((s-b-.22)/.56))*PI;
+  {const m=ts||0;if(Z.pm!==undefined&&Z.pm!==m){let q=(Z.pl||0)-ps;q-=Math.round(q/PI)*PI;Z.po=q}Z.pm=m;Z.po=(Z.po||0)*Math.exp(-dt*12);ps+=Z.po;Z.pl=ps}   // 型が変わる時は つなぐ(両刃なので 半回転ちがいは 同じ)
+  Z.w.premultiply(Z.r.setFromAxisAngle(Z.d,ps));W.parent.getWorldQuaternion(Z.k).invert();W.quaternion.copy(Z.k.multiply(Z.w));W.updateMatrixWorld(true)}
 // 両手持ち: 型の H2(0〜1)の時, 左の手のひらを 柄(右手のすぐ下)に合わせる(IK)
 function ryoute(R){
   const cp=R.clip,P=R.set[R.name];if(!cp||!P||!P.K||P.K[0][1].H2===undefined||!R.n.palmL||!R.n.fgL21)return;
@@ -265,10 +269,11 @@ function hito(R,dt){
       Z.f.copy(e).addScaledVector(d,-e.dot(d)).normalize();Z.f.applyQuaternion(Z.r.setFromUnitVectors(Z.p.set(0,-1,0),d).invert());const u=Math.atan2(-s*Z.f.x,Z.f.z)/D;x+=(Math.max(0,Math.abs(u)-85)/14)**2*Math.min(1,el/.6);   // 上腕の回り
       const ex=Z.S.x+d.x*l1,ez=Z.S.z+d.z*l1,ey=Z.S.y+d.y*l1,b=Math.hypot(ex/.17,ez/.14);if(ey<.16&&b<1)x+=((1-b)*5)**2;                                       // 胴の中へ入れない
       return [tw,x]};
-    const t0=see(0),lie=/^(down|lie|dead|blow|roll|kneel)/.test(R.name);let g=0,best=t0[1];
-    if(best>.02&&!lie&&el>.05){const co=a=>see(a)[1]+(a/(70*D))**2+((a-M.t)/(80*D))**2*.6;best=co(0);for(let i=-11;i<=12;i++){const a=i*15*D,c=co(a);if(c<best){best=c;g=a}}for(let w=8*D;w>.012;w/=2)for(const a of [g-w,g+w]){const c=co(a);if(c<best){best=c;g=a}}}
-    M.t=g;const k=1-Math.exp(-dt*20),v=cl((g-M.a)*k,-1100*D*dt,1100*D*dt);M.a=M.on?M.a+v:g;M.on=1;if(Math.abs(M.a)<.004&&!g){M.a=0;continue}
-    const t1=see(M.a);let dw=t1[0]-t0[0];dw-=Math.round((dw+M.a*0)/(2*PI))*2*PI;   // ねじれが 減った分だけ 前腕も もどす
+    const t0=see(0),lie=/^(down|lie|dead|blow|roll|kneel)/.test(R.name),T2=2*PI;let g=Math.round(M.a/T2)*T2,best=t0[1];
+    // えらぶ: はみ出し + 元の形からの離れ(ひじが伸びている時は 離れても見た目は同じなので 軽く) + 今の角度からの遠さ(ぐるっと回らない方)
+    const w0=cl(Math.sin(el)*1.3,.3,1),wd=w0*w0;if(best>.02&&!lie&&el>.05){const c0=M.a,co=a=>see(a)[1]+((a-Math.round(a/T2)*T2)/(70*D))**2*wd+((a-c0)/(80*D))**2*.8;best=co(g);for(let i=-12;i<=12;i++){const a=c0+i*15*D,c=co(a);if(c<best){best=c;g=a}}for(let w=8*D;w>.012;w/=2)for(const a of [g-w,g+w]){const c=co(a);if(c<best){best=c;g=a}}}
+    const k=1-Math.exp(-dt*36),rt=1500*D*dt/cl(Math.sin(el)*1.3,.2,1),v=cl((g-M.a)*k,-rt,rt);M.a=M.on?M.a+v:g;M.on=1;{const z=Math.round(M.a/T2)*T2;if(Math.abs(M.a-z)<.004&&Math.abs(g-z)<1e-6){M.a=0;continue}}
+    const t1=see(M.a);let dw=t1[0]-t0[0];dw-=Math.round(dw/(2*PI))*2*PI;   // ねじれが 減った分だけ 前腕も もどす
     Z.n.applyQuaternion(Z.q.copy(Z.C).invert());H.getWorldQuaternion(Z.w);const turn=(o,q)=>{o.parent.getWorldQuaternion(Z.F);o.quaternion.premultiply(Z.F).premultiply(q).premultiply(Z.F.invert())};
     turn(A,Z.r.setFromAxisAngle(Z.n,M.a));A.updateMatrixWorld(true);F.getWorldPosition(Z.E);H.getWorldPosition(Z.H);turn(F,Z.r.setFromAxisAngle(Z.e.copy(Z.H).sub(Z.E).normalize(),dw*s*.6));F.updateMatrixWorld(true);
     F.getWorldQuaternion(Z.F).invert();H.quaternion.copy(Z.F.multiply(Z.w));H.updateMatrixWorld(true)}}
