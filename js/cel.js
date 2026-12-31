@@ -16,22 +16,26 @@ vec4 faceT(vec2 p){float X=min(p.x,1.-p.x),k=uBk.x,mx=smoothstep(.060,.095,X)*sm
 `;
 export function cel(kind,sh,map,cen=[0,.12,-.01],usu=0){const k=KIND[kind]||KIND.body,hr=kind.startsWith('hair'),ey=kind==='face'?{uBt:{value:map||null},uBk:{value:new THREE.Vector3()},uE0:{value:new THREE.Vector3(.358,4.2,.235)},uE1:{value:new THREE.Vector3(.499,2.9,.255)},uE2:{value:new THREE.Vector2(.212,.092)}}:null,pl=/^(glow|line|fire|leaf|dark)$/.test(kind),m=new THREE.MeshBasicMaterial({vertexColors:kind!=='face',map:map||null});m.userData.kind=kind;if(ey)m.userData.eye=ey;if(map)map.colorSpace=THREE.SRGBColorSpace,map.anisotropy=8;
   m.onBeforeCompile=s=>{Object.assign(s.uniforms,{uL:light.dir,uA:light.amb,uRim:light.rim,uT:{value:new THREE.Vector3(...k.tint)},uTh:{value:k.th},uFlash:sh.flash,uFlashC:sh.flashC,uC:{value:new THREE.Vector3(...cen)}},ey||{});
-    s.vertexShader='varying vec3 vN,vH,vE;uniform vec3 uC;\n'+s.vertexShader.replace('#include <project_vertex>',`#include <project_vertex>
+    s.vertexShader='varying vec3 vN,vH,vE;uniform vec3 uC;\n'+(hr?'varying vec3 vT;\n':'')+s.vertexShader.replace('#include <project_vertex>',`#include <project_vertex>
       vec3 nn=normal;${kind.startsWith('hair')?'nn=normalize(mix(nn,normalize((position-uC)*vec3(1.,.8,1.)),'+(kind!=='hair'?'.42':'.44')+'));':kind==='face'?'nn=normalize(mix(nn,normalize((position-uC)*vec3(1.,.55,1.)),.8));':''}
       #ifdef USE_SKINNING
       nn=(bindMatrixInverse*(skinWeight.x*boneMatX+skinWeight.y*boneMatY+skinWeight.z*boneMatZ+skinWeight.w*boneMatW)*bindMatrix*vec4(nn,0.)).xyz;
       #endif
-      vN=normalMatrix*nn;vH=position-uC;vE=mvPosition.xyz;`);
-    s.fragmentShader='varying vec3 vN,vH,vE;uniform vec3 uL,uA,uT,uFlashC;uniform float uTh,uFlash;\n'+RIM+(hr?NS:'')+s.fragmentShader.replace('#include <opaque_fragment>',`float l=dot(normalize(vN),uL);float a=smoothstep(uTh-.02,uTh+.02,l);outgoingLight*=mix(uT,vec3(1.),a)*uA;${pl?'':`vec3 vn=normalize(vN);
+      ${hr?`vec3 td=vec3(0.,-1.,0.);
+      #ifdef USE_SKINNING
+      td=(bindMatrixInverse*(skinWeight.x*boneMatX+skinWeight.y*boneMatY+skinWeight.z*boneMatZ+skinWeight.w*boneMatW)*bindMatrix*vec4(td,0.)).xyz;
+      #endif
+      vT=normalMatrix*td;`:''}vN=normalMatrix*nn;vH=position-uC;vE=mvPosition.xyz;`);
+    s.fragmentShader='varying vec3 vN,vH,vE;uniform vec3 uL,uA,uT,uFlashC;uniform float uTh,uFlash;\n'+(hr?'varying vec3 vT;\n':'')+RIM+(hr?NS:'')+s.fragmentShader.replace('#include <opaque_fragment>',`float l=dot(normalize(vN),uL);float a=smoothstep(uTh-.02,uTh+.02,l);outgoingLight*=mix(uT,vec3(1.),a)*uA;${pl?'':`vec3 vn=normalize(vN);
       ${kind==='face'?'':`{float ao=vColor.a;outgoingLight*=mix(vec3(${kind==='hair'?'.70,.50,.42':kind==='skin'?'.80,.58,.54':'.52,.42,.50'}),vec3(1.),smoothstep(${hr?'.02,.62':'.05,.72'},ao));}outgoingLight*=mix(vec3(${kind==='body'||kind==='metal'?'.80,.78,.88':kind==='hairw'?'.965,.945,.96':'.93,.89,.92'}),vec3(1.),smoothstep(uTh-.52,uTh-.44,l));float te=smoothstep(uTh-.10,uTh,l)*(1.-smoothstep(uTh,uTh+.10,l));outgoingLight*=1.+te*vec3(.10,.0,-.01);`}
       ${kind==='metal'?'{float rf=vn.y+vn.x*.25;outgoingLight*=1.+.34*smoothstep(.18,.24,rf)*(1.-smoothstep(.44,.52,rf))-.18*smoothstep(-.02,-.10,rf);outgoingLight+=outgoingLight*smoothstep(.84,.90,l)*.55;}':''}
-      ${hr?'{float an=atan(vH.x,vH.z),q=ns(vec3(an*9.,vH.y*1.5,2.))*.6+ns(vec3(an*26.,vH.y*2.,5.))*.4,hb=vH.y*7.+q*1.1-.55+vn.y*.35;float ring=exp(-(hb-.66)*(hb-.66)*15.)*smoothstep(.42,.60,q)*a*smoothstep(.15,.6,abs(vn.z));outgoingLight+=outgoingLight*ring*.20;outgoingLight*=1.-.03*smoothstep(.56,.40,q);}':''}
+      ${hr?'{float an=atan(vH.x,vH.z),q=ns(vec3(an*9.,vH.y*1.5,2.))*.6+ns(vec3(an*26.,vH.y*2.,5.))*.4,z0=0.;vec3 T=normalize(vT-vn*dot(vT,vn)+vn*(q-.5)*.42),Hf=normalize(uL+vec3(0.,.30,1.));float th_=dot(T,Hf),kk=sqrt(max(0.,1.-th_*th_));float ring=smoothstep(.978,.992,kk)*a*smoothstep(.20,.62,abs(vn.z))*smoothstep(.36,.56,q);outgoingLight+=outgoingLight*ring*.20;outgoingLight*=1.-.03*smoothstep(.56,.40,q);}':''}
       ${kind==='body'?'outgoingLight+=outgoingLight*smoothstep(.93,.97,l)*.10;':''}
       ${kind==='hair'?'{float sd=smoothstep(.34,-.30,l);outgoingLight*=mix(vec3(1.),vec3(.86,.72,.66),sd*.70);float tp=smoothstep(.02,-.17,vH.y);outgoingLight*=mix(vec3(1.),vec3(.93,.80,.73),tp*.55);outgoingLight*=mix(vec3(.84,.71,.65),vec3(1.),smoothstep(.04,.34,abs(vn.z)));outgoingLight*=vec3(1.11,1.05,1.005);}':''}${kind==='skin'?'{float nk=smoothstep(-.075,-.098,vH.y)*0.+smoothstep(-.19,-.10,vH.y)*step(abs(vH.x),.07);outgoingLight*=mix(vec3(1.),vec3(.86,.66,.62),nk*.8);outgoingLight*=vec3(1.09,1.03,1.);}':''}${kind==='face'?'{outgoingLight*=vec3(1.10,1.035,1.005);float ck=smoothstep(.20,.55,abs(vn.x))*smoothstep(-.02,-.10,vH.y);outgoingLight*=mix(vec3(1.),vec3(1.,.90,.88),ck*.6);outgoingLight*=mix(vec3(1.),vec3(.97,.84,.81),smoothstep(-.085,-.103,vH.y)*.6);}':''}
       float cu=length(fwidth(vn))/max(length(fwidth(vE)),1e-5);outgoingLight+=smoothstep(${hr||kind==='face'?'.5,3.':'2.5,8.'},cu)*rimL(vn,${kind==='face'||kind==='skin'?'.34':hr?'.42':'.46'})*${kind==='face'?'.10':kind==='skin'?'.22':hr?'.09':usu?'.035':'.16'};`}{float sg_=dot(outgoingLight,vec3(.3,.59,.11));outgoingLight=uFlash<0.?mix(outgoingLight,mix(vec3(sg_),outgoingLight,.30)*uFlashC*.72+uFlashC*(sg_*.55+.07),-uFlash):mix(outgoingLight,uFlashC,uFlash);};\n#include <opaque_fragment>`);
     if(kind==='hairw')s.fragmentShader=s.fragmentShader.replace('#include <color_fragment>','#include <color_fragment>\n{float fw=length(fwidth(vE)),ln=clamp((1.-vColor.a)*2.857,0.,1.)*smoothstep(.0010,.0034,fw);diffuseColor.rgb=max(diffuseColor.rgb,vec3(.225,.160,.185))+ln*.50*vec3(.60,.66,.64);diffuseColor.a=1.;}');   // 細い線(頂点の透明度に 入っている)を 遠くで なめらかに消す: 1画素より細い線は 切れ切れの点に 見えるため
     if(ey)s.fragmentShader=s.fragmentShader.replace('#include <map_pars_fragment>','#include <map_pars_fragment>\n'+EYEF).replace('#include <map_fragment>','diffuseColor*=faceT(vMapUv);')};
-  m.customProgramCacheKey=()=>'cel8'+kind+(usu?'u':'');return m}
+  m.customProgramCacheKey=()=>'cel9'+kind+(usu?'u':'');return m}
 import {clone as sclone} from '../lib/SkeletonUtils.js';
 import {share} from './karui.js';
 const SKN=`vec3 nn=normal;
