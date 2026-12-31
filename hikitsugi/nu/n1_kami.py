@@ -37,11 +37,11 @@ for sd,s in SG:
        ([(28,288,20),(33,316,18),(36,346,16),(33,366,20)],8,-.08,wHs[s]),([(27,284,22),(35,302,20),(38,330,16),(44,352,14),(40,372,16)],10,.03,wHs[s]),([(28,300,8),(48,340,-6),(70,372,-10),(84,398,0)],12,-.10,wHs[s]),
        ([(30,286,0),(54,300,-10),(68,308,-16),(76,312,-22)],7,.03,wHs[s]),([(30,300,-10),(60,340,-30),(96,364,-50),(120,360,-64)],10,-.06,wHs[s])]
     F=[([(o+9*max(0,1-abs(y-330)/90),y,z-17*min(1,max(0,(400-y)/60))) for o,y,z in P],w*.78,t,wt) for P,w,t,wt in F]
-    G=[]
     for P,w,t,wt in F:
-        P=np.array(P,float); G.append((P,w*.72,t,wt)); m=len(P); r_=np.linspace(0,1,m)[:,None]
-        for q in range(1): G.append((P+r_*A_(rg.uniform(-16,18),rg.uniform(-30,26),rg.uniform(-14,4))+A_(rg.uniform(-3,6),rg.uniform(-4,6),-4-3*q)+(np.sin(r_*5+rg.rand()*6)*r_)*A_(6,0,3),w*rg.uniform(.30,.62),t+(-.16,.05,-.07)[q],wt))
-    for P,w,t,wt in G: st_(sd,s,P,w,wt,t,th=.5,out=lambda Q:Q-np.stack([np.full(len(Q),512.),Q[:,1],np.full(len(Q),-40.)],1))
+        P=np.array(P,float); m=len(P); r_=np.linspace(0,1,m)[:,None]; lg=len(P)>6
+        for q in range(4 if lg else 3):
+            Q=P if q==0 else P*A_(1,1,1)+r_*A_(rg.uniform(-8,14),rg.uniform(-34,14),rg.uniform(-8,3))+np.sin(r_*pi)*A_((13,-12,6)[q-1],0,-4*q)
+            taba(awase([(X+sd*o,y,z) for o,y,z in Q],3 if lg else 2),w*(1.0,.60,.46,.36)[q],wt,NH if q<3 else 'r_nuM',t+(.05,-.06,-.12,-.16)[q],atsu=.42,out=A_(sd*.35,-.1,.95),haba=HZ,seg=16 if lg else 11,ura=-.05)
     # 頭の丸み
     for i in range(9): a=i/8; st_(sd,s,[(3+a*14,238+a*14,-30+a*20),(14+a*22,252+a*20,-34+a*22),(26+a*18,292+a*8,-44+a*34),(32+a*14,340,-60+a*46)],13,'head',-.05+.06*(i%2),th=.5)
 

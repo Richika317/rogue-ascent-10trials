@@ -220,10 +220,10 @@ class Robe:
             if k==base or mo==m0[0]: continue
             m=MK.clean(R&(L==k),1,3,260); 
             if m.any(): kiri(B,m,s.pos(v,sd,2.5+2*i),mo,mi,s.wt,o,akarusa(s.f,v,m,mo,k=KK,sig=SG_),step=step,fold=fo,th=1.2)
-def yoroi(B,AP,U,Vv,Rf,t0,t1,a0,a1,wt,mat,lift=6,rim=GD,rw=3.4,tip=.55,tone=0,nu=9,nv=8,ridge=.10,hem=None):
+def yoroi(B,AP,U,Vv,Rf,t0,t1,a0,a1,wt,mat,lift=6,rim=GD,rw=3.4,tip=.55,tone=0,nu=9,nv=8,ridge=.10,hem=None,kage=0):
     """手足の丸みに そう 鎧の板。t=手足にそう位置(0〜1), a=まわりの角(度)。先は とがる。ふちは金"""
     n=len(AP); u=np.linspace(0,1,nu); v=np.linspace(0,1,nv); UU,VV=np.meshgrid(u,v); h=(1-tip)+tip*(1-np.abs(2*u-1)**1.3) if hem is None else np.interp(u,[a for a,_ in hem],[b for _,b in hem]); t=t0+(t1-t0)*VV*h[None]; a=np.radians(a0+(a1-a0)*UU); x=np.clip(t,0,1)*(n-1); i=np.minimum(x.astype(int),n-2); f=(x-i)[...,None]; L=lambda M:M[i]*(1-f)+M[i+1]*f; e=np.cos(a)[...,None]*L(U)+np.sin(a)[...,None]*L(Vv); r=Rf(np.clip(t,0,1))+lift+lift*1.3*(1-np.abs(2*UU-1)**2)*(.5+.5*VV); P=L(AP)+e*r[...,None]; q=P.reshape(-1,3); F=gridF(nv,nu); c=F[len(F)//2]; F=F[:,::-1] if np.dot(np.cross(q[c[1]]-q[c[0]],q[c[2]]-q[c[0]]),e.reshape(-1,3)[c[0]])<0 else F
-    T=.5+tone+ridge*(1-np.abs(2*UU-1))*1.4-.05; put(B,mat,q,F,T.reshape(-1),wt); put(B,mat,(P-e*4).reshape(-1,3),F[:,::-1],.3,wt)
+    T=.5+tone+ridge*(1-np.abs(2*UU-1))*1.4-.05-kage*(1-VV)**1.6; put(B,mat,q,F,T.reshape(-1),wt); put(B,mat,(P-e*4).reshape(-1,3),F[:,::-1],.3,wt)
     if rim:
         E=np.concatenate([P[:,0],P[-1,1:],P[::-1,-1][1:]]); O=np.concatenate([e[:,0],e[-1,1:],e[::-1,-1][1:]]); tube(B,rim,E,rw,wt,.8,out=lambda Q:O,raw=True,n=5,prof=[(0,.5),(.1,1),(.9,1),(1,.5)])
     return P,e

@@ -209,6 +209,6 @@ def _kt(sd,off): return lambda x,y:(lambda z:np.stack([512+sd*(48+116*np.sqrt(np
 L1=MK.cls(1,1); hd_=R_([(372,392),(420,372),(452,330),(470,300),(520,280),(562,360),(566,430),(585,470),(580,540),(520,520),(440,500),(380,470)])
 for sd,s in SG:
     w_=segw(B,[['clav'+s,'arm'+s]]); o_=RB.out(1,sd)
-    ku=hd_&(L1!=3)&(L1!=5)&(yy>372); kiri(B,ku,_kt(sd,2),ND,ND,w_,o_,akarusa(1,1,ku,ND,sig=2.,k=.9),step=9,o=1,c=2,amin=400)
-    sh=hd_&((L1==3)|(L1==5))&(yy>396)&(xx<535); kiri(B,sh,_kt(sd,6),NW,NL,w_,o_,akarusa(1,1,sh,NW,sig=2.,k=1.),step=8,o=1,c=1,amin=200)
-    hagane(B,hd_&goldm1(1)&(yy>404),_kt(sd,7),o_,w_)
+    ku=(0*hd_>0)&(L1!=3)&(L1!=5)&(yy>372); kiri(B,ku,_kt(sd,2),ND,ND,w_,o_,akarusa(1,1,ku,ND,sig=2.,k=.9),step=9,o=1,c=2,amin=400)
+    sh=(0*hd_>0)&((L1==3)|(L1==5))&(yy>396)&(xx<535); kiri(B,sh,_kt(sd,6),NW,NL,w_,o_,akarusa(1,1,sh,NW,sig=2.,k=1.),step=8,o=1,c=1,amin=200)
+    pass
