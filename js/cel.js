@@ -29,8 +29,9 @@ export function cel(kind,sh,map,cen=[0,.12,-.01],usu=0){const k=KIND[kind]||KIND
       ${kind==='body'?'outgoingLight+=outgoingLight*smoothstep(.93,.97,l)*.10;':''}
       ${kind==='hair'?'{float sd=smoothstep(.34,-.30,l);outgoingLight*=mix(vec3(1.),vec3(.86,.72,.66),sd*.70);float tp=smoothstep(.02,-.17,vH.y);outgoingLight*=mix(vec3(1.),vec3(.93,.80,.73),tp*.55);outgoingLight*=mix(vec3(.84,.71,.65),vec3(1.),smoothstep(.04,.34,abs(vn.z)));outgoingLight*=vec3(1.11,1.05,1.005);}':''}${kind==='skin'?'{float nk=smoothstep(-.075,-.098,vH.y)*0.+smoothstep(-.19,-.10,vH.y)*step(abs(vH.x),.07);outgoingLight*=mix(vec3(1.),vec3(.86,.66,.62),nk*.8);outgoingLight*=vec3(1.09,1.03,1.);}':''}${kind==='face'?'{outgoingLight*=vec3(1.10,1.035,1.005);float ck=smoothstep(.20,.55,abs(vn.x))*smoothstep(-.02,-.10,vH.y);outgoingLight*=mix(vec3(1.),vec3(1.,.90,.88),ck*.6);outgoingLight*=mix(vec3(1.),vec3(.97,.84,.81),smoothstep(-.085,-.103,vH.y)*.6);}':''}
       float cu=length(fwidth(vn))/max(length(fwidth(vE)),1e-5);outgoingLight+=smoothstep(${hr||kind==='face'?'.5,3.':'2.5,8.'},cu)*rimL(vn,${kind==='face'||kind==='skin'?'.34':hr?'.42':'.46'})*${kind==='face'?'.10':kind==='skin'?'.22':hr?'.09':usu?'.035':'.16'};`}{float sg_=dot(outgoingLight,vec3(.3,.59,.11));outgoingLight=uFlash<0.?mix(outgoingLight,mix(vec3(sg_),outgoingLight,.30)*uFlashC*.72+uFlashC*(sg_*.55+.07),-uFlash):mix(outgoingLight,uFlashC,uFlash);};\n#include <opaque_fragment>`);
+    if(kind==='hairw')s.fragmentShader=s.fragmentShader.replace('#include <color_fragment>','#include <color_fragment>\n{float fw=length(fwidth(vE)),ln=clamp((1.-vColor.a)*2.857,0.,1.)*smoothstep(.0010,.0034,fw);diffuseColor.rgb=max(diffuseColor.rgb,vec3(.225,.160,.185))+ln*.50*vec3(.60,.66,.64);diffuseColor.a=1.;}');   // 細い線(頂点の透明度に 入っている)を 遠くで なめらかに消す: 1画素より細い線は 切れ切れの点に 見えるため
     if(ey)s.fragmentShader=s.fragmentShader.replace('#include <map_pars_fragment>','#include <map_pars_fragment>\n'+EYEF).replace('#include <map_fragment>','diffuseColor*=faceT(vMapUv);')};
-  m.customProgramCacheKey=()=>'cel6'+kind+(usu?'u':'');return m}
+  m.customProgramCacheKey=()=>'cel8'+kind+(usu?'u':'');return m}
 import {clone as sclone} from '../lib/SkeletonUtils.js';
 import {share} from './karui.js';
 const SKN=`vec3 nn=normal;
@@ -39,7 +40,7 @@ nn=(bindMatrixInverse*(skinWeight.x*boneMatX+skinWeight.y*boneMatY+skinWeight.z*
 #endif
 vN=normalMatrix*nn;`;
 export const gamen={value:420};   // 画面の高さの半分(本当の画素)。線が1画素より細くなる所は 線を消す(黒い点々にならないように)
-export const ink=(w,c,zb=.35,mn=0,vc=0)=>new THREE.ShaderMaterial({side:THREE.BackSide,defines:vc?{VC:1}:{},uniforms:{hp:gamen,w:{value:w},zb:{value:zb},mn:{value:mn},c:{value:new THREE.Color(c)}},vertexShader:`attribute vec3 sn;uniform float w,zb,mn,hp;
+export const ink=(w,c,zb=.35,mn=0,vc=0)=>new THREE.ShaderMaterial({side:THREE.BackSide,defines:vc?{VC:1}:{},uniforms:{hp:gamen,w:{value:w},zb:{value:zb},mn:{value:mn},c:{value:new THREE.Color(c)}},vertexShader:`attribute vec3 sn;uniform float w,zb,mn,hp;varying float vS;
 #ifdef VC
 attribute vec4 color;varying vec3 vC;
 #endif
@@ -68,7 +69,7 @@ yk=(bindMatrixInverse*(skinWeight.x*boneMatX+skinWeight.y*boneMatY+skinWeight.z*
 #endif
 hn*=1.-smoothstep(.91,.96,abs(dot(normalize(normalMatrix*yk),projectionMatrix[3][3]>.5?vec3(0.,0.,1.):normalize(p.xyz))));
 #endif
-float px=(projectionMatrix[3][3]>.5?1.:-p.z)/(projectionMatrix[1][1]*hp),W=w<mn?w*smoothstep(px*.75,px*1.15,w)*max(1.,min(1.35,px/w)):w;p.xyz+=n*W*(1.-hn);p.z-=hn*.004+w*zb+(w<mn?(1.-smoothstep(px*.75,px*1.15,w))*.05:0.);gl_Position=projectionMatrix*p;}`,fragmentShader:'uniform vec3 c;\n#ifdef VC\nvarying vec3 vC;\n#endif\nvoid main(){vec3 k=c;\n#ifdef VC\nk=mix(c,vC*vec3(.22,.19,.24),.78);\n#endif\ngl_FragColor=vec4(k,1.);\n#include <tonemapping_fragment>\n#include <colorspace_fragment>\n}'});
+float px=(projectionMatrix[3][3]>.5?1.:-p.z)/(projectionMatrix[1][1]*hp),W=w<mn?w*smoothstep(px*.75,px*1.15,w)*max(1.,min(1.35,px/w)):w;p.xyz+=n*W*(1.-hn);p.z-=hn*.004+w*zb+(w<mn?(1.-smoothstep(px*.75,px*1.15,w))*.05:0.);vS=w<mn?smoothstep(px*.75,px*1.15,w):1.;gl_Position=projectionMatrix*p;}`,fragmentShader:'uniform vec3 c;varying float vS;\n#ifdef VC\nvarying vec3 vC;\n#endif\nvoid main(){if(vS<.25)discard;vec3 k=c;\n#ifdef VC\nk=mix(c,vC*vec3(.22,.19,.24),.78);\n#endif\ngl_FragColor=vec4(k,1.);\n#include <tonemapping_fragment>\n#include <colorspace_fragment>\n}'});
 const hana=(m,hy)=>{if(Math.abs(hy-1.39)<.06||hy===1.329){m.defines.HN=1;m.defines.NY=hy===1.329?'.070':'0.'}return m};      // 鼻すじには 線を出さない
 export function smoothN(g,geo){const p=g.attributes.position;let n=g.attributes.normal;if(geo){const c=new THREE.BufferGeometry();c.setAttribute('position',p);c.setIndex(g.index);c.computeVertexNormals();n=c.attributes.normal}   // geo: 顔は 明るさ用の向きが 本当の面と ちがうので, 線は 形から計算する
 const M=new Map(),K=i=>Math.round(p.getX(i)*2e4)+','+Math.round(p.getY(i)*2e4)+','+Math.round(p.getZ(i)*2e4);for(let i=0;i<p.count;i++){const k=K(i),v=M.get(k)||[0,0,0];v[0]+=n.getX(i);v[1]+=n.getY(i);v[2]+=n.getZ(i);M.set(k,v)}const a=new Float32Array(p.count*3);for(let i=0;i<p.count;i++){const v=M.get(K(i)),l=Math.hypot(...v)||1;a.set([v[0]/l,v[1]/l,v[2]/l],i*3)}g.setAttribute('sn',new THREE.BufferAttribute(a,3))}

@@ -22,11 +22,11 @@ def noseta(me,nm,L,R,lay,p0=.90,ln=(1,1),kagami=0,naka=2,uti=0,ro=np.random.defa
         e=P[:,-1] if uti>0 else P[:,0];zz=np.nan_to_num(fz(np.clip(np.abs(e[:,0]),0,.076)*np.sign(e[:,0]),np.clip(e[:,1],1.262,2)),nan=.05);zz=np.where(zz<.04,.05,zz);ks_=ss(1.288,1.268,e[:,1]);zz=zz*(1-ks_)+.059*ks_;zt=gf1(zz+.0035+.010*ss(1.31,1.38,e[:,1])+lay*.4,2,mode='nearest');dl=np.maximum(np.abs(P[...,0])-np.abs(e[:,:1]),0);ds_=(.015*ss(1.275,1.290,e[:,1])*(1-ss(1.335,1.365,e[:,1])))[:,None];zl=zt[:,None]+.35*np.minimum(dl,ds_)+1.9*np.maximum(dl-ds_,0);zl=np.where(P[...,1]>1.36,zl+(P[...,1]-1.36)*2.5,zl);a_=.010;d_=P[...,2]-zl;P[...,2]=np.where(d_>a_,zl,np.where(d_<-a_,P[...,2],zl-(a_-d_)**2/(4*a_)));z=np.nan_to_num(fz(P[...,0],P[...,1]),nan=-9);P[...,2]=gf2(np.where((z>-1)&(np.abs(P[...,0])<.083),np.maximum(P[...,2],z+.0040),P[...,2]),(2.2,.8),mode='nearest')
     z=np.nan_to_num(fz(P[...,0],P[...,1]),nan=-9);hz=np.maximum(P[...,2],np.where((z>-1)&(np.abs(P[...,0])<.075),z+.0035+lay*.6,-9));P[...,2]=gf2(hz,(1.2,.6),mode='nearest');N=n.gn(P);N=N*np.sign((N*g).sum());N=nz(N*.55+g*.45)
     t=np.linspace(0,1,m)[:,None];a=np.abs(SA)[None];p=p0+0*t+0*a;wl=np.clip(.0014/np.maximum(W,.004),.03,.16)[:,None]*2
-    for s_,k in((-1,ln[0]),(1,ln[1])):p-=k*.70*ss(1-wl*1.35,1-wl*.6,SA[None]*s_)*(1-.5*ss(.9,1.,t))*ss(.10,.30,t)
+    for s_,k in((-1,ln[0]),(1,ln[1])):p=hiku(p,k*.70*ss(1-wl*1.35,1-wl*.6,SA[None]*s_)*(1-.5*ss(.9,1.,t))*ss(.10,.30,t))
     for e in range(naka):
-        s0=ro.uniform(-.6,.6);a0=ro.uniform(.15,.55);b0=a0+ro.uniform(.25,.4);ph=ro.uniform(0,6);p-=.26*np.exp(-((SA[None]-s0-.10*np.sin(t*4+ph))/np.clip(.0009/np.maximum(W,.004),.025,.12)[:,None])**2)*ss(a0-.06,a0+.05,t)*(1-ss(b0-.1,b0+.04,t))
+        s0=ro.uniform(-.6,.6);a0=ro.uniform(.15,.55);b0=a0+ro.uniform(.25,.4);ph=ro.uniform(0,6);p=hiku(p,.26*np.exp(-((SA[None]-s0-.10*np.sin(t*4+ph))/np.clip(.0009/np.maximum(W,.004),.025,.12)[:,None])**2)*ss(a0-.06,a0+.05,t)*(1-ss(b0-.1,b0+.04,t)))
     p-=.05*ss(.70,1.,t);fi=np.degrees(np.arctan2(P[...,0],P[...,2]+.005));p-=.46*ss(-.0014,.0014,P[...,1]-_kage(np.clip(fi,-110,110))-.003*np.sin(fi*.35)-.004*np.abs(np.sin(fi*.11)))
-    F=n.grid(m,C);WT=wy(P[...,1],HF);addw(T_,P,N,iroe(p),WT,F);cb=CB_;Pb=P[:,cb]-g[:,cb]*(np.minimum(.0022,W[:,None]*.10)*(1-ss(.86,1.,t))*(1-np.abs(SA[cb])**4))[...,None];addw(T_,Pb,-N[:,cb],iroe(np.clip(p[:,cb]-.12,.05,1)),wy(Pb[...,1],HF),n.grid(m,8))
+    F=n.grid(m,C);WT=wy(P[...,1],HF);addh(P,N,p,WT,F);cb=CB_;Pb=P[:,cb]-g[:,cb]*(np.minimum(.0022,W[:,None]*.10)*(1-ss(.86,1.,t))*(1-np.abs(SA[cb])**4))[...,None];addw(T_,Pb,-N[:,cb],iroe(np.clip(PN_[0][:,cb]-.12,.05,1)),wy(Pb[...,1],HF),n.grid(m,8))
 m45,m0k=Me(315),Me(0)
 A0=([(352,112),(335,122),(325,135),(317,150),(311,165),(308,180),(307,195),(308.5,212),(314,228),(319,242),(330,256)],[(358,112),(345,130),(338,150),(335,170),(335,190),(338,210),(342,226),(338,244),(330.6,256)])
 A1a=([(358,112),(343,132),(334,148),(329,163),(326,180),(325,198),(328,212),(336,222),(345,226.6),(356,228),(367.5,226.6)],[(361,112),(352,132),(346,150),(342,170),(341,188),(345,201),(352,213),(359,221.5),(367.5,226.4)])
@@ -45,11 +45,11 @@ def obi(nm,Lf,Ls,Rf,Rs,lay,p0=.92,ln=(1,1),naka=3,ro=np.random.default_rng(8),m=
     nuri(P,N,g,W,p0,ln,naka,ro)
 def nuri(P,N,g,W,p0,ln,naka,ro):      # 色ぬり(ふちの線・細い線・帽子の影)と 裏
     m,C=P.shape[:2];t=np.linspace(0,1,m)[:,None];p=p0+0*P[...,0];wl=np.clip(.0013/np.maximum(W,.003),.03,.18)[:,None]*2
-    for s_,k in((-1,ln[0]),(1,ln[1])):p-=k*.78*ss(1-wl*1.35,1-wl*.6,SA[None]*s_)*ss(.12,.28,t)*(1-.4*ss(.9,1.,t))
+    for s_,k in((-1,ln[0]),(1,ln[1])):p=hiku(p,k*.78*ss(1-wl*1.35,1-wl*.6,SA[None]*s_)*ss(.12,.28,t)*(1-.4*ss(.9,1.,t)))
     for e in range(naka):
-        s0=-.65+1.3*(e+.5+ro.uniform(-.25,.25))/max(naka,1);a0=ro.uniform(.18,.50);b0=a0+ro.uniform(.28,.48);ph=ro.uniform(0,6);p-=.42*np.exp(-((SA[None]-s0-.08*np.sin(t*4+ph))/np.clip(.0010/np.maximum(W,.004),.022,.10)[:,None])**2)*ss(a0-.06,a0+.06,t)*(1-ss(b0-.12,b0+.04,t))
+        s0=-.65+1.3*(e+.5+ro.uniform(-.25,.25))/max(naka,1);a0=ro.uniform(.18,.50);b0=a0+ro.uniform(.28,.48);ph=ro.uniform(0,6);p=hiku(p,.42*np.exp(-((SA[None]-s0-.08*np.sin(t*4+ph))/np.clip(.0010/np.maximum(W,.004),.022,.10)[:,None])**2)*ss(a0-.06,a0+.06,t)*(1-ss(b0-.12,b0+.04,t)))
     p-=.05*ss(.75,1.,t);p-=(.20*ss(1.200,1.235,P[...,1])*(1-ss(1.262,1.280,P[...,1])) if m>100 else 0);fi=np.degrees(np.arctan2(P[...,0],P[...,2]+.005));p-=.46*ss(-.0014,.0014,P[...,1]-_kage(np.clip(fi,-110,110))-.003*np.sin(fi*.35)-.004*np.abs(np.sin(fi*.11)))
-    addw(T_,P,N,iroe(p),wy(P[...,1],HF),n.grid(m,C));cb=CB_;Pb=P[:,cb]-g[:,cb]*(np.minimum(.0022,W[:,None]*.10)*(1-ss(.86,1.,t))*(1-np.abs(SA[cb])**4))[...,None];addw(T_,Pb,-N[:,cb],iroe(np.clip(p[:,cb]-.30*(1-ss(.80,.97,t)),.05,1)),wy(Pb[...,1],HF),n.grid(m,8))
+    addh(P,N,p,wy(P[...,1],HF),n.grid(m,C));cb=CB_;Pb=P[:,cb]-g[:,cb]*(np.minimum(.0022,W[:,None]*.10)*(1-ss(.86,1.,t))*(1-np.abs(SA[cb])**4))[...,None];addw(T_,Pb,-N[:,cb],iroe(np.clip(PN_[0][:,cb]-.30*(1-ss(.80,.97,t)),.05,1)),wy(Pb[...,1],HF),n.grid(m,8))
 NG=[]
 _zo=lambda y:np.interp(y,[113,127,150,170,190,208,222,237,254,268,275,284,296,309,321,331,333],[380.2,377,366,359.5,357,358,361,364.5,373,390,398,407,416,423,428,431.5,432])      # 長い毛の 後ろのはし・前のはし(横の絵)
 _zi=lambda y:np.interp(y,[113,127,150,170,190,208,222,234,246,260,270,283,295,309,321,330,333],[381,386,380,376,375,377,383,386,391,401,411,422,429,434,435,434,433])

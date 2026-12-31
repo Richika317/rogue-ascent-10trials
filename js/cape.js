@@ -4,7 +4,7 @@ const V=(x=0,y=0,z=0)=>new THREE.Vector3(x,y,z)
 // 布の一覧 [どの布か] r 段, c 列, a 留める骨, ang 体をぐるっと巻く布, box 骨でなく場所で選ぶ布 [x0,x1,y0,y1,z0,z1, 最低の横幅], w 風の強さ, mem 元の形へ戻る力, ring 輪になった布(前で閉じる), tuck 肩のケープの下にもぐらせる [この高さより上, 量], pin 上の段をどれだけ体に留めるか
 const CLOTH={astral:[{r:11,c:9,a:'up',w:1,mem:0,over:2,pin:[1,.7,.25]},{r:6,c:4,a:'hips',box:[.05,.33,.35,.86,-.13,-.02,.004],nored:1,w:.8,mem:6,pin:[1,.5]},
     {r:6,c:17,a:'hips',ang:.065,ring:1,box:[-.29,.29,.675,1.02,-.11,.26,0],w:.4,mem:34,free:1,pin:[1,1,.8,.3]}],
-  elfin:[{r:9,c:9,a:'up',ang:.09,w:.85,mem:0,tuck:[.92,.024],pin:[1,1,.6,.2]},{r:6,c:13,a:'hips',ang:.02,box:[-.34,.34,.25,.87,-.2,.14,.5],w:.45,mem:26,free:1,pin:[1,.8,.35]},
+  elfin:[{r:9,c:9,a:'up',ang:.09,w:.85,mem:0,bod:{hips:1.34,leg:1.22,shin:1.15},tuck:[.92,.024],pin:[1,1,.6,.2]},{r:6,c:13,a:'hips',ang:.02,box:[-.34,.34,.25,.87,-.2,.14,.5],w:.45,mem:26,free:1,pin:[1,.8,.35]},
     {r:9,c:9,a:'head',bn:/^hair\d/,ang:.09,w:.5,mem:5,free:1,over:0,pin:[1,.85,.45,.12]}]};   // うしろ髪: いつもマント(0番の布)の外側に乗る
 const frame=(P,r,c,m,NR,NC)=>{const id=(r,c)=>r*NC+c,a=P[id(r,Math.max(0,c-1))],b=P[id(r,Math.min(NC-1,c+1))],t=P[id(Math.max(0,r-1),c)],d=P[id(Math.min(NR-1,r+1),c)],x=V().subVectors(b,a),y=V().subVectors(t,d);if(x.lengthSq()<1e-9)x.set(1,0,0);x.normalize();y.addScaledVector(x,-y.dot(x));if(y.lengthSq()<1e-9)y.set(0,1,0);y.normalize();return m.makeBasis(x,y,V().crossVectors(x,y)).setPosition(P[id(r,c)])};
 // 読み込み時に1回: マントの頂点を3本の骨から網目の骨へ付けかえる
@@ -55,7 +55,7 @@ class Cloth{
     let far=0;for(const s of this.B){s.A1.copy(s.A);s.B1.copy(s.B);if(this.new||s.A0.distanceTo(s.A1)>.8){s.A0.copy(s.A1);s.B0.copy(s.B1)}if(s.arm)far=Math.max(far,s.A0.distanceTo(s.A1),s.B0.distanceTo(s.B1))}
     this.pp.forEach((p,i)=>p.copy(this.pin[i]));this.pin.forEach((p,i)=>p.copy(this.R[i]).applyMatrix4(this.U));
     if(this.new||this.pp[3].distanceTo(this.pin[3])>.9){this.new=0;this.p.forEach((p,i)=>{p.copy(this.pin[i]);this.v[i].set(0,0,0);this.pp[i].copy(p)})}
-    if(!this.q){this.q=1;for(const s of this.B){const leg=this.d.box&&/^(leg|shin)/.test(s.a.name),R=s.r*(leg?1.25:1);s.q=this.p.map(p=>Math.min(R,Math.max(leg?.08:.02,this.near(s,p,V()).distanceTo(p)-.004)))}}   // 初めから体に近い所は押し出しすぎない
+    if(!this.q){this.q=1;for(const s of this.B){const leg=this.d.box&&/^(leg|shin)/.test(s.a.name),R=s.r*(leg?1.25:1)*(this.d.bod?.[s.a.name.replace(/[LR]$/,'')]||1);s.q=this.p.map(p=>Math.min(R,Math.max(leg?.08:.02,this.near(s,p,V()).distanceTo(p)-.004)))}}   // 初めから体に近い所は押し出しすぎない
     // 体の向き: 速い回転には布も7割ついていく (顔の前や頭の上まで飛ばさない)
     const e0=this.U.elements,yw=Math.atan2(-e0[2],e0[0]);let dy=this.yw===undefined?0:Math.atan2(Math.sin(yw-this.yw),Math.cos(yw-this.yw));this.yw=yw;const fw=V(Math.sin(yw),0,Math.cos(yw)),SP=this.B[0],cx=SP.B.x,cz=SP.B.z;this.zr=this.zr||this.R.map(p=>p.z-this.R[3].z);
     const n=Math.min(12,Math.max(1,Math.ceil(dt*100),Math.ceil(far/.045))),h=Math.min(dt,.05)/n,va=V(),q=V(),nx=V(),ny=V(),nn=V(),vf=vel||{f:0,s:0,u:0},sp=Math.hypot(vf.f,vf.s,vf.u),ca=Math.cos(-turn*h*.55),sa=Math.sin(-turn*h*.55),cy=Math.cos(dy/n*.72),sy=Math.sin(dy/n*.72);

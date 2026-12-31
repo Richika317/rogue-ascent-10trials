@@ -1,0 +1,1 @@
+cd /home/claude; python3 elfin3.py /tmp/yy/v3.glb 2>&1 | grep rror; cp /tmp/yy/v3.glb game/models/_v3.glb; bash ireru3.sh | cut -c1-90|head -1; python3 kantsu.py elfin 8123 "立ち,走り,シールドバッシュ,連続攻撃" 2>&1 | grep -v proxy | grep "%" | cut -c1-200
