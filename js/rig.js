@@ -192,6 +192,8 @@ function tome(R,gr,dt){
 const PI=Math.PI,TKT=globalThis.TKT0?{k3:[[0,206],[.10,212],[.145,234],[.18,226],[.215,200],[.22,195],[.26,155],[.50,120],[.65,108]],k3h:[[.03,212],[.095,234],[.13,226],[.165,200],[.17,195],[.21,155],[.45,120],[.60,108]],k4h:[[0,0],[.06,0],[.10,25],[.14,15],[.30,0],[.45,-30]]}:   // TKT0=前の表。今の表は 人の範囲から計算(46章 kaeshi_dp.py)
   {k3:[[0,-70],[.03,-42],[.06,-22],[.22,-20],[.25,0],[.28,10],[.65,10]],k3h:[[0,-25],[.03,-20],[.185,-20],[.22,0],[.25,10],[.60,10]],k1:[[0,0],[.017,-20],[.04,-55],[.06,-45],[.09,0],[.15,-10],[.17,5],[.20,0],[.40,0]],k4:[[0,10],[.265,5],[.30,12],[.325,15],[.42,-100],[.80,-98]],k4h:[[0,-60],[.04,-30],[.055,-30],[.10,-150],[.14,-150],[.20,-110],[.50,-105]]},
   TKS=globalThis.TKT0?{}:{k4:[[0,0],[.32,0],[.40,-83],[.80,-78]],k4h:[[0,0],[.10,0],[.125,-10],[.19,-83],[.50,-77]]},hyT=(T,t)=>{let q=0;while(q<T.length&&T[q][0]<t)q++;return q<1?T[0][1]:q>=T.length?T[q-1][1]:T[q-1][1]+(T[q][1]-T[q-1][1])*sm((t-T[q-1][0])/(T[q][0]-T[q-1][0]))};   // TKS=剣そのものの回り: 振り下ろしたあとも 刃を下へ向けておく
+// 杖(48章): 杖は丸いので 手だけ 楽な向きに 持ちかえる(kaeshi_tsue.py で 人の範囲から計算)
+const TKE=globalThis.TKE0?{}:{e1:[[0,-10],[0.047,-40],[0.147,-40],[0.197,-10],[0.297,-10]],e2:[[0,-10],[0.163,-10],[0.23,-50],[0.347,-50]],e3:[[0,-50],[0.063,-50],[0.18,-130],[0.213,-130],[0.263,-110],[0.313,-110],[0.33,-100]],e4:[[0,-90],[0.147,0],[0.18,0],[0.197,10],[0.23,10],[0.247,0],[0.763,0]],raise:[[0,20],[0.047,70],[0.08,90],[0.097,90],[0.163,40],[0.23,20],[0.263,0],[0.58,0]],raise2:[[0,20],[0.047,70],[0.08,90],[0.097,90],[0.163,40],[0.18,40],[0.213,20],[0.58,20]],throwd:[[0,20],[0.063,20],[0.13,50],[0.28,50],[0.297,40],[0.33,40],[0.413,0],[0.597,0]],rise:[[0,-30],[0.082,-60],[0.204,-60],[0.244,-90],[0.265,-90],[0.448,0],[0.48,0]],e2h:[[0,0],[0.021,0],[0.122,-50],[0.305,-50],[0.346,-30]],e4h:[[0,-10],[0.061,-10],[0.082,0],[0.549,0]],e3h:[[0.012,-70],[0.045,-100],[0.095,-130],[0.128,-130],[0.178,-110],[0.228,-110],[0.245,-100]]};
 function tekubi(R,dt){
   const n=R.n,W=n.weaponR,H=n.handR,F=n.foreR,A=n.armR;if(!W||!R.hand||!A)return;const ken=R.k.grip==='sword';
   const V=()=>new THREE.Vector3(),Z=R._tk||(R._tk={ph:0,S:V(),E:V(),H:V(),G:V(),d:V(),h:V(),f:V(),a:V(),b:V(),c:V(),g:V(),E2:V(),H2:V(),q:new THREE.Quaternion(),r:new THREE.Quaternion(),w:new THREE.Quaternion(),u:new THREE.Quaternion(),k:new THREE.Quaternion(),s:new THREE.Quaternion()});
@@ -204,13 +206,13 @@ function tekubi(R,dt){
     Z.f.copy(Z.H2).sub(Z.E2).normalize();Z.h.set(0,1,0).applyQuaternion(Z.q);const m0=ang(Z.h,Z.f);
     Z.a.copy(Z.f).addScaledVector(Z.d,-Z.f.dot(Z.d));const al=Z.a.length();Z.b.copy(Z.h).addScaledVector(Z.d,-Z.h.dot(Z.d)).normalize();
     if(!it){   // 目標の回り方。型は 表(切る瞬間は 刃がまっすぐ=0か180度の近く, 返すのは おそい時だけ)。ほかの動きは 手首が66度に収まる 一番小さい回し方
-      const p0=al>1e-3?Math.atan2(Z.c.crossVectors(Z.b,Z.a).dot(Z.d),Z.b.dot(Z.a)):0,cp=R.clip,T=ken&&cp&&TKT[R.name];let g;
+      const p0=al>1e-3?Math.atan2(Z.c.crossVectors(Z.b,Z.a).dot(Z.d),Z.b.dot(Z.a)):0,cp=R.clip,T=cp&&(ken?TKT:TKE)[R.name];let g;
       if(T){if(Z.cp!==cp){Z.cp=cp;Z.o=Math.round((Z.ph/D-T[0][1])/360)*360}let q=0;while(q<T.length&&T[q][0]<cp.t)q++;g=(q<1?T[0][1]:q>=T.length?T[q-1][1]:T[q-1][1]+(T[q][1]-T[q-1][1])*sm((cp.t-T[q-1][0])/(T[q][0]-T[q-1][0])))+Z.o;g*=D}
       else if(ken&&R.name==='run'&&!cp&&!globalThis.TKT0){Z.cp=null;g=((globalThis.RP??55)+Math.round((Z.ph/D-(globalThis.RP??55))/360)*360)*D}   // 走り: 回しすぎると 手首が小指がわへ折れる(47章)
       else{Z.cp=null;const z0=Math.round(Z.ph/(2*PI))*2*PI,co=Math.cos(m0)-al*Math.cos(p0),q=(Math.cos(66*D)-co)/Math.max(al,.05),off=Math.acos(cl(q,-1,1)),sg=Math.abs(p0)>2.4&&Math.abs(Z.ph-z0)>.3?Math.sign(Z.ph-z0):Math.sign(p0),pa=sg*Math.sign(p0)<0?p0+sg*2*PI:p0;g=z0+(Math.abs(pa)>off?pa-sg*off:0)*sm((al-.08)/.2)}
       const rt=T?2900*D:1100*D;Z.ph+=cl((g-Z.ph)*(1-Math.exp(-dt*(T?45:22))),-rt*dt,rt*dt);if(!cp&&Math.abs(Z.ph)>PI*1.02)Z.ph-=Math.sign(Z.ph)*2*PI;ph=Z.ph;Z.L0=Z.a.copy(Z.H).sub(Z.S).length();
       if(globalThis.TKD)R._tkd=[m0/D,p0/D,al,Z.ph/D,0]}
-    Z.r.setFromAxisAngle(Z.d,ph);Z.u.copy(Z.r).multiply(Z.q);Z.h.set(0,1,0).applyQuaternion(Z.u);const m1=ang(Z.h,Z.f);de=cl((m1/D-ken*4-30)*(ken?.92:.88),0,ken?47:30)*D;   // 柄は 手のひらを ななめに 横切る
+    Z.r.setFromAxisAngle(Z.d,ph);Z.u.copy(Z.r).multiply(Z.q);Z.h.set(0,1,0).applyQuaternion(Z.u);const m1=ang(Z.h,Z.f);de=cl((m1/D-ken*4-30)*(ken?.92:.88),0,ken||!globalThis.TKE0?47:30)*D;   // 柄は 手のひらを ななめに 横切る
     if(de>1e-3){Z.c.crossVectors(Z.h,Z.f);if(Z.c.length()>1e-3)Z.u.premultiply(Z.r.setFromAxisAngle(Z.c.normalize(),de))}
     Z.H2.copy(Z.G).sub(Z.a.copy(Z.g).applyQuaternion(Z.u));Z.H2.y-=si;Z.a.copy(Z.H2).sub(Z.S);let L=Z.a.length();const mx=(l1+l2)*.996;if(L<Z.L0&&!si){const q=(Z.L0-L)*.8;Z.H2.addScaledVector(Z.a,q/L);L+=q;Z.a.copy(Z.H2).sub(Z.S)}Z.a.divideScalar(L);if(L>mx){L=mx;Z.H2.copy(Z.S).addScaledVector(Z.a,L)}
     const x=cl((l1*l1+L*L-l2*l2)/(2*L),-l1,l1);Z.b.copy(Z.E).sub(Z.S);Z.b.addScaledVector(Z.a,-Z.b.dot(Z.a));if(Z.b.length()<1e-4)Z.b.set(0,-1,0).addScaledVector(Z.a,Z.a.y);Z.b.normalize();Z.E2.copy(Z.S).addScaledVector(Z.a,x).addScaledVector(Z.b,Math.sqrt(Math.max(0,l1*l1-x*x)))}
@@ -227,7 +229,7 @@ function tekubi(R,dt){
 // 両手で持つ時(47章): 左腕が 体の前を横切りすぎる(人は135度まで)なら, 腕でなく 上半身を 剣の方へ回す。右手と剣の場所は できるだけ そのまま
 function hineri(R,dt){
   if(!R.n.up||!R.n.chest||!R.n.palmL)return;const Z=R._hn||(R._hn=(()=>{const o={a:0};for(const k of 'SGHETuvwbc')o[k]=new THREE.Vector3();for(const k of ['q','r','p','C','U','h'])o[k]=new THREE.Quaternion();return o})()),cp=R.clip,P=R.set[R.name];let w=0;
-  if(cp&&P&&P.K&&P.K[0][1].H2!==undefined){const K=P.K,t=cp.t,g=k=>k[1].H2||0;let i=0;while(i<K.length&&K[i][0]<t)i++;w=sm(i>=K.length?g(K[K.length-1]):i===0?g(K[0])*sm(t/K[0][0]):g(K[i-1])+(g(K[i])-g(K[i-1]))*(t-K[i-1][0])/(K[i][0]-K[i-1][0]))}
+  if(R.k.grip==='sword'&&cp&&P&&P.K&&P.K[0][1].H2!==undefined){const K=P.K,t=cp.t,g=k=>k[1].H2||0;let i=0;while(i<K.length&&K[i][0]<t)i++;w=sm(i>=K.length?g(K[K.length-1]):i===0?g(K[0])*sm(t/K[0][0]):g(K[i-1])+(g(K[i])-g(K[i-1]))*(t-K[i-1][0])/(K[i][0]-K[i-1][0]))}
   const n=R.n,U=n.up,W=n.weaponR,A=n.armR,F=n.foreR,H=n.handR;let go=0;
   if(w>.02){U.updateWorldMatrix(true,true);U.getWorldQuaternion(Z.U).multiply(Z.q.copy(R.k.q.up.q).invert());Z.C.copy(Z.U).invert();n.armL.getWorldPosition(Z.S);W.getWorldPosition(Z.G);Z.G.addScaledVector(Z.u.set(0,0,1).applyQuaternion(W.getWorldQuaternion(Z.q)),-.10);
     const l=Z.u.copy(n.foreL.getWorldPosition(Z.E)).sub(Z.S).length()+Z.v.copy(n.handL.getWorldPosition(Z.H)).sub(Z.E).length();Z.T.copy(Z.G).sub(Z.S);const ex=sm((Z.T.length()/l-.8)/.17);Z.T.applyQuaternion(Z.C).normalize();
@@ -243,9 +245,28 @@ function hineri(R,dt){
   const x=(l1*l1+L*L-l2*l2)/(2*L);Z.c.copy(Z.v).addScaledVector(Z.b,-Z.v.dot(Z.b));if(Z.c.length()<1e-4)Z.c.set(0,-1,0).addScaledVector(Z.b,Z.b.y);Z.c.normalize();Z.G.copy(Z.S).addScaledVector(Z.b,x).addScaledVector(Z.c,Math.sqrt(Math.max(0,l1*l1-x*x)));
   turn(A,Z.r.setFromUnitVectors(Z.v.normalize(),Z.w.copy(Z.G).sub(Z.S).normalize()));A.updateMatrixWorld(true);F.getWorldPosition(Z.E);H.getWorldPosition(Z.T);
   turn(F,Z.r.setFromUnitVectors(Z.v.copy(Z.T).sub(Z.E).normalize(),Z.w.copy(Z.S).addScaledVector(Z.b,L).sub(Z.E).normalize()));F.updateMatrixWorld(true);wq(F,Z.p).invert();H.quaternion.copy(Z.p.multiply(Z.h));H.updateMatrixWorld(true)}
+// 杖の左手(48章): 今そえている所を持ったまま, 柄のまわりに φ 回して 手首と前腕が 楽な向きに 持ちかえる(TLE=kaeshi_tsue.py SIDE=L)。H2 が 0 の時は 離している
+const TLE={e1:[[0,10],[0.03,30],[0.08,0],[0.28,0],[0.297,-10]],e2:[[0,-20],[0.03,-40],[0.047,-40],[0.113,0],[0.347,0]],e3:[[0,0],[0.013,0],[0.08,-40],[0.18,20],[0.313,20],[0.33,10]],e4:[[0,10],[0.23,10],[0.247,0],[0.763,0]],raise:[[0,0],[0.063,40],[0.097,40],[0.113,80],[0.13,90],[0.147,70],[0.263,0],[0.58,0]],raise2:[[0,0],[0.063,40],[0.097,40],[0.113,80],[0.13,90],[0.147,70],[0.263,0],[0.58,0]],throwd:[[0,0],[0.597,0]],e1h:[[0,0],[0.224,0]],e2h:[[0,0],[0.346,0]],e4h:[[0,0],[0.549,0]],e3h:[[0.012,-30],[0.095,20],[0.228,20],[0.245,10]]};
+function hidari(R,dt){
+  if(R.k.grip==='sword'||globalThis.HIDARI0||!R.n.palmL||!R.n.fgL41||!R.n.weaponR)return;const V=()=>new THREE.Vector3(),Z=R._hl||(R._hl=(()=>{const o={ph:0,w:0};for(const k of 'SEHGdhfabcgpxy')o[k]=V();for(const k of ['q','r','w4','u','k'])o[k]=new THREE.Quaternion();return o})());
+  const cp=R.clip,P=R.set[R.name],T=cp&&TLE[R.name];let to=0;if(T&&P&&P.K&&P.K[0][1].H2!==undefined){const K=P.K,t=cp.t,g=k=>k[1].H2||0;let i=0;while(i<K.length&&K[i][0]<t)i++;to=i>=K.length?g(K[K.length-1]):i===0?g(K[0]):g(K[i-1])+(g(K[i])-g(K[i-1]))*(t-K[i-1][0])/(K[i][0]-K[i-1][0])}
+  Z.w+=(to-Z.w)*(1-Math.exp(-dt*(to>Z.w?30:26)));{const g=T?hyT(T,cp.t)*D:0,rt=2600*D*dt;Z.ph+=cl((g-Z.ph)*(1-Math.exp(-dt*(T?45:16))),-rt,rt)}
+  const w=sm(Z.w);if(w<.01)return;const A=R.n.armL,F=R.n.foreL,H=R.n.handL,W=R.n.weaponR;A.updateWorldMatrix(true,true);W.updateWorldMatrix(true,false);
+  A.getWorldPosition(Z.S);F.getWorldPosition(Z.E);H.getWorldPosition(Z.H);H.getWorldQuaternion(Z.q);Z.d.set(0,0,1).applyQuaternion(W.getWorldQuaternion(Z.r)).normalize();
+  R.n.palmL.getWorldPosition(Z.p);Z.a.copy(R.n.fgL11.getWorldPosition(Z.b)).add(R.n.fgL41.getWorldPosition(Z.c)).multiplyScalar(.5);Z.p.lerp(Z.a,.6);W.getWorldPosition(Z.G);Z.G.addScaledVector(Z.d,Z.a.copy(Z.p).sub(Z.G).dot(Z.d));   // 柄の上の 持っている所
+  const l1=Z.a.copy(Z.E).sub(Z.S).length(),l2=Z.b.copy(Z.H).sub(Z.E).length();Z.g.copy(Z.H).sub(Z.G);{Z.c.copy(Z.p).sub(Z.G);const o=Z.c.length();if(o>.024)Z.g.addScaledVector(Z.c,-(1-.024/o)*w*w)}   // 浮いた分は 杖へ 寄せる
+  Z.g.applyQuaternion(Z.r.copy(Z.q).invert());Z.x.copy(Z.E);Z.y.copy(Z.H);
+  for(let it=0;it<4;it++){Z.f.copy(Z.y).sub(Z.x).normalize();Z.u.copy(Z.r.setFromAxisAngle(Z.d,Z.ph*w)).multiply(Z.q);Z.h.set(0,1,0).applyQuaternion(Z.u);const de=cl((Math.acos(cl(Z.h.dot(Z.f),-1,1))/D-30)*.92,0,47)*D*w;if(de>1e-3&&Z.c.crossVectors(Z.h,Z.f).length()>1e-3)Z.u.premultiply(Z.r.setFromAxisAngle(Z.c.normalize(),de));
+    Z.y.copy(Z.g).applyQuaternion(Z.u).add(Z.G);Z.a.copy(Z.y).sub(Z.S);let L=Z.a.length();Z.a.divideScalar(L);const mx=(l1+l2)*.992;if(L>mx){L=mx;Z.y.copy(Z.S).addScaledVector(Z.a,L)}
+    const x=cl((l1*l1+L*L-l2*l2)/(2*L),-l1,l1);Z.b.copy(Z.E).sub(Z.S);Z.b.addScaledVector(Z.a,-Z.b.dot(Z.a));if(Z.b.length()<1e-4)Z.b.set(0,-1,0).addScaledVector(Z.a,Z.a.y);Z.b.normalize();Z.x.copy(Z.S).addScaledVector(Z.a,x).addScaledVector(Z.b,Math.sqrt(Math.max(0,l1*l1-x*x)))}
+  const turn=(o,q)=>{o.parent.getWorldQuaternion(Z.k);o.quaternion.premultiply(Z.k).premultiply(q).premultiply(Z.k.invert())};
+  turn(A,Z.r.setFromUnitVectors(Z.a.copy(Z.E).sub(Z.S).normalize(),Z.b.copy(Z.x).sub(Z.S).normalize()));A.updateMatrixWorld(true);F.getWorldPosition(Z.E);H.getWorldPosition(Z.H);
+  turn(F,Z.r.setFromUnitVectors(Z.a.copy(Z.H).sub(Z.E).normalize(),Z.b.copy(Z.y).sub(Z.E).normalize()));F.updateMatrixWorld(true);
+  F.getWorldQuaternion(Z.k);Z.r.copy(Z.k).invert().multiply(Z.u);let t=2*Math.atan2(Z.r.y,Z.r.w);t-=Math.round(t/(2*PI))*2*PI;F.quaternion.multiply(Z.r.setFromAxisAngle(Z.a.set(0,1,0),t*.6*w*sm(Math.abs(Z.ph)/(40*D))));F.updateMatrixWorld(true);
+  F.getWorldQuaternion(Z.k).invert();H.quaternion.copy(Z.k.multiply(Z.u));H.updateMatrixWorld(true)}
 // 両手持ち: 型の H2(0〜1)の時, 左の手のひらを 柄(右手のすぐ下)に合わせる(IK)
 function ryoute(R){
-  const cp=R.clip,P=R.set[R.name];if(!cp||!P||!P.K||P.K[0][1].H2===undefined||!R.n.palmL||!R.n.fgL21)return;
+  const cp=R.clip,P=R.set[R.name];if(R.k.grip!=='sword'||!cp||!P||!P.K||P.K[0][1].H2===undefined||!R.n.palmL||!R.n.fgL21)return;
   const K=P.K,t=cp.t;let i=0;while(i<K.length&&K[i][0]<t)i++;const g=k=>k[1].H2||0;let w=i>=K.length?g(K[K.length-1]):i===0?g(K[0])*sm(t/K[0][0]):g(K[i-1])+(g(K[i])-g(K[i-1]))*(t-K[i-1][0])/(K[i][0]-K[i-1][0]);w=sm(w);if(w<.02)return;
   const Z=R._ry||(R._ry={S:new THREE.Vector3(),E:new THREE.Vector3(),H:new THREE.Vector3(),p:new THREE.Vector3(),m:new THREE.Vector3(),T:new THREE.Vector3(),a:new THREE.Vector3(),b:new THREE.Vector3(),q:new THREE.Quaternion(),w:new THREE.Quaternion(),r:new THREE.Quaternion()}),A=R.n.armL,F=R.n.foreL,H=R.n.handL,W=R.n.weaponR;
   A.updateWorldMatrix(true,true);W.updateWorldMatrix(true,false);const turn=(o,q)=>{o.parent.getWorldQuaternion(Z.w);o.quaternion.premultiply(Z.w).premultiply(q).premultiply(Z.w.invert())};
@@ -486,7 +507,7 @@ export class Rig{
     for(let i=0;i<6;i++){const o=this.n['book'+i];if(!o)break;const q=T*.6+i*Math.PI/3,r=this.bookR||.8;o.position.set(Math.cos(q)*r,1.05+Math.sin(T*1.5+i*1.7)*.2,Math.sin(q)*r);o.rotation.set(.3,-q+1.57,0)}
     if(this.spin){this.spinA=(this.spinA||0)+this.spin*(Math.abs(this.spin)>99?D:1)*dt;if(hp&&!G)hp.rotation.y+=this.spinA}else this.spinA=0;
     if(G&&this.k.root.parent){fumi(this,ground,dt);if(globalThis.TOME!==0)tome(this,ground,dt)}
-    if(G&&globalThis.KANSEI!==0)kansei(this,ground,dt);if(G&&this.k.root.parent&&globalThis.YUKA!==0)yuka(this);if(G){if(globalThis.TEKUBI!==0)tekubi(this,dt);if(globalThis.HITO!==0)hineri(this,dt);ryoute(this);const c=this._ks;if(c)for(const n of ['armL','foreL','handL']){const o=c.a||(c.a={});const e=o[n]||(o[n]=c.o.find(q=>q.b===this.n[n]));if(e)e.p.copy(e.b.quaternion)}}
+    if(G&&globalThis.KANSEI!==0)kansei(this,ground,dt);if(G&&this.k.root.parent&&globalThis.YUKA!==0)yuka(this);if(G){if(globalThis.TEKUBI!==0)tekubi(this,dt);if(globalThis.HITO!==0)hineri(this,dt);ryoute(this);hidari(this,dt);const c=this._ks;if(c)for(const n of ['armL','foreL','handL']){const o=c.a||(c.a={});const e=o[n]||(o[n]=c.o.find(q=>q.b===this.n[n]));if(e)e.p.copy(e.b.quaternion)}}
     if(G&&globalThis.HITO!==0&&this.k.root.parent){ashikubi(this);oshite(this,dt);hito(this,dt)}
     if(this.k.cape)this.k.cape.step(dt,vel,turn);if(this.k.tassel)this.k.tassel(dt);
   }

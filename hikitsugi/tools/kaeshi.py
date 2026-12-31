@@ -11,10 +11,13 @@ BACK=[[0,-180],[12,-180],[20,-100],[60,-90],[90,-30],[164,-30],[173,-180]];ACR=[
 PH=np.arange(-180,180,10)*D;SW=np.arange(-180,180,15)*D
 def load(f):
     J=json.load(open(f));ix={n:i for i,n in enumerate(J['B'])};RI=[R.from_quat(q).inv() for q in J['rest']];return J,ix,RI
-def frame(f,ix,RI,ken=4):
+def frame(f,ix,RI,ken=4,side='R'):
     """→ cost[φ,σ], 中身"""
-    P=lambda n:np.array(f[3][ix[n]]);Q=lambda n:R.from_quat(f[4][ix[n]]);C=(Q('up')*RI[ix['up']]).inv();S,E,H,G=P('armR'),P('foreR'),P('handR'),P('weaponR')
-    d=Q('weaponR').apply([0,0,1]);h=Q('handR').apply([0,1,0]);k1,k4=P('fgR11'),P('fgR41');hd=N((k1+k4)/2-P('palmR'));th=k1-k4;th=N(th-dot(th,hd)*hd)
+    P=lambda n:np.array(f[3][ix[n]]);Q=lambda n:R.from_quat(f[4][ix[n]]);C=(Q('up')*RI[ix['up']]).inv();S,E,H,G=P('arm'+side),P('fore'+side),P('hand'+side),P('weaponR')
+    d=Q('weaponR').apply([0,0,1]);h=Q('hand'+side).apply([0,1,0]);k1,k4,pm=P('fg'+side+'11'),P('fg'+side+'41'),P('palm'+side);uo=P('up')
+    if side=='L':   # 左は 鏡にうつして 右として計算(φの符号は 逆になる)
+        c0=pm*.4+(k1+k4)*.3;G=G+d*np.dot(c0-G,d);M=np.array([-1.,1,1]);S,E,H,G,d,h,k1,k4,pm,uo=[v*M for v in(S,E,H,G,d,h,k1,k4,pm,uo)];q=C.as_quat();C=R.from_quat([q[0],-q[1],-q[2],q[3]])
+    hd=N((k1+k4)/2-pm);th=k1-k4;th=N(th-dot(th,hd)*hd)
     l1=np.linalg.norm(E-S);l2=np.linalg.norm(H-E);p=PH[:,None];T=(len(PH),1,3);b=lambda v:np.broadcast_to(v,T)
     d_=b(d);hh=rot(d_,p,b(h));hd=rot(d_,p,b(hd));th=rot(d_,p,b(th));g=rot(d_,p,b(H-G));H2=G+g;E2=b(E).copy();L0=np.linalg.norm(H-S);hv,hdv,thv=hh,hd,th
     for it in range(4):
@@ -29,7 +32,7 @@ def frame(f,ix,RI,ken=4):
     up=np.arctan2(np.hypot(dd[...,0],dd[...,2]),-dd[...,1])/D;hg=np.arctan2(dd[...,2],-dd[...,0])/D;lo,hi=IP(BACK,up),IP(ACR,up);o=np.maximum(np.maximum(lo-hg,hg-hi),0);o=np.where(hg<0,np.minimum(o,np.maximum(0,hg+360-hi)),np.minimum(o,np.maximum(0,lo-(hg-360))))*np.sin(up*D)*(up>20)
     X=lambda v:np.maximum(v,0);mw=np.arccos(np.clip(dot(A(hv),ee),-1,1))/D
     cs=(X(abs(fa)-80)/14)**2+(X(np.maximum(dv-22,-43-dv))/14)**2+(X(np.maximum(fx-62,-80-fx))/14)**2+(o/12)**2+(X(abs(ua)-88)/14)**2*np.minimum(1,el/.4)+(SW/(100*D))**2*.4
-    e3=C.apply((e2-P('up')).reshape(-1,3)).reshape(sh);bb=np.hypot(e3[...,0]/.17,e3[...,2]/.14);cs+=np.where((e3[...,1]<.16)&(bb<1),((1-bb)*5)**2,0)
+    e3=C.apply((e2-uo).reshape(-1,3)).reshape(sh);bb=np.hypot(e3[...,0]/.17,e3[...,2]/.14);cs+=np.where((e3[...,1]<.16)&(bb<1),((1-bb)*5)**2,0)
     return cs,dict(fa=fa,dv=dv,fx=fx,ua=ua,el=el/D,mw=mw)
 def tip(f,ix): return np.array(f[3][ix['weaponR']])+R.from_quat(f[4][ix['weaponR']]).apply([0,0,1.0])
 if __name__=='__main__':

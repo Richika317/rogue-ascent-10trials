@@ -32,6 +32,10 @@ with P() as p:
                     else:rows[k][1]=I;k+=1
         g.close()
     b.close()
+if _o.environ.get('ONE'):
+    F_=[z for r in rows for z in r[1]];n_=int(_o.environ['ONE']);W_=Image.new('RGB',(S*n_,S*(-(-len(F_)//n_))))
+    for i,z in enumerate(F_):W_.paste(z,(i%n_*S,i//n_*S))
+    W_.save(O);print(W_.size);sys.exit()
 c=len(A)*2;per=max(1,4//len(A)) if len(A)<3 else 1;R=(len(rows)+per-1)//per;W_=Image.new('RGB',(S*c*per,S*R))
 for i,(x,y) in enumerate(rows):
     for j in range(len(A)):W_.paste(x[j],(S*(i%per*c+j*2),i//per*S));W_.paste(y[j],(S*(i%per*c+j*2+1),i//per*S))
