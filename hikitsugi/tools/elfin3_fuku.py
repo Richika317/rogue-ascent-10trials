@@ -19,7 +19,7 @@ for t in n.T:
     C=t['a']['COLOR_0'];c=C[:,:3].astype(float);br=(c[:,0]>c[:,1]*1.7)&(c[:,0]<80)&(c[:,1]<34);C[br,:3]=np.clip(c[br]*np.array((1.16,1.02,1.32)),0,255)
 _m0=len(n.new.get('body',[]));_m0m=len(n.new.get('metal',[]))
 # ---- マント ----
-yc_=[.18,.28,.34,.40,.46,.52,.58,.64,.70,.76,.82,.88,.94,1.0,1.06,1.12,1.17];WM=PchipInterpolator(yc_,[.250,.262,.275,.286,.292,.297,.302,.314,.320,.316,.302,.290,.284,.274,.245,.190,.105]);ZBm=PchipInterpolator(yc_,[-0.225,-0.235,-0.242,-0.246,-0.246,-0.244,-0.240,-0.232,-0.222,-0.208,-0.188,-0.164,-0.142,-0.122,-0.110,-0.098,-0.080]);ZE=PchipInterpolator(yc_,[-.090,-.090,-.090,-.090,-.090,-.090,-.088,-.085,-.080,-.075,-.072,-.068,-.064,-.058,-.046,-.022,-.005])
+yc_=[.18,.28,.34,.40,.46,.52,.58,.64,.70,.76,.82,.88,.94,1.0,1.06,1.12,1.17];WM=PchipInterpolator(yc_,[.250,.262,.275,.286,.292,.297,.302,.312,.316,.314,.303,.284,.262,.236,.205,.165,.100]);ZBm=PchipInterpolator(yc_,[-0.225,-0.235,-0.242,-0.246,-0.246,-0.244,-0.240,-0.232,-0.222,-0.208,-0.188,-0.164,-0.142,-0.122,-0.110,-0.098,-0.080]);ZE=PchipInterpolator(yc_,[-.090,-.090,-.090,-.090,-.090,-.088,-.083,-.076,-.066,-.056,-.048,-.042,-.038,-.036,-.032,-.018,-.005])
 hu=np.array([0,.20,.42,.60,.745,.86,1.]);hy=np.array([.470,.455,.415,.315,.190,.350,.560]);hem=lambda u:np.interp(np.abs(u),hu,hy)-.004*np.sin(np.asarray(u)*17)
 HD=[(-.90,.05,.7),(-.66,.10,1.),(-.42,.08,.8),(-.18,.10,1.),(.08,.08,.7),(.33,.11,1.),(.58,.08,.85),(.83,.07,.8)]
 def msf(u,v,o=0.):
@@ -66,12 +66,12 @@ for c in np.unique(tl['L']):
     if (Wq*np.isin(J,[NM.index(k+sd) for sd in 'LR' for k in('arm','fore','hand')])).sum()/max(Wq.sum(),1)>.6:tl['keep'][q]=0
 SW=np.array((240,239,243.));SK2=np.array((158,162,196.))
 for sd in 'LR':
-    sg=1 if sd=='L' else -1;a,e,w=B0['arm'+sd],B0['fore'+sd],B0['hand'+sd];tot=np.linalg.norm(e-a)+np.linalg.norm(w-e);te=np.linalg.norm(e-a)/tot;cs=CubicSpline([-.12,0,te,1.,1.14],np.array([a+(a-e)*.12/te*.8,a,e,w,w+(w-e)*.14/(1-te)]));t=np.r_[np.linspace(-.04,.80,24),np.linspace(.82,.95,14),np.linspace(.957,1.075,14)];th=np.linspace(0,2*np.pi,65);C=cs(t);T=nz(cs(t,1));x=nz(np.cross(T[0],(0,0,1.)));E1=[]
+    sg=1 if sd=='L' else -1;a,e,w=B0['arm'+sd],B0['fore'+sd],B0['hand'+sd];tot=np.linalg.norm(e-a)+np.linalg.norm(w-e);te=np.linalg.norm(e-a)/tot;cs=CubicSpline([-.12,0,te,1.,1.14],np.array([a+(a-e)*.12/te*.8,a,e,w,w+(w-e)*.14/(1-te)]));t=np.r_[np.linspace(-.04,.80,24),np.linspace(.82,.95,14),np.linspace(.957,1.085,14)];th=np.linspace(0,2*np.pi,65);C=cs(t);T=nz(cs(t,1));x=nz(np.cross(T[0],(0,0,1.)));E1=[]
     for k in range(len(t)):x=nz(x-T[k]*np.dot(x,T[k]));E1.append(x)
-    E1=np.array(E1);E2=np.cross(T,E1);r=PchipInterpolator([-.04,.1,.3,.5,.68,.80,.87,.915,.942,.957,.985,1.03,1.075],[.030,.037,.041,.046,.052,.055,.050,.038,.0300,.0300,.038,.045,.048])(t)[:,None];gt=np.exp(-((t-.945)/.045)**2)[:,None];fr_=ss(.965,1.06,t)[:,None];ph=.7*sg
+    E1=np.array(E1);E2=np.cross(T,E1);r=PchipInterpolator([-.04,.1,.3,.5,.68,.80,.87,.915,.942,.957,.985,1.03,1.075],[.030,.040,.046,.052,.058,.061,.057,.044,.0345,.0340,.045,.056,.061])(t)[:,None];gt=np.exp(-((t-.945)/.045)**2)[:,None];fr_=ss(.965,1.06,t)[:,None];ph=.7*sg
     wv=.0030*np.sin(th*15+ph)*gt*(1-fr_)+.0060*np.sin(th*7+ph+.8*np.sin(th*2))*fr_+.0036*np.sin(th*3+t[:,None]*15+ph)*ss(.15,.45,t)[:,None]*(1-ss(.84,.93,t))[:,None]+.0022*np.sin(th*5-t[:,None]*24)*ss(.45,.7,t)[:,None]*(1-ss(.84,.93,t))[:,None];R=r+wv
     P=C[:,None]+E1[:,None]*(np.cos(th)*R)[...,None]+E2[:,None]*(np.sin(th)*R)[...,None]+T[:,None]*(.006*np.sin(th*7+ph+1.5)*fr_)[...,None];o=P-C[:,None];N=n.gn(P);N=np.where((N*o).sum(-1,keepdims=True)<0,-N,N);N[:,-1]=N[:,0]=nz(N[:,0]+N[:,-1])
-    d=.55*ss(.2,.9,-wv/.0035)*(gt+.0)*(1-fr_)+.50*ss(.1,.9,-wv/.0085)*fr_+.20*ss(.15,1.,-wv/.0050)*ss(.2,.5,t)[:,None]*(1-gt)+.30*np.exp(-((t-.95)/.012)**2)[:,None];d=np.clip(d,0,.85)[...,None];col=SW*(1-d)+SK2*d
+    d=.55*ss(.2,.9,-wv/.0035)*(gt+.0)*(1-fr_)+.50*ss(.1,.9,-wv/.0085)*fr_+.20*ss(.15,1.,-wv/.0050)*ss(.2,.5,t)[:,None]*(1-gt)+.30*np.exp(-((t-.95)/.012)**2)[:,None];rd_=nz(P-C[:,None]);dn=(rd_*np.array((-.829*sg,-.559,0))).sum(-1);d=np.clip(d*.8,0,.7);d=np.maximum(d,.52*ss(-.05,.05,dn-.38-.16*np.sin(t[:,None]*13+1)-.05*np.sin(t[:,None]*37)));d=d[...,None];col=SW*(1-d)+SK2*d
     W=np.zeros((len(t)*65,len(NM)));f=ss(te-.10,te+.10,np.repeat(t,65));h=ss(.95,1.05,np.repeat(t,65))*.55;W[:,NM.index('arm'+sd)]=1-f;W[:,NM.index('fore'+sd)]=f*(1-h);W[:,NM.index('hand'+sd)]=f*h;F=n.grid(len(t),65);n.add('body',P,N,col,W,F);k0=36;n.add('body',P[k0:]-N[k0:]*.0022,-N[k0:],(SW*.80+SK2*.12)*np.ones(P[k0:].shape),W[k0*65:],n.grid(len(t)-k0,65))
 # ---- 肩のケープ(茶, 金のふち, 前が あく) ----
 n.bvh()

@@ -96,3 +96,5 @@ P=T_['a']['POSITION'];xz=P[:,[0,2]].astype(float);sd=NN_(G_[:,[0,2]],np.arange(l
 P=T_['a']['POSITION'];d=P-BC;h=d@tn;q=(h>.004)&(np.linalg.norm(d,axis=1)<.21);P[q]-=(np.outer(h-.004,tn)[q]).astype('f4');print('山の中へ入れた髪の点',int(q.sum()))
 if os.environ.get('MIRU'):print('BC',BC.round(4),'c',c.round(4),'fc',fc.round(4),'KN',KN.round(4),'RB',RBx,RBz,'tn',tn,'bz0..90',[bz(np.array(float(a))).round(3).tolist() for a in(0,30,45,60,90)])
 if os.environ.get('MIRU'):print('RD',(RD*1000).round().tolist(),'CL',(CL*1000).round().tolist())
+if os.environ.get('NB'):       # 確かめ用: 帽子を消す
+    for t_ in(HB,HM):t_['keep'][t_['a']['POSITION'][:,1]>1.32]=0

@@ -66,7 +66,7 @@ def tate(me,TAB,D,ro=np.random.default_rng(7),sou=.0045,arch=.13,urano=True,hiro
         for e in range(nl):      # 細い線
             s0=ro.uniform(-.7,.7);a,b=sorted(ro.uniform(0,1,2));b=max(b,a+.35);cen=s0+.10*np.sin(tt*5+ph+e);p-=.32*np.exp(-((s-cen)/np.clip(.0012/np.maximum(Wm,.004),.05,.14)[:,None])**2)*ss(a-.05,a+.08,tt)*(1-ss(b-.10,b+.05,tt))
         for e in range(1 if W.max()<.03 else 2):      # つや: ふくらんだ所に 斜めに切れた 光
-            h=(np.argmax(W)/m+ro.uniform(-.12,.10)) if e==0 else ro.uniform(.45,.75);sc=ro.uniform(-.35,.25);z=tt-h-.05*np.sin(s*7+ph)-.04*s;p+=(.32 if e==0 else .18)*(1-ss(.055,.075,np.abs(z)))*ss(-.62,-.52,s-sc*.3)*(1-ss(.42,.54,s-sc*.3))
+            h=(np.argmax(W)/m+ro.uniform(-.12,.10)) if e==0 else ro.uniform(.45,.75);sc=ro.uniform(-.35,.25);z=tt-h-.05*np.sin(s*7+ph)-.04*s;p+=(.17 if e==0 else .10)*(1-ss(.045,.085,np.abs(z)+.05*np.abs(s-sc)))*ss(-.62,-.45,s-sc*.3)*(1-ss(.35,.54,s-sc*.3))
         p-=.10*ss(.80,1.,tt)
         if ex:p=np.r_[np.repeat(p[:1],ex,0),p]
         mm_=len(P);p-=(.34*ss(-.0030,.0030,P[...,1]-1.247-.006*np.sin(P[...,0]*52+1)-.005*np.abs(np.sin(P[...,0]*121))) if kage else .26*ss(1.392,1.425,P[...,1]-.10*P[...,0]))
@@ -87,12 +87,13 @@ D[cv2.erode((iro_(x_)==5).astype('u1'),np.ones((3,3)))==0]=-10
 own=tate(me,TB,D)
 # 下じき: 髪の見える所だけの なめらかな面(穴は あけたまま)。束の すき間から 向こうが見えないように
 def shita(me,D,mask,oku=.020,st=5,p0=.20):
-    w=(D>-9)&mask;Df=np.where(w,D,0.);s=14;num=cv2.GaussianBlur(Df.astype('f4'),(0,0),s);den=cv2.GaussianBlur(w.astype('f4'),(0,0),s);Z=num/np.maximum(den,1e-4)-oku;gy,gx=np.arange(200,760,st),np.arange(80,680,st);U,V=np.meshgrid(gx,gy);sd=cv2.distanceTransform(mask.astype('u1'),cv2.DIST_L2,5)-cv2.distanceTransform(1-mask.astype('u1'),cv2.DIST_L2,5);sd=cv2.GaussianBlur(sd,(0,0),2.5);gyy,gxx=np.gradient(sd);S_=sd[V,U];e=(S_<0)&(S_>-st*1.45);Uf=U+np.where(e,-S_*gxx[V,U],0);Vf=V+np.where(e,-S_*gyy[V,U],0);P=me.p(Uf,Vf,Z[V,U]);M_=((S_>-st*1.45)&(den[V,U]>.02));ix=np.arange(U.size).reshape(U.shape);q=M_[:-1,:-1]&M_[1:,:-1]&M_[:-1,1:]&M_[1:,1:];a,b,c,d=ix[:-1,:-1][q],ix[:-1,1:][q],ix[1:,:-1][q],ix[1:,1:][q];F=np.r_[np.stack([a,b,c],1),np.stack([b,d,c],1)];us=np.unique(F);rm=np.full(U.size,-1);rm[us]=np.arange(len(us));N=n.gn(P);f=me.muki();N=np.where((N*f).sum(-1,keepdims=True)<0,-N,N);p=p0+.10*np.sin(U*.16+np.sin(V*.03)*2)-.10*ss(1.17,1.23,P[...,1])
-    for sg,k in((1,0),(-1,.27+.035*np.sin(U*.21+np.sin(V*.035)*2.4))):addw(T_,(P-f*(0 if sg>0 else .003)).reshape(-1,3)[us],(N*sg).reshape(-1,3)[us],iroe(p+k).reshape(-1,3)[us],wy(P[...,1].reshape(-1)[us],HK),rm[F])
+    w=(D>-9)&mask;Df=np.where(w,D,0.);s=14;num=cv2.GaussianBlur(Df.astype('f4'),(0,0),s);den=cv2.GaussianBlur(w.astype('f4'),(0,0),s);Z=num/np.maximum(den,1e-4)-oku;gy,gx=np.arange(200,760,st),np.arange(80,680,st);U,V=np.meshgrid(gx,gy);sd=cv2.distanceTransform(mask.astype('u1'),cv2.DIST_L2,5)-cv2.distanceTransform(1-mask.astype('u1'),cv2.DIST_L2,5);sd=cv2.GaussianBlur(sd,(0,0),2.5);gyy,gxx=np.gradient(sd);S_=sd[V,U];e=(S_<0)&(S_>-st*1.45);Uf=U+np.where(e,-S_*gxx[V,U],0);Vf=V+np.where(e,-S_*gyy[V,U],0);P=me.p(Uf,Vf,Z[V,U]);M_=((S_>-st*1.45)&(den[V,U]>.02));ix=np.arange(U.size).reshape(U.shape);q=M_[:-1,:-1]&M_[1:,:-1]&M_[:-1,1:]&M_[1:,1:];a,b,c,d=ix[:-1,:-1][q],ix[:-1,1:][q],ix[1:,:-1][q],ix[1:,1:][q];F=np.r_[np.stack([a,b,c],1),np.stack([b,d,c],1)];us=np.unique(F);rm=np.full(U.size,-1);rm[us]=np.arange(len(us));N=n.gn(P);f=me.muki();N=np.where((N*f).sum(-1,keepdims=True)<0,-N,N);p=p0+.12+.05*np.sin(U*.16+np.sin(V*.03)*2)-.10*ss(1.17,1.23,P[...,1])
+    for sg,k in((1,0),(-1,.10)):addw(T_,(P-f*(0 if sg>0 else .003)).reshape(-1,3)[us],(N*sg).reshape(-1,3)[us],iroe(p+k).reshape(-1,3)[us],wy(P[...,1].reshape(-1)[us],HK),rm[F])
 def cw(p,w,s=1.):       # まん中の線と幅 → 左の線・右の線
     p=np.array(p,float);t=np.r_[0,np.cumsum(np.hypot(*np.diff(p,axis=0).T))];t/=t[-1];q=np.linspace(0,1,14);c=CubicSpline(t,p)(q);T=np.gradient(c,axis=0);T/=np.linalg.norm(T,axis=1,keepdims=True);N_=np.stack([T[:,1],-T[:,0]],1);h=(PchipInterpolator(np.linspace(0,1,len(w)),w)(q)*s/2)[:,None];A_,B_=c+N_*h,c-N_*h;return ([tuple(x) for x in A_],[tuple(x) for x in B_]) if A_[:,0].mean()<B_[:,0].mean() else ([tuple(x) for x in B_],[tuple(x) for x in A_])
 exec("import re\n"+re.search(r"URr=\[.*?\nURl=\[.*?\)\]\)\]\n",open('elfin_kami2.py').read(),re.S).group(0)) if 0 else None
-hm=(np.isin(iro_(x_),(5,))&me.m).astype('u1');hm=cv2.morphologyEx(hm,cv2.MORPH_CLOSE,np.ones((5,5)));hm[own>=0]=1;hm=cv2.erode(hm,cv2.getStructuringElement(cv2.MORPH_ELLIPSE,(27,27)));hm[:int(YY[me.i]-(1.150+OF[1])/MM)]=0;k_=cv2.connectedComponentsWithStats(hm);hm=k_[1]==1+np.argmax(k_[2][1:,4]);shita(me,D,hm)
+hm=(np.isin(iro_(x_),(5,))&me.m).astype('u1');hm=cv2.morphologyEx(hm,cv2.MORPH_CLOSE,np.ones((5,5)));hm[own>=0]=1;hm=cv2.erode(hm,cv2.getStructuringElement(cv2.MORPH_ELLIPSE,(27,27)));hm[:int(YY[me.i]-(1.150+OF[1])/MM)]=0;k_=cv2.connectedComponentsWithStats(hm);hm=k_[1]==1+np.argmax(k_[2][1:,4])
+if not os.environ.get('NS'):shita(me,D,hm)
 
 for a_,U_ in((225,T225),(135,T135)) if os.environ.get('KA','0')=='1' else ():       # ななめ後ろから 写した束
     m2=Me(a_);xx=cv2.imread('/tmp/kf_elfin/%03d.png'%(m2.i+1))[...,::-1];D2=np.where(m2.w>.25,m2.d,-10.);D2[(m2.d>m2.H+.03)|(m2.d<.05)]=-10;D2[cv2.erode((iro_(xx)==5).astype('u1'),np.ones((3,3)))==0]=-10
@@ -130,7 +131,9 @@ US1=len(T_['a']['POSITION'])
 # ---- 横から見える束(elfin3_yoko.py の表): 髪の かたまりの面に のせる ----
 from elfin3_yoko import *
 _yo=np.array([.36,.45,.55,.65,.75,.85,.95,1.05,1.15,1.20,1.23,1.26,1.30,1.36,1.40]);_lo=_yo<1.19
-_EY=[PchipInterpolator(_yo,np.where(_lo,np.interp(_yo,_S[:,0],q_),EE(np.clip(_yo,_yv.min(),1.45)))) for q_ in(-_S[:,1],_S[:,2])];_ZC=PchipInterpolator(_yo,np.array([_g[2](np.clip(v,_S[0,0],1.45)) for v in _yo]));_ZE=PchipInterpolator(_yo,np.where(_lo,np.interp(_yo,_S[:,0],_S[:,4]),ZFR(np.clip(_yo,_yv.min(),1.45))))
+_EY=[PchipInterpolator(_yo,np.where(_lo,np.interp(_yo,_S[:,0],q_),EE(np.clip(_yo,_yv.min(),1.45)))) for q_ in(-_S[:,1],_S[:,2])];_yu=[1.05,1.10,1.123,1.155,1.188,1.224,1.26,1.30,1.36,1.40];_eu=np.array([.282,.284,.280,.254,.222,.190,.165,.146,.131,.118])      # 肩の上: 正面の絵の 外のはしから
+_EY=[(lambda q_,k_:(lambda y:np.where(np.asarray(y)>1.05,PchipInterpolator(_yu,_eu*k_)(np.clip(y,1.05,1.40)),q_(np.clip(y,.36,1.05)))))(q_,k_) for q_,k_ in zip(_EY,(.96,1.0))]
+_ZC=PchipInterpolator(_yo,np.array([_g[2](np.clip(v,_S[0,0],1.45)) for v in _yo]));_ZE=PchipInterpolator(_yo,np.where(_lo,np.interp(_yo,_S[:,0],_S[:,4]),ZFR(np.clip(_yo,_yv.min(),1.45))))
 print('横の面: 高さ/はば右/はば左/後ろ/前');print(np.stack([_yo,_EY[0](_yo),_EY[1](_yo),_ZC(_yo),_ZE(_yo)]).round(3))
 SB=np.r_[-1,-.965,-.90,-.80,-.66,-.50,-.32,-.12];SB=np.r_[SB,-SB[::-1]]
 def nuru2(P,N,g,W,bul,k0,nk,m,ro,kh=None,ura=.18):      # 束1つの 色ぬり: ふちの細い線・中の細い線・片がわの影・帽子の影 + 裏
@@ -150,7 +153,10 @@ def shomen(TAB,zf,m=64,dl=.0019,ro=np.random.default_rng(6)):      # 正面の�
 def yoko(sd,YT,mir=None,m=64,lay0=.004,dl=.0011,ro=np.random.default_rng(4)):      # sd=-1: 体の右(270°) / +1: 体の左(90°)
     me=Me(270 if sd<0 else 90);q=(SB+1)/2;C=len(SB)
     for j,(nm,l,r,k0,nk) in enumerate(YT):
-        l,r=(l,r) if mir is None else ([mir(*p) for p in l],[mir(*p) for p in r]);L,R=cur(l,m),cur(r,m);u=L[:,None,0]*(1-q)+R[:,None,0]*q;v=L[:,None,1]*(1-q)+R[:,None,1]*q;W=gf1(np.hypot(*(R-L).T)*MM,1.2,mode='nearest');B_=me.p(u,v,0*u);y,z=B_[...,1],B_[...,2];yc=np.clip(y,.37,1.40);E=(_EY[0] if sd<0 else _EY[1])(yc);zc,ze=_ZC(yc)+.004,_ZE(yc);c=np.clip((ze-z)/np.maximum(ze-zc,.03),-1,1);x=E*(1-np.clip(c*.985,0,1)**3.4)**(1/3.4);x=np.where(c<0,E*(1-.10*np.abs(c)**2),x);x=np.maximum(x,E*.66)*np.interp(y,[.4,.6,.8,1.0,1.15,1.3],[.66,.74,.80,.90,.93,.96]);yb=np.clip(y,_S[0,0],_S[-1,0]);z0_,z1_,pw_=_f[2](yb),_f[3](yb),_f[4](yb)+1.0*ss(1.15,1.0,yb);qm=np.clip((z-.016-z0_)/np.maximum(z1_-z0_,.03),.0,1)**(1/pw_);x=np.where(y<1.20,np.minimum(x,E*np.maximum(qm,.10)),x);x=gf2(x,(3,2),mode='nearest')
+        l,r=(l,r) if mir is None else ([mir(*p) for p in l],[mir(*p) for p in r]);L,R=cur(l,m),cur(r,m);u=L[:,None,0]*(1-q)+R[:,None,0]*q;v=L[:,None,1]*(1-q)+R[:,None,1]*q;W=gf1(np.hypot(*(R-L).T)*MM,1.2,mode='nearest');B_=me.p(u,v,0*u);y,z=B_[...,1],B_[...,2];yc=np.clip(y,.37,1.40);E=(_EY[0] if sd<0 else _EY[1])(yc);zc,ze=_ZC(yc)+.004,_ZE(yc);c=np.clip((ze-z)/np.maximum(ze-zc,.03),-1,1);x=E*(1-np.clip(c*.985,0,1)**3.4)**(1/3.4);x=np.where(c<0,E*(1-.10*np.abs(c)**2),x);x=np.maximum(x,E*.66)*np.interp(y,[.4,.6,.8,1.0,1.15,1.3],[.78,.86,.90,.93,.93,.96]);yb=np.clip(y,_S[0,0],_S[-1,0]);z0_,z1_,pw_=_f[2](yb),_f[3](yb),_f[4](yb)+1.0*ss(1.15,1.0,yb);qm=np.clip((z-.016-z0_)/np.maximum(z1_-z0_,.03),.0,1)**(1/pw_);x=gf2(x,(4,3),mode='nearest');x=gf2(x,(3,2),mode='nearest')
+        zs_=z0_+(z1_-z0_)*np.clip(np.abs(x)/E,0,1)**pw_+.012;zs_=np.where(y>1.18,np.minimum(zs_,ze+.0),zs_);bad=zs_-z      # うしろの束の面より 後ろへは 出さない
+        if (bad>.004).mean()>.55 and nm!='S0':continue
+        B_[...,2]=z=gf2(zs_-.010+np.log1p(np.exp(np.clip((z-zs_+.010)/.010,-30,30)))*.010,(2,1),mode='nearest')
         t=np.linspace(0,1,m)[:,None];tip=ss(.72,1.,t);bul=np.minimum(.10*W,.0045)[:,None]*(1-np.abs(SB)**2.2);o=lay0+dl*(j-len(YT)+1)+bul+.004*tip-.010*(1-ss(0,.12,t));P=B_.copy();P[...,0]=sd*(x+o)
         N=n.gn(P);g=np.stack([sd*np.ones_like(z),0*z,.35*np.clip((z-(ze+zc)/2)/.12,-1,1)],-1);g=nz(g);N=N*np.sign((N*g).sum());N=nz(N*.6+g*.4)
         tk=np.clip(np.abs(1-.30*(np.clip(c,0,1))**1.6),0,1);nuru2(P,N,g,W,bul,k0,nk,m,ro,_KH(tk),.52)
@@ -158,5 +164,5 @@ if os.environ.get('NY'):YT=YT[:0]
 if os.environ.get('NM'):YM=YM[:0];YK_=YK_[:0]
 yoko(-1,YT);_d9=DX[Me(90).i]+DX[Me(270).i]
 yoko(1,YT,mir=lambda x,y:(720-x+_d9,y+8*float(np.clip((y-400)/80,0,1))))
-shomen(YM,lambda y,x,t:_ZE(np.clip(y,.37,1.4))+.036-.24*np.clip(x-.20,0,.4))
+shomen(YM,lambda y,x,t:_ZE(np.clip(y,.37,1.4))+.026-.05*np.clip(x-.20,0,.4))
 shomen(YK_,lambda y,x,t:np.interp(y,[1.10,1.15,1.20,1.25,1.30,1.36],[-.125,-.110,-.075,-.055,-.045,-.050])-.045*(1-np.clip(x/_EY[0](np.clip(y,.37,1.4)),0,1))-.02*(1-ss(0,.2,t)))

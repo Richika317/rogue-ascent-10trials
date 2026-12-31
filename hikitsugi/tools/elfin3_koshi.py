@@ -84,3 +84,11 @@ for t in n.T:
         q=t['L']==c_
         if P[q][:,1].max()<.31 and P[q][:,1].min()<.26 and t['mat']!='skin':P[q,1]+=.034*ss(.05,.24,P[q,1])
     t['a']['POSITION'][:]=P.astype('f4')
+
+# ---- 色: 左の長いくつ下は こげ茶, コルセットのひもは こい茶, ふさは 明るい草色 ----
+for t in n.T:
+    if t['mn']!=A or t['mat'] not in('body','metal'):continue
+    P=t['a']['POSITION'];C=t['a']['COLOR_0'];c=C[:,:3].astype(float)
+    q=(P[:,1]>.17)&(P[:,1]<.63)&(P[:,0]>.005)&(P[:,0]<.16)&(np.abs(P[:,2])<.12)&(c[:,0]>c[:,1]*1.5)&(c[:,0]<70)&(t['mat']=='body');C[q,:3]=np.clip(c[q]*np.array((.60,.66,.72)),0,255)
+    c=C[:,:3].astype(float);q=(P[:,1]>.93)&(P[:,1]<1.02)&(np.abs(P[:,0])<.045)&(P[:,2]>.10)&(c[:,0]>c[:,2]*1.8)&(c[:,0]>90);C[q,:3]=np.clip(c[q]*np.array((.42,.36,.34)),0,255)
+    c=C[:,:3].astype(float);q=(P[:,1]<.85)&(P[:,1]>.45)&(c[:,1]>c[:,0]*1.25)&(c[:,1]>c[:,2]*1.25);C[q,:3]=np.clip(c[q]*np.array((1.45,1.18,1.25)),0,255)
