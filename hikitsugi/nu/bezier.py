@@ -38,5 +38,42 @@ class Men:
         E=lambda t:s.at(phi+dp*t*t,ya+(ye-ya)*t,ka+(k-ka)*min(1,t*1.6)); e=1e-3; D=lambda t:(E(min(1,t+e))-E(max(0,t-e)))/(min(1,t+e)-max(0,t-e)); C=[E(0)]
         for i in range(n): a,b=i/n,(i+1)/n; C+=[E(a)+D(a)/(3*n),E(b)-D(b)/(3*n),E(b)]
         H=A_(*hane); C[-1]=C[-1]+H; C[-2]=C[-2]+H*.10+A_(0,abs(H[1])*.35,0); return C
+class Nagare:
+    """後ろ髪の 流れ(48章): 横の絵の 上の線U・下の線L(px,y) と 後ろの絵の 内の線G・外の線O(まん中からのよこ,y) を読んで, その間に 束を通す。毛先は まっすぐ終わらず 曲がる"""
+    def __init__(s,C1,U,L,G,O,x0=(4,30)): s.U,s.L=[cr([(X,y,C1-p) for p,y in V],80) for V in (U,L)]; s.G,s.O=PC(*zip(*[(y,o) for o,y in G])),PC(*zip(*[(y,o) for o,y in O])); s.gr,s.or_=(G[0][1],G[-1][1]),(O[0][1],O[-1][1])
+    def yoko(s,q,y): g=float(s.G(min(s.gr[1],max(s.gr[0],y)))); return g+(float(s.O(min(s.or_[1],max(s.or_[0],y))))-g)*q
+    def oku(s,y,a):
+        """高さ y の時の 奥ゆき(横の絵の 上の線と 下の線の間)"""
+        k=[]
+        for V in (s.U,s.L): Y=np.maximum.accumulate(np.array(V)[:,1])+np.arange(len(V))*1e-6; k.append(float(np.interp(y,Y,np.array(V)[:,2])))
+        return k[0]*(1-a)+k[1]*a
+    def sen(s,q,a,te,mage=(0,0,0),dx=0,dy=0,yure=(0,0),n=2,uchi=.30,q1=None,a1=None):
+        """q=0 まん中〜1 外, a=0 上(外がわ)〜1 下(内がわ), te=どこで終わるか, mage=毛先の曲がり(よこ,y,z), yure=(ゆれの大きさ, ずれ)"""
+        P=[]
+        for u in np.linspace(0,1,9):
+            t=u*te*79; i=min(78,int(t)); f=t-i; aa=a if a1 is None else a+(a1-a)*u; p=(s.U[i]*(1-f)+s.U[i+1]*f)*(1-aa)+(s.L[i]*(1-f)+s.L[i+1]*f)*aa; y=p[1]+dy*u; qq=q if q1 is None else q+(q1-q)*u; o=s.yoko(qq,y)+dx*u; z=p[2]*(1-uchi*abs(q)**2*min(1,u*2)); m=max(0,(u-.5)/.5)**2.2; w_=yure[0]*sin(yure[1]+u*5.2)*u*(1-.4*u)
+            P.append((o+mage[0]*m+w_,y+mage[1]*m,z+mage[2]*m+w_*.5))
+        return P
+HZ=[(0,.30),(.10,.60),(.32,.95),(.55,1.),(.75,.84),(.90,.46),(.97,.18),(1,0)]
+def nazo(NG,sd,s,P,a,w,ko=3,oy=900,semai=330,tone=0,maz='r_nuM',sg=17,ub=1.,q=None,kage=1.,uki=7,off=None,mz=0.):
+    """なぞった束: q=None なら P=(よこ,y) 後ろの絵から(a=奥ゆき)。q があれば P=(px,y,q) 横の絵から。ko=そえる細い束の数"""
+    r_=rg.uniform(-1,1); W_=(1,.62,.50,.36,.30); T_=(.06,-.03,-.08,-.14,-.10)
+    mk=mz and rg.rand()<mz
+    for v in range(ko+1):
+        L_=1 if v==0 else rg.uniform(.80,1.0); Q=[]; R3=cr([tuple(p)+(0,)*(3-len(p)) for p in P],10); h=0 if v==0 else (r_*11+[0,13,-13,5,-20][v])*ub
+        for i,p in enumerate(R3):
+            t=i/9; k=sin(min(1,t*1.15)*pi)*.9; dy=0 if v==0 else -160*(1-L_)*t*t; jx=rg.uniform(-1.5,1.5)
+            if q is None: o,y=p[0]+h*k+jx,p[1]+dy; z=NG.oku(min(y,oy),a)*(1-.30*(o/semai)**2)-uki-(0 if v else 5)
+            else: y=p[1]+dy; o=NG.yoko(p[2],y)*(1-.10*t)+h*.5*k; z=off-p[0]+h*k*.8
+            Q.append((X+sd*o,y,z))
+        nn=A_(sd*.35,-.30,-.9) if q is None else A_(sd*.8,-.35,-.45)
+        taba(awase(Q,3),w*W_[v],wH[s],maz if mk else NH if (v<3 or rg.rand()<.5) else maz,tone+kage*T_[v]+rg.uniform(-.04,.03),atsu=.42,out=nn,haba=HZ,seg=sg,ura=rg.uniform(.02,.16))
+def nazo2(NG,sd,s,P,a,w,kai=3,yoko=16,**k):
+    """なぞった束を 細くして 少しずつ ずらして 重ねる。kai=くり返し"""
+    t0=k.pop('tone',0)
+    for r in range(kai):
+        L_=1 if r==0 else rg.uniform(.78,1.03); m=len(P)-1; dx=0 if r==0 else rg.uniform(-yoko,yoko); dw=rg.uniform(-.5,1)*yoko if r else 0; R=[]
+        for i,p in enumerate(P): t=i/m; R.append((p[0]+dx*min(1,t*2.5)+dw*sin(t*pi*1.6),P[0][1]+(p[1]-P[0][1])*(1+(L_-1)*t))+tuple(p[2:]))
+        nazo(NG,sd,s,R,a+(rg.uniform(-.06,.06) if r else 0),w*rg.uniform(.8,1.15),tone=t0+(rg.uniform(-.07,.03) if r else .02),**k)
 def kensa(name):
     print(f'髪の検査 {name}: 束 {len(BEZ)} 先が1頂点 {sum(q[0]==1 for q in BEZ)} 三角 {sum(q[1] for q in BEZ)}')
