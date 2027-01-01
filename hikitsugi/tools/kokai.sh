@@ -6,7 +6,7 @@ cp ../game/models/{skelking,skelking2,dknight,dknight2,icequeen1,icequeen2,raiju
 mkdir -p lib/pp lib/shaders; cp ../game/lib/pp/*.js lib/pp/; cp ../game/lib/shaders/*.js lib/shaders/
 mkdir -p audio img; cp ../game/audio/*.mp3 ../game/audio/manifest.json audio/; cp ../game/img/sk_*.webp ../game/img/fc_*.webp ../game/img/fc2_*.webp ../game/img/fcj_*.webp ../game/img/st_*.webp ../game/img/fu_*.webp ../game/img/fn_*.webp img/
 cp ../game/models/astral_{battle,blink,shout,hurt}.png models/; cp ../game/models/astral_{battle,blink,shout,hurt}.png models/; cp ../game/img/icon-*.png img/; cp ../game/app.webmanifest .
-cp ../game/models/astral_{battle,blink,shout,hurt}.png models/
+cp ../game/models/astral_{battle,blink,shout,hurt}.png models/; cp ../game/models/{astral,elfin}_me.webp models/
 # エルフィンは 新しい版(第3版, 12/31 16:16 本人OK)。前の公開版の控えは hikitsugi/koukaiban_elfin/
 cp ../game/models/elfin_{battle,blink,shout,hurt}.png ../game/models/elfin_staff.glb models/
 for f in js/*.js; do node --check --input-type=module < $f || echo こわれている $f; done; git status --short
