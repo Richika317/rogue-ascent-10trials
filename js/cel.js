@@ -7,16 +7,24 @@ const RIM='uniform vec3 uRim;vec3 rimL(vec3 n,float w){float f=1.-abs(n.z),s=smo
 const KIND={body:{tint:[.70,.62,.68],th:.10},hair:{tint:[.93,.83,.775],th:-.05},hairw:{tint:[.945,.905,.915],th:-.22},hairb:{tint:[.83,.83,.93],th:-.05},metal:{tint:[.62,.52,.5],th:.3},glow:{tint:[1,1,1],th:-9},line:{tint:[1,1,1],th:-9},skin:{tint:[.96,.80,.77],th:-.02},face:{tint:[.97,.875,.855],th:-.26}};
 // まばたき(37章): 目を閉じた絵に 丸ごと替えず, 上まぶたの線だけを 閉じた線まで 下ろす。ひとみは 動かさず まぶたで かくす。まゆは少し下がり, ほおは少し上がる
 // uBk=(閉じ具合0〜1, ひとみ横, ひとみ縦)  uE0=(開いた まつげの下の線: 高さ, 曲がり, 中心)  uE1=(閉じた線)  場所は 絵から測った数(meen.py)
+// 本物の目の作り(58章): 顔の絵を [まぶた] [白目] [瞳] に分け, 瞳は まぶたの奥にある「前を向いた円」として 視線の先で 読む。正面からは 元の絵と同じ。横・上から見ても 瞳が つぶれない / かたむかない。目線は 瞳だけが 動く
+// uEy=絵(上半分=白目 A=目の開いた所, 下半分=瞳 A=形 me_wakeru.py)  uEc=瞳の中心(休み姿勢, まぶたの面の上) uEs=絵の1mあたりの割合 uEq=(使う, 奥行きm, こちらを向く割合) uEv=使う高さ
 const EYEF=`uniform sampler2D uBt;uniform vec3 uBk,uE0,uE1;uniform vec2 uE2;
+uniform sampler2D uEy;uniform vec3 uEc[2];uniform vec2 uEs,uEv;uniform vec3 uEq;varying vec3 vV,vB;
+vec4 eyeT(vec4 o,vec2 q){vec3 v=normalize(-vV),c=uEc[q.x<.5?0:1];c.z-=uEq.y;vec3 m=normalize(mix(vec3(0.,0.,1.),v,uEq.z));float t=dot(c-vB,m)/min(dot(-v,m),-.25);vec3 h=vB-v*t-c;
+ // m を 正面(z)へ もどす 回転
+ vec3 a=vec3(m.y,-m.x,0.);float co=m.z;h=h*co+cross(a,h)+a*dot(a,h)/(1.+co);vec2 f=(vB-c).xy,d=h.xy-f;d.y+=.75*uEq.y*v.y/max(v.z,.3);d*=uEs;vec2 w=clamp((vec2(q.x,q.y)-vec2(0.,uEv.x))/vec2(1.,uEv.y-uEv.x),.004,.996),r=q+d-uBk.yz;
+ vec2 r1=clamp((r-vec2(0.,uEv.x))/vec2(1.,uEv.y-uEv.x),.004,.996);vec4 S=texture2D(uEy,vec2(w.x,w.y*.5)),I=texture2D(uEy,vec2(r1.x,.5+r1.y*.5));float in_=step(uEv.x,q.y)*step(q.y,uEv.y);I.a*=step(0.,(r.x-.5)*(q.x-.5));
+ return vec4(mix(o.rgb,mix(S.rgb,I.rgb,I.a),S.a*in_*uEq.x),o.a);}
 vec4 faceT(vec2 p){float X=min(p.x,1.-p.x),k=uBk.x,mx=smoothstep(.060,.095,X)*smoothstep(.410,.375,X),dx=X-uE0.z,dc=X-uE1.z,e=uE0.x+uE0.y*dx*dx,c=uE1.x-uE1.y*dc*dc,D=max(0.,c+.004-e)*k*mx,g=e+D,bd=g-uE2.y,tp=uE2.x;vec2 q=p;
  if(p.y<g){if(p.y>bd)q.y=p.y-D;else if(p.y>tp)q.y=mix(tp-.010*k,e-uE2.y,(p.y-tp)/max(bd-tp,.001));else q.y=p.y-.010*k*smoothstep(.09,.13,p.y);}
- else if(p.y<.56){float i=smoothstep(e-.01,e+.05,p.y)*smoothstep(.535,.475,p.y)*smoothstep(.135,.06,abs(X-.245));q-=uBk.yz*i;}
+ else if(p.y<.56){float i=smoothstep(e-.01,e+.05,p.y)*smoothstep(.535,.475,p.y)*smoothstep(.135,.06,abs(X-.245));q-=uBk.yz*i*(1.-uEq.x);}
  else q.y=p.y+.009*k*smoothstep(.56,.62,p.y)*smoothstep(.76,.68,p.y);
- vec4 o=texture2D(map,q);float t=smoothstep(.86,.90,k);if(t>0.){float m=smoothstep(.050,.075,X)*smoothstep(.415,.390,X)*smoothstep(.255,.285,p.y)*smoothstep(.565,.545,p.y);o=mix(o,texture2D(uBt,p),t*m);}return o;}
+ vec4 o=texture2D(map,q);if(uEq.x>0.)o=eyeT(o,q);float t=smoothstep(.86,.90,k);if(t>0.){float m=smoothstep(.050,.075,X)*smoothstep(.415,.390,X)*smoothstep(.255,.285,p.y)*smoothstep(.565,.545,p.y);o=mix(o,texture2D(uBt,p),t*m);}return o;}
 `;
-export function cel(kind,sh,map,cen=[0,.12,-.01],usu=0){const k=KIND[kind]||KIND.body,hr=kind.startsWith('hair'),ey=kind==='face'?{uBt:{value:map||null},uBk:{value:new THREE.Vector3()},uE0:{value:new THREE.Vector3(.358,4.2,.235)},uE1:{value:new THREE.Vector3(.499,2.9,.255)},uE2:{value:new THREE.Vector2(.212,.092)}}:null,pl=/^(glow|line|fire|leaf|dark)$/.test(kind),m=new THREE.MeshBasicMaterial({vertexColors:kind!=='face',map:map||null});m.userData.kind=kind;if(ey)m.userData.eye=ey;if(map)map.colorSpace=THREE.SRGBColorSpace,map.anisotropy=8;
+export function cel(kind,sh,map,cen=[0,.12,-.01],usu=0){const k=KIND[kind]||KIND.body,hr=kind.startsWith('hair'),ey=kind==='face'?{uBt:{value:map||null},uBk:{value:new THREE.Vector3()},uE0:{value:new THREE.Vector3(.358,4.2,.235)},uE1:{value:new THREE.Vector3(.499,2.9,.255)},uE2:{value:new THREE.Vector2(.212,.092)},uEy:{value:map||null},uEc:{value:[new THREE.Vector3(),new THREE.Vector3()]},uEs:{value:new THREE.Vector2(1,1)},uEv:{value:new THREE.Vector2(.32,.6)},uEq:{value:new THREE.Vector3(0,.0025,.35)}}:null,pl=/^(glow|line|fire|leaf|dark)$/.test(kind),m=new THREE.MeshBasicMaterial({vertexColors:kind!=='face',map:map||null});m.userData.kind=kind;if(ey)m.userData.eye=ey;if(map)map.colorSpace=THREE.SRGBColorSpace,map.anisotropy=8;
   m.onBeforeCompile=s=>{Object.assign(s.uniforms,{uL:light.dir,uA:light.amb,uRim:light.rim,uT:{value:new THREE.Vector3(...k.tint)},uTh:{value:k.th},uFlash:sh.flash,uFlashC:sh.flashC,uC:{value:new THREE.Vector3(...cen)}},ey||{});
-    s.vertexShader='varying vec3 vN,vH,vE;uniform vec3 uC;\n'+(hr?'varying vec3 vT;\n':'')+s.vertexShader.replace('#include <project_vertex>',`#include <project_vertex>
+    s.vertexShader='varying vec3 vN,vH,vE;uniform vec3 uC;\n'+(ey?'varying vec3 vV,vB;\n':'')+(hr?'varying vec3 vT;\n':'')+s.vertexShader.replace('#include <project_vertex>',`#include <project_vertex>
       vec3 nn=normal;${kind.startsWith('hair')?'nn=normalize(mix(nn,normalize((position-uC)*vec3(1.,.8,1.)),'+(kind!=='hair'?'.42':'.44')+'));':kind==='face'?'nn=normalize(mix(nn,normalize((position-uC)*vec3(1.,.55,1.)),.8));':''}
       #ifdef USE_SKINNING
       nn=(bindMatrixInverse*(skinWeight.x*boneMatX+skinWeight.y*boneMatY+skinWeight.z*boneMatZ+skinWeight.w*boneMatW)*bindMatrix*vec4(nn,0.)).xyz;
@@ -25,7 +33,11 @@ export function cel(kind,sh,map,cen=[0,.12,-.01],usu=0){const k=KIND[kind]||KIND
       #ifdef USE_SKINNING
       td=(bindMatrixInverse*(skinWeight.x*boneMatX+skinWeight.y*boneMatY+skinWeight.z*boneMatZ+skinWeight.w*boneMatW)*bindMatrix*vec4(td,0.)).xyz;
       #endif
-      vT=normalMatrix*td;`:''}vN=normalMatrix*nn;vH=position-uC;vE=mvPosition.xyz;`);
+      vT=normalMatrix*td;`:''}vN=normalMatrix*nn;vH=position-uC;vE=mvPosition.xyz;${ey?`{mat3 sm=mat3(modelViewMatrix);
+      #ifdef USE_SKINNING
+      sm=sm*mat3(bindMatrixInverse)*mat3(skinWeight.x*boneMatX+skinWeight.y*boneMatY+skinWeight.z*boneMatZ+skinWeight.w*boneMatW)*mat3(bindMatrix);
+      #endif
+      vV=transpose(sm)*mvPosition.xyz;vB=position;}`:''}`);
     s.fragmentShader='varying vec3 vN,vH,vE;uniform vec3 uL,uA,uT,uFlashC;uniform float uTh,uFlash;\n'+(hr?'varying vec3 vT;\n':'')+RIM+(hr?NS:'')+s.fragmentShader.replace('#include <opaque_fragment>',`float l=dot(normalize(vN),uL);float a=smoothstep(uTh-.02,uTh+.02,l);outgoingLight*=mix(uT,vec3(1.),a)*uA;${pl?'':`vec3 vn=normalize(vN);
       ${kind==='face'?'':`{float ao=vColor.a;outgoingLight*=mix(vec3(${kind==='hair'?'.70,.50,.42':kind==='skin'?'.80,.58,.54':'.52,.42,.50'}),vec3(1.),smoothstep(${hr?'.02,.62':'.05,.72'},ao));}outgoingLight*=mix(vec3(${kind==='body'||kind==='metal'?'.80,.78,.88':kind==='hairw'?'.965,.945,.96':'.93,.89,.92'}),vec3(1.),smoothstep(uTh-.52,uTh-.44,l));float te=smoothstep(uTh-.10,uTh,l)*(1.-smoothstep(uTh,uTh+.10,l));outgoingLight*=1.+te*vec3(.10,.0,-.01);`}
       ${kind==='metal'?'{float rf=vn.y+vn.x*.25;outgoingLight*=1.+.34*smoothstep(.18,.24,rf)*(1.-smoothstep(.44,.52,rf))-.18*smoothstep(-.02,-.10,rf);outgoingLight+=outgoingLight*smoothstep(.84,.90,l)*.55;}':''}
@@ -35,7 +47,7 @@ export function cel(kind,sh,map,cen=[0,.12,-.01],usu=0){const k=KIND[kind]||KIND
       float cu=length(fwidth(vn))/max(length(fwidth(vE)),1e-5);outgoingLight+=smoothstep(${hr||kind==='face'?'.5,3.':'2.5,8.'},cu)*rimL(vn,${kind==='face'||kind==='skin'?'.34':hr?'.42':'.46'})*${kind==='face'?'.10':kind==='skin'?'.22':hr?'.09':usu?'.035':'.16'};`}{float sg_=dot(outgoingLight,vec3(.3,.59,.11));outgoingLight=uFlash<0.?mix(outgoingLight,mix(vec3(sg_),outgoingLight,.30)*uFlashC*.72+uFlashC*(sg_*.55+.07),-uFlash):mix(outgoingLight,uFlashC,uFlash);};\n#include <opaque_fragment>`);
     if(kind==='hairw')s.fragmentShader=s.fragmentShader.replace('#include <color_fragment>','#include <color_fragment>\n{float fw=length(fwidth(vE)),ln=clamp((1.-vColor.a)*2.857,0.,1.)*smoothstep(.0010,.0034,fw);diffuseColor.rgb=max(diffuseColor.rgb,vec3(.225,.160,.185))+ln*.50*vec3(.60,.66,.64);diffuseColor.a=1.;}');   // 細い線(頂点の透明度に 入っている)を 遠くで なめらかに消す: 1画素より細い線は 切れ切れの点に 見えるため
     if(ey)s.fragmentShader=s.fragmentShader.replace('#include <map_pars_fragment>','#include <map_pars_fragment>\n'+EYEF).replace('#include <map_fragment>','diffuseColor*=faceT(vMapUv);')};
-  m.customProgramCacheKey=()=>'cel9'+kind+(usu?'u':'');return m}
+  m.customProgramCacheKey=()=>'cel10'+kind+(usu?'u':'');return m}
 import {clone as sclone} from '../lib/SkeletonUtils.js';
 import {share} from './karui.js';
 const SKN=`vec3 nn=normal;
