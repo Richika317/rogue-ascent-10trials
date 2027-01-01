@@ -18,7 +18,7 @@ import {SP,circle} from './special.js';FX.prototype.mcircle=function(p,o){circle
 import * as au from './audio.js';import {Shatter,barGeo,arcGeo} from './gauge.js';
 import {BOSSES,CARDS} from './bosses.js';
 import {Fuda,starFx,honooFx,draw3,cardOf,cardHTML,rank,RK} from './fuda.js';
-import * as ctl from './input.js';
+import * as ctl from './input.js';import {makeTitle} from './title.js';
 const $=i=>document.getElementById(i),V=(x,y,z)=>new THREE.Vector3(x,y,z),{sin,cos,PI,hypot,min,max,abs,exp}=Math;
 const clamp=(v,a,b)=>max(a,min(b,v)),lerp=(a,b,t)=>a+(b-a)*t,wrap=a=>{while(a>PI)a-=2*PI;while(a<-PI)a+=2*PI;return a};
 const ARENA=21,TOUCH=matchMedia('(pointer:coarse)').matches;
@@ -89,6 +89,11 @@ const fwd=y=>V(sin(y),0,cos(y)),flat=(a,c)=>hypot(a.x-c.x,a.z-c.z),toB=()=>Math.
 const tg=()=>net?net.G.target():p;   // ボスがねらっている相手
 const setSt=(s,pose,k=14)=>{if(p.rig&&s!=='atk')p.rig.cs=1;p.st=s;p.t=0;p.rig.spin=0;if(pose)p.rig.pose(pose,k)};
 // ---- ボス ----
+// タイトルの3D(title.js)
+async function mkMob(i){const d=BOSSES[i],src=await loadGLB(d.id),k=d.skin?dressB(src,{line:.013}):dress(src,{outline:.014,rim:d.color}),g=new THREE.Group();g.add(k.root);k.root.scale.setScalar(d.scale);const rig=BRIG[d.set]?new BossRig(k,BRIG[d.set]):new Rig(k,BIPED);rig.float=!!d.float;rig.pose('idle',99);return{g,k,rig,h:d.h}}
+let T3=null;const T3ON=()=>!SOFT||globalThis.T3F||location.search.includes('t3');
+function t3(){if(!T3ON())return;T3=T3||makeTitle({S,cam,arena,girl:i=>girlK[i],need:needGirl,hero:()=>hero,char:()=>save.char,other:()=>save.char==='astral'?'elfin':'astral',boss:mkMob,free,floor:()=>min(9,save.floor|0),SETS,Rig,still:matchMedia('(prefers-reduced-motion: reduce)').matches,tick:()=>stg?.tick(T),
+  mote:dt=>{T+=dt;stg?.tick(T);fx.cq=cam.quaternion;if(Math.random()<.5){const a=rnd(6.28),d=rnd(11);fx.burst(1,V(sin(a)*d,rnd(4.5),4+cos(a)*d),{c:stageOf(T3.s.st).mote,v:.5,up:.3,g:.1,life:3,size:.16})}fx.update(dt)}});T3.start()}
 async function mkBoss(i){const d=BOSSES[i];if(b){S.remove(b.g);free(b.g);dropGLB(['props',...[i,i+1].flatMap(j=>BOSSES[j]?[BOSSES[j].id,...(BOSSES[j].forms||[]).map(f=>f.id)]:[])])}const src=await loadGLB(d.id),k=d.skin?dressB(src,{line:.013}):dress(src,{outline:.014,rim:d.color});const set=d.set==='golem'?GOLEM:d.set==='orc'?ORC:d.set==='beast'?BEAST:d.set==='bird'?BIRD:BIPED;
   const g=new THREE.Group();g.add(k.root);k.root.scale.setScalar(d.scale);S.add(g);const rig=BRIG[d.set]?new BossRig(k,BRIG[d.set]):new Rig(k,set);rig.float=!!d.float;const fms=[];for(const f of d.forms||[]){const k2=dressB(await loadGLB(f.id),{line:.013});k2.root.scale.setScalar(f.scale||1);k2.root.visible=false;g.add(k2.root);fms.push({...f,k:k2,rig:new BossRig(k2,BRIG[f.set])})}
   const L=i/9,hpm=HP[i];b={def:d,L,k,g,rig,pos:V(0,0,-6),yaw:0,hp:hpm,max:hpm,bars:Math.ceil(hpm/10000),post:100,pmax:125+i*18,ph:1,forms:fms,form:0,gen:null,wait:1.4,rest:0,radius:d.radius,h:d.h,track:true,broken:0,stun:0,fateT:0,mv:null,lastM:null,moves:null,ult:0,hitT:9,fl:0,vx:0,speed:0};if(net){const n=net.lb.w.length;b.max=b.hp=hpm*n;b.bars=Math.ceil(b.max/10000);b.pmax*=1+.4*(n-1)}b.post=b.pmax;b.A=api(b);if(net)net.G.wrap(b);trail.m.material.uniforms.c.value.set('#ffd98a')}
@@ -477,7 +482,7 @@ function hud(){
   txt($('clock'),Math.floor(fightT/60)+':'+String(Math.floor(fightT%60)).padStart(2,'0'))}
 // ---- 進行 ----
 let ui=false,shown=false;const show=id=>{for(const e of document.querySelectorAll('.scr'))e.hidden=e.id!==id;$('hud').hidden=!!id&&id!=='pause'};
-async function begin(i){ui=false;if(!net)i=Math.min(9,i);level=i;mode='load';au.suspend(false);await needGirl(save.char);show('load');$('loadt').textContent=BOSSES[i].title;bossSrc[BOSSES[i].id]=await loadGLB(BOSSES[i].id);arena(i);mkPlayer();clearT();fx.clear();await mkBoss(i);hero.k.root.position.y=0;hero.g.position.set(0,0,12);cam.position.set(0,4,20);cam.lookAt(0,1,0);fx.cq=cam.quaternion;for(const n of ['heal',...Object.values(SPC[hero.id]||{}).map(x=>x[0])])R.initTexture(fx.cardTex(n));fx.warm(render);render();   // 絵の準備を先にすませる
+async function begin(i){T3?.stop();ui=false;if(!net)i=Math.min(9,i);level=i;mode='load';au.suspend(false);await needGirl(save.char);show('load');$('loadt').textContent=BOSSES[i].title;bossSrc[BOSSES[i].id]=await loadGLB(BOSSES[i].id);arena(i);mkPlayer();clearT();fx.clear();await mkBoss(i);hero.k.root.position.y=0;hero.g.position.set(0,0,12);cam.position.set(0,4,20);cam.lookAt(0,1,0);fx.cq=cam.quaternion;for(const n of ['heal',...Object.values(SPC[hero.id]||{}).map(x=>x[0])])R.initTexture(fx.cardTex(n));fx.warm(render);render();   // 絵の準備を先にすませる
   if(net&&!(await net.G.wait()))return;hero.k.root.rotation.x=0;hero.k.root.position.y=0;hero.g.scale.setScalar(1);p.pos.set(0,0,12);if(net){const n=net.lb.w.length,k=max(0,net.lb.w.indexOf(net.meId()));p.pos.set((k-(n-1)/2)*2,0,12);p.v.set(0,0,0)}b.pos.set(0,0,-5);p.yaw=toB();b.yaw=0;hero.g.position.copy(p.pos);FD.reset();cnt={dm:0,dmg:0,jg:0,jd:0,hit:0,brk:0,heal:0,max:0,fate:0};
   fightT=0;combo=0;shown=false;introT=0;skipIntro=false;slowT=0;stop=0;for(const k in I.buf)I.buf[k]=0;mode='intro';show('');$('hud').classList.add('hide');const d=BOSSES[i];$('in_n').textContent=d.name;$('in_t').textContent=(i+1)*10+'層　'+d.title;$('in_l').textContent=d.line;talkN=d.talk?.[hero.id]?.length||0;talkI=0;$('intro').classList.add('on');$('bn').textContent=d.name;$('bfl').textContent=(i+1)*10;$('bt').textContent=d.title;au.bgm(d.bk||d.id,i+1);$('tips').hidden=!(!save.tut&&i===0&&!net)}
 function startFight(){mode='fight';$('intro').classList.remove('on');$('hud').classList.remove('hide');b.rig.pose('idle',8);b.wait=1.2;cP.copy(cam.position)}
@@ -493,9 +498,9 @@ function result(w){shown=true;if(!w)au.bgm('result');document.exitPointerLock?.(
   else{$('r_c').textContent=cnt.jg+cnt.jd<4?'金の輪はガード、赤は回避、青はジャンプ、紫はジャストガードかジャスト回避。輪が重なる瞬間に押してください。':'体幹を崩せば10秒間、一方的に攻められます。大技は残しておきましょう。';$('r_next').textContent='もう一度挑む';$('r_next').onclick=()=>begin(level)}
   show('res');$('hud').hidden=false}
 // 最初の1回だけ: 音は操作のあとでないと鳴らせないので、開始画面をはさんでタイトル曲から始める
-function startGate(){const e=$('start');if(navigator.webdriver&&!location.search.includes('gate')){e.remove();return}e.hidden=false;if(invOf())e.querySelector('b').textContent='招待された部屋に入る';const go=ev=>{ev.preventDefault?.();ev.stopPropagation?.();removeEventListener('keydown',go,true);au.init().then(()=>au.sfx('ok'));e.classList.add('off');setTimeout(()=>e.remove(),700)};e.addEventListener('click',go,{once:true});addEventListener('keydown',go,true)}
+function startGate(){const e=$('start');if(navigator.webdriver&&!location.search.includes('gate')){e.remove();return}e.hidden=false;document.body.classList.add('gate');if(invOf())e.querySelector('b').textContent='招待された部屋に入る';const go=ev=>{ev.preventDefault?.();ev.stopPropagation?.();removeEventListener('keydown',go,true);au.init().then(()=>au.sfx('ok'));e.classList.add('off');document.body.classList.remove('gate');setTimeout(()=>e.remove(),700)};e.addEventListener('click',go,{once:true});addEventListener('keydown',go,true)}
 addEventListener('pointerdown',()=>{if(au.idle())au.init()},true);
-function title(){blkOff();mode='title';clearT();fx.clear();if(b){S.remove(b.g);free(b.g);b=null}if(!hero)mkPlayer();au.bgm('title');$('t_sel').hidden=save.top===0;{const c=save.floor>0&&save.floor<10;$('t_cont').hidden=!c;if(c)$('t_cont').lastElementChild.textContent='続きから（'+(save.floor+1)*10+'層）'}dl();show('title')}
+function title(){blkOff();mode='title';clearT();fx.clear();if(b){S.remove(b.g);free(b.g);b=null}if(!hero)mkPlayer();au.bgm('title');$('t_sel').hidden=save.top===0;{const c=save.floor>0&&save.floor<10;$('t_cont').hidden=!c;if(c)$('t_cont').lastElementChild.textContent='続きから（'+(save.floor+1)*10+'層）'}dl();show('title');t3()}
 // キャラ選択
 const CH={astral:{n:'アストラル',j:'戦士',d:'剣で間合いを詰めて戦う。HPが減るほど技が強くなる。',rg:[2.8,'近い'],sp:[['a2','トリプルラッシュ','3回の高速攻撃。HP半分以下で威力1.5倍'],['a3','シールドバッシュ','盾を得て体当たり。受けると威力上昇'],['a1','アストインパクト','HP25%以下で威力2倍の大技']]},
  elfin:{n:'エルフィン',j:'魔法使い',d:'遠くから火・氷・雷・風の魔法で戦う。1発は軽く、うつ間は足が止まる。',rg:[6.2,'遠い'],sp:[['e3','フロストバインド','氷のかたまりを落としてダメージ、敵を5秒凍らせる。とけてから20秒は凍らないが、ダメージは入る'],['e2','エクスライトニング','3連の雷。30%で麻痺'],['e1','ブレイブフレア','巨大な火球を落とす大技']]}};
@@ -618,7 +623,7 @@ function runBot(dt){const B=runBot;B.t=(B.t||0)-dt;const D=flat(p.pos,b.pos),ski
   if(p.cdA<=0&&D<b.radius+5&&(b.broken>0||b.post>40))press('skA');if(p.cdB<=0&&D<14&&Math.random()<dt*2)press('skB');if(p.st==='skB'&&p.t>.12&&!p.ok&&Math.random()<dt*9)press('atk');
   if(B.t<=0&&p.st!=='skB'&&(!threat||threat.eta>.35)){if(D<b.radius+8)press('atk');B.t=rnd(.16,.34)/(.5+skill*.6)}
   const a=toB();if(D>b.radius+3&&(!threat||threat.eta>.5)){I.mx=sin(a);I.mz=cos(a)}else{I.mx=I.mz=0}}
-window.__t={stk:()=>st.k,get fd(){return FD},get cm(){return cam},get stg(){return stg},rd:()=>render(),bot:(s=.7)=>{bot=1;runBot.skill=s},begin,step,get s(){return{mode,fightT,hp:p?.hp,bhp:b?.hp,max:b?.max,cnt,ph:b?.ph,bst:b?.broken}},run(sec){const n=Math.round(sec*60);for(let i=0;i<n;i++){if(mode==='win'||mode==='lose')break;step(1/60)}return this.s},draw(){hold=true;camera(1/60);if(p&&b&&mode!=='title')hud();render()},hold:v=>hold=v,pose:(n)=>{b.rig.pose(n,99)},get p(){return p},get b(){return b},get net(){return net},nobot(){bot=0;I.mx=I.mz=0;I.guard=false},kill(){die()},win(){win()},hurt(d){return hurt(d)},get err(){return errs},press,skip(){skipIntro=true},cam(n=60){for(let i=0;i<n;i++)camera(1/60)},camdt(d){camera(d)},fxn:()=>fx.items.length,save,res:result,set mode(m){mode=m},form:i=>formTo(b,i)};
+window.__t={get t3(){return T3},stk:()=>st.k,get fd(){return FD},get cm(){return cam},get stg(){return stg},rd:()=>render(),bot:(s=.7)=>{bot=1;runBot.skill=s},begin,step,get s(){return{mode,fightT,hp:p?.hp,bhp:b?.hp,max:b?.max,cnt,ph:b?.ph,bst:b?.broken}},run(sec){const n=Math.round(sec*60);for(let i=0;i<n;i++){if(mode==='win'||mode==='lose')break;step(1/60)}return this.s},draw(){hold=true;camera(1/60);if(p&&b&&mode!=='title')hud();render()},hold:v=>hold=v,pose:(n)=>{b.rig.pose(n,99)},get p(){return p},get b(){return b},get net(){return net},nobot(){bot=0;I.mx=I.mz=0;I.guard=false},kill(){die()},win(){win()},hurt(d){return hurt(d)},get err(){return errs},press,skip(){skipIntro=true},cam(n=60){for(let i=0;i<n;i++)camera(1/60)},camdt(d){camera(d)},fxn:()=>fx.items.length,save,res:result,set mode(m){mode=m},form:i=>formTo(b,i)};
 const errs=[];addEventListener('error',e=>errs.push(e.message));let hold=false;
 // コントローラーの「戻る」
 function padBack(e){if(e.id==='pause'){pause();for(let i=0;i<20;i++)padPrev[i]=true;return}const q=[...e.querySelectorAll('[data-back],#c_back,#m_back')].find(x=>x.offsetParent);if(q)q.click()}
@@ -628,6 +633,7 @@ const render=()=>{YU.put();comp.render()};let lt=0,slowN=0,FT=[];
 const ahead=i=>{const d=BOSSES[i];if(d)for(const k of [d.id,...(d.forms||[]).map(f=>f.id)])loadGLB(k).catch(()=>{})};
 function loop(t){requestAnimationFrame(loop);if(hold)return;const raw=(t-lt)/1000||.016,dt=min(.05,raw);lt=t;
   if(!['fight','intro','load'].includes(mode)||ui){ctl.menu(dt,padBack);const g=ctl.gp();if(g&&!['win','lose'].includes(mode))g.buttons.forEach((b,i)=>padPrev[i]=b.pressed)}
+  if(mode==='title'&&T3?.tick(dt)){render();FT.push(raw);if(FT.length>=45){const m=FT.sort((a,b)=>a-b)[22];FT=[];if(m>.0205&&!save.q){if(++slowN>=2&&ql<QL.length-1){slowN=0;quality(ql+1);save.ql=ql;store()}}else slowN=0}return}
   if(mode==='load'||mode==='title')return;
   if(mode!=='pause'){step(dt);if(p&&b&&mode!=='title'){camera(dt);hud()}}
   render();if(mode==='fight'){FT.push(raw);if(FT.length>=45){const m=FT.sort((a,b)=>a-b)[22];FT=[];fps=Math.round(1/m);if(m>.0205&&!save.q){if(++slowN>=2&&ql<QL.length-1){slowN=0;quality(ql+1);save.ql=ql;store()}}else slowN=0}}else FT=[]}

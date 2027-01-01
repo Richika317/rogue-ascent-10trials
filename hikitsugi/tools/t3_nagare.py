@@ -1,0 +1,15 @@
+from playwright.sync_api import sync_playwright as P
+with P() as p:
+    b=p.chromium.launch(executable_path='/usr/bin/google-chrome',args=['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist'])
+    g=b.new_page(viewport=dict(width=640,height=360));E=[];g.on('pageerror',lambda e:E.append(str(e)[:300]));g.on('console',lambda m:E.append(m.text[:300]) if m.type=='error' and 'accounts' not in m.text and 'Failed to load' not in m.text else 0)
+    g.add_init_script("globalThis.T3F=1;localStorage.setItem('tounotou1',JSON.stringify({floor:1,top:2,best:[],cards:[],diff:1,char:'astral',vs:0,vb:0,tut:1}))")
+    g.goto('http://localhost:8123/index.html');g.wait_for_function('window.__t&&__t.t3&&__t.t3.s.a>0',timeout=90000);g.wait_for_timeout(6000);g.add_style_tag(content='#soft{display:none!important}')
+    st=lambda n:print(n,g.evaluate("()=>{const t=__t,c=t.cm,o=[];let m=c.parent;t.p.rig.k.root.updateWorldMatrix(true,false);let r=t.p.rig.k.root;while(r.parent)r=r.parent;let v=0,ch=0;r.children.forEach(x=>{ch++});return{mode:t.s.mode,t3:t.t3.on,s:t.t3.s,fov:+c.fov.toFixed(1),p8:+c.projectionMatrix.elements[8].toFixed(3),heroVis:t.p.rig.k.root.parent.visible,inScene:r.type,children:ch,body:document.body.className}}"),E)
+    st('タイトル');g.evaluate("()=>{__t.t3.go(3)}");g.wait_for_timeout(300)
+    g.click('#t_go',timeout=60000);g.wait_for_timeout(800);print('選ぶ画面',g.evaluate("()=>!document.getElementById('chs').hidden"));g.click('#chars [data-c=elfin]');g.wait_for_timeout(6000);g.click('#c_back');g.wait_for_timeout(3000);st('エルフィンにして もどる')
+    g.click('#t_go');g.click('#c_go');g.wait_for_function("__t.s.mode==='intro'||__t.s.mode==='fight'",timeout=120000);st('戦い始め')
+    g.evaluate("()=>{const t=__t;t.hold(true);t.skip();for(let i=0;i<400&&t.s.mode!=='fight';i++)t.step(1/60);t.bot(.8);for(let i=0;i<400;i++)t.step(1/60);t.draw()}");st('戦い中');g.screenshot(path='/tmp/yy/nag1.png',timeout=120000)
+    g.evaluate("()=>{__t.bot(0);__t.hold(false);document.getElementById('p_ti').click()}");g.wait_for_timeout(9000);st('タイトルへ');g.screenshot(path='/tmp/yy/nag2.png',timeout=120000)
+    for k in range(3): g.evaluate("(k)=>{__t.t3.go(k+4);__t.t3.go(k)}",k);g.wait_for_timeout(200)
+    g.wait_for_timeout(6000);st('急に3回切りかえ');g.evaluate("()=>{document.getElementById('t_mul').click()}");g.wait_for_timeout(1500);g.evaluate("()=>document.getElementById('m_back').click()");g.wait_for_timeout(2000);st('マルチの画面から もどる')
+    g.evaluate("()=>{__t.begin(1)}");g.wait_for_function("__t.s.mode==='intro'",timeout=120000);st('もう一度 戦い');b.close()
