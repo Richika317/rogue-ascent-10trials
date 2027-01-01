@@ -473,3 +473,6 @@
 
 ## 1/1 22:45 の状態
 - 1段目は 2回目の直し(56-2章)が 作業版。**本人の OK 待ち**。OK の後に kokai.sh → 全試験 → 公開を聞く。main に足す物: js/fx girl hojo main motion rig special yugami。
+
+## 1/1 23:20 の状態
+- 1段目は 公開版の振りに もどした(本人の指示)。作業版に残る物: k2・k4 の腰の先回り、補助骨 hojo.js、ゆがみ yugami.js、大技の光・火花、輪の高さの故障の直し。全試験 → 公開を聞く。main に足す物: js/fx girl hojo main motion special yugami。
