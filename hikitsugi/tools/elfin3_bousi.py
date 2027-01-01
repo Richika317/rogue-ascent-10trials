@@ -25,7 +25,7 @@ def tuba(a,u):
     a=np.asarray(a,float);r=np.radians(a);A,B_=bz(a),fu(a);u=np.asarray(u,float);sg=_sg[0]+_sg[1]*np.sin(r)+_sg[2]*np.cos(r)+_sg[3]*np.cos(2*r);w=.0035*np.sin(r*5+.7)*np.clip(u,0,1)**1.5*(1-ss(.93,1,u));P=A+(B_-A)*u[...,None];P[...,1]+=-sg*np.sin(np.pi*np.clip(u,0,1))+w+.006*np.exp(-(u/.10)**2);return P
 NA,NU=432,51;aa=np.arange(NA)*360/NA;uu=np.r_[np.linspace(0,.72,24),np.linspace(.745,.835,19),.86,.88,.90,.93,.955,.975,.99,1.];A_g,U_g=np.meshgrid(aa,uu);P=tuba(A_g,U_g)
 from elfin3_kage import *
-Nt=n.gn(P,True);Nt=Nt*np.sign(Nt[...,1].mean());kg=kage_nuri(Me,P,Nt,TUBA,siki=.02);sh=1.04*(1-np.interp(kg,[.14,.24,.5,.6,1],[0,.09,.14,.18,.30]))-.16*np.exp(-(U_g/.05)**2);Nt=men(P,(0,1,0),CHA,None,0,sh,cl=True)
+Nt=n.gn(P,True);Nt=Nt*np.sign(Nt[...,1].mean());kg=kage_nuri(Me,P,Nt,{k:v for k,v in TUBA.items() if k not in(135,180)},siki=.02);_ob=ss(0,3,(13+5*U_g)-np.abs(A_g-146-4*U_g))*(.62-.20*ss(.5,1,U_g));kg=np.maximum(kg,_ob);sh=1.04*(1-np.interp(kg,[.14,.24,.5,.6,1],[0,.09,.14,.18,.30]))-.24*np.exp(-(U_g/.07)**2);Nt=men(P,(0,1,0),CHA,None,0,sh,cl=True)
 Pu=P-Nt*.0045;kon=ss(.806,.815,U_g+.050*(1-np.abs(np.sin(np.radians(A_g)*8+.35*np.sin(np.radians(A_g)*3))))**1.3+.012*np.sin(np.radians(A_g)*5));pl=np.sin(np.radians(A_g)*16+.35*np.sin(np.radians(A_g)*3)*2+np.pi/2)      # うら: ふちは紺, 内がわは うすい紫の ひだ(ふちは 波の形)
 cu=URA*(1-.10*ss(.30,.36,pl)[...,None]-.13*np.exp(-((pl-.33)/.07)**2)[...,None])*(1-.22*np.exp(-(U_g/.10)**2))[...,None];cu=cu*(1-kon[...,None])+KON*kon[...,None];ha(Pu-Nt*(.0025*pl*(1-kon)*ss(.05,.3,U_g))[...,None],-Nt,cu,n.grid(NU,NA,True))
 Q=tuba(aa,np.ones(NA))-Nt[-1]*.0022;T=nz(np.roll(Q,-1,0)-np.roll(Q,1,0));himo(Q,Nt[-1],.0046,.0040,KING,cl=True,sides=8)
@@ -44,12 +44,14 @@ sw=siwa(a[None],tg)*.35;O_=e1[:,None]*(np.cos(a)*RL[:,None]*(1+sw))[...,None]+e2
 from scipy.ndimage import distance_transform_edt as _edt,gaussian_filter as _gf,zoom as _zm
 from skimage.measure import marching_cubes as _mcb
 from scipy.spatial import cKDTree
-_hz=np.load('bousi_hull.npz');_hs=float(_hz['xs'][1]-_hz['xs'][0]);_V=np.pad(_hz['V'],((0,6),(4,4),(4,4)));_h0=np.array([_hz['ys'][0],_hz['zs'][0]-4*_hs,_hz['xs'][0]-4*_hs]);_yy,_zz,_xx=np.meshgrid(*[_h0[k]+np.arange(_V.shape[k])*_hs for k in range(3)],indexing='ij');_dv=(_xx-_zz)*.7071;_ud=ss(195,235,_dv)*(1-ss(1535,1565,_yy));_in=_V>.88+.085*_ud-.13*ss(1600,1632,_yy)-.10*ss(200,240,_dv)*ss(1556,1580,_yy);_sd=_gf((_edt(_in)-_edt(~_in)).astype('f4')*_hs,1.15)
+_hz=np.load('bousi_hull.npz');_hs=float(_hz['xs'][1]-_hz['xs'][0]);_V=np.pad(_hz['V'],((24,6),(4,4),(4,4)));_h0=np.array([_hz['ys'][0]-24*_hs,_hz['zs'][0]-4*_hs,_hz['xs'][0]-4*_hs]);_yy,_zz,_xx=np.meshgrid(*[_h0[k]+np.arange(_V.shape[k])*_hs for k in range(3)],indexing='ij');_dv=(_xx-_zz)*.7071;_ud=ss(195,235,_dv)*(1-ss(1535,1565,_yy));_in=_V>.88+.085*_ud-.13*ss(1600,1632,_yy)-.10*ss(200,240,_dv)*ss(1556,1580,_yy);_sd=_gf((_edt(_in)-_edt(~_in)).astype('f4')*_hs,1.9)
 _sd=_zm(_sd,1.,order=1);_g=[(_h0[k]+np.arange(_sd.shape[k])*(_V.shape[k]-1)/(_sd.shape[k]-1)*_hs)/1000-OF[[1,2,0][k]] for k in range(3)];_Y,_Z,_X=np.meshgrid(*_g,indexing='ij');_Q=np.stack([_X,_Y,_Z],-1).reshape(-1,3)
 _t0=cKDTree(C0);_d,_i=_t0.query(_Q);_v=_Q-C0[_i];_ra=np.sqrt(((_v*e1[_i]).sum(1)/RL[_i])**2+((_v*e2[_i]).sum(1)/R0[_i])**2);_lim=np.interp(tt[_i],[0,.2,.35,.6,1],[1.03,1.07,1.22,1.45,1.5]);_r1=np.sqrt(R0*RL)[_i];_sd=np.minimum(_sd.ravel(),(_lim-_ra)*_r1*1000)      # つば・花の影を 拾わない
-_hh=(_Q-BC)@tn if 'tn' in globals() else (_Q-BC)@nz(np.array((-KTx,1.,-KTz)));_el=np.hypot((_Q[:,0]-BC[0])/RBx,(_Q[:,2]-BC[2])/RBz);_bw=1-ss(.030,.085,_hh);_sd=_sd*(1-_bw)+(1.0-_el*(1+np.clip(_hh,0,1)*1.3))*RBz*1000*_bw      # 帯の所は 丸い形
+_hh=(_Q-BC)@tn if 'tn' in globals() else (_Q-BC)@nz(np.array((-KTx,1.,-KTz)));_tn=nz(np.array((-KTx,1.,-KTz)));_Qf=_Q-BC-_hh[:,None]*_tn;_el=np.hypot(_Qf[:,0]/RBx,_Qf[:,2]/RBz);_bw=1-ss(.030,.085,_hh);_sd=_sd*(1-_bw)+(1.0-_el*(1+np.clip(_hh,0,1)*1.3))*RBz*1000*_bw;_azq=np.cos(np.arctan2(_Qf[:,0],_Qf[:,2])-np.radians(150));_co=(1-_el*(1+2.9*np.clip(_hh,0,1)))*RBz*1000-400*ss(.075,.16,_hh)-60*(1-ss(-.35,.25,_azq))-60*ss(0,-.01,_hh);_kc=14.;_hm=np.clip(.5+.5*(_sd-_co)/_kc,0,1);_sd=_co*(1-_hm)+_sd*_hm+_kc*_hm*(1-_hm)      # 帯の所は 丸い形。後ろ半分の つけ根は 手本(135・150度)のように 太い すその まま 上がる
 _Qh=(_Q+OF)*1000;_dd=(_Qh[:,0]-_Qh[:,2])*.7071;_ww=(_Qh[:,0]+_Qh[:,2])*.7071      # たれる先の 横はば(135〜150度の絵)
-_w0=np.interp(_dd,[120,184,250,306,327,344,356,371,396],[-27,-24,-19,-14,-10,-3.5,2,2,1.4]);_hw=np.interp(_dd,[90,130,165,184,215,260,300,335,370,400],[150,88,60,47,38,35,31,27,20,10]);_cl=_hw-np.abs(_ww-_w0);_kk=16.;_hm=np.clip(.5-.5*(_sd-_cl)/_kk,0,1);_c2=_cl*(1-_hm)+_sd*_hm-_kk*_hm*(1-_hm);_up=ss(1496,1522,_Qh[:,1])*ss(100,150,_dd);_sd=_sd*(1-_up)+_c2*_up
+_w0=np.interp(_dd,[120,184,250,306,327,344,356,371,396],[-27,-24,-19,-14,-10,-3.5,2,2,1.4]);_hw=np.interp(_dd,[90,130,165,184,215,260,300,335,370,400],[150,88,60,47,38,35,31,27,20,10]);_hw=_hw*(1-ss(150,215,_dd)*(1-np.sqrt(np.clip(1-(np.clip(_Qh[:,1]-1538,0,200)/np.interp(_dd,[150,175,205,235,255],[150,112,86,72,66]))**2,.02,1))));_cl=_hw-np.abs(_ww-_w0);_kk=16.;_hm=np.clip(.5-.5*(_sd-_cl)/_kk,0,1);_c2=_cl*(1-_hm)+_sd*_hm-_kk*_hm*(1-_hm);_up=ss(1496,1522,_Qh[:,1])*ss(100,150,_dd);_sd=_sd*(1-_up)+_c2*_up-13*np.exp(-((_dd-252)/20)**2)*ss(1560,1592,_Qh[:,1])
+def saki(P):      # 先の向き: 山から見て 138度・315mm(6方向の絵の 山との差から)。コマごとの横ずれを ふくまない
+    d=((P[:,0]+OF[0])-(P[:,2]+OF[2]))*707.1;w=np.clip((d-130)/266,0,1);w=(w*w*(1.5-.5*w))[:,None];return P+w*np.array((-.012,0,-.063))
 _sk=np.array([(214,1558,-232,20),(228,1546,-240,20),(243,1529,-247,18),(255,1514,-252,15),(265,1501,-261,12),(272,1489,-272,9),(281,1480,-279,6),(291,1471,-284,2.6)],float)/1000;_sk[:,:3]-=OF;_w=np.linspace(0,1,120);_s1=np.r_[0,np.cumsum(np.linalg.norm(np.diff(_sk[:,:3],axis=0),axis=1))];_s1/=_s1[-1];_sc=CubicSpline(_s1,_sk[:,:3])(_w);_sr=PchipInterpolator(_s1,_sk[:,3])(_w)
 _d2,_i2=cKDTree(_sc).query(_Q);_tb=(_sr[_i2]-_d2)*1000;_k=6.;_hm=np.clip(.5+.5*(_sd-_tb)/_k,0,1);_sd=_tb*(1-_hm)+_sd*_hm+_k*_hm*(1-_hm)      # なめらかに つなぐ
 _sd=np.minimum(_sd,_hh*1000+1.);_sd=_sd.reshape(len(_g[0]),len(_g[1]),len(_g[2]));P,F_,_n,_=_mcb(_sd,0.);P=np.stack([np.interp(P[:,2],np.arange(len(_g[2])),_g[2]),np.interp(P[:,0],np.arange(len(_g[0])),_g[0]),np.interp(P[:,1],np.arange(len(_g[1])),_g[1])],-1)
@@ -62,13 +64,11 @@ N=nz(N);_io=np.sign((_fn*(P[F_].mean(1)-C0[_t0.query(P[F_].mean(1))[1]])).sum())
 for _q in range(4):N=nz(N+_M@N/_D)
 kg=kage_nuri(Me,P,N,YAMA);_ks=kg[:,None]
 for _q in range(2):_ks=.5*_ks+.5*(_M@_ks/_D)
-P=P-N*_ks*.0035;_YP=P.copy();_YN=N.copy();sh=1.06*(1-np.interp(kg,[.16,.24,.5,.6,.8,1],[0,.11,.15,.20,.36,.50]))*(1-.20*ss(.022,.0,(P-BC)@nz(np.array((-KTx,1.,-KTz))))*0);ha(P,N,CHA*sh[:,None],[tuple(f) for f in F_.tolist()]);_ui=P-N*.004;ha(_ui,-N,CHA*.35,[tuple(f) for f in F_[:,::-1].tolist()]) if 0 else None
-print('帽子の山 三角',len(F_),'点',len(P));C0=_sc
+P=P-N*_ks*.0035;P=saki(P);C0_s=saki(_sc);_YP=P.copy();_YN=N.copy();_hp=(P-BC)@nz(np.array((-KTx,1.,-KTz)));sh=1.10*(1-np.interp(kg,[.16,.24,.5,.6,.8,1],[0,.15,.21,.27,.42,.56]))*(1-.26*(1-ss(.045,.085,_hp+.012*np.sin(np.arctan2(P[:,0]-BC[0],P[:,2]-BC[2])*5))))*(1-.16*ss(.15,.6,-N[:,1]));ha(P,N,CHA*sh[:,None],[tuple(f) for f in F_.tolist()]);_ui=P-N*.004;ha(_ui,-N,CHA*.35,[tuple(f) for f in F_[:,::-1].tolist()]) if 0 else None
+print('帽子の山 三角',len(F_),'点',len(P));C0=C0_s
 # 緑の帯
 b0=bz(aa);tn=nz(np.array((-KTx,1.,-KTz)));h=np.linspace(-.004,.044,6)[:,None,None];ot=nz(b0-BC);wv=.0022*np.sin(np.radians(aa)*4)[None,:,None]*h/.04;P=b0[None]+tn*h+ot[None]*(.0085-.040*np.clip(h,0,1)+.0035*np.sin(np.pi*(h+.004)/.048))+tn*wv;from scipy.spatial import cKDTree
-_q=((_YP-BC)@tn>.006)&((_YP-BC)@tn<.09);_YP=_YP[_q];_YN=_YN[_q];_t=cKDTree(_YP);dq=ss(.0,.022,h)       # 帯を 山の布に ぴったり そわせる
-for _ in range(6):
-    _d,_i=_t.query(P);g_=((P-_YP[_i])*_YN[_i]).sum(-1);P=P-ot[None]*(np.clip(g_-.0045,-.004,.02)*.8*dq[...,0])[...,None]
+_hc=np.clip(h,0,1);P=BC+(b0[None]-BC)/(1+1.3*_hc)*(1-.10*ss(.034,.050,h))+tn*h+ot[None]*(.0058+.0026*np.sin(np.pi*(h+.004)/.048))+tn*wv      # 帯: 山の つけ根の 丸い形に そのまま そわせる
 P=np.stack([gf1(P[i],4,axis=0,mode='wrap') for i in range(6)])
 men(P,ot[None]*np.ones((6,1,1)),MID,None,0,1.05-.30*np.abs(np.linspace(-1,1,6))[:,None]**3-.12*np.sin(np.radians(aa)*7)[None]*.6,cl=True)
 # リボン(花の うしろ, 左前)
@@ -82,23 +82,23 @@ def ribon(c,rg,up,nr,wd,ht,tail,col=MID):
 def tk(a,h,o):     # 帯の上の点
     b=bz(np.array(a,float));return b+tn*h+nz(b-BC)*o
 a0=31.;c=tk(a0,.018,.030);nr=nz(tk(a0,.016,.05)-tk(a0,.016,0.)+np.array((0,.012,0)));up=nz(tn-nr*np.dot(tn,nr));rg=nz(np.cross(up,nr));MD2=np.array((29,50,28.))
-nf=nz(np.array((.72,.28,.64)));uf=nz(np.array((0,1.,0))-nf*nf[1]);rf=nz(np.cross(uf,nf));KN=np.array((.1452,1.4579,.0204))+nf*.004      # 花の うしろの 結び目(sankaku.py: 手本の3〜5コマから 計算した場所)
+nf=nz(np.array((.74,.30,.60)));uf=nz(np.array((0,1.,0))-nf*nf[1]);rf=nz(np.cross(uf,nf));KN=np.array((.1452,1.4579,-.0076))+nf*.004      # 花の うしろの 結び目(sankaku.py: 手本の3〜5コマから 計算した場所)
 from scipy.interpolate import LinearNDInterpolator as LN0_
 _G=np.meshgrid(np.arange(0,360,3.),np.linspace(0,1.,24));_Q=tuba(*_G).reshape(-1,3);_LN=LN0_(_Q[:,[0,2]],_Q[:,1])
 def waloop(K,dr,hh,L,wd,wdir):       # リボンの輪: 帯が 結び目から出て 丸く もどる
     th=np.linspace(0,2*np.pi,41);s_=(1-np.cos(th))/2;ofs=np.sin(th)*hh*(.35+.65*np.sin(th/2)**1.2);P0=K+dr*(L*s_)[:,None]+uo*ofs[:,None];g=np.linspace(-1,1,7);wk=wd*(.24+.76*np.sin(th/2)**1.1);P=P0[:,None]+wdir*(g*wk[:,None]/2)[...,None];_yb=_LN(P[...,0],P[...,2]);P[...,1]=np.where(np.isfinite(_yb),np.maximum(P[...,1],_yb+.0045),P[...,1]);N=n.gn(P);cen=K+dr*L*.52;o=P-cen;N=np.where((N*o).sum(-1,keepdims=True)<0,-N,N);sh=np.clip(1.10-.35*np.exp(-(s_/.16)**2)[:,None]-.10*np.abs(g)**4+.08*np.sin(th)[:,None],.5,1.2);F=n.grid(41,7);ha(P,N,MD2*sh[...,None],F);ha(P-N*.0016,-N,MD2*.42*np.ones(P.shape),F)
-uo=nz(nf*.95+uf*.15);WS=np.array((.2244,1.4485,-.0579))-KN;waloop(KN+uf*.004,nz(WS),.020,np.linalg.norm(WS),.056,nz(uf*.97-nf*.25))
-for tip_,w0_,ang,fk in(((.1025,1.4178,.1072),.036,-.30,.0),((.2024,1.3754,.0345),.040,.45,.0)):      # たれ(先の場所も 計算した点)
+uo=nz(nf*.95+uf*.15);WS=np.array((.2244,1.4485,-.0859))-KN;waloop(KN+uf*.004,nz(WS),.020,np.linalg.norm(WS),.056,nz(uf*.97-nf*.25))
+for tip_,w0_,ang,fk in(((.0950,1.4178,.0860),.052,-.30,.0),((.2024,1.3754,.0065),.060,.45,.0)):      # たれ(先の場所も 計算した点)
     dv=np.array(tip_)-KN;L=np.linalg.norm(dv);dv=dv/L;ot_=nz(np.array((dv[0]*.2+.6,.45,dv[2]*.2+.6)));sv=nz(np.cross(ot_,dv));no=nz(np.cross(dv,sv));no=no if np.dot(no,ot_)>0 else -no;v=np.linspace(0,1,14)[:,None];g=np.linspace(-1,1,9)[None,:];P=KN+dv*(v*L*(1+ang*g*v*.35-.10*v))[...,None]+sv*(g*w0_*(.30+.70*v**.75)*.55)[...,None]+no*(.008*np.sin(np.pi*v)+.004*np.sin(g*2.4+1)*v)[...,None];_yb=_LN(P[...,0],P[...,2]);P[...,1]=np.where(np.isfinite(_yb),np.maximum(P[...,1],_yb+.0045),P[...,1]);men(P,no,MD2,MD2*.45,.0018,np.clip(1.04-.34*np.exp(-(v/.20)**2)-.20*np.exp(-((g-.10)/.20)**2)*(1-v*.5)+.06*g,.5,1.12))
 himo(np.array([KN-uf*.013+nf*.004,KN+nf*.008,KN+uf*.013+nf*.004]),nf,.012,.005,MD2*.95,t=HB,sides=8)
 MID_=MID
 # 花(白いゆり): 花びら6まい + 黄色いしべ + 葉
-fc=np.array((.1319,1.4888,.0361))+nf*.020;rg0,up0,nr0=rg,up,nr;rg,up,nr=rf,uf,nf
+fc=np.array((.1120,1.4888,.0140))+nf*.020;rg0,up0,nr0=rg,up,nr;rg,up,nr=rf,uf,nf
 for i in range(6):
     th=np.radians(i*60+3);L=.064 if i%2 else .068;v=np.linspace(0,1,14)[:,None];u=np.linspace(-1,1,9)[None,:];w=L*.30*np.sin(np.pi*np.clip(v,0,1)**.72)**.85*(1-.12*v);d=rg*np.cos(th)+up*np.sin(th);s=-rg*np.sin(th)+up*np.cos(th);hgt=.010*np.sin(np.pi*v*.9)-.016*v**2.4+(.004 if i%2 else 0)-.0035*(1-u*u)*np.sin(np.pi*v);P=fc+(d*(v*L)[...,None])+s*(u*w)[...,None]+nr*(hgt*np.ones_like(u))[...,None];_yb=_LN(P[...,0],P[...,2]);P[...,1]=np.where(np.isfinite(_yb),np.maximum(P[...,1],_yb+.006),P[...,1]);men(P,nr,np.array((226,220,206.)),np.array((190,186,176.)),.0012,np.clip(1.0-.22*np.exp(-(u/.10)**2)*(1-v*.6)-.30*np.exp(-(v/.16)**2),.5,1.05))
 for i in range(6):
     th=np.radians(i*60+40);d=rg*np.cos(th)+up*np.sin(th);t=np.linspace(0,1,6)[:,None];Q=fc+d*(.013*t)+nr*(.004+.018*t-.004*t*t);himo(Q,d,.0008,.0008,np.array((214,196,120.)),t=HB,sides=5);himo(np.array([Q[-1]-d*.002,Q[-1]+d*.002]),nr,.0018,.0016,np.array((196,150,64.)),t=HB,sides=5)
-for th,L in((172,.098),(150,.074),(200,.088)):
+for th,L in((172,.074),(150,.058),(200,.064)):
     r=np.radians(th);d=rg*np.cos(r)+up*np.sin(r);s=np.cross(nr,d);v=np.linspace(0,1,10)[:,None];u=np.linspace(-1,1,5)[None,:];P=fc-nr*.006+d*(v*L)[...,None]+s*(u*L*.24*np.sin(np.pi*v**.8))[...,None]+nr*(.010*np.sin(np.pi*v)-.004*np.abs(u))[...,None];_yb=_LN(P[...,0],P[...,2]);P[...,1]=np.where(np.isfinite(_yb),np.maximum(P[...,1],_yb+.004),P[...,1]);men(P,nr,np.array((74,104,38.)),np.array((40,62,24.)),.0012,1.05-.25*np.exp(-(u/.15)**2)*np.ones_like(v))
 # 先の かざり: 輪と ひし形
 tip=C0[-1];a=np.arange(16)/16*2*np.pi;rc=tip+np.array((0,-.010,0));hd=nz(np.array((.7,0,.7)));himo(rc+np.outer(np.cos(a),(0,.0125,0))+np.outer(np.sin(a),hd*.0105),nz(np.cross(hd,(0,1.,0))),.0022,.0022,KING*.95,cl=True,sides=7)
