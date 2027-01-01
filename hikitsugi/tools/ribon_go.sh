@@ -1,0 +1,1 @@
+cd /home/claude; python3 kami_muki.py 直す .85 | tail -1; python3 ribon_naosu.py || exit 1; ls -la game/models/astral*.glb; bash ribon_miru.sh; cp /tmp/yy/nu/gg.png /tmp/yy/nu/g1.png; M=astral_mid bash ribon_miru.sh; python3 /tmp/yy/rk.py
