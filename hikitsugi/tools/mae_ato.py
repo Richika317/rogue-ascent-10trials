@@ -5,7 +5,7 @@ from playwright.sync_api import sync_playwright as P
 O,L=sys.argv[1:3];PIC=[int(x) for x in sys.argv[3].split(',')] if len(sys.argv)>3 else None;S=600;H=520
 FO=ImageFont.truetype('/usr/share/fonts/opentype/noto/NotoSansCJK-Bold.ttc',22)
 NEAR="window.BZ=p.pos.z-(t.b.radius+1.5)*1;"
-W={'連続攻撃':("",{0:"press('atk')",14:"press('atk')",40:"press('atk')",62:"press('atk')"}),
+W={'1段目':('',{0:"press('atk')"}),'1段目を当てる':('near',{0:"press('atk')"}),'連続攻撃':("",{0:"press('atk')",14:"press('atk')",40:"press('atk')",62:"press('atk')"}),
  '空中ジャンプ':("",{0:"press('jump')",16:"press('jump')"}),
  '反撃':("near",{0:"p.ctr=1.2;press('atk')"}),'スキルB':("near",{0:"press('skB')"}),'大技':("near",{0:"p.gauge=100;p.formT=0;press('form')"}),
  '連続攻撃を当てる':("near",{0:"press('atk')",14:"press('atk')",40:"press('atk')",62:"press('atk')"})}
