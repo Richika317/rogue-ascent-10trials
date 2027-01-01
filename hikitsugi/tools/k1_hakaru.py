@@ -16,5 +16,6 @@ const V=(n,x,y,z)=>N[n].localToWorld(new T.Vector3(x||0,y||0,z||0)),out=[];let l
  const r=p.yaw;out.push({t:i/4,tip:f(tip),hand:f(H),el:f(E),sh:f(S),sp:+v.length().toFixed(1),x:vp.length()>1?+(Math.acos(Math.min(1,Math.abs(vp.clone().normalize().dot(ex))))*180/Math.PI).toFixed(0):-1,y:vp.length()>1?+(Math.acos(Math.min(1,Math.abs(vp.clone().normalize().dot(ey))))*180/Math.PI).toFixed(0):-1,tw:+tw.toFixed(0),eb:+(180-up.angleTo(fo)*180/Math.PI).toFixed(0),wr:+(fo.angleTo(ha)*180/Math.PI).toFixed(0),ph:p.rig._tkd?p.rig._tkd.map(a=>+a.toFixed(0)).join('/'):'',fa:p.rig._tk?+((p.rig._tk.fa||0)*57.3).toFixed(0):0,hi:p.rig._hi?+(p.rig._hi.R.a*57.3).toFixed(0):0,ct:p.rig.clip?+p.rig.clip.t.toFixed(3):0,ba:+(fo.angleTo(bl)*180/Math.PI).toFixed(0)})}return out}''')
     print(' コマ  剣先(左右,高さ,前後)   手(左右,高さ,前後)   ひじ角 手首 前腕と剣 前腕ねじれ 速さ 刃すじx y')
     for r in R[0:64]:
+        for q_ in ('eb','wr','ba','tw','x','y'): r[q_]=int(r[q_])
         if (r['t']*4)%STEP==0: print(f"{r['t']:5.1f} {str(r['tip']):22s} {str(r['hand']):22s} {r['eb']:4d} {r['wr']:4d} {r['ba']:4d} {r['tw']:5d} {r['sp']:6.1f} {r['x']:4d} {r['y']:4d}  {r['ct']:.3f} 返し[手首元/元/al/ph/t]{r['ph']} fa{r['fa']} hito{r['hi']}")
     b.close()
