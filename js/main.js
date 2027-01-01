@@ -87,7 +87,7 @@ function mkPlayer(){st=stats();if(!hero||hero.id!==save.char){if(hero)S.remove(h
 const girlK={},girlP={};const needGirl=i=>GIRLS[i]&&!girlK[i]?girlP[i]||(girlP[i]=makeGirl(i).then(k=>{girlK[i]=k},e=>console.error(e)).finally(()=>{delete girlP[i]})):Promise.resolve();   // 作っている途中なら同じものを待つ(2回作ると片方が空になる)
 const fwd=y=>V(sin(y),0,cos(y)),flat=(a,c)=>hypot(a.x-c.x,a.z-c.z),toB=()=>Math.atan2(b.pos.x-p.pos.x,b.pos.z-p.pos.z);
 const tg=()=>net?net.G.target():p;   // ボスがねらっている相手
-const setSt=(s,pose,k=14)=>{p.st=s;p.t=0;p.rig.spin=0;if(pose)p.rig.pose(pose,k)};
+const setSt=(s,pose,k=14)=>{if(p.rig&&s!=='atk')p.rig.cs=1;p.st=s;p.t=0;p.rig.spin=0;if(pose)p.rig.pose(pose,k)};
 // ---- ボス ----
 async function mkBoss(i){const d=BOSSES[i];if(b){S.remove(b.g);free(b.g);dropGLB(['props',...[i,i+1].flatMap(j=>BOSSES[j]?[BOSSES[j].id,...(BOSSES[j].forms||[]).map(f=>f.id)]:[])])}const src=await loadGLB(d.id),k=d.skin?dressB(src,{line:.013}):dress(src,{outline:.014,rim:d.color});const set=d.set==='golem'?GOLEM:d.set==='orc'?ORC:d.set==='beast'?BEAST:d.set==='bird'?BIRD:BIPED;
   const g=new THREE.Group();g.add(k.root);k.root.scale.setScalar(d.scale);S.add(g);const rig=BRIG[d.set]?new BossRig(k,BRIG[d.set]):new Rig(k,set);rig.float=!!d.float;const fms=[];for(const f of d.forms||[]){const k2=dressB(await loadGLB(f.id),{line:.013});k2.root.scale.setScalar(f.scale||1);k2.root.visible=false;g.add(k2.root);fms.push({...f,k:k2,rig:new BossRig(k2,BRIG[f.set])})}
@@ -267,7 +267,7 @@ function updPlayer0(dt){if(we&&we.t<WH+2.1){p.t+=dt;p.v.set(0,0,0);p.sp=0;for(co
     p.inv=max(p.inv,.2);p.jumps=2;if(p.bl<2&&!p.air&&p.t>.1){p.bl++;fx.burst(p.bl<2?16:8,V(p.pos.x,.15,p.pos.z),{c:'#d8d4cc',v:4,up:1.2,g:3,life:.45,size:.5});shk=max(shk,.3);p.t=.1;if(p.bl<2){p.v.y=2.3;p.air=true;p.pos.y=.01;p.rig.pose('lie',16)}else p.rig.pose('lie2',14)}
     if(!p.air){const f=exp(-7*dt);p.v.x*=f;p.v.z*=f}
     const want=I.buf.dodge>0||I.buf.jump>0||I.buf.atk>0||I.buf.guard>0||I.buf.skA>0||I.buf.skB>0||I.buf.form>0||l>.3;if(p.bl===2&&(p.t>.16&&want||p.t>.7)){p.bl=3;p.t=0;p.rig.pose('rise',26)}
-    if(p.bl===3&&(p.t>.1&&I.buf.dodge>0||p.t>.24&&want||p.t>.5)){p.jumps=0;p.inv=.7;if(!tryActs(true)&&p.st==='blow')setSt('move','idle',12)}}
+    if(p.bl===3&&(p.t>.1&&I.buf.dodge>0||p.t>.29&&want||p.t>.58)){p.jumps=0;p.inv=.7;if(!tryActs(true)&&p.st==='blow')setSt('move','idle',12)}}
   else if(p.st==='heal'){p.v.x=p.v.z=0;   // 回復するまで 動けない・やめられない。その間は無敵
     if(!p.hd&&p.t>.5){p.hd=1;p.mp-=FD.has('tomoshi')?50:70;FD.heal();const h=p.max*.42*st.heal;p.hp=min(p.max,p.hp+h);cnt.heal++;num(V(p.pos.x,p.pos.y+2,p.pos.z),'+'+Math.round(h),'heal');fx.pillar(p.pos,{r:1.6,h:5,c:'#8affb0',life:.8});fx.burst(40,V(p.pos.x,.5,p.pos.z),{c:'#a8ffc0',v:3,up:4,g:1,life:1.1,spread:.7})}if(p.t>.68){p.hd=0;setSt('move','idle',10)}}
   else if(p.st==='form'){p.v.set(0,0,0);if(p.t>.65)setSt('move','idle',12)}

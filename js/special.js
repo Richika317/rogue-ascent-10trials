@@ -19,10 +19,10 @@ function fireMesh(){const G=new THREE.Group(),g=new THREE.IcosahedronGeometry(1,
 export const crack=(fx,p,R,c)=>{for(let i=0;i<9;i++){let a=i*.7+rnd(.4),x=p.x,z=p.z;for(let k=0;k<4;k++){const l=R/4*rnd(.8,1.2),x2=x+sin(a)*l,z2=z+cos(a)*l;fx.line(V(x,.07,z),V(x2,.07,z2),{c,w:.16-.03*k,life:1.5});x=x2;z=z2;a+=rnd(-.55,.55)}}};
 // ---- 技 ----
 // A: {p,b,fx,st,rig,hero,V,mid,dmg,sfx,shake,stop,pose,move,face,inv,cut,low,pop,stun,form,toB}
-function* triple(A){const {p,b,fx}=A,K=p.hp<=p.max*.5?1.5:1;A.pose('tame',40);A.face('battle');p.yaw=A.toB();fx.burst(16,V(p.pos.x,.4,p.pos.z),{c:'#ff9a5a',v:4,up:1});yield .17;
+function* triple(A){const {p,b,fx}=A,K=p.hp<=p.max*.5?1.5:1;A.pose('tame',40);A.face('battle');p.yaw=A.toB();fx.burst(16,V(p.pos.x,.4,p.pos.z),{c:'#ff9a5a',v:4,up:1});yield .11;A.pose('rush0',30);yield .07;   // 沈んで ためる → 後ろ足で ける → 走りこむ
   for(let i=0;i<3;i++){const a=A.toB()+[0,.5,-.45][i],R=b.radius+2.5,x0=p.pos.x,z0=p.pos.z,x=b.pos.x+sin(a)*R,z=b.pos.z+cos(a)*R;p.yaw=Math.atan2(x-x0,z-z0);A.pose('rush',70);A.sfx('dash',{v:.7});A.move(x,.1*(i%2),z,.13);yield .065;
-    A.pose(['k1h','k2h','k3h'][i],72);A.face('shout',.25);const m=A.mid(),c=i===2?'#ff7538':i?'#ffb060':'#ffe2a0';{const n=SL[['k1','k2','k3'][i]];A.cutSet?.(n,p.yaw,i===2?1:.75);fx.slash(m,p.yaw,{z:n,r:b.radius+3.1,ang:3.1,w:i===2?.46:.38,life:i===2?.5:.38,c})}fx.line(V(x0,1,z0),V(x,1,z),{c,w:.13,life:.26});A.sfx('triple',{rate:1+i*.06});A.dmg(6.4*K*A.st.skA,6,{big:true,c:K>1?'ctr':''});A.shake(.35+i*.12);if(i===2)A.omoi?.(.85);
-    yield i===2?.10:.17;p.yaw=A.toB()}
+    A.pose(['k1h','k2h','k3h'][i],72);{const g=A.p.rig;if(g)g.cs=[1.25,1.75,1.85][i]}A.face('shout',.25);yield [.128,.182,.196][i]/[1.25,1.75,1.85][i]+[-.042,-.042,0][i];const m=A.mid(),c=i===2?'#ff7538':i?'#ffb060':'#ffe2a0';{const n=SL[['k1','k2','k3'][i]];A.cutSet?.(n,p.yaw,i===2?1:.75);fx.slash(m,p.yaw,{z:n,r:b.radius+3.1,ang:3.1,w:i===2?.46:.38,life:i===2?.5:.38,c})}fx.line(V(x0,1,z0),V(x,1,z),{c,w:.13,life:.26});A.sfx('triple',{rate:1+i*.06});A.dmg(6.4*K*A.st.skA,6,{big:true,c:K>1?'ctr':''});A.shake(.35+i*.12);if(i===2)A.omoi?.(.85);
+    yield i===2?.10:.085;p.yaw=A.toB()}if(A.p.rig)A.p.rig.cs=1;
   fx.ring(p.pos,{r:5,c:'#ffb27a',life:.4});yield .34}
 function* bash(A){const {p,b,fx}=A,lowhp=p.hp<=p.max*.5;p.yaw=A.toB();A.pose('shield',44);A.sfx('shield');p.gp=.5;p.gpHit=0;const S=tate(fx,p);   // 盾は tate.js
   p.sh=max(p.sh||0,p.max*(lowhp?.38:.25));A.pop('盾 +'+Math.round(p.sh),'g');for(let i=0;i<26&&!p.gpHit;i++)yield 1/60;const hit=p.gpHit;p.gp=0;p.yaw=A.toB();if(hit){S.hit();A.stop(.09);A.shake(.3)}const a=A.toB()+PI,R=b.radius+.85;A.pose('bash',72);A.face('shout',.4);A.move(b.pos.x+sin(a)*R,0,b.pos.z+cos(a)*R,.1);S.go(hit?1.4:1);yield .085;
