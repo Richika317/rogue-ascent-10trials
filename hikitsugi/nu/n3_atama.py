@@ -16,11 +16,20 @@ for sd in (-1,1):
         for i in range(1,len(Q)-2,2): d=unit(Q[i+1]-Q[i-1]); m=unit(np.cross(d,A_(sd*.4,0,.9)))*(1 if (i//2)%2 else -1); q=rk.uniform(.7,1.5); horn(B,[tuple(Q[i]),tuple(Q[i]+m*3.4*q+d*2.4),tuple(Q[i]+m*6*q+d*8*q)],w*.7,'head',mat=NB,out=(sd*.4,0,.9))
 # ==== 光輪 ====
 HC=(512,318); Z0=-60
-annulus(B,NI,HC,174,200,Z0,Z0+7,'halo',-122,122,tone=-.12); 
-for r in (172,202): A=np.linspace(-122,122,70); tube(B,NI,[(HC[0]+r*sin(radians(a)),HC[1]-r*cos(radians(a)),Z0) for a in A],4.6,'halo',1.3,out=(0,0,1),raw=True,n=5,tone=.10,prof=[(0,.6),(.05,1),(.95,1),(1,.6)])
+# 輪は 上が すこし前へ かたむく(横の絵で 上 x515・下 x548)。ふちを 高く, まん中を へこませて 厚みを見せる
+_put=B.put; _th=radians(5)
+def _kat(bone,mat,vs,*a,**k):
+    v=np.array([tuple(q) for q in vs],float); y,z=v[:,1]-HC[1],v[:,2]-Z0; v[:,1]=HC[1]+y*cos(_th)+z*sin(_th); v[:,2]=Z0-y*sin(_th)+z*cos(_th); return _put(bone,mat,v.tolist(),*a,**k)
+B.put=_kat
+annulus(B,NI,HC,176,198,Z0,Z0+5,'halo',-122,122,tone=-.20); annulus(B,NI,HC,181.5,191.5,Z0,Z0+8,'halo',-120,120,tone=-.05,bev=3)
+for r_ in np.linspace(-118,118,33):      # 石の つぎ目
+    u=A_(sin(radians(r_)),-cos(radians(r_)),0); c=A_(*HC,Z0)
+    for f_ in (-1,1): horn(B,[tuple(c+u*175+A_(0,0,5*f_)),tuple(c+u*187+A_(0,0,9.5*f_)),tuple(c+u*199+A_(0,0,5*f_))],2.2,'halo',mat=NI,out=(0,0,f_),prof=((0,.6),(.5,1),(1,.6)))
+for r in (172,202): A=np.linspace(-122,122,70); tube(B,NI,[(HC[0]+r*sin(radians(a)),HC[1]-r*cos(radians(a)),Z0) for a in A],4.6,'halo',2.5,out=(0,0,1),raw=True,n=8,tone=.10,prof=[(0,.6),(.05,1),(.95,1),(1,.6)])
 def hari(a,r0,r1,w,mid=.45,mat=NI,d=None):
     u=A_(sin(radians(a)),-cos(radians(a)),0); sv=A_(cos(radians(a)),sin(radians(a)),0); c=A_(*HC,Z0); A,Bp=c+u*r0,c+u*r1; m=A+(Bp-A)*mid; d=d or w; tri_flat('halo',mat,[tuple(q) for q in (A,m+sv*w,m-sv*w,m+A_(0,0,d),m-A_(0,0,d),Bp)],.04); return m,u,sv
 for a,ro,ri in ((0,284,86),(26.5,240,146),(-26.5,240,146),(50.5,227,152),(-50.5,227,152),(70.5,236,147),(-70.5,236,147),(90,231,160),(-90,231,160),(112,228,172),(-112,228,172)):
     m,u,sv=hari(a,ri,ro,9 if a else 13,.45 if a else .55,NI,14); r=187
     for g in (-1,1): c=A_(*HC,Z0)+u*r; tube(B,NI,[c+u*18,c+sv*g*7+u*9,c+sv*g*22+u*13],4,'halo',.9,sharp=True,seg=6,prof=[(0,1),(1,.2)]); tube(B,NI,[c-u*18,c+sv*g*7-u*9,c+sv*g*20-u*12],4,'halo',.9,sharp=True,seg=6,prof=[(0,1),(1,.2)])
 hari(0,88,196,7,.5,GM,17); star('halo',(HC[0],HC[1]-190,Z0),(60,34,60,34),(0,0,1),d=18,mat=NI,w=.22); star('halo',(HC[0],HC[1]-190,Z0),(60,34,60,34),(0,0,-1),d=18,mat=NI,w=.22)
+B.put=_put

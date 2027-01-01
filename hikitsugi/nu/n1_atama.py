@@ -21,7 +21,15 @@ for sd in (-1,1):
 horn(B,[(X,292,38),(X,264,38),(X,232,32),(X,198,24)],7.,'head',seg=10,prof=((0,.5),(.25,1),(.6,.7),(1,.02))); gem(B,'head',GM,X,264,41,6,15,6); B.WT[len(B.P)-1]=hd(B.P[-1][2])
 # ==== 光輪 ====
 HC=(510,255); HZ_=-104
-annulus(B,GD,HC,152,161,HZ_,HZ_+6,'halo',-152,152); annulus(B,GD,HC,120,134,HZ_,HZ_+8,'halo',-158,158); annulus(B,NV,HC,92,122,HZ_,HZ_+3,'halo',-150,150,tone=-.30,jag=lambda a:np.where(np.abs(a)<1.0,-7+9*np.sin(a*9)+5*np.sin(a*23),3*np.sin(a*17)))
+# 輪は 2枚が 前後に はなれる(手本の横の絵: 外の輪が 後ろ, 紫の輪が 前)。上が 少し前へ かたむく
+_put=B.put; _th=radians(4)
+def _kat(bone,mat,vs,*a,**k):
+    v=np.array([tuple(q) for q in vs],float); y,z=v[:,1]-HC[1],v[:,2]-HZ_; v[:,1]=HC[1]+y*cos(_th)+z*sin(_th); v[:,2]=HZ_-y*sin(_th)+z*cos(_th); return _put(bone,mat,v.tolist(),*a,**k)
+B.put=_kat
+annulus(B,GD,HC,151,162,HZ_-13,HZ_-4,'halo',-152,152,bev=3.5); annulus(B,GD,HC,119,135,HZ_+5,HZ_+15,'halo',-158,158,bev=4); 
+for a_ in (-118,-76,76,118,-20,20):      # 2枚を つなぐ 金の柱
+    u=A_(sin(radians(a_)),-cos(radians(a_)),0); c=A_(*HC,HZ_); horn(B,[tuple(c+u*130+A_(0,0,7)),tuple(c+u*143+A_(0,0,0)),tuple(c+u*157-A_(0,0,10))],5,'halo',prof=((0,1),(.5,.6),(1,1)))
+annulus(B,NV,HC,92,120,HZ_+5,HZ_+9,'halo',-150,150,tone=-.30,jag=lambda a:np.where(np.abs(a)<1.0,-7+9*np.sin(a*9)+5*np.sin(a*23),3*np.sin(a*17)))
 annulus(B,'glow',HC,88,95,HZ_,HZ_+4,'halo',-140,140,jag=lambda a:np.where(np.abs(a)<1.0,-8+9*np.sin(a*9)+5*np.sin(a*23),3*np.sin(a*17))); q=B.P[-1]; B.P[-1]=(*q[:4],[lin('#8a30e0')]*len(q[4]),q[5])
 def ha(a,r0,r1,w,mat,d=9,mid=.4,tone=0,wt='halo'):      # 光輪から 放射にのびる刃 (a度, 内→外)
     t=radians(a); u=V((sin(t),-cos(t),0)); c=V((*HC,HZ_)); s=V((cos(t),sin(t),0)); A,Bp=c+u*r0,c+u*r1; m=A.lerp(Bp,mid); P=[A,m+s*w,m-s*w,m+V((0,0,d)),m-V((0,0,d)),Bp]; tri_flat(wt,mat,P,tone)
@@ -56,3 +64,4 @@ for g in (-1,1):        # 横の 紫の結晶
     yaiba(90*g,64,126,8,.7); ha(90*g,120,262,2.6,GD,16.5,.35); star('halo',(HC[0]+g*164,255,HZ_+15),(8,12,8,12),(0,0,1),d=4,w=.3)
     # 光輪の下: 肩へ のびる金
     for P_,w in (([(130,340,-104),(120,352,-100),(104,366,-92)],8),([(136,316,-104),(134,330,-104),(126,344,-102)],6)): horn(B,fl(P_,g),w,'halo')
+B.put=_put
