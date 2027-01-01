@@ -500,3 +500,4 @@
 
 ### 1/2 06:30 目の作り直し(試作)を見せた
 - 作業版だけ: cel.js / girl.js / models/astral_me.webp / elfin_me.webp(58章)。本人のOK待ち。OKなら 全試験 → 公開を聞く。公開の時 webp 2つを 忘れない(kokai.sh を見る)。
+- 1/2 06:27 本人OK「めっちゃいいじゃん！」。全試験を始めた(pub に写しずみ、push はまだ)。終わったら 公開を聞く。決まりは MANABI_3D.md の58章。
