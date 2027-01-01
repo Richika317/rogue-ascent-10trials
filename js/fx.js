@@ -26,6 +26,11 @@ export class FX{
       const k=rnd(.7,1.25);this.pc[i*3]=col.r*k;this.pc[i*3+1]=col.g*k;this.pc[i*3+2]=col.b*k;
       const L=life*rnd(.5,1.2);this.pl[i*4]=L;this.pl[i*4+1]=L;this.pl[i*4+2]=size*rnd(.5,1.2);this.pl[i*4+3]=g}
   }
+  // 光の粒が 対数螺旋を描いて at() に集まる: 近づくほど速く回る(r=r0·e^(-k·角度))。tilt=うずの面のかたむき
+  suck(at,{n=24,r=4,h=1,c=['#ffe2a0'],size=.8,life=.55,turn=1.15,spin=1}={}){const C=c.map(q=>new THREE.Color(q)),L=[];
+    for(let j=0;j<n;j++){const i=this.i=(this.i+1)%this.N,l=life*rnd(.7,1.1),q=C[j%C.length],o=at(j);L.push({i,l,o,a:rnd(6.283),r:r*rnd(.45,1.1),y:rnd(-h,h)*.5,d:rnd(.25)*life});
+      this.pc[i*3]=q.r;this.pc[i*3+1]=q.g;this.pc[i*3+2]=q.b;this.pv[i*3]=this.pv[i*3+1]=this.pv[i*3+2]=0;this.pl[i*4]=this.pl[i*4+1]=l;this.pl[i*4+2]=size*rnd(.6,1.2);this.pl[i*4+3]=0;this.pp[i*3]=o.x+Math.sin(L[j].a)*L[j].r;this.pp[i*3+1]=o.y+L[j].y;this.pp[i*3+2]=o.z+Math.cos(L[j].a)*L[j].r}
+    const g=new THREE.Group();this.add(g,life*1.1,(_,dt)=>{for(const e of L){const i=e.i;if(this.pl[i*4+1]!==e.l||this.pl[i*4]<=0)continue;const u=1-this.pl[i*4]/e.l,w=u*u*(1.6-.6*u),th=turn*6.283*w,r=e.r*Math.exp(-3.4*w),p=at(-1)||e.o,a=e.a+th*spin;const N=[p.x+Math.sin(a)*r,p.y+e.y*(1-w),p.z+Math.cos(a)*r];for(let q=0;q<3;q++){if(e.n&&dt>0)this.pv[i*3+q]=(N[q]-e.n[q])/dt;this.pp[i*3+q]=N[q]}e.n=N}})}   // 速さも入れる: 尾が動きの向きに のびる
   mat(frag,u,{blend=THREE.AdditiveBlending,side=THREE.DoubleSide,depth=true}={}){
     return new THREE.ShaderMaterial({transparent:true,depthWrite:false,depthTest:depth,side,blending:blend,uniforms:{t:{value:0},c:{value:new THREE.Color('#fff')},...u},
       vertexShader:`varying vec2 u;varying vec3 P;void main(){u=uv;P=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,fragmentShader:'varying vec2 u;varying vec3 P;uniform float t;uniform vec3 c;'+frag})}
@@ -173,7 +178,7 @@ void main(){vec4 t=texture2D(map,u);if(t.a<.3)discard;float e=u.y+.22*(n(u*vec2(
     for(let i=0;i<this.N;i++){const L=this.pl[i*4];if(L<=0){this.pz[i*2]=0;continue}
       const n=L-dt;this.pl[i*4]=n;const d=1-1.6*dt;this.pv[i*3]*=d;this.pv[i*3+2]*=d;this.pv[i*3+1]=this.pv[i*3+1]*d+this.pl[i*4+3]*dt;
       for(let k=0;k<3;k++)this.pp[i*3+k]+=this.pv[i*3+k]*dt;
-      if(this.pp[i*3+1]<.03&&this.pl[i*4+3]<0){this.pp[i*3+1]=.03;this.pv[i*3+1]*=-.35}
+      if(this.pp[i*3+1]<.03&&this.pl[i*4+3]<0){this.pp[i*3+1]=.03;if(this.pl[i*4+3]<-6){this.pv[i*3+1]*=-.5;this.pv[i*3]*=.8;this.pv[i*3+2]*=.8}else this.pv[i*3+1]*=-.35}   // 重い火花は 反発係数0.5で はねて転がる
       const k=Math.max(0,n/this.pl[i*4+1]);this.pz[i*2]=this.pl[i*4+2]*(.4+.6*k);this.pz[i*2+1]=k}
     for(const n of ['iP','iV','iC','iS'])this.pts.geometry.attributes[n].needsUpdate=true;
     for(let i=this.items.length-1;i>=0;i--){const q=this.items[i];q.t+=dt*(q.sp||1);if(q.t>=q.life){this.kill(q);this.items.splice(i,1)}else q.f&&q.f(q.t/q.life,dt,q)}
