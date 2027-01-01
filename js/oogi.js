@@ -116,5 +116,5 @@ export const SECOND={
  raiju1:['雷檻・百雷',function*(A){yield* closing(A,{rows:4,dmg:36,gap:.36});yield* stripes(A,{rep:4,T:1.2,dmg:40,w:4})}],
  angel1:['黒白の羽時計',function*(A){yield* clock(A,{n:12,hands:2,gap:.15,dmg:40});yield* closing(A,{rows:4,dmg:36,gap:.36});yield* clock(A,{n:12,hands:3,gap:.2,dmg:40,dir:-1})}],
  maou1:['影の海',kage],
- nushi1:['迷宮の檻',function*(A){yield* closing(A,{rows:5,gap:.32,dmg:40,r:2.1});yield* cuts(A,{n:9,rep:2,dmg:42});yield* clock(A,{n:12,hands:2,gap:.15,dmg:42});yield* clock(A,{n:12,hands:3,gap:.2,dmg:42,dir:-1});yield* finale(A,{kind:'orb',r:7,dmg:80,T:2.4});yield* close(A,1.2)}]};
+ nushi1:['グラビティⅤ',function*(A){yield* closing(A,{rows:5,gap:.32,dmg:40,r:2.1});yield* cuts(A,{n:9,rep:2,dmg:42});yield* clock(A,{n:12,hands:2,gap:.15,dmg:42});yield* clock(A,{n:12,hands:3,gap:.2,dmg:42,dir:-1});yield* finale(A,{kind:'orb',r:7,dmg:80,T:2.4});yield* close(A,1.2)}]};
 export const OUGI={golem:o_golem,orc:o_orc,firedragon:o_fire,skelking:o_skel,dknight:o_dk,icequeen1:o_ice,raiju1:o_rai,angel1:o_ten,maou1:o_rag,nushi1:o_last};
