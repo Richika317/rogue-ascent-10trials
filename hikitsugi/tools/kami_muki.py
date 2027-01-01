@@ -55,7 +55,7 @@ if __name__=='__main__':
     if sys.argv[1]=='直す':
         kt=float(sys.argv[2]);W=V.copy();al=np.array(AN)
         ss=lambda t:np.clip(t,0,1)**2*(3-2*np.clip(t,0,1));W*=(ss((YS-1296)/40)*(1-ss((YS-1528)/30)))[None]      # 毛先・てっぺん
-        da=np.abs((al-90+180)%360-180);W*=(1-.35*ss((50-da)/30))[:,None]                 # 前髪は ひかえめ(目との すきまを 広げない)
+        da=np.abs((al-90+180)%360-180);fr_=ss((66-da)/26)[:,None];W*=(1-.35*fr_);W*=1-fr_*(1-ss((YS-1412)/36))[None]      # 前髪は ひかえめ。目の高さの 前髪の先は 動かさない(目に かぶる)
         dr=np.abs((al-180+180)%360-180);W*=ss((dr-12)/30)[:,None]                        # リボンの所
         mx=0
         for n in ('astral','astral_mid','astral_lite'):

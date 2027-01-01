@@ -15,6 +15,7 @@
 ## 1/1 10:46 本人「はい　３４たのむ　スマホは大丈夫」→ 公開 main `96eea68`(46〜48章ぜんぶ。Pages success, 5ファイルの ハッシュ一致)
 - スマホの重さは 本人が「大丈夫」。
 - 次(作業版): 3=迷宮の主の 第3の後ろ髪・第1のすそ・光の輪の厚み、4=アストラルの頭と顔。見せて OK をもらうまで 公開しない。
+- 11:45 できた(49章)。全10ボス620技・空中・ボタン・表情・みんなで遊ぶ・通し4回 問題なし。pub/ に入れてある(astral 3つ・nushi1・nushi3)。**本人の「公開して」待ち**。見くらべ okuru/nushi_kami_suso.png・astral_atama.png。
 - pub の origin/main の目印は 古いまま(fetch は hikitsugi だけ)。main が進んだかは `git ls-remote origin refs/heads/main` で見る。
 
 ## 1/1 3時〜 (作業版・未公開。main は c8d8ad9 のまま。本人の「公開して」待ち)
