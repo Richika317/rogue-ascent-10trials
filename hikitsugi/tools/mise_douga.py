@@ -7,7 +7,7 @@ Q={float(q.split(':',1)[0]):q.split(':',1)[1] for q in DN.split(';')}
 with P() as p:
     b=p.chromium.launch(executable_path='/usr/bin/google-chrome',args=['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist'])
     g=b.new_page(viewport=dict(width=W,height=H));g.on('pageerror',lambda e:print('ERR',str(e)[:400]))
-    g.add_init_script("let q=%s;Math.random=()=>(q=(q*16807)%%2147483647)/2147483647;localStorage.setItem('tounotou1',JSON.stringify({floor:3,top:3,best:[],cards:[100,107,109],lv:{rai:1},gold:1480,acc:['hp1','ring1'],eq:{n:'hp1',r:null},diff:1,char:'%s',vs:0,vb:0,tut:1}))"%(os.environ.get('TANE','77'),CH))
+    g.add_init_script("globalThis.SOTO0=1;let q=%s;Math.random=()=>(q=(q*16807)%%2147483647)/2147483647;localStorage.setItem('tounotou1',JSON.stringify({floor:3,top:3,best:[],cards:[100,107,109],lv:{rai:1},gold:1480,acc:['hp1','ring1'],eq:{n:'hp1',r:null},diff:1,char:'%s',vs:0,vb:0,tut:1}))"%(os.environ.get('TANE','77'),CH))
     g.goto('http://localhost:8123/index.html');g.wait_for_function('window.__t&&__t.s.mode==="title"',timeout=90000);g.add_style_tag(content='#soft{display:none!important}')
     g.evaluate("async()=>{const t=__t;await t.openShop(t.save.floor);t.hold(true);await new Promise(r=>setTimeout(r,900));window.LOG=[];window.NOW=0;window.__sl=(n,v,rate)=>{LOG.push([NOW,n,{v,rate}])}}")
     # 時計を自分で進める
@@ -20,7 +20,7 @@ with P() as p:
         t=i/FPS
         for k,d in Q.items():
             if k<=t and k not in dn:
-                dn.add(k);g.evaluate("""d=>{const $=s=>document.querySelector(s);const e=d==='out'?$('#sh_out'):d==='ok'||d==='no'||d==='k'?$('#sh_dlg [data-do='+d+']'):d.startsWith('q:')?$('#sh_dlg [data-q='+d.slice(2)+']'):$(`#sh_body [data-t="${d[0]}"]${d[1]?`[data-i="${d[1]}"]`:''}`);e?e.click():console.log('なし',d)}""",d)
+                dn.add(k);g.evaluate("""d=>{const $=s=>document.querySelector(s);const e=d==='see'?$('#sh_see'):d==='out'?$('#sh_out'):d==='ok'||d==='no'||d==='k'?$('#sh_dlg [data-do='+d+']'):d.startsWith('q:')?$('#sh_dlg [data-q='+d.slice(2)+']'):$(`#sh_body [data-t="${d[0]}"]${d[1]?`[data-i="${d[1]}"]`:''}`);e?e.click():console.log('なし',d)}""",d)
         g.evaluate("KOMA(1/30)");g.screenshot(path=f'{D}/{i:04d}.jpg',type='jpeg',quality=92,timeout=120000)
     L=g.evaluate("LOG");b.close()
 M=json.load(open('/home/claude/game/audio/manifest.json')) if os.path.exists('/home/claude/game/audio/manifest.json') else {}

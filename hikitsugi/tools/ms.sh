@@ -1,0 +1,2 @@
+# ミレイを作って 軽くして ゲームへ
+cd /home/claude; python3 mirei/tsukuru.py game/models/_m.glb > /tmp/yy/o.txt 2>&1; tail -1 /tmp/yy/o.txt; D=/tmp/mk; [ -d $D ] || D=/home/claude/lod; cd $D; C=.3 node karuku.mjs /home/claude/game/models/_m.glb /home/claude/game/models/mirei.glb .00018 .0012 2>&1 | tail -1; C=.3 node karuku.mjs /home/claude/game/models/_m.glb /home/claude/game/models/mirei_mid.glb .0006 .0025 2>&1 | tail -1
