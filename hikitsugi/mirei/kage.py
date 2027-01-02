@@ -5,7 +5,7 @@ from trimesh.smoothing import filter_laplacian
 def kage_bake(K,nr=40,mx=34.):
     L=[p for p in K.L if not p['mat'].startswith('line')];V=np.concatenate([p['P'] for p in L]);o=np.cumsum([0]+[len(p['P']) for p in L]);F=np.concatenate([p['F']+a for p,a in zip(L,o)]);R=RayMeshIntersector(trimesh.Trimesh(V,F,process=False));rg=np.random.default_rng(1);i=np.arange(nr)+.5;ph=i*2.399963;r=np.sqrt(i/nr);D0=np.stack([r*np.cos(ph),r*np.sin(ph),np.sqrt(1-r*r)],1)
     for p in L:
-        if p['mat'] in('face','metal') or p['mat'].startswith('line') or p['name']=='tsume':continue
+        if p['mat'] in('face','metal') or p['mat'].startswith('line') or p['name']=='tsume' or p['name'].endswith(('_yoko','_kage')):continue
         N=p['N'];P=p['P']+N*.45;n=len(P);h=np.where(np.abs(N[:,1:2])<.9,A_(0,1,0),A_(1,0,0));x=nz(np.cross(h,N));y=np.cross(N,x);s=np.zeros(n)
         for d in D0:
             q=x*d[0]+y*d[1]+N*d[2];_,ir,loc=None,None,None

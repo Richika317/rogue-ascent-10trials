@@ -8,7 +8,10 @@ with sync_playwright() as p:
     g.goto('http://localhost:8123/viewmr.html')
     try:g.wait_for_function("document.title=='ready'",timeout=90000)
     except Exception as e:print(er);raise
-    for v in L:g.evaluate(f"V('{v[0]}',{v[1]},{v[2]},{v[3]},{v[4]})");g.screenshot(path='/tmp/yy/_v.png');R.append(Image.open('/tmp/yy/_v.png').convert('RGB'))
+    for v in L:
+      if len(v)>5:g.evaluate(f"V('{v[0]}',{v[1]},0,1,3)");g.evaluate(f"W('{v[5]}',{v[4]},{v[2]},{v[3]})")
+      else:g.evaluate(f"V('{v[0]}',{v[1]},{v[2]},{v[3]},{v[4]})")
+      g.screenshot(path='/tmp/yy/_v.png');R.append(Image.open('/tmp/yy/_v.png').convert('RGB'))
     print(er[:4])
 w=Image.new('RGB',(W*len(R),H))
 for i,a in enumerate(R):w.paste(a,(i*W,0))

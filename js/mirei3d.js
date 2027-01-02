@@ -28,7 +28,7 @@ function hon(){const g=new THREE.Group(),mk=(geo,c)=>{const m=new THREE.Mesh(geo
     const sd=mk(col(new THREE.BoxGeometry(W*.985,.012,L*.985),()=>'#e0d0ae'));sd.position.set(s*W/2,.0062,0);sd.scale.y=.8;h.add(sd);
     for(const z of[1,-1]){const a=.030,sh=new THREE.Shape([[0,0],[a,0],[a*.62,a*.5],[a*.5,a*.62],[0,a]].map(v=>new THREE.Vector2(...v))),q=col(new THREE.ExtrudeGeometry(sh,{depth:.0085,bevelEnabled:false}),(x,y)=>(x+y)>a*.8?'#e2c27e':'#b98f4e'),m=mk(q);m.rotation.x=PI/2;m.scale.set(-s,z*-1,1);m.position.set(s*(W+.008),.0042,z*(L/2+.007));h.add(m)}}
   const sp=mk(col(new THREE.CylinderGeometry(.0075,.0075,L+.010,10,1,false,0,PI).rotateX(PI/2).rotateZ(PI/2),()=>'#5c3024'));sp.position.y=-.001;
-  const rb=mk(col(new THREE.PlaneGeometry(.007,.085,1,6),()=>'#a92f45'));rb.position.set(.002,-.030,L/2+.008);rb.rotation.x=.12;return g}
+  return g}
 export function mirei3d(){const g=new THREE.Group(),me=new THREE.Group();g.add(me);const sh=new THREE.Mesh(new THREE.PlaneGeometry(.9,.42).rotateX(-PI/2),new THREE.ShaderMaterial({transparent:true,depthWrite:false,vertexShader:'varying vec2 u;void main(){u=uv*2.-1.;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',fragmentShader:'varying vec2 u;void main(){gl_FragColor=vec4(.06,.03,.07,.55*smoothstep(1.,.1,length(u)));}'}));sh.position.y=.012;g.add(sh);
   const SC=.95;me.scale.setScalar(SC);let B={},R={},T={},fm=null,Y=null,F={},sp=[],book=null,cam=null;const shared={flash:{value:0},flashC:{value:new THREE.Color('#fff')}};
   const tex=async u=>{const t=await new THREE.TextureLoader().loadAsync(u);t.flipY=false;t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=8;return t};

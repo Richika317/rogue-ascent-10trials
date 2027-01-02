@@ -4,9 +4,9 @@ from scipy.interpolate import PchipInterpolator as PC
 from scipy.ndimage import map_coordinates,gaussian_filter
 S=.002
 BONES=[('root',None,(0,0,0)),('hips','root',(0,470,8)),('chest','hips',(0,592,15)),('head','chest',(0,722,2)),
- *[x for s,g in(('L',1),('R',-1)) for x in [('arm'+s,'chest',(54*g,690,-10)),('fore'+s,'arm'+s,(158*g,684,-10)),('hand'+s,'fore'+s,(266*g,682,-8)),('palm'+s,'hand'+s,(274*g,682,-8)),('weapon'+s,'hand'+s,(296*g,676,-4)),
-  *[('fg'+s+f'{i}1','palm'+s,(312*g,683.5,z)) for i,z in((1,10),(2,0.5),(3,-8.5),(4,-16.5))],*[('fg'+s+f'{i}2','fg'+s+f'{i}1',(x*g,684,z)) for i,x,z in((1,332,11),(2,334,.5),(3,332,-9.5),(4,327,-18.5))],*[('fg'+s+f'{i}3','fg'+s+f'{i}2',(x*g,683,z)) for i,x,z in((1,343.5,11.2),(2,346.5,.5),(3,343.5,-10),(4,336.5,-19.5))],
-  ('fg'+s+'01','palm'+s,(282*g,679,6)),('fg'+s+'02','fg'+s+'01',(303*g,676,22)),
+ *[x for s,g in(('L',1),('R',-1)) for x in [('arm'+s,'chest',(54*g,690,-10)),('fore'+s,'arm'+s,(158*g,684,-10)),('hand'+s,'fore'+s,(275*g,682.3,-6.5)),('palm'+s,'hand'+s,(284*g,682.3,-5)),('weapon'+s,'hand'+s,(302*g,676,-3)),
+  *[('fg'+s+f'{i}1','palm'+s,(x*g,y,z)) for i,x,y,z in((1,314.5,683.3,8.4),(2,316,684.3,.6),(3,314.5,683.6,-7.0),(4,311.5,681.9,-13.8))],*[('fg'+s+f'{i}2','fg'+s+f'{i}1',(x*g,y,z)) for i,x,y,z in((1,333,683.,10.),(2,336,684.2,.9),(3,333.5,683.2,-8.1),(4,326.5,681.4,-16.))],*[('fg'+s+f'{i}3','fg'+s+f'{i}2',(x*g,y,z)) for i,x,y,z in((1,344.5,681.2,10.6),(2,349,682.2,1.),(3,346,681.2,-8.6),(4,336,679.7,-17.))],
+  ('fg'+s+'01','palm'+s,(287*g,678.6,6)),('fg'+s+'02','fg'+s+'01',(317*g,675.4,21.2)),
   ('leg'+s,'hips',(42*g,452,4)),('shin'+s,'leg'+s,(35*g,278,2)),('foot'+s,'shin'+s,(33*g,62,-10)),
   *[(f'cp{s}{i+1}'.replace('cp','tl'),('hips' if i==0 else f'tl{s}{i}'),p) for i,p in enumerate([(48*g,535,-45),(70*g,440,-85),(84*g,345,-105),(85*g,250,-128)])],
   *[(f'kb{s}{i+1}',('head' if i==0 else f'kb{s}{i}'),p) for i,p in enumerate([(40*g,775,22),(40*g,735,24)])]]],
@@ -69,15 +69,17 @@ def gn(P,cl=False,out=None):
 def col(c,sh):return (np.asarray(c,float)*np.asarray(sh,float)[...,None]).clip(0,255)
 def surf(K,mat,P,C,W,out,cl=False,name='',ao=None):      # 1枚の面(表だけ)
     N=gn(P,cl,out);C=np.asarray(C,float);C=np.broadcast_to(C,P.shape) if C.ndim<3 else C;K.add(mat,P,N,C,W,grid(*P.shape[:2],cl),name,ao);return N
-def sheet(K,mat,P,C,W,out,t=1.2,back=None,cl=False,name='',ao=None,edge=True):      # 厚みのある布: 表・裏・ふち
-    N=gn(P,cl,out);R,Q=P.shape[:2];C=np.asarray(C,float);C=np.broadcast_to(C,P.shape) if C.ndim<3 else C;B=C*.72 if back is None else np.broadcast_to(np.asarray(back,float),P.shape);A=P+N*t/2;D=P-N*t/2;K.add(mat,A,N,C,W,grid(R,Q,cl),name,ao);K.add(mat,D,-N,B,W,grid(R,Q,cl),name+'_ura',None if ao is None else ao)
+def sheet(K,mat,P,C,W,out,t=1.2,back=None,cl=False,name='',ao=None,edge=True,ns=0):      # 厚みのある布: 表・裏・ふち (ns=光の向きを ならす)
+    N=gn(P,cl,out);
+    if ns:N=nz(gaussian_filter(N,(ns,ns,0),mode=('nearest','wrap' if cl else 'nearest','nearest')));
+    R,Q=P.shape[:2];C=np.asarray(C,float);C=np.broadcast_to(C,P.shape) if C.ndim<3 else C;B=C*.72 if back is None else np.broadcast_to(np.asarray(back,float),P.shape);A=P+N*t/2;D=P-N*t/2;K.add(mat,A,N,C,W,grid(R,Q,cl),name,ao);K.add(mat,D,-N,B,W,grid(R,Q,cl),name+'_ura',None if ao is None else ao)
     if edge:
         E=[(A[0],D[0],C[0]),(A[-1],D[-1],C[-1])]+([] if cl else [(A[:,0],D[:,0],C[:,0]),(A[:,-1],D[:,-1],C[:,-1])]);ce=P.reshape(-1,3).mean(0)
         for i,(a,d,c) in enumerate(E):
             a_,d_,c_=(np.r_[a,a[:1]],np.r_[d,d[:1]],np.r_[c,c[:1]]) if cl else (a,d,c);T=np.gradient(a_,axis=0);n=nz(np.cross(T,a_-d_));q=P[1] if i==0 else P[-2] if i==1 else P[:,1] if i==2 else P[:,-2];q=np.r_[q,q[:1]] if cl else q;v=(a_+d_)/2-q;n=np.where((n*v).sum(1,keepdims=True)<0,-n,n);K.add(mat,np.stack([a_,d_]),np.stack([n,n]),np.stack([c_,c_])*.92,W,grid(2,len(a_)),name+'_fuchi')
     return N
 def himo(K,mat,Q,N,w,h,C,W,sides=8,cl=False,taper=None,caps=True,name=''):      # 平たいひも
-    Q=np.asarray(Q,float);n=len(Q);T=nz(np.roll(Q,-1,0)-np.roll(Q,1,0)) if cl else nz(np.gradient(Q,axis=0));N=np.broadcast_to(np.asarray(N,float),Q.shape);N=nz(N-(N*T).sum(1,keepdims=True)*T);B=np.cross(T,N);k=np.ones(n) if taper is None else np.asarray(taper,float);a=(np.arange(sides)+.5)/sides*2*np.pi;ca,sa=np.cos(a),np.sin(a);w=np.broadcast_to(w,n)*k;h=np.broadcast_to(h,n)*k
+    Q=np.asarray(Q,float);n=len(Q);T=nz(np.roll(Q,-1,0)-np.roll(Q,1,0)) if cl else nz(np.gradient(Q,axis=0));N=np.broadcast_to(np.asarray(N,float),Q.shape);N=nz(N-(N*T).sum(1,keepdims=True)*T);B=np.cross(T,N);k=np.ones(n) if taper is None else np.interp(np.linspace(0,1,n),np.linspace(0,1,len(taper)),np.asarray(taper,float));a=(np.arange(sides)+.5)/sides*2*np.pi;ca,sa=np.cos(a),np.sin(a);w=np.broadcast_to(w,n)*k;h=np.broadcast_to(h,n)*k
     P=Q[:,None]+B[:,None]*(ca*w[:,None])[...,None]+N[:,None]*(sa*h[:,None])[...,None];M=B[:,None]*(ca/np.maximum(w,1e-3)[:,None])[...,None]+N[:,None]*(sa/np.maximum(h,1e-3)[:,None])[...,None];C=np.asarray(C,float);C=np.broadcast_to(C if C.ndim==1 else C[:,None],P.shape)
     i=np.arange(n*sides).reshape(n,sides);i=np.c_[i,i[:,:1]];i=np.r_[i,i[:1]] if cl else i;A,Bq,D,E=i[:-1,:-1].ravel(),i[:-1,1:].ravel(),i[1:,:-1].ravel(),i[1:,1:].ravel();W_=W
     K.add(mat,P,M,C,W_,np.r_[np.c_[A,D,Bq],np.c_[Bq,D,E]],name)
@@ -140,3 +142,29 @@ def save(K,path,img=None,mats=None):
         js['materials'].append(mt);js['meshes'].append({'name':'face' if m=='face' else 'Mirei_'+m,'primitives':[{'attributes':at,'indices':put(F.astype('u4').ravel(),'SCALAR',5125,tg=34963),'material':mi}]});js['nodes'].append({'name':'Head_Face' if m=='face' else 'Mirei_'+m,'mesh':mi,'skin':0});js['nodes'][0]['children'].append(len(js['nodes'])-1);print(f'  {m:8s} 三角 {len(F)}')
     while len(B)%4:B.append(0)
     js['buffers'][0]['byteLength']=len(B);J=json.dumps(js,separators=(',',':'),ensure_ascii=False).encode();J+=b' '*((4-len(J)%4)%4);open(path,'wb').write(struct.pack('<4sII',b'glTF',2,28+len(J)+len(B))+struct.pack('<I4s',len(J),b'JSON')+J+struct.pack('<I4s',len(B),b'BIN\0')+bytes(B));print('三角 合計',tot,'骨',len(BONES))
+
+# ---- 形の式(距離) → きれいな四角の網(surface nets) → 面を へらす(平らな所だけ 大きい三角に)
+def ami(f,lo,h,n_tri=None,smooth=2):
+    """f[x,y,z] 符号つき距離 → 点と三角。細いとがった三角が できない"""
+    s_=f<0;sh=f.shape;c=np.zeros(tuple(a-1 for a in sh),int)
+    for d in np.ndindex(2,2,2):c+=s_[d[0]:sh[0]-1+d[0],d[1]:sh[1]-1+d[1],d[2]:sh[2]-1+d[2]]
+    act=(c>0)&(c<8);idx=-np.ones(act.shape,int);ix=np.argwhere(act);idx[act]=np.arange(len(ix));P=np.zeros((len(ix),3));W=np.zeros(len(ix))
+    for a in range(3):
+        o=[b for b in range(3) if b!=a]
+        for d in np.ndindex(2,2):
+            e=np.zeros(3,int);e[o[0]],e[o[1]]=d;i0=ix+e;i1=i0.copy();i1[:,a]+=1;v0,v1=f[tuple(i0.T)],f[tuple(i1.T)];m=(v0<0)!=(v1<0);t=np.where(m,v0/np.where(v0-v1==0,1,v0-v1),0);q=e[None]+0.;q=np.repeat(q,len(ix),0);q[:,a]=t;P[m]+=q[m];W[m]+=1
+    P=P/W[:,None]+ix;F=[]
+    for a in range(3):
+        o1,o2=(a+1)%3,(a+2)%3;A=s_;B=np.roll(s_,-1,a);ch=A!=B;sl=[slice(1,-1)]*3;M=np.zeros_like(ch);M[tuple(sl)]=ch[tuple(sl)];I=np.argwhere(M);e1=np.zeros(3,int);e1[o1]=1;e2=np.zeros(3,int);e2[o2]=1
+        q=np.stack([idx[tuple((I-e1-e2).T)],idx[tuple((I-e2).T)],idx[tuple(I.T)],idx[tuple((I-e1).T)]],1);fl=~A[tuple(I.T)];q[fl]=q[fl][:,::-1];F.append(q)
+    F=np.concatenate(F);F=F[(F>=0).all(1)]
+    from scipy.ndimage import map_coordinates as mc
+    G=np.gradient(f);val=lambda P:mc(f,P.T,order=1);nr=lambda P:nz(np.stack([mc(g,P.T,order=1) for g in G],1))
+    E=np.r_[F[:,[0,1]],F[:,[1,2]],F[:,[2,3]],F[:,[3,0]]];dg=np.bincount(E.ravel(),minlength=len(P))+1e-9
+    for _ in range(smooth):
+        L=np.stack([np.bincount(E[:,0],P[E[:,1],k],len(P))+np.bincount(E[:,1],P[E[:,0],k],len(P)) for k in range(3)],1)/dg[:,None];P=P+(L-P)*.6
+        for _ in range(2):N=nr(P);P=P-N*(val(P)[:,None]/np.maximum(np.linalg.norm(np.stack([mc(g,P.T,order=1) for g in G],1),axis=1),.3)[:,None])
+    T=np.r_[F[:,[0,1,2]],F[:,[0,2,3]]];V=P*h+lo
+    if n_tri and len(T)>n_tri:
+        import bpy;me=bpy.data.meshes.new('a');me.from_pydata(V.tolist(),[],F.tolist());ob=bpy.data.objects.new('a',me);bpy.context.scene.collection.objects.link(ob);md=ob.modifiers.new('d','DECIMATE');md.ratio=n_tri/len(T);md.use_collapse_triangulate=True;dg_=bpy.context.evaluated_depsgraph_get();e=ob.evaluated_get(dg_).to_mesh();V=np.array([v.co for v in e.vertices]);T=np.array([p.vertices for p in e.polygons]);bpy.data.objects.remove(ob)
+    N=nr((V-lo)/h);return V,T,N

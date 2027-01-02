@@ -15,7 +15,7 @@ let rs=7;const rnd=()=>(rs=(rs*16807)%2147483647)/2147483647-.5;const RJ=Array.f
 let t0=0,t1=0,t2=0,v0=0,v1=0;const cache=new Map();
 for(const m of J.meshes)for(const p of m.primitives){const mat=J.materials?.[p.material]?.name||'',A=p.attributes,key=JSON.stringify([A,p.indices,p.targets]);
   const P=raw(A.POSITION),N=P.length/3;let I=p.indices!==undefined?Uint32Array.from(raw(p.indices)):Uint32Array.from({length:N},(_,i)=>i);t0+=I.length/3;v0+=N;
-  const small=I.length/3<1500||/^(face|line|glow)/.test(mat)&&I.length/3<20000;let L0=I,L1=I;
+  const small=I.length/3<1500||/^(face|line|glow)/.test(mat)&&(process.env.LN||I.length/3<20000);let L0=I,L1=I;
   const cols=[],wt=[];const add=(f,c,w,mul=1)=>{for(let e=0;e<c;e++){cols.push(k=>f[k*c+e]*mul);wt.push(w)}};
   if(A.NORMAL!==undefined)add(flt(A.NORMAL),3,.009);if(A.COLOR_0!==undefined){const a=J.accessors[A.COLOR_0];const c=NC[a.type],f=flt(A.COLOR_0),g=new Float32Array(N*3);for(let i=0;i<N;i++)for(let e=0;e<3;e++)g[i*3+e]=f[i*c+e];add(g,3,+process.env.C||.03)}if(A.TEXCOORD_0!==undefined)add(flt(A.TEXCOORD_0),2,.15);
   if(A.JOINTS_0!==undefined){const j=raw(A.JOINTS_0),w=flt(A.WEIGHTS_0),g=new Float32Array(N*6);for(let i=0;i<N;i++)for(let e=0;e<4;e++){const r=RJ[j[i*4+e]],x=w[i*4+e];for(let q=0;q<6;q++)g[i*6+q]+=r[q]*x}add(g,6,.02)}
@@ -24,7 +24,7 @@ for(const m of J.meshes)for(const p of m.primitives){const mat=J.materials?.[p.m
   const FB=process.env.FB?.split(',').map(Number);const run=(I,err,sp)=>{if(I.length<6||!N)return I;const lock=new Uint8Array(N),seen=new Set(),pk=i=>P[i*3]+','+P[i*3+1]+','+P[i*3+2],LS=new Set();const s=H*sp;for(let i=0;i<N;i++){const k=Math.floor(P[i*3]/s)+','+Math.floor(P[i*3+1]/s)+','+Math.floor(P[i*3+2]/s);if(!seen.has(k)){seen.add(k);LS.add(pk(i))}}for(let i=0;i<N;i++)if(LS.has(pk(i))||(FB&&err<.004&&P[i*3]>FB[0]&&P[i*3]<FB[1]&&P[i*3+1]>FB[2]&&P[i*3+1]<FB[3]&&P[i*3+2]>FB[4]&&P[i*3+2]<FB[5]))lock[i]=1;
     const ext=S.getScale(P,3);return S.simplifyWithAttributes(I,P,3,AT,c,wt.map(w=>w*H/ext),lock,3,err*H/ext,[])[0]};
   const EM=JSON.parse(process.env.EM||'[]').find(([r])=>new RegExp(r).test(mat));      // 材料ごとの こまかさ
-  if(!small){L0=run(I,EM?EM[1]:+E0,.024);L1=run(L0,+E1,.06)}else if(I.length/3>1500)L1=run(I,+E1,.06);
+  if(!small){L0=EM&&EM[1]===0?I:run(I,EM?EM[1]:+E0,.024);L1=run(L0,+E1,.06)}else if(I.length/3>1500)L1=run(I,+E1,.06);
   // 並べ直し
   L0=Uint32Array.from(L0);L1=Uint32Array.from(L1);const re=new Int32Array(N).fill(-1),od=[];for(const I of[L0,L1])for(let i=0;i<I.length;i++){const k=I[i];if(re[k]<0){re[k]=od.length;od.push(k)}I[i]=re[k]}
   const M=od.length;v1+=M;t1+=L0.length/3;t2+=L1.length/3;const pick=(f,c)=>{const o=new f.constructor(M*c);for(let i=0;i<M;i++)for(let e=0;e<c;e++)o[i*c+e]=f[od[i]*c+e];return o};
