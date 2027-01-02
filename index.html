@@ -87,7 +87,7 @@ input[type=range]{accent-color:var(--gold);width:200px;height:44px}label{display
 @media(max-height:520px) and (min-aspect-ratio:1/1){.t3 #title .tlogo{width:min(260px,34vw);margin-bottom:4px}.t3 #title .tin{width:min(300px,36vw);gap:1px}.t3 #title .rb:not(.pri2){min-height:36px;font-size:15px}.t3 #title .frame{margin-bottom:3px}}
 /* ---- ミレイの店(shop.js) ---- */
 .gi{display:inline-block;width:1.05em;height:1.05em;background:url(img/gold.webp) center/contain no-repeat;vertical-align:-.16em;margin-left:.12em}
-.rgold{display:flex!important;align-items:center;gap:10px;font:800 26px var(--min);color:#ffe08a}.rgold .gi{font-size:30px}.rgold span{font:600 15px var(--got);color:#cfd6ea}
+#res #r_sc .rgold{display:flex;align-items:center;gap:10px;margin:2px 0 4px}#res #r_sc .rgold .gi{flex:none;width:30px;height:30px;border:0;margin:0;transform:none;box-shadow:none;background:url(img/gold.webp) center/contain no-repeat;animation:none}#res #r_sc .rgold .gi::before,#res #r_sc .rgold .gi::after{display:none}#res #r_sc .rgold b{font:800 28px/1 var(--got);color:#ffe08a}
 body.shp #hud{display:none!important}
 #shop{--hh:clamp(52px,10.6vh,120px);--st:max(8px,env(safe-area-inset-top));--nv:linear-gradient(#14203ef2,#0c1428f2);padding:0!important;overflow:hidden;color:#f4ecd8;background:linear-gradient(#0a0610b0,#0a061000 22%,#0a061000 72%,#0a0610a0)}
 #sh_body{position:absolute;inset:0;transition:opacity .5s}
@@ -337,6 +337,10 @@ body.shp #hud{display:none!important}
 #p_fu:empty{display:none}#p_fu{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:8px 16px}#p_fu h3{grid-column:1/-1;font:700 16px/1.2 var(--min)}#p_fu div{display:grid;grid-template-columns:44px 1fr;column-gap:10px;align-items:center}#p_fu img{grid-row:1/3;width:44px;height:44px;object-fit:cover;object-position:50% 17%;border-radius:6px}#p_fu b{font:700 15px/1.3 var(--got)}#p_fu span{font-size:12px;line-height:1.35;opacity:.85}
 @media(min-width:900px){#pause>div{position:relative}#p_fu:not(:empty){position:absolute;right:0;top:96px;width:min(430px,46%);grid-template-columns:1fr;gap:9px;max-height:calc(100vh - 190px);overflow:auto;padding:14px 18px;background:#0a1036e6;box-shadow:inset 0 0 0 1px #a9c1ff66;z-index:2}}
 @media(max-height:480px){#res.pick h2{font-size:26px}#res.pick #cards{gap:16px}#res .fuda{width:min(29vw,220px);aspect-ratio:auto;display:flex;flex-direction:column}#res .fuda img{position:static;height:auto;aspect-ratio:512/595;object-fit:cover;object-position:0 0}#res .fuda b{top:auto;position:static;height:auto;display:block;background:none;font-size:15px;color:#ffe9b0;margin:5px 0 3px;order:2}#res .fuda span{position:static;order:3;display:block;font-size:12px;line-height:1.35;color:#fff}#res .fuda img{width:62%;margin:0 auto}}
+@media(max-height:520px) and (min-aspect-ratio:1/1) and (max-width:760px){.sh_sv button{padding:3px 7px;column-gap:3px}.sh_sv b{font-size:10.5px}.sh_sv .pr{font-size:12px}.ac>b:not(.salet,.soldt){font-size:10.5px}.ac img{height:18px}.ac>span{font-size:9.5px}.ac .pr{font-size:13px}.bub p{font-size:10.5px;padding:6px 8px 3px}#sh_out{font-size:12px;grid-template-columns:20px 1fr;padding:3px 6px}#sh_out::after{display:none}#sh_out i{width:20px;height:20px;font-size:11px}}
+@media(min-aspect-ratio:1/1) and (max-aspect-ratio:3/2){.sh_sv .ico{display:none}.sh_sv button{grid-template-columns:minmax(0,1fr) auto}.sh_sv span{grid-column:1}.sh_sv .pr{grid-column:2}.sh_sv b{white-space:nowrap;font-size:1.75vw}.sh_sv span{font-size:1.25vw}.ac>b:not(.salet,.soldt){font-size:1.75vw}.ac img{height:6vw}#sh_out{font-size:1.9vw;grid-template-columns:30px 1fr;padding:6px 8px}#sh_out::after{display:none}}
+@media(max-height:375px) and (min-aspect-ratio:1/1){body #title .tlogo{width:170px!important}body #title .rb{min-height:31px!important;font-size:14px;white-space:nowrap}body #title .tin{gap:0}}
+@media(max-height:420px) and (min-aspect-ratio:1/1){body #title .tlogo{width:min(210px,40vw)!important}body #title .frame .rb{min-height:38px}}
 </style>
 <script type="importmap">{"imports":{"three":"./lib/three.js"}}</script></head><body>
 <canvas id="cv"></canvas><div id="tfd"></div><div id="fcut"><small>宿命</small><b></b></div><div id="ofl"></div><div id="web"></div><div id="wet"><b>ワールドエンド</b><span>WORLD END</span></div><div id="ocut"><i></i><small>奥義</small><b></b></div>
@@ -370,7 +374,7 @@ body.shp #hud{display:none!important}
 <div id="title" class="scr tbg" hidden><div id="soft" hidden>このブラウザでは <b>GPU（絵を描く部品）が使われていない</b>ので、とても重くなります。ブラウザの設定で「グラフィック アクセラレーション」をオンにして、ブラウザを開き直してください。<button onclick="this.parentNode.hidden=true">閉じる</button></div><div class="tin"><img class="tlogo" src="img/logo.webp" alt="ローグアセント 10の試練">
 <div class="frame"><button id="t_go" class="rb pri2"><i>➤</i><span>冒険に出る</span></button></div>
 <button id="t_cont" class="rb wide" hidden><i>▶</i><span>続きから</span></button>
-<button id="t_shop" class="rb wide" hidden><i>🛍</i><span>ミレイの店</span></button>
+<button id="t_shop" class="rb wide" hidden><i>✦</i><span>ミレイの店</span></button>
 <button id="t_mul" class="rb wide"><i>⚑</i><span>マルチで攻略</span></button>
 <div class="two"><button id="t_sel" class="rb"><i>▥</i><span>層を選ぶ</span></button><button id="t_how" class="rb"><i>≡</i><span>操作と戦い方</span></button></div>
 <button id="t_set" class="rb wide s"><i>⚙</i><span>設定</span></button></div></div>

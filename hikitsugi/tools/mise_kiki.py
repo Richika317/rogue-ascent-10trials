@@ -1,0 +1,35 @@
+# アクセサリーの効き目の試験(1つずつ付けて 数字で確かめる)
+from playwright.sync_api import sync_playwright as P
+NG=[]
+def ok(n,c,x=''): print(('○' if c else '×'),n,x); c or NG.append(n)
+with P() as p:
+    b=p.chromium.launch(executable_path='/usr/bin/google-chrome',args=['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist'])
+    g=b.new_page(viewport=dict(width=480,height=270));E=[];g.on('pageerror',lambda e:E.append(str(e)[:400]))
+    g.add_init_script("localStorage.setItem('tounotou1',JSON.stringify({floor:3,top:3,best:[],cards:[],diff:1,char:'astral',vs:0,vb:0,tut:1}))")
+    g.goto('http://localhost:8123/index.html');g.wait_for_function('window.__t&&__t.s.mode==="title"',timeout=90000)
+    def fight(r=None,n=None,l=3):
+        g.evaluate("([r,n,l])=>{__t.save.eq={r,n};__t.save.acc=[r,n].filter(Boolean);__t.hold(false);__t.begin(l)}",[r,n,l]);g.wait_for_function("__t.s.mode==='intro'",timeout=120000)
+        g.evaluate("()=>{const t=__t;t.hold(true);t.skip();for(let i=0;i<400&&t.s.mode!=='fight';i++)t.step(1/60);t.b.hp=t.b.max=1e6}")
+    J=lambda s,a=None:g.evaluate(s,a)
+    hit="(big)=>{const t=__t;let s=0;for(let i=0;i<300;i++){const h=t.b.hp;t.dmg(1,0,{big,snd:0});s+=h-t.b.hp}return s/300}"
+    fight();base=J(hit,False);bb=J(hit,True);ok('もとの強さ',base>0,f'{base:.1f} 重い一撃 {bb:.1f}')
+    for k,e in [('ring1',1.08),('bsk',1.35),('crt',1.10)]:
+        fight(k);v=J(hit,False);ok(k,abs(v/base-e)<.06,f'{v/base:.3f} (めやす {e})')
+    fight('oni');v=J(hit,True);ok('oni',abs(v/bb-1.3)<.04,f'{v/bb:.3f}')
+    fight('ch2');v=J("()=>{const t=__t,h=t.b.hp;for(let i=0;i<200;i++)t.dmg(1,0,{snd:0});const a=h-t.b.hp;for(let i=0;i<40;i++)t.step(1/60);return (h-t.b.hp)/200}");ok('ch2 追いうち',1.08<v/base<1.25,f'{v/base:.3f} (めやす 1.15)')
+    fight('bsk');ok('bsk HP半分',J("__t.p.max")==50,J("__t.p.max"))
+    fight('ast');J("()=>{__t.p.hp=40}");v=J(hit,False);ok('ast HP半分以下で1.2倍',abs(v/base-1.2)<.05,f'{v/base:.3f} HP{J("__t.p.max")}')
+    fight(None,'guard');ok('guard 盾25',J("__t.p.sh")==25)
+    fight(None,'hp3');ok('hp3',J("__t.p.max")==140)
+    fight('ar1');v=J("()=>{const t=__t;t.p.hp=50;t.p.inv=99;for(let i=0;i<660;i++){t.p.inv=99;t.step(1/60)}return t.p.hp}");ok('ar1 11秒で+4',v==54,v)
+    fight('mr1');v=J("()=>{const t=__t;t.p.mp=0;for(let i=0;i<300;i++){t.p.inv=99;t.step(1/60)}return t.p.mp}");ok('mr1 5秒で+5.5',4.5<v<9,v)
+    fight();h0=J("()=>{const t=__t,h=t.b.hp;t.p.inv=0;t.p.hp=100;t.hurt(10);for(let i=0;i<20;i++)t.step(1/60);return[h-t.b.hp,t.p.hp]}");ok('ふつうに 受ける',h0[1]<100,h0)
+    fight('ibara');v=J("()=>{const t=__t,h=t.b.hp;t.p.inv=0;t.p.hp=100;t.hurt(10);for(let i=0;i<20;i++)t.step(1/60);return[h-t.b.hp,t.p.hp]}");ok('ibara はね返す',v[0]>100,v)
+    fight('dg5');v=J("()=>{const t=__t;let n=0;for(let i=0;i<400;i++){t.p.inv=0;t.p.hp=100;t.p.st='move';t.hurt(1);if(t.p.hp>=100)n++}return n/400}");ok('dg5 10%でかわす',.05<v<.16,v)
+    fight('ring2');v=J("()=>{const t=__t;t.p.inv=0;t.p.hp=100;t.hurt(10);return 100-t.p.hp}");ok('ring2 -8%',abs(v/(100-h0[1])-.92)<.02,v)
+    fight('soul');v=J("()=>{const t=__t;t.p.inv=0;t.p.hp=5;t.hurt(50);for(let i=0;i<30;i++)t.step(1/60);return[t.p.hp,t.s.mode,t.save.acc.length,t.save.eq.r]}");ok('soul 復活して くだける',v[0]>=45 and v[1]=='fight' and v[2]==0 and not v[3],v)
+    v=J("()=>{const t=__t;t.p.inv=0;t.p.hp=5;t.hurt(50);for(let i=0;i<30;i++)t.step(1/60);return[t.p.hp,t.s.mode]}");ok('2回目は 倒れる',v[0]<=0,v)
+    fight('tmr',None);ok('tmr',abs(J("__t.stats().cd")-.85)<.001)
+    fight(None,'fang');v=J("()=>{const t=__t;t.p.hp=50;for(let i=0;i<5;i++)t.dmg(1,0,{big:true,snd:0});return t.p.hp}");ok('fang 5回で+5',v==55,v)
+    fight();J("()=>{__t.save.gold=0}");print('お金の めやす', J("()=>[0,1,3,5,7,9].map(l=>Math.round(170+l*24))"))
+    ok('エラーなし',not E,E);print('だめ:',NG);b.close()
