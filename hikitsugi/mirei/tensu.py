@@ -9,7 +9,7 @@ def bunrui(im,mask):
     L=lab(im);d=np.stack([np.linalg.norm((L-c)*np.array([.8,1.25,1.25]),axis=2) for _,c in K]);k=np.array([NM.index(a) for a,_ in K])[d.argmin(0)];k=np.where(mask,k,-1);o=np.full(k.shape,-1);b=np.stack([cv2.GaussianBlur((k==i).astype('f4'),(0,0),2.2) for i in range(len(NM))]);o=np.where(mask,b.argmax(0),-1);return o,L
 M=np.load('mirei/mask_low.npz')['F'];FR=[0,15,30,60,90,120,150,178,210,225];B=(40,905);R={}
 with sync_playwright() as p:
-    b=p.chromium.launch(executable_path='/usr/bin/google-chrome',args=['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist']);g=b.new_page(viewport={'width':720,'height':B[1]-B[0]});g.goto(f'http://localhost:8123/viewc.html?m=models/{m}&a=0&hy=1.56&l=.82&W=.0016');g.wait_for_function("document.title=='ready'",timeout=90000)
+    b=p.chromium.launch(executable_path='/usr/bin/google-chrome',args=['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist']);g=b.new_page(viewport={'width':720,'height':B[1]-B[0]});g.goto(f'http://localhost:8123/viewc.html?m=models/{m}&a=0&hy=1.56&l=.82&W=.0016&pd=4.8&ph=.14');g.wait_for_function("document.title=='ready'",timeout=90000)
     for f in FR:
         if os.environ.get('KEN'):R[f]=None;continue
         g.evaluate(f"Z({-1.5*f},{-360*S},{(940-B[1])*S},{360*S},{(940-B[0])*S})");g.screenshot(path='/tmp/yy/_t.png');R[f]=np.asarray(Image.open('/tmp/yy/_t.png').convert('RGB'))
