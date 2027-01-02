@@ -112,7 +112,7 @@ def maku(M,up,lo,nr,off=0,pw=1.):      # (θ,py) の上の線 up と 下の線 l
 # ---- GLB
 def save(K,path,img=None,mats=None):
     G={};
-    for p in sorted(K.L,key=lambda p:{'hairm':0,'linem':8,'lineh':8,'face':9}.get(p['mat'],5)):G.setdefault(p['mat'],[]).append(p)      # 髪 → 服 → 顔 の順(前髪の影が 髪に のらないように)
+    for p in sorted(K.L,key=lambda p:{'hairm':0,'hairk':0,'linem':8,'lineh':8,'face':9}.get(p['mat'],5)):G.setdefault(p['mat'],[]).append(p)      # 髪 → 服 → 顔 の順(前髪の影が 髪に のらないように)
     B=bytearray();bv=[];ac=[];js=dict(asset={'version':'2.0'},scene=0,scenes=[{'nodes':[0]}],nodes=[],meshes=[],materials=[],accessors=ac,bufferViews=bv,buffers=[{}],skins=[])
     def put(a,t,ct,norm=False,tg=34962):
         while len(B)%4:B.append(0)
