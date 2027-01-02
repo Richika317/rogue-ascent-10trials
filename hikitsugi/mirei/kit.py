@@ -50,9 +50,9 @@ TORSO=Wrow([(0,{'hips':1}),(545,{'hips':1}),(600,{'chest':1}),(900,{'chest':1})]
 # ---- 入れ物
 class Kit:
     def __init__(s):s.L=[]
-    def add(s,mat,P,N,C,W,F,name='',ao=None,uv=None):
+    def add(s,mat,P,N,C,W,F,name='',ao=None,uv=None,keep=0):
         P=np.asarray(P,float).reshape(-1,3);N=nz(np.asarray(N,float).reshape(-1,3));C=np.asarray(C,float);C=np.tile(C,(len(P),1)) if C.ndim==1 else C.reshape(-1,3);F=np.asarray(F,int).reshape(-1,3)
-        f=np.cross(P[F[:,1]]-P[F[:,0]],P[F[:,2]]-P[F[:,0]]);ok=np.linalg.norm(f,axis=1)>1e-9;F,f=F[ok],f[ok];b=(f*N[F].sum(1)).sum(1)<0;F=F.copy();F[b]=F[b][:,[0,2,1]];W=W(P) if callable(W) else np.asarray(W,float);W=W/np.maximum(W.sum(1,keepdims=True),1e-9)
+        f=np.cross(P[F[:,1]]-P[F[:,0]],P[F[:,2]]-P[F[:,0]]);ok=np.linalg.norm(f,axis=1)>1e-9;F,f=F[ok],f[ok];b=(f*N[F].sum(1)).sum(1)<0;b=b if not keep else np.full(len(F),b.mean()>.5);F=F.copy();F[b]=F[b][:,[0,2,1]];W=W(P) if callable(W) else np.asarray(W,float);W=W/np.maximum(W.sum(1,keepdims=True),1e-9)
         assert np.isfinite(P).all() and np.isfinite(N).all(),name;s.L.append(dict(mat=mat,P=P,N=N,C=C,W=W,F=F,name=name,ao=np.ones(len(P)) if ao is None else np.asarray(ao,float).ravel(),uv=uv));return s.L[-1]
     def merge(s,o,M=None):s.L+=o.L
 def grid(R,C,cl=False):
@@ -167,4 +167,14 @@ def ami(f,lo,h,n_tri=None,smooth=2):
     T=np.r_[F[:,[0,1,2]],F[:,[0,2,3]]];V=P*h+lo
     if n_tri and len(T)>n_tri:
         import bpy;me=bpy.data.meshes.new('a');me.from_pydata(V.tolist(),[],F.tolist());ob=bpy.data.objects.new('a',me);bpy.context.scene.collection.objects.link(ob);md=ob.modifiers.new('d','DECIMATE');md.ratio=n_tri/len(T);md.use_collapse_triangulate=True;dg_=bpy.context.evaluated_depsgraph_get();e=ob.evaluated_get(dg_).to_mesh();V=np.array([v.co for v in e.vertices]);T=np.array([p.vertices for p in e.polygons]);bpy.data.objects.remove(ob)
+        import bmesh      # 細い とがった三角を なくす: 辺を 入れかえる → 面の上で ならす をくり返す
+        for it in range(6):
+            bm=bmesh.new();vs=[bm.verts.new(v) for v in V]
+            for t_ in T:
+                try:bm.faces.new([vs[j] for j in t_])
+                except ValueError:pass
+            bmesh.ops.beautify_fill(bm,faces=bm.faces[:],edges=[e_ for e_ in bm.edges if len(e_.link_faces)==2 and e_.calc_face_angle(3.)<.5],use_restrict_tag=False,method='ANGLE');bm.verts.index_update();V=np.array([v.co for v in bm.verts]);T=np.array([[v.index for v in fc.verts] for fc in bm.faces]);be=np.array([[v.index for v in e_.verts] for e_ in bm.edges]);fx=np.zeros(len(V),bool)
+            for e_ in bm.edges:
+                if len(e_.link_faces)!=2:fx[[v.index for v in e_.verts]]=True
+            bm.free();dg=np.bincount(be.ravel(),minlength=len(V))+1e-9;Lp=np.stack([np.bincount(be[:,0],V[be[:,1],k],len(V))+np.bincount(be[:,1],V[be[:,0],k],len(V)) for k in range(3)],1)/dg[:,None];d_=(Lp-V)*.45;p_=(V-lo)/h;n_=nr(p_);d_-=n_*(d_*n_).sum(1,keepdims=True);d_[fx]=0;V=V+d_;p_=(V-lo)/h;n_=nr(p_);g_=np.maximum(np.linalg.norm(np.stack([mc(g,p_.T,order=1) for g in G],1),axis=1),.3);st=np.clip(val(p_)/g_,-.6,.6);st[fx]=0;V=V-n_*(st*h)[:,None]
     N=nr((V-lo)/h);return V,T,N

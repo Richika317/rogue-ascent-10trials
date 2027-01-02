@@ -21,13 +21,13 @@ def asi_p(ph,py,off=0,sg=1):cx,zc,r=asi_r(ph,py);r=r+off;return np.stack([(cx+np
 def LEG(s):return Wrow([(0,{'foot'+s:1}),(40,{'foot'+s:1}),(74,{'shin'+s:1}),(238,{'shin'+s:1}),(268,{'shin'+s:.65,'leg'+s:.35}),(292,{'shin'+s:.3,'leg'+s:.7}),(322,{'leg'+s:1}),(900,{'leg'+s:1})])
 NA=64;PH=np.linspace(0,2*np.pi,NA,endpoint=False)
 def asi(sg,s):
-    G,PY=np.meshgrid(PH,np.r_[np.linspace(478,534,34),np.linspace(537,752,46)]);P=asi_p(G,PY,0,sg);KGE=ss(1.2,-1.2,PY-(517+3.2*np.sin(G*5+sg)+2*np.sin(G*11)))[...,None];SKC=np.array(SKIN)*(1-KGE)+np.array((230,166,154))*KGE;ax=np.stack([np.broadcast_to(sg*ASI(PY)[0],PY.shape),P[...,1],asi_r(G,PY)[1]],-1);hz=np.exp(-((PY-668)/11)**2)*np.exp(-((G-np.pi)%(2*np.pi)-np.pi)**2/.5) ;P[...,2]+=1.6*hz
+    G,PY=np.meshgrid(PH,np.r_[np.linspace(478,534,34),np.linspace(537,752,46)]);P=asi_p(G,PY,0,sg);KGE=ss(1.2,-1.2,PY-(517+3.2*np.sin(G*5+sg)+2*np.sin(G*11)))[...,None];SKC=np.array(SKIN)*(1-KGE)+np.array((230,166,154))*KGE;BK=(ss(.1,-.9,np.cos(G))*.75)[...,None];SKC=SKC*(1-BK)+np.array((234,188,178))*BK;ax=np.stack([np.broadcast_to(sg*ASI(PY)[0],PY.shape),P[...,1],asi_r(G,PY)[1]],-1);hz=np.exp(-((PY-668)/11)**2)*np.exp(-((G-np.pi)%(2*np.pi)-np.pi)**2/.5) ;P[...,2]+=1.6*hz
     if sg>0:surf(K,'skin',P,SKC+np.array([2,-16,-14])*(hz*.55)[...,None],LEG(s),P-ax,True,'asi_hada');return
     surf(K,'skin',P[:38],SKC[:38],LEG(s),(P-ax)[:38],True,'asi_hada')
     # くつ下: 上は 前が 535, 横 526 。濃いレース
-    top=536-9*np.sin(PH)**2-4*(np.cos(PH)<0)*np.cos(PH)**2;u=np.linspace(0,1,60)[:,None];PY=top+(752-top)*u**1.05;G=np.broadcast_to(PH,PY.shape);P=asi_p(G,PY,.9,sg);ax=np.stack([np.broadcast_to(sg*ASI(PY)[0],PY.shape),P[...,1],asi_r(G,PY)[1]],-1);surf(K,'tights',P,(132,96,95),LEG(s),P-ax,True,'kutsusita')
+    top=536-9*np.sin(PH)**2-4*(np.cos(PH)<0)*np.cos(PH)**2;u=np.linspace(0,1,60)[:,None];PY=top+(752-top)*u**1.05;G=np.broadcast_to(PH,PY.shape);P=asi_p(G,PY,.9,sg);ax=np.stack([np.broadcast_to(sg*ASI(PY)[0],PY.shape),P[...,1],asi_r(G,PY)[1]],-1);surf(K,'tights',P,(106,76,74),LEG(s),P-ax,True,'kutsusita')
     # レースの帯(下のはしは 花びらの形)
-    sc=560+9.5*np.abs(np.sin(PH2*4.5))**.7+3*np.sin(PH2*9+.5) if 0 else None;a=np.linspace(0,2*np.pi,216,endpoint=False);tp=np.interp(a,np.r_[PH,2*np.pi],np.r_[top,top[:1]]);bo=562+11*np.abs(np.sin(a*5))**.75;u=np.linspace(0,1,9)[:,None];PY=tp+(bo-tp)*u;P=asi_p(np.broadcast_to(a,PY.shape),PY,1.5,sg);surf(K,'tights',P,(84,58,60),LEG(s),(P-A_(sg*42,0,4))*A_(1,0,1),True,'lace')
+    sc=560+9.5*np.abs(np.sin(PH2*4.5))**.7+3*np.sin(PH2*9+.5) if 0 else None;a=np.linspace(0,2*np.pi,216,endpoint=False);tp=np.interp(a,np.r_[PH,2*np.pi],np.r_[top,top[:1]]);bo=562+11*np.abs(np.sin(a*5))**.75;u=np.linspace(0,1,9)[:,None];PY=tp+(bo-tp)*u;P=asi_p(np.broadcast_to(a,PY.shape),PY,1.5,sg);surf(K,'tights',P,(70,48,50),LEG(s),(P-A_(sg*42,0,4))*A_(1,0,1),True,'lace')
     for k in range(10):
         c=(k+.5)*np.pi/5
         for dx,y0,r,ro in((-.11,557,4.6,1),(.11,557,4.6,-1),(0,566,3.6,1),(-.2,547,3.4,-1),(.2,547,3.4,1)):
@@ -53,16 +53,16 @@ BT=tab([(744,40,21,13,-40,2),(760,39,21.3,15.5,-41.5,2),(780,38.3,20.6,17.5,-41.
 def bt_p(ph,py,off=0,sg=1):
     cx,w,f,b,n=BT(py);zc=np.interp(py,[744,870,905,934],[-13,-10,-4,0]);s,c=np.sin(ph),np.cos(ph);d=np.where(c>=0,f-zc,zc-b);n=np.where(c>=0,n,2.);toe=1+.0*ss(895,925,py);ww=w*(1+.06*ss(900,925,py)*np.sin(np.pi*np.clip(c,0,1))-.10*ss(900,925,py)*np.clip(-c,0,1)-.05*ss(880,905,py)*(c<0));r=((np.abs(s)/ww)**n+(np.abs(c)/d)**n)**(-1/n)+off;return np.stack([sg*cx+np.sin(ph)*r+sg*3.0*ss(905,925,py)*np.clip(c,0,1)**2*0,940-np.broadcast_to(py,np.shape(ph)),zc+np.cos(ph)*r],-1)
 def boots(sg,s):
-    ar=lambda P:P+A_(0,1,0)*(9.5*np.exp(-((P[...,2]-3)/17.)**2)*ss(24,5,P[...,1]))[...,None]      # 土ふまず
-    a=np.linspace(0,2*np.pi,84,endpoint=False);py=np.r_[np.linspace(744,850,26),np.linspace(852,886,18),np.linspace(888,933.5,26)];G,PY=np.meshgrid(a,py);P=bt_p(G,PY,0,sg);fo=np.exp(-((PY-866)/11)**2)*(np.sin(G*2+PY*.42+sg)*1.1+np.sin(G*3-PY*.3)*.7);ax=np.stack([np.full(PY.shape,sg*33.),P[...,1]-2,np.interp(PY,[744,890,934],[-13,-8,8])],-1);P+=nz((P-ax)*A_(1,0,1))*fo[...,None];P=ar(P);surf(K,'leather',P,BOOT,LEG(s),P-ax,True,'boots',ao=1-.35*ss(.3,-1.2,fo))
+    yb=lambda z:np.interp(z,[-60,-13,-4,6,18,30,80],[914.5,915.5,919,926,932.5,935.2,935.5])      # 底の 高さ: かかとの上 → 土ふまず → つま先
+    a=np.linspace(0,2*np.pi,84,endpoint=False);py=np.r_[np.linspace(744,850,26),np.linspace(852,886,18),np.linspace(888,933.5,26)];G,PY=np.meshgrid(a,py);P=bt_p(G,PY,0,sg);fo=np.exp(-((PY-866)/11)**2)*(np.sin(G*2+PY*.42+sg)*1.1+np.sin(G*3-PY*.3)*.7);ax=np.stack([np.full(PY.shape,sg*33.),P[...,1]-2,np.interp(PY,[744,890,934],[-13,-8,8])],-1);P+=nz((P-ax)*A_(1,0,1))*fo[...,None];zb=bt_p(a,np.full(84,933.),0,sg)[:,2];yt=yb(zb);P[...,1]=np.where(PY>876,940-(876+(PY-876)*(yt-876)[None]/57.5),P[...,1]);surf(K,'leather',P,BOOT,LEG(s),P-ax,True,'boots',ao=1-.35*ss(.3,-1.2,fo))
     # 底: 前の うすい底 / かかと
     def soko(rows,C):
         L=np.stack(rows);surf(K,'body',L,C,LEG(s),L-L.mean((0,1)),True,'soko');K.add('body',np.r_[[L[-1].mean(0)],L[-1]],np.tile(A_(0,-1,0),(len(a)+1,1)),C,LEG(s),[(0,1+i,1+(i+1)%len(a)) for i in range(len(a))],'soko_shita')
-    b0=bt_p(a,np.full(84,933.),1.0,sg);zz=b0[:,2];arch=5.5*np.exp(-((zz-6)/17)**2)-.0*zz;mk=lambda y,o:np.stack([sg*33+(b0[:,0]-sg*33)*o,940-y+0*zz,zz*o],1);soko([ar(mk(931.5,1.0)),ar(mk(932.5,1.03)),ar(mk(937.5,1.03))],(46,34,38))
-    h=lambda y,k:np.stack([sg*33+np.sign(np.sin(a))*np.abs(np.sin(a))**.8*17*k,np.full(84,940-y),-25+np.where(np.cos(a)>0,np.sign(np.cos(a))*np.abs(np.cos(a))**.55*17*k,np.cos(a)*16.5*k)],1);soko([h(914,1.06),h(918,1.0),h(930,.94),h(939.5,.93)],(44,33,37))
+    b0=bt_p(a,np.full(84,933.),1.0,sg);mk=lambda d,o:np.stack([sg*33+(b0[:,0]-sg*33)*o,940-(yb(b0[:,2])+d),13+(b0[:,2]-13)*o],1);soko([mk(-1.6,.995),mk(-.8,1.03),mk(3.4,1.03),mk(4.4,1.0)],(46,34,38))
+    h=lambda y,k,zc=-26.5:np.stack([sg*33+np.sign(np.sin(a))*np.abs(np.sin(a))**.75*18.4*k,np.full(84,940.-y),zc+np.where(np.cos(a)>0,np.sign(np.cos(a))*np.abs(np.cos(a))**.45*15.5*k,np.cos(a)*15.8*k)],1);soko([h(914.5,1.03),h(917,1.02),h(930,.93),h(939,.90),h(940,.88)],(44,33,37))
     # つま先と かかとの 縫い目
     Q=cr([bt_p(np.array(x),np.array(float(y)),.35,sg) for x,y in((-1.25,921),(-.95,911),(-.6,903),(-.28,898),(0,896),(.28,898),(.6,903),(.95,911),(1.25,921))],40);himo(K,'linem',Q,nz(Q-A_(sg*33,20,5)),.5,.25,(84,42,40),LEG(s),4,name='nui_saki')
-    for m in(1,-1):Q=cr([bt_p(np.array(m*x),np.array(float(y)),.35,sg) for x,y in((1.75,930),(1.85,912),(2.15,896),(2.6,886),(3.14,882))],24);himo(K,'linem',Q,nz(Q-A_(sg*33,30,-20)),.45,.25,(84,42,40),LEG(s),4,name='nui_kakato')
+    for m in(1,-1):Q=cr([bt_p(np.array(m*x),np.array(float(y)),.35,sg) for x,y in((1.75,917),(1.85,908),(2.15,896),(2.6,886),(3.14,882))],24);himo(K,'linem',Q,nz(Q-A_(sg*33,30,-20)),.45,.25,(84,42,40),LEG(s),4,name='nui_kakato')
     # ひも: 金の穴と ばってん
     ph=lambda y:.47-.05*ss(780,860,y)+.10*ss(866,893,y);ys_=[776,797,820,844,866,880,892]
     for m in(1,-1):
