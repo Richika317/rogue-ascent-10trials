@@ -5,7 +5,7 @@ from playwright.sync_api import sync_playwright
 out,V,k=sys.argv[1],[v.split(',') for v in sys.argv[2].split(';')],float(sys.argv[3]);m=sys.argv[4] if len(sys.argv)>4 else '_z';ex=sys.argv[5] if len(sys.argv)>5 else '';S=.002;R=[]
 with sync_playwright() as p:
     b=p.chromium.launch(executable_path='/usr/bin/google-chrome',args=['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist']);W=max(int((float(v[5])-float(v[3]))*k) for v in V);H=max(int((float(v[6])-float(v[4]))*k) for v in V);g=b.new_page(viewport={'width':W,'height':H});er=[];g.on('pageerror',lambda e:er.append(str(e)));g.on('console',lambda e:e.type=='error' and er.append(e.text))
-    g.goto(f'http://localhost:8123/viewc.html?m=models/{m}&a=0&hy=1.43&W={os.environ.get("IW",".0016")}&pd={os.environ.get("PD","0")}&ph=.14&{ex}')
+    g.goto(f'http://localhost:8123/viewc.html?m=models/{m}&a=0&hy={os.environ.get("HY","1.277")}&W={os.environ.get("IW",".0016")}&pd={os.environ.get("PD","0")}&ph=.14&{ex}')
     try:g.wait_for_function("document.title=='ready'",timeout=90000)
     except Exception as e:print('err',er[:3]);raise
     for v in V:
