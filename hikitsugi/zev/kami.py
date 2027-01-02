@@ -80,8 +80,12 @@ def ne(Q,d=5.):
     Q=np.array(Q,float);q=Q[0];th=np.arctan2(q[0],q[2]-float(ZK(940-q[1])));R=float(KAMI.r(np.array([th]),np.array([940-q[1]]))[0]);r0=np.hypot(q[0],q[2]-float(ZK(940-q[1])))
     if r0>R-d:Q[0]=KAMI.p(np.array([th]),np.array([940-q[1]]),-d)[0]
     return Q
+def KBW(s):
+    c=Wchain([f'kb{s}1',f'kb{s}2'])
+    def f(P):r=c(P);k=ss(748,690,P[:,1])[:,None]*.9;q=np.zeros_like(r);q[:,BI['head']]=1;return r*k+q*(1-k)
+    return f
 HN=((0,.1),(.2,.8),(.36,1),(.52,.78),(.68,.48),(.82,.25),(.93,.1),(1,0))
-for Q,w,o,sj in F:fusa(ne(Q),w*(1.25 if o==(.25,.45,1) else 1),o,HL if w>5.8 else HM,HM,n=34,sj=sj,atsu=.32,tone=lambda t:1-.12*ss(.6,1,t),h=HN if o==(.25,.45,1) else ((0,.04),(.2,.5),(.42,1),(.65,.92),(.83,.58),(.94,.24),(1,0)),name='mimiyoko')
+for Q,w,o,sj in F:fusa(ne(Q),w*(1.25 if o==(.25,.45,1) else 1),o,HL if w>5.8 else HM,HM,n=34,sj=sj,atsu=.32,tone=lambda t:1-.12*ss(.6,1,t),h=HN if o==(.25,.45,1) else ((0,.04),(.2,.5),(.42,1),(.65,.92),(.83,.58),(.94,.24),(1,0)),name='mimiyoko',W=KBW('L' if Q[0][0]>0 else 'R'))
 # うしろの 下の はね・細い毛
 for Q,w in(([(-46,745,-58),(-40,715,-64),(-35,692,-64),(-33,680,-60),(-36,672,-58)],1.9),([(38,745,-60),(44,712,-62),(42,690,-60),(46,678,-58),(51,673,-56)],1.9),([(-30,785,-42),(-45,760,-49),(-51,725,-55),(-53.5,700,-53),(-50,684,-47)],1.2),([(-10,760,-66),(-16,728,-74),(-18,700,-72),(-12,686,-66)],1.3)):fusa(ne(Q),w,(0,.1,-1),HM,HS,n=24,atsu=.4,name='hosoge')
 # ---- 7. あほ毛(細い輪) と 上の 分け目の 山

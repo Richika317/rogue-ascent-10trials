@@ -24,7 +24,7 @@ def nuno(ROWS,top,hem,nc,nr,name,W,wave=None,C=SUMI,back=AKA,out=None,t=1.2,kin=
     def pos(uu,py):q=np.array([f(min(max(y,ys_[0]-12),ys_[-1]+25)) for y in np.ravel(py)]);i=np.ravel(uu)*(nc-1);a=np.clip(i.astype(int),0,nc-2);k=(i-a)[:,None];r=np.arange(len(a));X=q[r,a]*(1-k)+q[r,a+1]*k;return np.stack([X[:,0],940-np.ravel(py),X[:,1]],1)
     P=pos(U,PY).reshape(nr,nc,3);ce=np.stack([0*PY,940-PY,0*PY-10],-1) if out is None else None;o=(P-ce)*A_(1,0,1) if out is None else np.broadcast_to(A_(*out),P.shape)
     N=nz(gaussian_filter(gn(P,out=o),(1,1,0)));w=np.zeros(PY.shape) if wave is None else wave(U,PY);P=P+N*w[...,None];w1=w/(np.abs(w).max()+1e-6) if wave is not None else None;ao=(1-.46*ss(.15,-.9,w1)+.20*ss(.25,.9,w1)) if wave is not None else None
-    bk=np.broadcast_to(np.array(back,float),P.shape).copy();bm=ss(655,700,PY)*ss(.55,.62,U) if name=='mant_R' else 0*PY;bk=bk*(1-bm[...,None])+np.array(SUMI,float)*bm[...,None];cv=(1-.26*ss(.1,-.9,w1)+.26*ss(.35,1.,w1))[...,None] if wave is not None else 1.;N=sheet(K,'nuno',P,np.array(C,float)*cv,W,o,t,bk,name=name,ao=ao,ns=1.0)
+    bk=np.array((88,13,24),float)+(np.array(back,float)-np.array((88,13,24),float))*ss(320,640,PY)[...,None];bm=ss(572,578,PY)*ss(.60,.63,U) if name=='mant_R' else 0*PY;bk=bk*(1-bm[...,None])+np.array(SUMI,float)*bm[...,None];cv=(1-.26*ss(.1,-.9,w1)+.26*ss(.35,1.,w1))[...,None] if wave is not None else 1.;N=sheet(K,'nuno',P,np.array(C,float)*cv,W,o,t,bk,name=name,ao=ao,ns=1.0)
     # 金の線: 輪かくを d だけ 内がわへ
     Wm=np.linalg.norm(np.diff(P,axis=1),axis=2).sum(1).mean();pol=SG.Polygon(np.r_[np.stack([u*Wm,tp],1),np.stack([u*Wm,hm],1)[::-1]]).buffer(0)
     g=lambda A,a,b:np.stack([map_coordinates(A[...,e],[b*(nr-1),a*(nc-1)],order=1) for e in range(3)],1)
@@ -47,16 +47,16 @@ suso=lambda a,y,h,t:(h-y<26)&(a>.0)
 def W_man(s):
     wc=Wchain([f'tl{s}{i}' for i in(1,2,3,4,5)]);sg=1 if s=='L' else -1
     def f(P):
-        r=wc(P);y=P[:,1];x=P[:,0]*sg;k=ss(578,622,y);a=W_ue(P*A_(1,0,1)+A_(0,622,0)*1.);c=np.zeros_like(r);c[:,BI['chest']]=1;i=ss(46,26,x);a=a*(1-i[:,None])+c*i[:,None];return r*(1-k[:,None])+a*k[:,None]
+        r=wc(P);y=P[:,1];x=P[:,0]*sg;k=ss(578,622,y);a=W_ue(P*A_(1,0,1)+A_(0,622,0)*1.);c=np.zeros_like(r);c[:,BI['chest']]=1;i=ss(46,26,x);a=a*(1-i[:,None])+c*i[:,None];t=np.zeros_like(r);t[:,BI['tm'+s]]=1;a=a*.5+t*.5;e=(ss(470,600,y)*ss(40,95,x))[:,None];r=r*(1-e)+t*e;return r*(1-k[:,None])+a*k[:,None]
     return f
 # ---- 右の布(本人の右 = 絵の左)
 RR={318:[(-40,-30),(-60,-27),(-90,-24),(-118,-22),(-142,-20),(-152,-12),(-148,-2)],345:[(-24,-38),(-55,-42),(-90,-38),(-120,-32),(-141,-23),(-144,-10),(-126,-2)],400:[(-34,-50),(-62,-58),(-95,-57),(-122,-49),(-138,-34),(-135,-14),(-121,0)],450:[(-40,-58),(-72,-68),(-105,-67),(-130,-56),(-143,-39),(-138,-15),(-127,1)],500:[(-47,-64),(-80,-76),(-112,-75),(-138,-63),(-152,-42),(-145,-16),(-130,1)],560:[(-56,-70),(-88,-86),(-118,-86),(-140,-73),(-149,-48),(-143,-20),(-129.5,3)],610:[(-66,-74),(-95,-93),(-125,-94),(-147,-79),(-153,-50),(-139,-22),(-117,4)],660:[(-77,-76),(-104,-96),(-133,-99),(-157,-85),(-161,-52),(-134,-26),(-90,-7)],785:[(-92,-78),(-118,-90),(-136,-90),(-144,-78),(-141,-54),(-131,-38),(-108,-24)]}
 wr=lambda u,y:(3.4*np.sin(u*17+y*.010)+1.8*np.sin(u*31-y*.016+1))*ss(330,420,y)*ss(0,.06,u)*ss(1,.94,u)*(1+.5*ss(560,660,y))
-PR,NR=nuno(RR,[(0,300),(.13,320),(.27,336),(.38,330),(.5,309),(.62,306),(.78,312),(.9,326),(1,346)],[(0,661),(.12,604),(.30,640),(.46,668),(.53,690),(.60,728),(.67,781),(.73,786),(.79,758),(.86,718),(.93,692),(1,660)],90,80,'mant_R',W_man('R'),wr,kin=[(1.6,1.15,lambda a,y,h,t:(a<.02)|(a>.97)),(5.5,1.0,suso),(10.5,1.0,suso)])
+PR,NR=nuno(RR,[(0,300),(.13,320),(.27,336),(.38,330),(.5,309),(.62,306),(.78,312),(.9,326),(1,346)],[(0,661),(.12,604),(.30,640),(.46,668),(.53,690),(.60,728),(.67,781),(.73,786),(.79,758),(.86,718),(.93,692),(1,660)],90,80,'mant_R',W_man('R'),wr,kin=[(1.6,1.15,lambda a,y,h,t:(a<.02)|((a>.97)&(y>376))),(6.,1.45,suso),(11.6,1.45,suso)])
 # ---- 左の布(本人の左): 後ろの布 + からっぽの そで
 RL={300:[(24,-36),(45,-33),(66,-28),(84,-23),(100,-21),(110,-15),(112,-7)],340:[(22,-38),(48,-45),(76,-43),(100,-35),(118,-27),(123,-15),(112,-7)],400:[(27,-48),(54,-57),(84,-57),(108,-48),(125,-35),(132,-18),(125,-4)],450:[(31,-55),(60,-66),(92,-66),(118,-55),(137,-38),(139,-18),(125,-5)],500:[(39,-62),(68,-74),(98,-75),(124,-63),(143,-44),(139,-22),(121,-8)],545:[(48,-68),(74,-82),(102,-85),(124,-73),(137,-50),(132,-28),(114,-14)],600:[(58,-74),(80,-89),(106,-93),(127,-81),(135,-56),(127,-36),(106,-22)],665:[(67,-78),(86,-92),(108,-97),(124,-86),(128,-62),(118,-42),(102,-30)]}
 wl=lambda u,y:(3.2*np.sin(u*16-y*.012+2)+1.6*np.sin(u*29+y*.02))*ss(330,420,y)*ss(0,.06,u)*ss(1,.94,u)+3.0*np.sin(y*.13+u*9)*ss(.52,.68,u)*ss(465,500,y)
-PL,NL=nuno(RL,[(0,300),(.2,304),(.5,305),(.8,309),(1,318)],[(0,661),(.13,603),(.28,634),(.42,672),(.50,606),(.60,592),(.8,590),(1,585)],90,76,'mant_L',W_man('L'),wl,kin=[(1.6,1.15,lambda a,y,h,t:(a<.02)|(a>.97)|((a>.52)&(h-y<6))),(5.5,1.0,lambda a,y,h,t:(h-y<26)&(a<.5)),(10.5,1.0,lambda a,y,h,t:(h-y<30)&(a<.5))])
+PL,NL=nuno(RL,[(0,300),(.2,304),(.5,305),(.8,309),(1,318)],[(0,661),(.13,603),(.28,634),(.42,672),(.50,606),(.60,592),(.8,590),(1,585)],90,76,'mant_L',W_man('L'),wl,kin=[(1.6,1.15,lambda a,y,h,t:(a<.02)|((a>.97)&(y>336))|((a>.52)&(h-y<6))),(6.,1.45,lambda a,y,h,t:(h-y<26)&(a<.5)),(11.6,1.45,lambda a,y,h,t:(h-y<30)&(a<.5))])
 # 布の 影と しわ
 def men2(P,N,L,w,C,off,W,s=1):      # (u, py) の線
     nr,nc=P.shape[:2];q=[]
@@ -73,12 +73,14 @@ for v in np.linspace(0,1,14):
     a=v*np.pi*.92;rows.append(np.stack([xs,940-np.where(v<.5,(tpy+10)+(tpy-(tpy+10))*ss(0,.5,v),tpy+(lo-tpy)*((v-.5)/.5)**1.25),-27+(zl+30)*(1-np.cos(a))/2+3.0*np.sin(a)],1))
 P=np.stack(rows);P+=(1.1*np.sin(xs*.22+np.linspace(0,3,14)[:,None])*np.sin(np.linspace(0,np.pi,14))[:,None])[...,None]*A_(0,.7,.7);N=sheet(K,'nuno',P,SUMI,W_ue,P-np.stack([P[...,0],0*P[...,0]+622,0*P[...,0]-6],-1),1.3,AKA,name='keepu',ns=.8);H=P[-1]+N[-1]*.8;himo(K,'metal',H+A_(0,1.2,0),N[-1],1.3,.5,KIN,W_ue,6,name='keepu_kin')
 # ---- 右の そで(うでの まわり) と 前の たれ
+def W_sode(P):
+    r=np.zeros((len(P),len(NB)));f=ss(-112,-152,P[:,0]);k=ss(0,1,(604-P[:,1])/33)*.9;r[:,BI['armR']]=(1-f)*(1-k);r[:,BI['sdR']]=(1-f)*k;r[:,BI['sdF']]=f*(1-k);r[:,BI['sdG']]=f*k;return r
 def sode_():
     xs=np.linspace(-188,-96,36);a=np.linspace(0,2*np.pi,72,endpoint=False);tp=np.interp(xs,[-188,-150,-120,-96],[304.5,303.5,304,307]);bt=np.interp(xs,[-188,-170,-140,-115,-96],[369,368,361,353,347]);rz=np.interp(xs,[-188,-150,-96],[21,19.5,17.5]);zz=-6.
     f=1.5*np.sin(a[None]*5+xs[:,None]*.05)*ss(.3,-1,np.cos(a))[None];py=((tp+bt)/2)[:,None]-np.cos(a)*((bt-tp)/2)[:,None];w=np.sin(a)*(1-.35*ss(.2,1,-np.cos(a)));P=np.stack([xs[:,None]+5.*ss(-.4,1,-np.cos(a))*ss(-150,-188,xs)[:,None],940-py,zz+w*rz[:,None]+f],-1);o=P-np.stack([P[...,0],0*P[...,0]+606,0*P[...,0]-6],-1)
-    N=sheet(K,'nuno',P,SUMI,W_ue,o,1.3,AKA2,True,'sode',ns=.8)
+    N=sheet(K,'nuno',P,SUMI,W_sode,o,1.3,AKA2,True,'sode',ns=.8)
     for d in(6,11.5):
-        i=d/(92/35);q=P[int(i)]*(1-i%1)+P[int(i)+1]*(i%1);nn=N[int(i)];himo(K,'metal',q+nn*.95,nn,1.25,.35,KIN,W_ue,5,True,name='sode_kin')
+        i=d/(92/35);q=P[int(i)]*(1-i%1)+P[int(i)+1]*(i%1);nn=N[int(i)];himo(K,'metal',q+nn*.95,nn,1.25,.35,KIN,W_sode,5,True,name='sode_kin')
     return P,N
 sode_()
 ST=lambda px:-(52+max(0,(360-px)-52)*1.345) if px<308 else px-360
@@ -89,12 +91,12 @@ for L,w in(([(3,8),(8,16),(11,22)],2.6),([(3,16),(9,24),(13,27)],2.2),([(4,30),(
 # ---- 腰の 結び目と 赤い布・黒い布
 OB=Wchain(['ob1','ob2','ob3','ob4'])
 def OW(P):r=OB(P);k=ss(455,478,P[:,1])[:,None];q=np.zeros_like(r);q[:,BI['hips']]=1;return r*(1-k)+q*k
-def hida(T,H,nr,name,C,back,mg=12,bul=6.,kin=(5,9.5),front=None,out=(.25,0,1)):      # T,H: 上の点 と すその点(折り目ごと) [(px,py,z)]
+def hida(T,H,nr,name,C,back,mg=12,bul=6.,kin=(5.5,11.),front=None,out=(.25,0,1)):      # T,H: 上の点 と すその点(折り目ごと) [(px,py,z)]
     T,H=np.array(T,float),np.array(H,float);k=len(H);n=(k-1)*mg+1;f=lambda A:np.stack([np.interp(np.linspace(0,k-1,n),np.arange(k),A[:,e]) for e in range(3)],1);a,b=f(T),f(H);a[:,0]-=360;b[:,0]-=360;a[:,1]=940-a[:,1];b[:,1]=940-b[:,1];b=gaussian_filter(b,(2.6,0),mode='nearest');t=np.linspace(0,1,nr)[:,None,None];P=a[None]*(1-t**.92)+b[None]*t**.92;P[...,2]+=bul*np.sin(np.pi*t[...,0]**.8);P[...,0]+=bul*.35*np.sin(np.pi*t[...,0])
     N=sheet(K,'nuno',P,C,OW,out,1.1,back,name=name);S=np.linalg.norm(P[-1]-P[-2],axis=1)*(nr-1)
     for d in kin:
         i=np.clip((nr-1)*(1-d*1.15/np.maximum(np.linalg.norm(b-a,axis=1),1)),0,nr-1);i0=np.minimum(i.astype(int),nr-2);w=(i-i0)[:,None];c=np.arange(n);q=P[i0,c]*(1-w)+P[i0+1,c]*w
-        for sd in(1,-1):himo(K,'metal',q+N[i0,c]*sd*.8,N[i0,c]*sd,1.0,.3,KIN,OW,4,name=name+'_kin')
+        for sd in(1,-1):himo(K,'metal',q+N[i0,c]*sd*.8,N[i0,c]*sd,1.35,.3,KIN,OW,4,name=name+'_kin')
     if front is not None:
         for sd in(1,-1):himo(K,'metal',P[2:,front]+N[2:,front]*sd*.8,N[2:,front]*sd,1.1,.35,KIN,OW,4,name=name+'_kin')
     return P,N

@@ -1,0 +1,2 @@
+# ゼヴを 軽くして ゲームへ (z.sh で _z.glb を 作ったあと)
+cd /tmp/mk 2>/dev/null || cd /home/claude/lod; LN=1 V=1 EM='[["skin",0],["white",0.00007],["hairk",0.00012]]' C=.3 node karuku.mjs /home/claude/game/models/_z.glb /home/claude/game/models/zev.glb .00015 .0012 2>&1 | tail -4; EM='[["skin",0.00025]]' C=.3 node karuku.mjs /home/claude/game/models/_z.glb /home/claude/game/models/zev_mid.glb .0006 .0025 2>&1 | tail -1; ls -la /home/claude/game/models/zev*.glb

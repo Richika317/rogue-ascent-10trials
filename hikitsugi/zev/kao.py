@@ -23,3 +23,4 @@ a=np.linspace(0,2*np.pi,48,endpoint=False);Y=np.linspace(236,292,12)[:,None];r=n
 # 耳
 for sg in(1,-1):
     R_=Rz(-sg*14)@Ry(sg*26);c=A_(sg*35.2,940-233,2);tama(K,'skin',c,(3.0,11.6,6.6),SKIN,HD,R_,(14,22),2.1,'mimi');tama(K,'skin',c+R_@A_(sg*1.5,.2,1.0),(2.0,8.6,4.4),(236,170,154),HD,R_,(12,18),2.1,'mimi_naka');tama(K,'skin',c+R_@A_(sg*2.3,-2.2,-.6),(1.5,4.8,2.2),(246,206,192),HD,R_,(10,14),2.1,'mimi_naka')
+print('目の面',float(face_z(18.6,225.7,False))*S)
