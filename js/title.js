@@ -1,4 +1,5 @@
 // タイトルの3D: 本物のステージに 本物のキャラ(と 今の層のボス)を立たせ, 場面を 次々に切りかえる(59章)
+// 顔(まばたき・目線)は faceStep = 店でも使う
 // 場面: st=ステージ c=[だれ, x, z, 向き, 型][]  だれ: 0=選んでいるキャラ 1=もう1人  cam(u)=[カメラx,y,z, 見る所x,y,z, 画角]  u=0〜1 (場面の進み)
 import * as THREE from 'three';
 const {sin,cos,PI,min,max,exp,atan2,hypot}=Math,mix=(a,b,t)=>a+(b-a)*t,wrap=a=>atan2(sin(a),cos(a)),ss=t=>{t=min(1,max(0,t));return t*t*(3-2*t)};
@@ -11,6 +12,12 @@ const SC=[
  {st:6,T:8,run:7.2,c:[[0,0,0,0]],cam:0},                                                                                                // 走る: 円の上を 走り続ける
  {st:2,T:10,c:[[0,0,4,-.25]],wind:3.4,pose:'guard',cam:path([-1.15,1.0,6.5,.0,1.12,4,27],[.5,1.15,6.1,.02,1.14,4,27])},                 // 炎の中で 構える
  {st:9,T:12,c:[[0,-.55,6,PI-.1],[1,.6,6.3,PI+.12]],wind:2.4,cam:path([0,2.6,13.2,0,2.6,-6,42],[0,.9,9.9,0,2.3,-6,42])}];               // 最後の門の前: 後ろから 近づく
+// 顔: まばたきは 平均3秒(たまに2回)。目は カメラの方を見て, 時々 よそを見る
+export function faceStep(a,dt,cam,md,P,Q,H){const m=a.k.mood;if(!m)return;m(md);const E=m.eye;if(!E)return;a.bk-=dt;if(a.b<0){if(a.bk<0)a.b=0}else{a.b+=dt;if(a.b>.28){a.b=-1;a.bk=Math.random()<.12?.14:min(8,.9-2.4*Math.log(1-Math.random()))}}
+    let k=0;if(a.b>=0){const o=min(1,max(0,(a.b-.11)/.17));k=a.b<.07?(a.b/.07)**1.4:(1-o)**1.7}
+    a.gn-=dt;if(a.gn<0){a.gn=.8+Math.random()*2.6;const c=Math.random()<.6;a.ox=c?0:(Math.random()-.5)*.016;a.oy=c?0:(Math.random()-.5)*.006}
+    const hd=a.rig.n.head,hq=a.k.q?.head;let ex=0,ey=0;if(hd&&hq){hd.getWorldQuaternion(Q);P.copy(cam.position).sub(hd.getWorldPosition(H));Q.multiply(hq.q.clone().invert()).invert();P.applyQuaternion(Q);if(P.z>.2){ex=max(-.013,min(.013,atan2(P.x,P.z)*.03));ey=max(-.004,min(.005,atan2(P.y,hypot(P.x,P.z))*.012))}}
+    const g=1-exp(-dt*40);a.gx+=((ex+(a.ox||0))-a.gx)*g;a.gy+=((ey+(a.oy||0))-a.gy)*g;E.set(k,max(-.017,min(.017,a.gx)),max(-.007,min(.008,a.gy))-.012*k)};
 export function makeTitle(x){ // x: {S,cam,fx,arena,stg,render,girl(id),need(id),hero(),char(),other(),boss(i),free,floor(),sky,SETS,Rig,still}
   let on=false,n=-1,s=null,t=0,tok=0,A=[],B=null,sh=0,cool=0,wait=null,going=false,hold=false;const fd=document.getElementById('tfd'),P=new THREE.Vector3(),Q=new THREE.Quaternion(),H=new THREE.Vector3(),X={};
   const act=id=>{const h=x.hero();if(h&&h.id===id)return{id,g:h.g,rig:h.rig,k:h.k};if(X[id])return X[id];const k=x.girl(id);if(!k)return null;const g=new THREE.Group();g.add(k.root);return X[id]={id,g,rig:new x.Rig(k,x.SETS[id]),k}};
@@ -29,12 +36,7 @@ export function makeTitle(x){ // x: {S,cam,fx,arena,stg,render,girl(id),need(id)
       if(s.win&&!a.w&&t>s.win+(a.id===x.char()?0:.35)&&A.length){a.w=1;a.rig.pose('win',7)}
       a.rig.update(dt,o);face(a,dt)}
     if(B)B.rig.update(dt,{speed:0})};
-  // 顔: まばたきは 平均3秒(たまに2回)。目は カメラの方を見て, 時々 よそを見る
-  const face=(a,dt)=>{const m=a.k.mood;if(!m)return;m(s.boss||s.pose==='guard'||s.run?'battle':'calm');const E=m.eye;if(!E)return;a.bk-=dt;if(a.b<0){if(a.bk<0)a.b=0}else{a.b+=dt;if(a.b>.28){a.b=-1;a.bk=Math.random()<.12?.14:min(8,.9-2.4*Math.log(1-Math.random()))}}
-    let k=0;if(a.b>=0){const o=min(1,max(0,(a.b-.11)/.17));k=a.b<.07?(a.b/.07)**1.4:(1-o)**1.7}
-    a.gn-=dt;if(a.gn<0){a.gn=.8+Math.random()*2.6;const c=Math.random()<.6;a.ox=c?0:(Math.random()-.5)*.016;a.oy=c?0:(Math.random()-.5)*.006}
-    const hd=a.rig.n.head,hq=a.k.q?.head;let ex=0,ey=0;if(hd&&hq){hd.getWorldQuaternion(Q);P.copy(x.cam.position).sub(hd.getWorldPosition(H));Q.multiply(hq.q.clone().invert()).invert();P.applyQuaternion(Q);if(P.z>.2){ex=max(-.013,min(.013,atan2(P.x,P.z)*.03));ey=max(-.004,min(.005,atan2(P.y,hypot(P.x,P.z))*.012))}}
-    const g=1-exp(-dt*40);a.gx+=((ex+(a.ox||0))-a.gx)*g;a.gy+=((ey+(a.oy||0))-a.gy)*g;E.set(k,max(-.017,min(.017,a.gx)),max(-.007,min(.008,a.gy))-.012*k)};
+  const face=(a,dt)=>faceStep(a,dt,x.cam,s.boss||s.pose==='guard'||s.run?'battle':'calm',P,Q,H);
   function shot(dt){const c=x.cam,u=x.still?.5:ss(min(1,t/s.T)*.86+.07),po=c.aspect<1;let v;
     if(s.cam)v=s.cam(u);else{const a=A[0],q=a?a.y:0,d=mix(5.6,4.1,u),w=mix(.55,1.15,u);v=[a.x+sin(q+w)*d,.75,a.z+cos(q+w)*d,a.x+sin(q)*.2,1.02,a.z+cos(q)*.2,34]}
     const z=po?(A.length>1&&!s.boss?2.15:s.boss?1.45:1.28):1;c.position.set(v[3]+(v[0]-v[3])*z,v[1],v[5]+(v[2]-v[5])*z);if(c.fov!==v[6]){c.fov=v[6]}c.updateProjectionMatrix();c.lookAt(v[3],v[4],v[5]);

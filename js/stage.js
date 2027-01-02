@@ -12,7 +12,7 @@ float seg(vec2 p,vec2 a,vec2 b){vec2 u=p-a,v=b-a;return length(u-v*clamp(dot(u,v
 vec2 pm(vec2 p,float n){float a=atan(p.x,p.y),k=6.28318/n;a=mod(a+k*.5,k)-k*.5;return length(p)*vec2(sin(a),cos(a));}
 `;
 // ---- 物をためて1つにする ----
-class B{
+export class B{
   constructor(o){this.o=o;this.S={p:[],c:[],k:[]};this.P=[];this.Q=[];this.G={p:[],c:[]};this.F=[];this.M=[];this.m=new THREE.Matrix4();this.st=[];this.L=new V(...o.sun).normalize();this.lt=o.lights||[];this.sc=C(o.sc||'#fff');this.amb=C(o.amb||'#667');this.gnd=C(o.gnd||'#334');this.up=o.up?{c:C(o.up[0]),y:o.up[1],h:o.up[2]}:null;this.t=[new V(),new V(),new V(),new V(),new V()]}
   at(x,y,z,ry,s,f,rx=0,rz=0){this.st.push(this.m);const e=new THREE.Euler(rx,ry,rz,'YXZ');this.m=this.m.clone().multiply(new THREE.Matrix4().compose(new V(x,y,z),new THREE.Quaternion().setFromEuler(e),Array.isArray(s)?new V(...s):new V(s,s,s)));f(this);this.m=this.st.pop();return this}
   // 面: 光は作る時に計算して色に焼きこむ
@@ -333,17 +333,18 @@ void main(){float a=(uv0.x-.5)*6.2831853,e=(uv0.y-.5)*3.1415927;vec3 d=vec3(sin(
  gl_FragColor=vec4(min(c,vec3(1.25)),1.);}`;
 const texs=[];let AT=null;
 export const stageOf=i=>S[i];
-export function buildStage(i,R,G,fog){for(const t of texs.splice(0))t.dispose();const s=S[i];sd=i*7717+91;
-  const o={...s,lights:(s.lights||[]).map(l=>[l[0],l[1],l[2],C(l[3]),l[4],l[5]])},b=new B(o);s.build(b);const T={value:0},D={value:1},k=s.sky,z=C('#000');
+export function buildStage(i,R,G,fog){for(const t of texs.splice(0))t.dispose();const s=typeof i==='object'?i:S[i],KS=s.ks||1;sd=(s.seed||i)*7717+91;   // ks: 小さい部屋は ks倍の大きさで組み立てて 縮める(模様の細かさが合う)
+ 
+  if(KS!==1)G.userData.ks=KS;const o={...s,lights:(s.lights||[]).map(l=>[l[0],l[1],l[2],C(l[3]),l[4],l[5]])},b=new B(o);s.build(b);if(KS!==1){for(const L of [b.S.p,b.G.p])for(let n=0;n<L.length;n++)L[n]/=KS;for(const l of [...b.F,...b.M])for(let n=0;n<4;n++)l[n]/=KS;for(const l of [...b.P,...b.Q]){l[0]/=KS;l[1]/=KS;l[2]/=KS;l[4]/=KS;l[5]/=KS}}const T={value:0},D={value:1},k=s.sky,z=C('#000');
   // 空
   const v=(c,e)=>({value:c?C(c):(e||z)}),st=bake(R,2048,1024,SKY,{top:v(k.top),mid:v(k.mid),hor:v(k.hor),low:v(k.low),cl:v(k.cl),cd:v(k.cd),gw:v(k.glow),cov:{value:k.cloud||0},stars:{value:k.stars||0},milky:{value:k.milky||0},split:{value:k.split||0},md:{value:new V(...(k.moon||[0,1,-1]))},mr:{value:k.moon?k.moon[3]:0},mc:v(k.moon&&k.moon[4]),vd:{value:new V(...(k.vort||[0,1,-1]))},va:v(k.vort&&k.vort[3]),vb:v(k.vort&&k.vort[4]),vk:{value:k.vort?k.vort[5]:0}},false);texs.push(st);
   // 床
   const fl=h=>bake(R,h,h,`void main(){vec2 p=(uv0-.5)*46.;p.y=-p.y;float r=length(p);vec3 col=vec3(.5),gl=vec3(0.);${s.floor}gl_FragColor=vec4(${h>1500?'max(col,0.)':'max(gl,0.)'},1.);}`),f1=fl(2048),f2=/gl=/.test(s.floor)?fl(1024):null;texs.push(f1);if(f2)texs.push(f2);
-  const fg=new THREE.CircleGeometry(22,72).rotateX(-PI/2),fu=fg.attributes.uv,fp=fg.attributes.position;for(let n=0;n<fp.count;n++)fu.setXY(n,fp.getX(n)/46+.5,.5-fp.getZ(n)/46);
+  const fg=new THREE.CircleGeometry(22/KS,72).rotateX(-PI/2),fu=fg.attributes.uv,fp=fg.attributes.position;for(let n=0;n<fp.count;n++)fu.setXY(n,fp.getX(n)*KS/46+.5,.5-fp.getZ(n)*KS/46);
   const fm=new THREE.MeshLambertMaterial({map:f1.texture,emissive:f2?'#fff':'#000',emissiveMap:f2?f2.texture:null});fm.color.setScalar(.94);const F=new THREE.Mesh(fg,fm);F.receiveShadow=true;G.add(F);
   const geo=(L)=>{const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(L.p,3));g.setAttribute('color',new THREE.Float32BufferAttribute(L.c,3));if(L.k)g.setAttribute('kd',new THREE.Float32BufferAttribute(L.k,1));return g};
   // 動かない物: 材料ごとの細かい模様(石積み・かざり・屋根がわら・岩の層・木目・雪)
-  const sm=new THREE.MeshBasicMaterial({vertexColors:true});sm.onBeforeCompile=x=>{x.uniforms.uD=D;x.vertexShader='attribute float kd;varying vec3 vW;varying float vK;\n'+x.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvW=position;vK=kd;');x.fragmentShader='varying vec3 vW;varying float vK;uniform float uD;\n'+NS+`vec3 mt(vec3 c){vec3 N=normalize(cross(dFdx(vW),dFdy(vW)));float K=floor(vK+.5),fl=step(.72,abs(N.y));vec2 v=fl>.5?vW.xz:vec2(dot(vW.xz,normalize(vec2(N.z,-N.x)+1e-4)),vW.y);float px=length(fwidth(v));float n=ns(vW*vec3(.55,.8,.55))*.6+ns(vW*vec3(2.3,1.5,2.3))*.4;c*=mix(.80,1.16,smoothstep(.28,.72,n));
+  const sm=new THREE.MeshBasicMaterial({vertexColors:true});sm.onBeforeCompile=x=>{x.uniforms.uD=D;x.uniforms.uKS={value:KS};x.vertexShader='attribute float kd;uniform float uKS;varying vec3 vW;varying float vK;\n'+x.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvW=position*uKS;vK=kd;');x.fragmentShader='varying vec3 vW;varying float vK;uniform float uD;\n'+NS+`vec3 mt(vec3 c){vec3 N=normalize(cross(dFdx(vW),dFdy(vW)));float K=floor(vK+.5),fl=step(.72,abs(N.y));vec2 v=fl>.5?vW.xz:vec2(dot(vW.xz,normalize(vec2(N.z,-N.x)+1e-4)),vW.y);float px=length(fwidth(v));float n=ns(vW*vec3(.55,.8,.55))*.6+ns(vW*vec3(2.3,1.5,2.3))*.4;c*=mix(.80,1.16,smoothstep(.28,.72,n));
    if(K==1.){float h=.92;vec2 g=v/vec2(h*2.05,h);g.x+=.5*mod(floor(g.y),2.);vec2 i=floor(g),f=fract(g);float id=hh(vec3(i,2.)),k=1.-smoothstep(.10,.42,px/h);float j=max(smoothstep(.045,.015,min(f.x,1.-f.x)),smoothstep(.09,.03,min(f.y,1.-f.y)));float e=smoothstep(.80,.92,f.y)*(1.-j);c*=mix(1.,mix(.84+.30*id,.52,j)+e*.16,k);c*=mix(1.,mix(.78,1.,smoothstep(.30,.42,ns(vec3(v*1.3,4.))+.25*id)),k);}
    else if(K==2.){float k=1.-smoothstep(.05,.22,px);vec2 f=fract(v/.62);float d=max(smoothstep(.10,.03,abs(f.y-.12)),smoothstep(.10,.03,abs(f.y-.88)));float o=smoothstep(.05,.0,abs(length((f-vec2(.5))*vec2(1.,1.15))-.24)-.03);c*=mix(1.,1.-.24*d+.22*o,k);}
    else if(K==3.){float h=.72;vec2 g=v/vec2(h*.9,h);g.x+=.5*mod(floor(g.y),2.);vec2 i=floor(g),f=fract(g);float id=hh(vec3(i,6.)),k=1.-smoothstep(.10,.45,px/h);float s=smoothstep(.0,.16,f.y-.42*pow(abs(f.x-.5)*2.,2.)*.6);c*=mix(1.,(.74+.42*id)*mix(.55,1.10,s)*(.82+.30*f.y),k);}
@@ -353,7 +354,7 @@ export function buildStage(i,R,G,fog){for(const t of texs.splice(0))t.dispose();
    else if(K==7.){c*=.86+.26*ns(vec3(v.x*3.,v.y*.5,1.));c*=1.+.10*sin(v.y*26.)*(1.-smoothstep(.03,.1,px));}
    else if(K==8.){float a=ns(vec3(vW.xz*1.3,3.)),b=ns(vec3(vW.x*5.+sin(vW.z*2.),vW.z*1.7,5.)),d=ns(vec3(vW.xz*.23,9.));c*=.66+.36*a+.34*b;c=mix(c,c*vec3(1.22,1.02,.74),smoothstep(.55,.72,d));}
    return c*uD;}
-`+x.fragmentShader.replace('#include <color_fragment>','#include <color_fragment>\ndiffuseColor.rgb=mt(diffuseColor.rgb);')};sm.customProgramCacheKey=()=>'stg2';
+`+x.fragmentShader.replace('#include <color_fragment>','#include <color_fragment>\ndiffuseColor.rgb=mt(diffuseColor.rgb);')};sm.customProgramCacheKey=()=>'stg3';
   const M1=new THREE.Mesh(geo(b.S),sm);M1.matrixAutoUpdate=false;G.add(M1);
   if(b.G.p.length){const gm=new THREE.MeshBasicMaterial({vertexColors:true,side:2,fog:false});const M2=new THREE.Mesh(geo(b.G),gm);G.add(M2)}
   const pl=new THREE.PlaneGeometry(1,1);const inst=(L,vs,fs,o)=>{const g=new THREE.InstancedBufferGeometry();g.index=pl.index;g.setAttribute('position',pl.attributes.position);g.setAttribute('uv',pl.attributes.uv);g.instanceCount=L.length;g.setAttribute('q',new THREE.InstancedBufferAttribute(new Float32Array(L.flatMap(l=>l.slice(0,4))),4));g.setAttribute('k',new THREE.InstancedBufferAttribute(new Float32Array(L.flatMap(l=>[l[4].r,l[4].g,l[4].b,l[5]??1])),4));const m=new THREE.Mesh(g,new THREE.ShaderMaterial({transparent:true,depthWrite:false,uniforms:{t:T,D},vertexShader:'attribute vec4 q,k;varying vec2 u;varying vec4 c;varying float h;uniform float t;void main(){u=uv;c=k;h=fract(q.x*.37+q.z*.71);'+vs+'}',fragmentShader:'varying vec2 u;varying vec4 c;varying float h;uniform float t,D;'+NS+'void main(){'+fs+'}',...o}));m.frustumCulled=false;G.add(m);return m};
